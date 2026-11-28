@@ -4276,7 +4276,7 @@ function tryName(raw) {
         }
       } catch (eFs59b) {}
       if (_fs59s && !/(пойду|собир|пошли|пойдем|пойдеш|растолк|расскаж|разскаж|раскаж|рассаж|что такое|кто такой|как ловить|как ловит|чем ловить|какая|каких|праздник|погод)/.test(_shM)) {
-        awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window lastTopicTick59 = (window.__zaharTurn59e || 0);
+        awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
         var _fw59s = FISH_K2W59[_fs59s]; if (_fw59s) lastFish59 = _fw59s;
         var _bb59s = null; try { _bb59s = zaharBiteReply(_shM); } catch (eBs59) {}
         if (_bb59s) return femizeOut(fill(_bb59s));
@@ -4284,7 +4284,7 @@ function tryName(raw) {
     }
     /* №59.9и: чебакъ — разсказъ, не статья изъ словъ */
     if (/(чебак|чабак)/.test(_shM) && /(что за ры|какая ры|про че|растолк|расскаж|разскаж|раскаж|рассаж)/.test(_shM)) {
-      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window lastTopicTick59 = (window.__zaharTurn59e || 0);
+      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
       return femizeOut(fill('Чебакъ, {N} — то сорога здѣшняя, плотва сибирская: стаями у дна ходитъ, на мякишъ да опарыша беретъ. Промысловики въ неводахъ постоянно таскаютъ.'));
     }
     /* №59.9и: «когда на рыбалку пойдем» — день по настоящей датѣ */
@@ -4296,7 +4296,7 @@ function tryName(raw) {
       if (_ts59 === 0) _say59 = 'Нынчѣ какъ разъ воскресенье, {N}: какъ смѣну сдамъ къ вечеру — такъ и на Обь.';
       else { var _sun59 = new Date(_td59d.getFullYear(), _td59d.getMonth(), _td59d.getDate() + _ts59); _say59 = 'Въ воскресенье, {N} — выходной мой: ' + _sun59.getDate() + '-е ' + MN2[_sun59.getMonth()] + '. На Обь къ рассвету.'; }
       _say59 += ' Снасть наведите съ вечера; червяка прикупите на рынкѣ, а у мальчишекъ возле трактира за пару копеекъ продадутъ и червяка, и опарыша. По холоду ершъ да окунь у дна вяжутся, налимъ ночами — самая пора.';
-      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window lastTopicTick59 = (window.__zaharTurn59e || 0); awaitingJob = false;
+      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} awaitingJob = false;
       return femizeOut(fill(_say59));
     }
     /* №59.9и: согласіе на предложенье («желаете?») — пропустить мозгу на записку вторую */
@@ -4381,7 +4381,7 @@ function tryName(raw) {
     var _az156 = /(^|[^а-я])(а\s+)?(на\s+)?завтра\s*[?!.,]*\s*$/.test(String(_shM || '').trim());
     if (_az156 && _thFresh59 && window.__zaharLastTheme59 === 'fish') {
       var _k156 = null; try { _k156 = zaharKlevReply('клев завтра'); } catch (eK156) { _k156 = null; }
-      if (_k156) { awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window
+      if (_k156) { awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
         return femizeOut(fill(_k156)); }
     }
     if (_az156 && _thFresh59 && window.__zaharLastTheme59 === 'weather') {
@@ -4578,7 +4578,7 @@ function tryName(raw) {
       var _jointHow136 = /(пойдем|пойдемъ|пошли|сходим|вместе|давай)/.test(_shM) &&
                          !/не\s+(пойдем|пойдемъ|пошли|сходим)/.test(_shM);
       if (_howN && FISH_HOW59[_howN] && !_jointHow136) {
-        awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window lastFish59 = _howN;
+        awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} lastFish59 = _howN;
         return femizeOut(fill(FISH_HOW59[_howN]));
       }
     }
@@ -4623,11 +4623,11 @@ function tryName(raw) {
       if (_cx158 && _cx158.w) lastFish59 = _cx158.w;
       if (lastFish59 && /карас|сазан|стерля|осетр|лещ/.test(String(lastFish59))) {
         lastFish59 = 'налим';
-        lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window
+        lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
         return femizeOut(fill('Карася въ иле не гони, {N} — до весны спитъ. Лучше на налима: ночами на живца беретъ, къ рассвету закидку оставьте. Такъ и запишу — на налима!'));
       }
       awaitingJob = false;
-      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window
+      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
       return femizeOut(fill('Извольте, {N}: самъ зовете — а ступить нынчѣ не могу, смѣна до вечера. Воскресенье — выходной мой: на Обь къ рассвету, снасть наведите съ вечера.'));
     }
 
@@ -4667,11 +4667,11 @@ function tryName(raw) {
         var _curW59 = (_curF59 && _curF59.k && _curF59.k.length) ? (FISH_K2W59[_curF59.k[0]] || null) : null;
         if (_curW59) lastFish59 = _curW59;
         var _bt59 = null; try { _bt59 = zaharBiteReply(_curW59 ? _shM : (lastFish59 || 'налим')); } catch (eBt59) { _bt59 = null; }
-        if (_bt59) { lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window return femizeOut(fill(_bt59)); }
+        if (_bt59) { lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} return femizeOut(fill(_bt59)); }
       }
       /* №59.9я: «а другие рыбы» — сводка, а не закупка червяковъ */
       if (/[бд]руг(их|ие|ій|им)?\s*(рыб|дич)/.test(_shM)) {
-        lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window lastFish59 = 'налим';
+        lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} lastFish59 = 'налим';
         return femizeOut(fill('О другихъ рыбахъ, {N}, по ноябрю такъ: налимъ — самая пора, ночами на живца; щука по перволедью на жерлицы; окунь да ершъ у дна съ мормышкой; судакъ у омутовъ на закидку. Карась въ иле — до весны.'));
       }
             if (_shShort && !/растолк|разскаж|расскаж|что такое|кто такой|что за/.test(_shM) && !/^(какой|какая)\s+кл/.test(_shM)) {
@@ -4699,7 +4699,7 @@ function tryName(raw) {
       }
             if (/рыб/.test(_shM) && !/(что такое|кто такой|что за рыба|что за)/.test(_shM) && !/(пошли|сходим|пойд[её]ш)/.test(_shM)) {
 
-        lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window lastFish59 = 'налим';
+        lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} lastFish59 = 'налим';
         return femizeOut(fill('О рыбахъ, {N}, по ноябрю такъ: налимъ — самая пора, ночами на живца; щука на жерлицы; окунь да ершъ у дна съ мормышкой; судакъ у омутовъ на закидку. Карась въ иле — до весны.'));
       }
     }
@@ -4710,13 +4710,13 @@ function tryName(raw) {
       var _shA0 = zaharHuntAnimal59(_shM);
       if (_shA0 && HUNT_POOLS59[_shA0]) return femizeOut(fill(pick(HUNT_POOLS59[_shA0])));
       /* №59.9ц: рыбье намеренье охоту не глотаетъ */
-      if (/(рыбалк|удочк|клю|клѣв|клев|рыб|на Обь)/.test(_shM)) { lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window awaitingJob = false; }
+      if (/(рыбалк|удочк|клю|клѣв|клев|рыб|на Обь)/.test(_shM)) { lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} awaitingJob = false; }
       else return femizeOut(fill('Съ Богомъ, {N}: ружье наведите съ вечера — смазка на морозе дубеетъ, по свежему снѣгу тропу держите.'));
     }
     /* сводка о рыбахъ */
         if (/как[иеы]+х?\s+рыб|рыб[ыи]\s+ловят|ловятся\s+ли|какая\s+рыба|с\s+рыб|со\s+рыб|про\s+рыб/.test(_shM) &&
         !/(что такое|кто такой|водятся|знаешь|знает|есть в оби|в оби есть)/.test(_shM)) {
-      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window       window.__zaharLastTheme59 = 'fish'; window.__zaharThemeTick59 = (window.__zaharTurn59e || 0);
+      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}       window.__zaharLastTheme59 = 'fish'; window.__zaharThemeTick59 = (window.__zaharTurn59e || 0);
 
       /* №133: живая сводка №74 прежде статики (№132: въ zaharBiteReply — тот же чинъ) */
       var _k74n = null; try { _k74n = zaharKlevReply(_shM); } catch (eK74n) { _k74n = null; }
@@ -4790,7 +4790,7 @@ function tryName(raw) {
             var _w152 = (typeof _e152.s === 'number') ? z74kshort(Math.round(_e152.s / 10)) : 'добрый';
             var _acc152 = z74accOf(_n152);
             var _when152 = (_di152 === 0) ? 'нынчѣ' : 'въ ' + (Z74_ACC_DOW[_day152.dow] || _day152.dow);
-            awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window
+            awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
             return femizeOut(fill('Лучше всего ' + _when152 + ' беретъ ' + _n152 + ' — клѣвъ ' + _w152 + '. Снасть ' + _acc152 + ' наведите, {N}; я съ смѣны нагоню — уха въ котелкѣ будетъ по первому разряду.'));
           }
         }
@@ -4811,7 +4811,7 @@ function tryName(raw) {
     /* №59.9д: опечатки «пойбеш/пойдеш» — тоже рыбье намеренье (безъ именованной рыбы) */
     if (/(пойбеш|пойдеш|пойб)/.test(_shM) && /(рыбалк|рыб|обь)/.test(_shM) &&
         !(_fishNow59 && _fishNow59.k && _fishNow59.k.length)) {
-      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window awaitingJob = false;
+      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} awaitingJob = false;
       return femizeOut(fill(pick(FISH_PLAN)));
     }
     if ((_fishNow59 && _fishNow59.k && _fishNow59.k.length) &&
@@ -4821,7 +4821,7 @@ function tryName(raw) {
       /* №109: приглашенье съ именованной рыбой — клѣв-оцѣнка прямо здѣсь (№111) */
       var _invFish59 = FISH_K2W59[_fishNow59.k[0]] || lastFish59;
       console.info('[№109] приглашенье съ рыбой:', _invFish59);
-      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window
+      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
       lastFish59 = _invFish59; awaitingJob = false;
        /* №127: совместное («пойдёмъ/пошли/сходим») — Захаръ товарищъ: согласіе али
          отговорка съ лучшей рыбой; одиночное («пойду/собираюсь») — совѣтъ въ путь, какъ было */
@@ -4893,7 +4893,7 @@ function tryName(raw) {
       /* №123: «на нее рыбачить» — анафора свежей рыбы ведетъ къ клев-оцѣнкѣ №109 */
       var _ana123 = /нее|ней|нея/.test(_shM) && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEarlyTime || 0)) < 600000;
       if (_ana123) {
-        lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window awaitingJob = false;
+        lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} awaitingJob = false;
         var _invB123 = null; try { _invB123 = zaharBiteReply('клев ' + window.__zaharFishEarly); } catch (eInv123) { _invB123 = null; }
         var _invC123 = String(_invB123 || '')
           .replace(/,\s*\{N\}/g, '')
@@ -4905,7 +4905,7 @@ function tryName(raw) {
           return femizeOut(fill(_invC123 + ' Извольте, {N} — снасть наготовѣ.'));
         }
       }
-      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window awaitingJob = false;
+      lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} awaitingJob = false;
       return femizeOut(fill(pick(FISH_PLAN)));
     }
 
@@ -4934,7 +4934,7 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
       } catch (eBq108) {}
 
       var _shBite = null; try { _shBite = zaharBiteReply(_biteQ); } catch (eShB) { _shBite = null; }
-      if (_shBite) { awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window
+      if (_shBite) { awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
         try { var _fx59w = zaharFishOf(_shM); if (_fx59w && _fx59w.w) lastFish59 = _fx59w.w; } catch (eFx59) {}
         return femizeOut(fill(_shBite)); }
     }
@@ -5141,14 +5141,14 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
     if (_fx59c && !/(что такое|кто такой|что значит|проверк|погод|каких звер|зовут|имя|охот|расскажи|разскажи|расскажы|рассажы|раскажи|растолк|что за|про([^а-я]|$))/.test(n) &&
                 (/(клю[её]т|клюют|клев|клѣв|ловится|ловит|ловля|поклевк|клевк|брать|жируе|клюну|улов|пойма|снаст|наживк|приман|лучше на|хочу на|пойду на|собираюсь|иду на|пойдем|пошли|сходим)/.test(n) || n.split(/\s+/).length <= 3)) {
 
-      awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window
+      awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
       try { if (_fx59c && _fx59c.w) lastFish59 = _fx59c.w; } catch (eFxc) {}
       var _bite = zaharBiteReply(n);
       if (_bite) return fill(_bite);
     }
     /* №59.9ч: намеренье пользователя на рыбалку безъ рыбы — дѣлу отвечаю, не о себѣ */
     if (_fishPlan59c && !/(что такое|кто такой|проверк|погод|расскажи|разскажи|расскажы|рассажы|раскажи)/.test(n)) {
-      awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window
+      awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
       return fill(pick(FISH_PLAN));
     }
     /* №159: совместное приглашенье на охоту — ружья покаместъ нетъ */
@@ -5649,7 +5649,7 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
     /* сводка клёва по сезону — «какія рыбы сейчасъ ловятся», а не перечень */
     if (/(как[аоиые]+[а-яё]*\s+рыб[а-яё]*\s+(сейчас\s+)?(ловя|ловит)|рыб[аы]\s+(сейчас\s+)?(ловя|ловит)|лов[иія]тс[яо]\s+рыб)/.test(nq) &&
         !/(что такое|кто такой|водя|есть в оби|в оби есть)/.test(nq)) {
-      awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window
+      awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
             /* №134: живая сводка №74 прежде статики */
       var _k74m = null; try { _k74m = zaharKlevReply(nq); } catch (eK74m) { _k74m = null; }
       if (_k74m) return femizeOut(fill(_k74m));
@@ -5771,7 +5771,7 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
     if (/(пойду|иду|собираюсь|направляюсь|соберу|поуду)/.test(nq) &&
         /(рыбалк|удочк|на рыб)/.test(nq) &&
         !/пойдем|пошли|сходим|вместе/.test(nq)) {
-      awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window try { window.__zaharInvite59 = { t: 'fish', tick: (window
+      awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
       return femizeOut(fill('Съ Богомъ на Обь, {N}: снасть наведите съ вечера, червяка на рынкѣ прикупите. По холоду налимъ ночами на живца беретъ, окунь да ершъ у дна вяжутся. Не хвоста ни чешуи вамъ, {N}, — и уха въ котелкѣ будетъ по первому разряду!'));
     }
     /* отецъ и мать — по имени и отчеству */
