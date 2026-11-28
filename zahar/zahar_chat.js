@@ -4149,7 +4149,7 @@ function tryName(raw) {
     var n = norm(q);
     if (!n) return null;
     try { window.__zaharTurn59e = (window.__zaharTurn59e || 0) + 1; } catch (eT59e) {} /* №59.9е */
-        if (window.ZAHAR_RIVER_ASK) {
+        if (window.ZAHAR_RIVER_ASK && !/(температур|градус|тепло)/.test(n)) {
       var _rw84 = String(q).toLowerCase().match(/[а-яёѣъь]+/g) || [];
       /* №143: рыбьи вопросы («какие рыбы водятся въ Оби») — рѣчному мосту не отдаемъ:
          отпускаемъ къ перечню рыбъ (кастомная пара) */
@@ -4708,10 +4708,10 @@ function tryName(raw) {
       if (/(не\s+могу|не\s+выйдет|занят)/.test(_shM)) { lastTopic59 = null; return femizeOut(fill('Какъ изволите, {N} — промыселъ не убѣжитъ.')); }
       lastTopic59 = null;
       var _shA0 = zaharHuntAnimal59(_shM);
-      if (_shA0 && HUNT_POOLS59[_shA0]) return femizeOut(fill(pick(HUNT_POOLS59[_shA0])));
+      if (_shA0 && HUNT_POOLS59[_shA0]) return femizeOut(fill(pick(['Ружья покаместъ нѣтъ, {N} — коплю на берданку, посему безъ меня. ','Слово о звѣрѣ скажу, {N}, да ружья покаместъ нѣтъ — коплю. ']) + fill(pick(HUNT_POOLS59[_shA0]))));
       /* №59.9ц: рыбье намеренье охоту не глотаетъ */
       if (/(рыбалк|удочк|клю|клѣв|клев|рыб|на Обь)/.test(_shM)) { lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} awaitingJob = false; }
-      else return femizeOut(fill('Съ Богомъ, {N}: ружье наведите съ вечера — смазка на морозе дубеетъ, по свежему снѣгу тропу держите.'));
+      else return femizeOut(fill('Ружья покаместъ нѣтъ, {N} — коплю на берданку съ жалованья. Выходите безъ меня: по свежему снѣгу тропу держите, а ружье наведите съ вечера — смазка на морозе дубеетъ.'));
     }
     /* сводка о рыбахъ */
         if (/как[иеы]+х?\s+рыб|рыб[ыи]\s+ловят|ловятся\s+ли|какая\s+рыба|с\s+рыб|со\s+рыб|про\s+рыб/.test(_shM) &&
@@ -4756,7 +4756,7 @@ function tryName(raw) {
         var _f162 = String(lastFish59 || 'налим');
         if (/карас|сазан|стерля|осетр|лещ/.test(_f162)) _f162 = 'налим';
                 var _a162 = (typeof z74accOf === 'function') ? z74accOf(_f162) : 'на налима';
-        return femizeOut(fill('Такъ и запишу, {N}: идемте ' + _a162 + '. Живца наканунѣ запасите — ершика али пескаря.'));
+        return femizeOut(fill(pick(['Такъ и запишу' + ', {N}: идемте ','Записано' + ', {N}: идемте ','Сговорено' + ', {N}: идемте ']) + _a162 + '. Живца наканунѣ запасите — ершика али пескаря.'));
       }
       if (lastTopic59 === 'hunt' && ((window.__zaharTurn59e || 0) - (lastTopicTick59 || -99)) <= 3) {
         return femizeOut(fill('Какъ сговорено, {N}: по свежему снѣгу — на зайца, дробь вторая. Не шумѣть на тропахъ.'));
@@ -4768,7 +4768,7 @@ function tryName(raw) {
         /(ид[её]м|ид[её]мте|пойд[её]м|пойд[её]ш)/.test(String(_shM || '')) &&
         /^(а\s+)?(значит|ну|итак|так)/.test(String(_shM || '').trim())) {
       lastTopicTick59 = (window.__zaharTurn59e || 0);
-      return femizeOut(fill('Такъ и запишу, {N}: идемте ' + (typeof z74accOf === 'function' ? z74accOf(String(lastFish59 || 'налим')) : 'на налима') + '. Живца наканунѣ запасите — ершика али пескаря.'));
+      return femizeOut(fill(pick(['Такъ и запишу' + ', {N}: идемте ','Записано' + ', {N}: идемте ','Сговорено' + ', {N}: идемте ']) + (typeof z74accOf === 'function' ? z74accOf(String(lastFish59 || 'налим')) : 'на налима') + '. Живца наканунѣ запасите — ершика али пескаря.'));
     }
 
 
@@ -5162,7 +5162,7 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
         /(пойду|пойдем|собираюсь|соберу|собира|хочу|иду|охотит|на охоту|охотой|на зайца|на лося|на медведя|на глухаря|на тетерева|на утку|на рябчика|на белку|на лису|на кабана|на косу)/.test(n)) {
       awaitingJob = false; lastTopic59 = 'hunt'; lastTopicTick59 = (window.__zaharTurn59e || 0);
       var tP59 = null; try { tP59 = siteTemp(); } catch (eP59) {}
-      return fill(pick((tP59 !== null && tP59 > -1) ? HUNT_PLAN_THAW : HUNT_PLAN));
+      return femizeOut(fill(pick(['Ружья покаместъ нѣтъ, {N} — коплю на берданку, посему безъ меня. ','Присталъ бы, {N}, да ружья покаместъ нѣтъ — коплю. Слово же скажу: ']) + fill(pick((tP59 !== null && tP59 > -1) ? HUNT_PLAN_THAW : HUNT_PLAN))));
     }
     var ref0 = refLookup(q, n);
     if (ref0) return fill(ref0);
