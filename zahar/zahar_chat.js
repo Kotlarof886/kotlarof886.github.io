@@ -3573,6 +3573,12 @@ function tryName(raw) {
       window.ZAHAR_SESSION.lastField = hit.own ? 'd' : 'b';
       counterTopic = themeOf(hit.w);
     } catch (e) {}
+    /* №115: спячные звѣри — зимой не сезонъ */
+    var _m115 = new Date().getMonth();
+    if (themeOf(hit.w) === 'beast' && /барсук|медвед|сурок|бурундук/.test(hit.w) && (_m115 >= 9 || _m115 <= 3)) {
+      return fill('Ах, {W} — да нынчѣ не сезонъ, {N}: съ Покрова онъ въ нору лѣгъ, въ спячкѣ до вѣсны сидитъ. Тайга дремлетъ — ходить на такого зверя нынчѣ нѣтъ никакой охоты.').replace(/\{W\}/g, hit.w);
+    }
+
     var pool = THEME_REACT[themeOf(hit.w)] || THEME_REACT.generic;
     return fill(pick(pool)).replace(/^\s*\{W\}/, function () { return hit.w.charAt(0).toUpperCase() + hit.w.slice(1); }).replace(/\{W\}/g, hit.w);
   }
