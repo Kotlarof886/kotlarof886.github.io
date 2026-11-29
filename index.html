@@ -1834,48 +1834,52 @@ body.curtain-on .tab .tab-label { visibility: hidden; }
    Предыдущее (№307): доработка морфологіи — запросъ даётъ списокъ вариантовъ основы (stemCands), а не одинъ «жадный» стемм. Причина: «сулеѣ» → «сулее», отъ которого стеммеръ откусывалъ «ее» целикомъ и оставлялъ «сул» вместо «суле» — ять тутъ ни при чѣмъ, онъ конвертируется какъ прежде. Теперь «сулеѣ» находитъ «Сулея». Тотъ же списокъ вариантовъ работаетъ въ толкованіяхъ и подсвѣткѣ. -->
 <!-- Сшивъ №306: исправленъ стыкъ вживленія стеммера — лишній const разрывалъ объявленіе const DICT, изъ-за чего весь скриптъ не выполнялся (ошибка «switchTab is not defined»). Прежнее (№305): морфологическій поискъ — стеммеръ отсѣкаетъ окончаніе, ярусъ «Найдено по формѣ слова» находитъ статьи по любой формѣ слова (склоненіе, число, время). Стем-индексъ wst/dst строится при загрузкѣ словаря. Точныя совпаденія — по-прежнему сверху. -->
 <!-- Сшивъ №304: изъ выдачи убрана автоподсказка «Изъ словаря устарѣвшихъ словъ» (Азбука). Панель «Изысканіе въ эфирѣ» не тронута. Прежнее: словарь пополненъ книжной карточкой «Выдержанный резервъ» (cover: images/rezerv-cover.jpg, pdf: books/rezerv.pdf) -->
-<script src="zahar/zahar_memory.js?v=24"></script>
-<script src="zahar/zahar_dict.js?v=24"></script>
-<script src="words.js?v=24"></script>
-<script src="zahar/zahar_phrases.js?v=24"></script>
-<script src="zahar/zahar_brain.js?v=27"></script>
-<script src="zahar/zahar_sky.js?v=24"></script>
-<script src="zahar/zahar_shelves.js?v=26"></script>
-<script src="zahar/zahar_river.js?v=24"></script>
-<script src="zahar/zahar_chat.js?v=51"></script>
-<script src="zahar/zahar_custom.js?v=29"></script>
-<script src="zahar/zahar_embed.js?v=27"></script>
-<script src="zahar/zahar_ether.js?v=24"></script>
-<script src="zahar/zahar_log.js?v=25"></script>
-<script src="rugatelstva.js"></script>
-<script src="zahar_fix.js?v=9"></script>
-<script>
-/* крючокъ журнала на смену режима: стойкій, переживаетъ перезаписи эфира */
-(function () {
-  function wrapOnce(name, isLeaving) {
-    var fn = window[name];
-    if (typeof fn !== 'function' || fn.__zaharLogTab) return;
-    var orig = fn;
-    var w = function () {
-      var leaving = false;
-      try {
-        leaving = document.body.classList.contains('zahar-ether') && isLeaving(arguments[0]);
-      } catch (e) {}
-      var r = orig.apply(this, arguments);
-      if (leaving && window.zaharLogSendNow) window.zaharLogSendNow('смена режима');
-      return r;
-    };
-    w.__zaharLogTab = true;   /* метка ставится ДО обёртки — без рекурсіи */
-    window[name] = w;
-  }
-  setInterval(function () {
-    wrapOnce('switchTab', function (tab) { return tab !== 'online'; });
-    wrapOnce('toggleTelegraph', function () { return true; });
-  }, 300);
-})();
+ <script>
+  /* добивка погодной реплики — включи, если нужна: */
+  window.ZAHAR_EPILOG = true;
 </script>
-
+<script src="zahar/zahar_dict.js?v=31"></script>
+<script src="zahar/zahar_memory.js?v=31"></script>
+<script src="words.js?v=31"></script>
+<script src="zahar/zahar_phrases.js?v=31"></script>
+<script src="zahar/zahar_brain.js?v=31"></script>
+<script src="zahar/zahar_sky.js?v=31"></script>
+<script src="zahar/zahar_shelves.js?v=31"></script>
+<script src="zahar/zahar_river.js?v=31"></script>
+<script src="zahar/zahar_chat.js?v=31"></script>
+<script src="zahar/zahar_custom.js?v=31"></script>
+<script src="zahar/zahar_embed.js?v=31"></script>
+<script src="zahar/zahar_ether.js?v=31"></script>
+<script src="zahar/zahar_log.js?v=31"></script>
+<script src="rugatelstva.js"></script>
+<script src="zahar_fix.js?v=31"></script>
 <script>
+  /* крючокъ журнала на смену режима: стойкій, переживаетъ перезаписи эфира */
+  (function () {
+    function wrapOnce(name, isLeaving) {
+      var fn = window[name];
+      if (typeof fn !== 'function' || fn.__zaharLogTab) return;
+      var orig = fn;
+      var w = function () {
+        var leaving = false;
+        try {
+          leaving = document.body.classList.contains('zahar-ether') && isLeaving(arguments[0]);
+        } catch (e) {}
+        var r = orig.apply(this, arguments);
+        if (leaving && window.zaharLogSendNow) window.zaharLogSendNow('смена режима');
+        return r;
+      };
+      w.__zaharLogTab = true;   /* метка ставится ДО обёртки — без рекурсіи */
+      window[name] = w;
+    }
+    setInterval(function () {
+      wrapOnce('switchTab', function (tab) { return tab !== 'online'; });
+      wrapOnce('toggleTelegraph', function () { return true; });
+    }, 300);
+  })();
+</script>
+<script>
+
 // ---------- Данные: подключается words.js ----------
 /* №295: книжная полка — если карточек книг в words.js нет, сайт добавляет их сам, на своё мѣсто по алфавиту */
 (function () {
