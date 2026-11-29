@@ -1,3 +1,4 @@
+/* №101 эт.3 (30.11.2026): добивка с именем; ловецъ предпочтеній съ журналомъ; команды zaharGuestCard/zaharGuestErase. */
 /* №90 (29.11.2026): пулъ money — «тридцать — тридцать пять» смѣнено: окладъ двадцать пять, съ ночными около двадцати восьми (лоръ); добавлены реплики. Черви и трактиръ не тронуты. */
 /* ============================================================
    №61 (21.11.2026): имя съ пробеломъ и отчествомъ («Максимъ Юрьевичъ»);
@@ -488,6 +489,13 @@ function zaharEpilog() {
 }
 function withEpilog(r) {
   var ep = zaharEpilog();
+  try {
+    if (typeof ep === 'string') {
+      var _nmE = (window.ZAHAR_USER_NAME || (mem && mem.notebook && mem.notebook.name) || '').trim();
+      var _adE = (window.ZAHAR_USER_GENDER === 'f') ? 'сударыня' : 'сударь';
+      ep = String(ep).replace(/\{N\}/g, _nmE || _adE).replace(/\{A\}/g, _adE);
+    }
+  } catch (eNE101) {}
   if (!ep) return r;
   if (r && typeof r.then === 'function') return r.then(function (v) { return (typeof v === 'string' && v) ? v + ' ' + ep : v; });
   if (typeof r === 'string' && r) return r + ' ' + ep;
@@ -590,4 +598,50 @@ wake();
 
 console.log(TAG, VERSION + ' загружена: память готова — лента ' + mem.tape.length +
   ', в тетрадке: ' + (mem.notebook.name || 'имя ещё не записано'));
+
+  /* №101 эт.3: ловецъ предпочтеній — въ хранилище, съ журналомъ въ консоли */
+  var PREF_KEY = 'zahar_prefs101';
+  function prefCatch(raw) {
+    try {
+      var s = String(raw || '').toLowerCase();
+      var s2 = s.replace(/ъ/g, ''); /* №101 эт.3: еры стерты для узоровъ */
+      if (/не\s+(люблю|любю|охочус|промышляю)/.test(s2)) return;
+      var p = s2.match(/лов(?:лю|ит|ить)\s+на\s+([а-яё]{3,})/) ||
+              s2.match(/охочус(?:ь|ью)?\s+на\s+([а-яё]{3,})/) ||
+              s2.match(/(?:люблю|любю|увлекаюсь)\s+(?:читать|читаю)\s+(?:про\s+|о\s+)?([а-яё]{4,})/) ||
+              s2.match(/(?:люблю|любю|увлекаюсь)\s+([а-яё]{5,})/);
+      if (!p) return;
+      var box = {};
+      try { box = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); } catch (eP1) {}
+      var _worig = (s.match(new RegExp('[а-яёъь]*' + p[1] + '[а-яёъь]*')) || [])[0] || p[1];
+      box.pref = _worig; box.when = new Date().toISOString();
+      localStorage.setItem(PREF_KEY, JSON.stringify(box));
+      console.log(TAG, 'предпочтеніе записано: «' + p[1] + '» — проверить: zaharGuestCard()');
+    } catch (eP2) {}
+  }
+  window.zaharGuestCard = function () {
+    try {
+      var box = {};
+      try { box = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); } catch (eG1) {}
+      var out = { pref: box.pref || null, when: box.when || null,
+                  имя: (window.ZAHAR_USER_NAME || (mem && mem.notebook && mem.notebook.name) || null) };
+      console.log(TAG, 'карточка гостя:', JSON.stringify(out));
+      return out;
+    } catch (eG2) { return null; }
+  };
+  window.zaharGuestErase = function (what) {
+    try {
+      if (what === 'pref' || !what) { localStorage.removeItem(PREF_KEY); console.log(TAG, 'предпочтеніе стерто'); }
+      else console.log(TAG, 'поле «' + what + '» в этом слое не хранится — хранится только pref');
+      return true;
+    } catch (eG3) { return false; }
+  };
+  /* крючокъ на депешу: ловецъ смотритъ каждый входъ */
+  (function () {
+    var _askP = window.ZAHAR_ASK;
+    if (typeof _askP !== 'function' || _askP.__pref101) return;
+    var w = function (t) { try { prefCatch(t); } catch (eH) {} return _askP.apply(this, arguments); };
+    w.__pref101 = true;
+    window.ZAHAR_ASK = w;
+  })();
 })();
