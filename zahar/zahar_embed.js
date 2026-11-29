@@ -69,6 +69,8 @@ const mem = { tape: [], notebook: {} };
 try { Object.assign(mem, JSON.parse(localStorage.getItem(MEM_KEY) || '{}')); } catch (e) {}
 mem.tape = Array.isArray(mem.tape) ? mem.tape.slice(-TAPE_MAX) : [];
 mem.notebook = mem.notebook || {};
+/* №100: книга гостейъ — карточки переживаютъ сѣссіи */
+mem.book = mem.book || {};
 /* №59.9о: саніція тетрадки — сомнительное имя стирается при загрузкѣ
    (статьи и словца именемъ не мнятся: «Толкование», «Априори» и проч.) */
 try {
@@ -89,10 +91,26 @@ window.zaharSetName = function (name) {
   if (!name) return;
   name = String(name).trim().replace(/[^А-ЯЁа-яёіѣѳѵє -]/g, '').replace(/\s+/g, ' ');
   if (!name) return;
+  /* №100: капсъ «ПАВЕЛ» → «Павелъ»; ключъ книги — первое слово */
+  var _w100 = name.split(' ')[0] || name;
+  name = _w100.charAt(0).toUpperCase() + _w100.slice(1) + (name.indexOf(' ') > -1 ? ' ' + name.slice(name.indexOf(' ') + 1) : '');
   mem.notebook.name = name;
   /* №59.7в: чат читает страничную переменную — держим въ согласии */
   window.ZAHAR_USER_NAME = name;
-  saveMem();
+  /* №100: книга гостейъ — карточка по первому слову, нонейм-свѣдѣнія переѣзжаютъ */
+  try {
+    var _key100 = zaharNameKey(name);
+    var _card100 = zaharCard(_key100);
+    var _none100 = (mem.book && mem.book.none) || {};
+    for (var _f100 in _none100) if (_card100[_f100] === undefined) _card100[_f100] = _none100[_f100];
+    if (mem.book) delete mem.book.none;
+    var _part100 = name.split(' ')[1];
+    if (_part100 && /(?:ич|на|вна|чна)$/.test(_part100.toLowerCase())) _card100.patronymic = _part100;
+    if (_card100.gender) window.ZAHAR_USER_GENDER = _card100.gender;
+    mem.notebook.__key = _key100;
+    saveMem();
+    console.log(TAG, 'книга гостейъ: карточка «' + _key100 + '» на посту');
+  } catch (eB100) {}
   console.log(TAG, 'тетрадка: имя записано —', name);
 };
 
@@ -138,6 +156,11 @@ window.zaharSetStation = function (st) {
 
 /* №59.7: полное забвенье — тетрадку и ленту стираем (мозгъ свой выученный стереть умеетъ самъ) */
 window.zaharForgetName = function () {
+  try {
+    var _kf100 = mem.notebook && mem.notebook.__key;
+    if (_kf100 && mem.book && mem.book[_kf100]) { delete mem.book[_kf100]; console.log(TAG, 'книга гостейъ: карточка «' + _kf100 + '» стерта'); }
+    if (mem.book && mem.book.none) delete mem.book.none;
+  } catch (eF100) {}
   mem.notebook = {};
   mem.tape = [];
   saveMem();
@@ -151,6 +174,27 @@ window.zaharSaveNotebook = function () {
 
 window.zaharNoteUser = function (text) {
   grabNameFromUser(text);
+  /* №100: книга гостейъ — ловцы на каждую депешу */
+  try {
+    var _lm100 = String(text || '').toLowerCase();
+    var _key100 = (mem.notebook && mem.notebook.__key) || 'none';
+    var _card100 = zaharCard(_key100);
+    var _ma100 = _lm100.match(/мне\s+(?:уж[её]\s+)?(\d{1,3})\s*(?:год|лет)/);
+    if (_ma100) _card100.age = parseInt(_ma100[1], 10);
+    if (/(?:^|[^а-яё])(?:я\s+)?(?:женщин[аы]|девушк[ауе]|замуж)/.test(_lm100)) _card100.gender = 'f';
+    if (/(?:^|[^а-яё])(?:я\s+)?(?:парен|мужчин[аы]|женат)/.test(_lm100)) _card100.gender = 'm';
+    if (/(бол[её]ю|простуд|простыл|хвор[аа]|нездоров|кашля|температур)/.test(_lm100)) _card100.ail = 1;
+    var _INT100 = [['погод',1],['звёзд',1],['звезд',1],['рыбалк',2],['рыбач',2],['охот',2],['книг',1],['чита',1],['чай',1],['пельмен',1],['варени',1]];
+    var _wgt100 = /люблю|увлекаюсь|хожу|интерес/.test(_lm100) ? 2 : 1;
+    for (var _i100 = 0; _i100 < _INT100.length; _i100++) {
+      if (_lm100.indexOf(_INT100[_i100][0]) !== -1) {
+        mem.interests = mem.interests || {};
+        mem.interests[_INT100[_i100][0]] = (mem.interests[_INT100[_i100][0]] || 0) + _INT100[_i100][1] * _wgt100;
+      }
+    }
+    if (_card100.gender) window.ZAHAR_USER_GENDER = _card100.gender;
+    mem.turns = (mem.turns || 0) + 1;
+  } catch (eN100) {}
   mem.tape.push({ who: 'собеседник', text: String(text || '').slice(0, 120) });
   mem.tape = mem.tape.slice(-TAPE_MAX);
   saveMem();
@@ -200,7 +244,7 @@ const INTENTS = [
   { name: 'money', examples: ['сколько жалованье', 'зарплата телеграфиста', 'рубль копейка', 'сколько стоит пуд муки'],
     responses: ['Жалованье невелико, {A}: окладъ двадцать пять рублей по шестому разряду, а съ ночными — около двадцати восьми на кругъ. На ружье коплю — Тихон Дмитриевич весной обещал взять на глухариный ток.',
       'Двадцать пять окладомъ, {A}; ночные смѣны подбавляютъ — около двадцати восьми набѣгаетъ на кругъ.',
-      'Казенное жалованье, милостивый государь: окладъ — двадцать пять, съ надбавками за ночные дежурства — около двадцати восьми. Пятакъ къ пятаку коплю.',
+      'Казенное жалованіе, милостивый государь: окладъ — двадцать пять, съ надбавками за ночные дежурства — около двадцати восьми. Пятакъ къ пятаку коплю.',
       'На аппаратѣ не разбогатѣешь, {A}: двадцать пять по разряду, съ ночными — двадцать восемь на кругъ.',
       'Окладъ двадцать пять серебромъ, {A}; надбавки дотягиваютъ до двадцати восьми. На пельмени хватаетъ, на ружье — пятакъ къ пятаку.'] },
   { name: 'weather', examples: ['какая погода', 'мороз крепчает', 'метель пошла', 'дождь зарядил'],
@@ -409,6 +453,57 @@ window.zaharEmbedStatus = function () {
    cb(rep) и возвращала undefined — страница получала пустоту,
    морзянка стучала вечно. Теперь ответ уходит обещанием наружу,
    а cb остаётся как дополнительный канал (если слой его дал). */
+/* ============================================================
+   №100: добивка — флагъ ZAHAR_EPILOG, выключенъ по умолчанію.
+   Пять погодныхъ пуловъ по живому градусу (ZAHAR_SKY_INFO),
+   звёзды при облачности ниже 60; не чаще раза въ 4 хода.
+   ============================================================ */
+window.ZAHAR_EPILOG = window.ZAHAR_EPILOG || false;
+var _EP100 = {
+  stuzha: ['Стужа нынчѣ знатная, {N} — печку бы затопить да самовару покричать.', 'Помилуйте, какой морозъ, {N}! Керосинъ въ ламплѣ густѣетъ.'],
+  moroz: ['Морозецъ, {N} — тулупъ да валенки на посту не лишніе.', 'На двѣрѣ морозъ, {N}, а въ аппаратной и печка не всѣхъ греетъ.'],
+  prohl: ['Прохладно нынчѣ, {N} — пальто застегните поплотнѣе.', 'Прохладца, {N}: до вѣсны еще далеко, а морозы уже шуршатъ.'],
+  teplo: ['Тепло нынчѣ, {N} — самое время прогуляться до Оби.', 'Тепло, {N}: аппаратная дышитъ вольготнѣе.'],
+  znoy: ['Знойно, {N}: ламповый накалъ и тотъ жарится.', 'Жарко, {N} — въ тени рѣки бы посидѣть.'],
+  stars: ['Небо чисто, {N} — звёзды сыплются, какъ серебро на черное сукно.', 'Ясно, {N}: смотрите на звёзды? Сіяютъ надъ Обью славно.']
+};
+function zaharEpilog() {
+  if (!window.ZAHAR_EPILOG) return '';
+  try {
+    if ((mem.turns || 0) - (mem.epilAt || 0) < 4) return '';
+    var sky = null;
+    try { sky = (typeof window.ZAHAR_SKY_INFO === 'function') ? window.ZAHAR_SKY_INFO() : null; } catch (eSky) {}
+    if (!sky || typeof sky.temp !== 'number') return '';
+    var tp = sky.temp, pool = null;
+    if (tp <= -20) pool = _EP100.stuzha;
+    else if (tp <= -5) pool = _EP100.moroz;
+    else if (tp <= 5) pool = _EP100.prohl;
+    else if (tp <= 18) pool = _EP100.teplo;
+    else pool = _EP100.znoy;
+    if (typeof sky.cloud === 'number' && sky.cloud < 60 && Math.random() < 0.4) pool = _EP100.stars;
+    mem.epilAt = mem.turns || 0;
+    saveMem();
+    return pool[(Math.random() * pool.length) | 0];
+  } catch (eEp) { return ''; }
+}
+function withEpilog(r) {
+  var ep = zaharEpilog();
+  if (!ep) return r;
+  if (r && typeof r.then === 'function') return r.then(function (v) { return (typeof v === 'string' && v) ? v + ' ' + ep : v; });
+  if (typeof r === 'string' && r) return r + ' ' + ep;
+  return r;
+}
+/* №100: имя-ключъ и карточка книги */
+function zaharNameKey(nm) {
+  return String(nm || '').toLowerCase().split(/\s+/)[0].replace(/ъ/g, '').replace(/ѣ/g, 'е').replace(/і/g, 'и') || '';
+}
+function zaharCard(key) {
+  mem.book = mem.book || {};
+  if (!mem.book[key]) mem.book[key] = {};
+  return mem.book[key];
+}
+window.zaharBookEntry = function (name) { try { return (mem.book || {})[zaharNameKey(name)] || null; } catch (e) { return null; } };
+
 function tryHook() {
   if (typeof window.ZAHAR_ASK === 'function' && !window.ZAHAR_ASK.__zahar_patched) {
     const orig = window.ZAHAR_ASK;
@@ -461,20 +556,20 @@ function tryHook() {
       const layered = orig.call(this, text);
       if (layered && typeof layered.then === 'function') {
         return layered.then(function (r) {
-          if (r !== null && r !== undefined && r !== '') return r;
+          if (r !== null && r !== undefined && r !== '') return withEpilog(r);
           console.log(TAG, 'слой промолчал — семантика добирает');
-          return semanticAnswer();
+          return semanticAnswer().then(function (x) { return withEpilog(x); });
         }).catch(function (e) {
           console.warn(TAG, 'слой споткнулся — семантика добирает:', e && e.message ? e.message : e);
-          return semanticAnswer();
+          return semanticAnswer().then(function (x) { return withEpilog(x); });
         });
       }
       if (layered !== null && layered !== undefined && layered !== '') {
         console.log(TAG, 'слой ответил сам — семантика молчит');
-        return layered;
+        return withEpilog(layered);
       }
       console.log(TAG, 'слой промолчал — семантика добирает');
-      return semanticAnswer();
+      return semanticAnswer().then(function (x) { return withEpilog(x); });
     };
     wrapped.__zahar_patched = true;
     window.ZAHAR_ASK = wrapped;
