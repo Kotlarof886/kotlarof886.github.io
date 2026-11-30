@@ -8,7 +8,13 @@
    сговоръ: приглашенье безъ записи, согласіе — съ числомъ и записью; E7-узоры расширены (идем, договорились);
    «понятно» короткое; TEA — пять «И я попивалъ»; хвостъ спиннинга снятъ; typeof-страж на klevPrefix101;
    полъ — страж _fz103 на выходахъ внешней двери (сударыня для Анны въ любой репликѣ). === */
-console.info('[zahar_chat] сборка №103 эт.6 на посту');
+console.info('[zahar_chat] сборка №103 эт.7 на посту');
+/* === №103 эт.7: краткій градусъ, клѣвъ-префиксъ и рыбьи падежи — глобально: раньше
+   объявленіе жило въ глубокомъ ярусе, wxLineFull (ярусъ 9) ихъ не видѣлъ → слой
+   погоды падалъ (tempShort101 is not defined) → морзянка безъ концаъ. === */
+var FISH_P101={'щука':'щукѣ','налим':'налиму','судак':'судаку','окунь':'окуню','ерш':'ершу','лещ':'лещу','сорога':'сорогѣ','чебак':'сорогѣ','елец':'ельцу','язь':'язю','карась':'карасю','пелядь':'пеляди','стерлядь':'стерляди','осетр':'осетру','нельма':'нельмѣ','муксун':'муксуну','хариус':'хариусу','таймень':'тайменю','сазан':'сазану'};
+function tempShort101(v){return (v<0?'-':'')+Math.abs(Math.round(v))+'°С';}
+function klevPrefix101(k,txt){try{var d=(window.ZAHAR_K74&&window.ZAHAR_K74.data&&window.ZAHAR_K74.data.days&&window.ZAHAR_K74.data.days[0])||null;if(!d||typeof d.s!=='number'||!txt)return txt;var b=d.s>10?Math.round(d.s/10):d.s;var f=FISH_P101[k]||(k||'рыбѣ');var pre=b>=7?('Клѣвъ по '+f+' нынчѣ хорошій. '):b>=4?('Клѣвъ по '+f+' нынчѣ вялый. '):('Клѣвъ по '+f+' нынчѣ не предвидится. ');return pre+txt;}catch(eP101){return txt;}}
 /* === №99 (29.11.2026): NEWSPAPERS — «Ясная Стезя» вместо «Сибирскаго листка» (лоръ); FACTORY — стажъ «неполный годъ» въмѣсто «съ того же года» (лоръ: недавно поступилъ); пулы пополнены пятерыми репликами каждый (рандомъ pick-а къ услугамъ). Стражи, ярусы, тетрадь и механики не тронуты. === */
 /* === №86 (23.11.2026): ветеръ и давленіе — современныя меры первыми, старинныя въ скобкахъ; «Тепра»→«Тепръ»; «завтро»→«завтра»; луна безъ двоенія, «когда новолуніе» — прямымъ счетомъ (moonNew77); солнце: закатъ и рассветъ — порознь, датой въ вопросѣ поймано; клѣвъ: дальніе дни — «ожидается», рыбы равного балла — черезъ запятую. === */
 /* === №84 (22.11.2026): мостъ рѣки — ветка уровня Оби (zahar_river.js, Promise по образцу погоды); сканираніе по цѣлым словамъ (\b на кириллицѣ мертво). Лоръ и слои не тронуты. === */
@@ -1963,13 +1969,15 @@ console.info('[zahar_chat] сборка №103 эт.6 на посту');
     var WX_FAIL = ['Провода к метеостанции молчат, {A} — поди, обметало их снегом. По приметам так: воробьи нахохлились, к холоду.',
     'Приборы молчат, {A}: связь со станцией не идет. Гадаю по приметам: дым столбом — к морозу, ласточки низко — к дождю.'];
   function answerWeather() {
-    var c = fullCacheGet();
-    if (c) return Promise.resolve(wxLineFull(c));
-    return fetchFull().then(function (d) {
-      if (d) return wxLineFull(d);
-      var t = siteTemp();
-      return t !== null ? wxLineTempOnly(t) : fill(pick(WX_FAIL));
-    });
+    try {
+      var c = fullCacheGet();
+      if (c) return Promise.resolve(wxLineFull(c));
+      return fetchFull().then(function (d) {
+        if (d) return wxLineFull(d);
+        var t = siteTemp();
+        return t !== null ? wxLineTempOnly(t) : fill(pick(WX_FAIL));
+      }).catch(function (eA103) { return fill(pick(WX_FAIL)); });
+    } catch (eA103b) { return Promise.resolve(fill(pick(WX_FAIL))); }
   }
   function answerWind() {
     var c = fullCacheGet();
@@ -1987,8 +1995,10 @@ console.info('[zahar_chat] сборка №103 эт.6 на посту');
           'Для рыбалки приметьте: при такомъ вѣтрѣ поплавокъ на Оби гонитъ.',
           'Пассажиры на платформѣ шапки держатъ — вѣтеръ дѣло заметное.'][Math.floor(Math.random() * 5)]);
     };
-    if (c) return Promise.resolve(rep(c));
-    return fetchFull().then(function (d) { return rep(d); });
+    try {
+      if (c) return Promise.resolve(rep(c));
+    } catch (eW103) { return Promise.resolve(rep(null)); }
+    return fetchFull().then(function (d) { return rep(d); }).catch(function (eW103b) { return rep(null); });
   }
   function answerPrecip() {
     var c = fullCacheGet();

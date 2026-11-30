@@ -472,7 +472,7 @@ var _EP100 = {
 function zaharEpilog() {
   if (!window.ZAHAR_EPILOG) return '';
   try {
-    if ((mem.turns || 0) - (mem.epilAt || 0) < 4) return '';
+    if ((mem.turns || 0) - (mem.epilAt || 0) < 10) return '';
     var sky = null;
     try { sky = (typeof window.ZAHAR_SKY_INFO === 'function') ? window.ZAHAR_SKY_INFO() : null; } catch (eSky) {}
     if (!sky || typeof sky.temp !== 'number') return '';
@@ -488,7 +488,31 @@ function zaharEpilog() {
     return pool[(Math.random() * pool.length) | 0];
   } catch (eEp) { return ''; }
 }
+/* №103 эт.7: вопросъ объ имени — после самопредставленія Захара,
+   покуда имя не записано; не чаще раза въ 12 ходовъ. */
+function zaharNameAsk(r) {
+  try {
+    if (typeof r !== 'string' || r.indexOf('Кузнецов') < 0) return r;
+    if (mem.notebook && mem.notebook.name) return r;
+    if ((mem.turns || 0) - (mem.askedAt || 0) < 12) return r;
+    mem.askedAt = mem.turns || 0;
+    try { saveMem(); } catch (eSM) {}
+    var _adNA = (window.ZAHAR_USER_GENDER === 'f') ? 'сударыня' : 'сударь';
+    return r + ' А какъ ваше имя, ' + _adNA + '? Въ тетрадку поставлю.';
+  } catch (eNA) { return r; }
+}
+/* №103 эт.7: ловецъ пустого ответа — наружу пустота не уходитъ никогда
+   (морзянка безъ конца на старой сборкѣ шла именно отсюда). */
+function zaharNoVoid(r) {
+  try {
+    if (r !== null && r !== undefined && r !== '') return r;
+    var _adNV = (window.ZAHAR_USER_GENDER === 'f') ? 'сударыня' : 'сударь';
+    return 'Внѣ моей компетенціи, ' + _adNV + ': провода къ метеостаніи молчатъ — извольте повторить депешу позже.';
+  } catch (eNV) { return 'Внѣ моей компетенціи, сударь. Повторите депешу позже.'; }
+}
 function withEpilog(r) {
+  r = zaharNoVoid(r);
+  r = zaharNameAsk(r);
   var ep = zaharEpilog();
   try {
     if (typeof ep === 'string') {
