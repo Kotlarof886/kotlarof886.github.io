@@ -94,7 +94,8 @@ window.zaharSetName = function (name) {
   if (!name) return;
   /* №100: капсъ «ПАВЕЛ» → «Павелъ»; ключъ книги — первое слово */
   var _w100 = name.split(' ')[0] || name;
-  name = _w100.charAt(0).toUpperCase() + _w100.slice(1) + (name.indexOf(' ') > -1 ? ' ' + name.slice(name.indexOf(' ') + 1) : '');
+  /* №104: капитулируем по-словесно — «Максим юрьевичъ» → «Максимъ Юрьевичъ» */
+  name = name.split(' ').map(function (w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : w; }).join(' ');
   mem.notebook.name = name;
   /* №59.7в: чат читает страничную переменную — держим въ согласии */
   window.ZAHAR_USER_NAME = name;
