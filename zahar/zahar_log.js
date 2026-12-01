@@ -211,32 +211,43 @@
   try { collectVersions(); } catch (e) {}
 
   function buildFullText(reason, header) {
-    var lines = [];
-    for (var i = 0; i < BUF.length; i++) {
-      lines.push('[' + BUF[i].t + '] ' + (BUF[i].who === 'guest' ? 'Гость' : 'Захаръ') + ': ' + BUF[i].text);
-    }
-    return header + '\n' +
-      'Причина отправки: ' + reason + ' (репликъ: ' + BUF.length + ')\n' +
-      'Страница: ' + (location && location.href ? location.href : '—') + '\n\n' +
-      lines.join('\n');
+  var lines = [];
+  for (var i = 0; i < BUF.length; i++) {
+    lines.push('[' + BUF[i].t + '] ' + (BUF[i].who === 'guest' ? 'Гость' : 'Захаръ') + ': ' + BUF[i].text);
   }
 
-  var noteEl = null;
-  function noteShow(txtNote) {
-    try {
-      if (!noteEl) {
-        noteEl = document.createElement('div');
-        noteEl.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:99999;max-width:340px;background:#2b1d3a;color:#f5e9d0;font:13px/1.45 Georgia,serif;padding:10px 14px;border:1px solid #b3985a;border-radius:6px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)';
-        noteEl.title = 'щелчкомъ скрыть';
-        noteEl.addEventListener('click', function () { noteEl.style.display = 'none'; });
-        document.body.appendChild(noteEl);
+  // === СБОР ДАННЫХ О ГОСТЕ ===
+  var guestInfo = '';
+  try {
+    if (typeof window.zaharMemory === 'function') {
+      var mem = window.zaharMemory();
+      if (mem) {
+        var name = (mem.notebook && mem.notebook.name) || 'неизвестный';
+        var gender = (window.ZAHAR_USER_GENDER === 'f') ? 'женский' : (window.ZAHAR_USER_GENDER === 'm' ? 'мужской' : 'неизв.');
+        var age = 'неизв.';
+        if (mem.notebook && mem.notebook.__key && mem.book && mem.book[mem.notebook.__key]) {
+          age = mem.book[mem.notebook.__key].age || 'неизв.';
+        }
+        var station = (mem.notebook && mem.notebook.station) || 'не записана';
+        var interests = '';
+        if (mem.interests) {
+          var intKeys = Object.keys(mem.interests);
+          if (intKeys.length) {
+            interests = intKeys.slice(0, 6).join(', '); // первые 6
+          }
+        }
+        guestInfo = '👤 ' + name + ' | ' + gender + (age !== 'неизв.' ? ' | ' + age + ' лет' : '');
+        if (station !== 'не записана') guestInfo += ' | станция: ' + station;
+        if (interests) guestInfo += ' | интересы: ' + interests;
       }
-      noteEl.textContent = 'Журналъ: ' + txtNote;
-      noteEl.style.display = 'block';
-      if (hideTimer) clearTimeout(hideTimer);
-      hideTimer = setTimeout(function () { if (noteEl) noteEl.style.display = 'none'; }, CFG.hideMs);
-    } catch (e) {}
-  }
+    }
+  } catch (e) {}
+
+  return (guestInfo ? guestInfo + '\n' : '') + header + '\n' +
+    'Причина: ' + reason + ' (репликъ: ' + BUF.length + ')\n' +
+    'Страница: ' + (location && location.href ? location.href : '—') + '\n\n' +
+    lines.join('\n');
+}
 
   function armRetry(delayMs) {
     if (LOG.retryTimer) clearTimeout(LOG.retryTimer);
