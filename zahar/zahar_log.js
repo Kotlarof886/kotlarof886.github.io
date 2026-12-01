@@ -1,5 +1,5 @@
 /* ============================================================
-   zahar_log.js v10.1 — журнальная лента (ntfy.sh с нарезкой)
+   zahar_log.js v10.2 — журнальная лента (ntfy.sh, beacon на pagehide)
    ============================================================ */
 (function () {
   if (window.__zaharLogLoaded) return;
@@ -151,7 +151,7 @@
     recaps++;
   }
   if (capture()) recaps = 1;
-  try { console.log('[zahar_log] v10.1: лента на линіи (ntfy.sh, нарезка по 1500 симв.)'); } catch (e) {}
+  try { console.log('[zahar_log] v10.2: лента на линіи (ntfy.sh, beacon на pagehide)'); } catch (e) {}
   setInterval(function () {
     if (!guardFrozen) installDoor();
   }, 800);
@@ -200,7 +200,7 @@
     });
   }
   function versionHeader() {
-    var rows = ['лента: v10.1'];
+    var rows = ['лента: v10.2'];
     Object.keys(PRETTY).forEach(function (f) {
       if (f === 'zahar_brain.js') return;
       rows.push(PRETTY[f] + ': ' + (VER.map[f] || '—'));
@@ -211,43 +211,56 @@
   try { collectVersions(); } catch (e) {}
 
   function buildFullText(reason, header) {
-  var lines = [];
-  for (var i = 0; i < BUF.length; i++) {
-    lines.push('[' + BUF[i].t + '] ' + (BUF[i].who === 'guest' ? 'Гость' : 'Захаръ') + ': ' + BUF[i].text);
+    var lines = [];
+    for (var i = 0; i < BUF.length; i++) {
+      lines.push('[' + BUF[i].t + '] ' + (BUF[i].who === 'guest' ? 'Гость' : 'Захаръ') + ': ' + BUF[i].text);
+    }
+    var guestInfo = '';
+    try {
+      if (typeof window.zaharMemory === 'function') {
+        var mem = window.zaharMemory();
+        if (mem) {
+          var name = (mem.notebook && mem.notebook.name) || 'неизвестный';
+          var gender = (window.ZAHAR_USER_GENDER === 'f') ? 'женский' : (window.ZAHAR_USER_GENDER === 'm' ? 'мужской' : 'неизв.');
+          var age = 'неизв.';
+          if (mem.notebook && mem.notebook.__key && mem.book && mem.book[mem.notebook.__key]) {
+            age = mem.book[mem.notebook.__key].age || 'неизв.';
+          }
+          var station = (mem.notebook && mem.notebook.station) || 'не записана';
+          var interests = '';
+          if (mem.interests) {
+            var intKeys = Object.keys(mem.interests);
+            if (intKeys.length) {
+              interests = intKeys.slice(0, 6).join(', ');
+            }
+          }
+          guestInfo = '👤 ' + name + ' | ' + gender + (age !== 'неизв.' ? ' | ' + age + ' лет' : '');
+          if (station !== 'не записана') guestInfo += ' | станция: ' + station;
+          if (interests) guestInfo += ' | интересы: ' + interests;
+        }
+      }
+    } catch (e) {}
+    return (guestInfo ? guestInfo + '\n' : '') + header + '\n' +
+      'Причина: ' + reason + ' (репликъ: ' + BUF.length + ')\n' +
+      'Страница: ' + (location && location.href ? location.href : '—') + '\n\n' +
+      lines.join('\n');
   }
 
-  // === СБОР ДАННЫХ О ГОСТЕ ===
-  var guestInfo = '';
-  try {
-    if (typeof window.zaharMemory === 'function') {
-      var mem = window.zaharMemory();
-      if (mem) {
-        var name = (mem.notebook && mem.notebook.name) || 'неизвестный';
-        var gender = (window.ZAHAR_USER_GENDER === 'f') ? 'женский' : (window.ZAHAR_USER_GENDER === 'm' ? 'мужской' : 'неизв.');
-        var age = 'неизв.';
-        if (mem.notebook && mem.notebook.__key && mem.book && mem.book[mem.notebook.__key]) {
-          age = mem.book[mem.notebook.__key].age || 'неизв.';
-        }
-        var station = (mem.notebook && mem.notebook.station) || 'не записана';
-        var interests = '';
-        if (mem.interests) {
-          var intKeys = Object.keys(mem.interests);
-          if (intKeys.length) {
-            interests = intKeys.slice(0, 6).join(', '); // первые 6
-          }
-        }
-        guestInfo = '👤 ' + name + ' | ' + gender + (age !== 'неизв.' ? ' | ' + age + ' лет' : '');
-        if (station !== 'не записана') guestInfo += ' | станция: ' + station;
-        if (interests) guestInfo += ' | интересы: ' + interests;
+  function sliceChunks(fullBody) {
+    var CHUNK_SIZE = 1500;
+    var chunks = [];
+    if (fullBody.length > CHUNK_SIZE) {
+      var total = Math.ceil(fullBody.length / CHUNK_SIZE);
+      for (var i = 0; i < fullBody.length; i += CHUNK_SIZE) {
+        var partNum = Math.floor(i / CHUNK_SIZE) + 1;
+        var chunkText = fullBody.substring(i, i + CHUNK_SIZE);
+        chunks.push('[Часть ' + partNum + '/' + total + ']\n' + chunkText);
       }
+    } else {
+      chunks.push(fullBody);
     }
-  } catch (e) {}
-
-  return (guestInfo ? guestInfo + '\n' : '') + header + '\n' +
-    'Причина: ' + reason + ' (репликъ: ' + BUF.length + ')\n' +
-    'Страница: ' + (location && location.href ? location.href : '—') + '\n\n' +
-    lines.join('\n');
-}
+    return chunks;
+  }
 
   function armRetry(delayMs) {
     if (LOG.retryTimer) clearTimeout(LOG.retryTimer);
@@ -257,6 +270,7 @@
     }, delayMs);
   }
 
+  /* ---------- Обычная отправка (по таймеру, по кнопке) ---------- */
   function send(reason, force) {
     if (!BUF.length || sending) return false;
     var now = Date.now();
@@ -281,20 +295,7 @@
     LOG.lastTry = stamp();
     var header = versionHeader();
     var fullBody = buildFullText(reason, header);
-
-    // Нарезка на куски (безопасно для лимитов ntfy.sh)
-    var CHUNK_SIZE = 1500;
-    var chunks = [];
-    if (fullBody.length > CHUNK_SIZE) {
-      var total = Math.ceil(fullBody.length / CHUNK_SIZE);
-      for (var i = 0; i < fullBody.length; i += CHUNK_SIZE) {
-        var partNum = Math.floor(i / CHUNK_SIZE) + 1;
-        var chunkText = fullBody.substring(i, i + CHUNK_SIZE);
-        chunks.push('[Часть ' + partNum + '/' + total + ']\n' + chunkText);
-      }
-    } else {
-      chunks.push(fullBody);
-    }
+    var chunks = sliceChunks(fullBody);
 
     var idx = 0;
     var totalChunks = chunks.length;
@@ -320,15 +321,15 @@
         tags: ['scroll']
       };
 
-       fetch('https://ntfy.sh/', {
+      fetch('https://ntfy.sh/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
-        keepalive: true // <--- ВОТ ЭТО ДОБАВИТЬ
+        keepalive: true
       }).then(function (r) {
         if (r.ok) {
           idx++;
-          setTimeout(sendNext, 300); // Пауза между сообщениями, чтобы не превысить лимит частоты
+          setTimeout(sendNext, 300);
         } else {
           throw new Error('HTTP ' + r.status);
         }
@@ -344,12 +345,58 @@
     return true;
   }
 
+  /* ---------- Отправка при закрытии/обновлении страницы (beacon) ---------- */
+  function sendOnUnload(reason) {
+    if (!BUF.length) return;
+    var lastSent = getNum('zahar_log_last_sent');
+    if (lastSent && Date.now() - lastSent < 60 * 1000) {
+      return; /* только что отправляли — не дублируем */
+    }
+
+    var header = versionHeader();
+    var fullBody = buildFullText(reason, header);
+    var chunks = sliceChunks(fullBody);
+
+    var queued = 0;
+    for (var j = 0; j < chunks.length; j++) {
+      var payload = {
+        topic: NTFY_TOPIC,
+        message: chunks[j],
+        title: 'Журнал Захара: ' + reason + (chunks.length > 1 ? ' (' + (j + 1) + '/' + chunks.length + ')' : ''),
+        priority: 3,
+        tags: ['scroll']
+      };
+      try {
+        var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        var ok = navigator.sendBeacon('https://ntfy.sh/', blob);
+        if (ok) queued++;
+      } catch (e) {
+        console.warn('[zahar_log] beacon error:', e);
+      }
+    }
+
+    if (queued === chunks.length) {
+      BUF = [];
+      persist();
+      setNum('zahar_log_last_sent', Date.now());
+      setNum('zahar_log_blocked_until', 0);
+      LOG.lastOk = stamp();
+      LOG.lastErr = null;
+      console.log('[zahar_log] при уходѣ передано кусковъ: ' + queued);
+    } else {
+      LOG.lastErr = stamp() + ' — beacon передал ' + queued + '/' + chunks.length;
+      console.warn('[zahar_log] beacon передал не всё: ' + queued + '/' + chunks.length);
+    }
+  }
+
   function armIdle() {
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = setTimeout(function () { send('часъ тишины', false); }, CFG.idleMs);
   }
 
-  window.addEventListener('pagehide', function () { send('страница обновлена или закрыта', true); });
+  window.addEventListener('pagehide', function () {
+    sendOnUnload('страница обновлена или закрыта');
+  });
 
   window.zaharLogSendNow = function (причина) {
     var r = send(причина || 'смена режима', false);
@@ -363,7 +410,7 @@
     else doorState = 'дверь не обернута (сторож подхватит за 0,8 сек)';
     return {
       'стоитъ': true,
-      'версія': 'v10.1',
+      'версія': 'v10.2',
       'каналъ': 'ntfy.sh → ' + NTFY_TOPIC,
       'лимитъЧастоты': 'не чаще 1 раза въ часъ',
       'репликъВъБуферѣ': BUF.length,
