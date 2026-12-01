@@ -1,5 +1,5 @@
- /* ============================================================
-   zahar_log.js v10 — журнальная лента (ntfy.sh → zahar_log_99f2b_2026)
+/* ============================================================
+   zahar_log.js v10.1 — журнальная лента (ntfy.sh с нарезкой)
    ============================================================ */
 (function () {
   if (window.__zaharLogLoaded) return;
@@ -151,7 +151,7 @@
     recaps++;
   }
   if (capture()) recaps = 1;
-  try { console.log('[zahar_log] v10: лента на линіи (ntfy.sh, не чаще 1 раза въ часъ)'); } catch (e) {}
+  try { console.log('[zahar_log] v10.1: лента на линіи (ntfy.sh, нарезка по 1500 симв.)'); } catch (e) {}
   setInterval(function () {
     if (!guardFrozen) installDoor();
   }, 800);
@@ -200,7 +200,7 @@
     });
   }
   function versionHeader() {
-    var rows = ['лента: v10'];
+    var rows = ['лента: v10.1'];
     Object.keys(PRETTY).forEach(function (f) {
       if (f === 'zahar_brain.js') return;
       rows.push(PRETTY[f] + ': ' + (VER.map[f] || '—'));
@@ -271,46 +271,64 @@
     var header = versionHeader();
     var fullBody = buildFullText(reason, header);
 
-    var url = 'https://ntfy.sh/';
-    var payload = {
-      topic: NTFY_TOPIC,
-      message: fullBody,
-      title: 'Журнал Захара: ' + reason,
-      priority: 3,
-      tags: ['scroll']
-    };
+    // Нарезка на куски (безопасно для лимитов ntfy.sh)
+    var CHUNK_SIZE = 1500;
+    var chunks = [];
+    if (fullBody.length > CHUNK_SIZE) {
+      var total = Math.ceil(fullBody.length / CHUNK_SIZE);
+      for (var i = 0; i < fullBody.length; i += CHUNK_SIZE) {
+        var partNum = Math.floor(i / CHUNK_SIZE) + 1;
+        var chunkText = fullBody.substring(i, i + CHUNK_SIZE);
+        chunks.push('[Часть ' + partNum + '/' + total + ']\n' + chunkText);
+      }
+    } else {
+      chunks.push(fullBody);
+    }
 
-    try {
-      fetch(url, {
+    var idx = 0;
+    var totalChunks = chunks.length;
+
+    function sendNext() {
+      if (idx >= totalChunks) {
+        sending = false;
+        LOG.lastOk = stamp();
+        LOG.lastErr = null;
+        setNum('zahar_log_last_sent', Date.now());
+        setNum('zahar_log_blocked_until', 0);
+        BUF = [];
+        persist();
+        console.log('[zahar_log] журнал отправлен в ntfy.sh (частей: ' + totalChunks + ')');
+        return;
+      }
+
+      var payload = {
+        topic: NTFY_TOPIC,
+        message: chunks[idx],
+        title: 'Журнал Захара: ' + reason + (totalChunks > 1 ? ' (' + (idx + 1) + '/' + totalChunks + ')' : ''),
+        priority: 3,
+        tags: ['scroll']
+      };
+
+      fetch('https://ntfy.sh/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       }).then(function (r) {
-        sending = false;
         if (r.ok) {
-          LOG.lastOk = stamp();
-          LOG.lastErr = null;
-          setNum('zahar_log_last_sent', Date.now());
-          setNum('zahar_log_blocked_until', 0);
-          BUF = [];
-          persist();
-          console.log('[zahar_log] журнал отправлен в ntfy.sh (' + NTFY_TOPIC + ')');
+          idx++;
+          setTimeout(sendNext, 300); // Пауза между сообщениями, чтобы не превысить лимит частоты
         } else {
-          LOG.lastErr = stamp() + ' — HTTP ' + r.status;
-          noteShow('Ошибка ntfy: ' + r.status);
-          armRetry(CFG.retryNetMs);
+          throw new Error('HTTP ' + r.status);
         }
       }).catch(function (e) {
         sending = false;
-        LOG.lastErr = stamp() + ' — сбой сети: ' + (e.message || e);
-        noteShow('Сбой сети при отправке в ntfy');
+        LOG.lastErr = stamp() + ' — сбой: ' + (e.message || e);
+        noteShow('Ошибка отправки: ' + e.message);
         armRetry(CFG.retryNetMs);
       });
-    } catch (e) {
-      sending = false;
-      LOG.lastErr = stamp() + ' — ошибка: ' + (e.message || e);
-      noteShow('Ошибка отправки в ntfy');
     }
+
+    sendNext();
     return true;
   }
 
@@ -333,7 +351,7 @@
     else doorState = 'дверь не обернута (сторож подхватит за 0,8 сек)';
     return {
       'стоитъ': true,
-      'версія': 'v10',
+      'версія': 'v10.1',
       'каналъ': 'ntfy.sh → ' + NTFY_TOPIC,
       'лимитъЧастоты': 'не чаще 1 раза въ часъ',
       'репликъВъБуферѣ': BUF.length,
