@@ -1,12 +1,11 @@
  /* ============================================================
-   zahar_log.js v9 — журнальная лента (почта → kotlarof@yandex.ru)
+   zahar_log.js v10 — журнальная лента (ntfy.sh → zahar_log_99f2b_2026)
    ============================================================ */
 (function () {
   if (window.__zaharLogLoaded) return;
   window.__zaharLogLoaded = true;
 
   var CFG = {
-    email: 'kotlarof@yandex.ru',
     idleMs: 60 * 60 * 1000,
     minIntervalMs: 60 * 60 * 1000,
     rateLimitMs: 60 * 60 * 1000,
@@ -14,6 +13,8 @@
     hideMs: 60 * 1000,
     maxBuf: 500
   };
+
+  var NTFY_TOPIC = 'zahar_log_99f2b_2026';
 
   var BUF = [];
   var idleTimer = null, hideTimer = null;
@@ -150,7 +151,7 @@
     recaps++;
   }
   if (capture()) recaps = 1;
-  try { console.log('[zahar_log] v9: лента на линіи (целикомъ, не чаще 1 раза въ часъ)'); } catch (e) {}
+  try { console.log('[zahar_log] v10: лента на линіи (ntfy.sh, не чаще 1 раза въ часъ)'); } catch (e) {}
   setInterval(function () {
     if (!guardFrozen) installDoor();
   }, 800);
@@ -199,7 +200,7 @@
     });
   }
   function versionHeader() {
-    var rows = ['лента: v9'];
+    var rows = ['лента: v10'];
     Object.keys(PRETTY).forEach(function (f) {
       if (f === 'zahar_brain.js') return;
       rows.push(PRETTY[f] + ': ' + (VER.map[f] || '—'));
@@ -237,37 +238,6 @@
     } catch (e) {}
   }
 
-  function payloadFor(reason, body) {
-    return JSON.stringify({
-      _subject: 'Журналъ бесѣдъ съ Захаромъ — ' + reason,
-      _captcha: 'false',
-      message: body
-    });
-  }
-
-  function verdict(data, status) {
-    var ok = false;
-    if (data && typeof data === 'object') {
-      if (data.success === true || data.success === 'true') ok = true;
-      else if (data.ok === true || data.ok === 'true') ok = true;
-    }
-    if (ok) return null;
-
-    var msg = (data && typeof data === 'object' && (data.message || data.error))
-      ? String(data.message || data.error) : 'ответъ безъ подтвержденія';
-
-    if (status === 429 || /rate limit/i.test(msg)) {
-      return { text: 'лимитъ частоты FormSubmit (429) — пауза на 1 часъ', isRateLimit: true };
-    }
-    if (msg.indexOf('open this page through a web server') >= 0 || msg.indexOf('file://') >= 0) {
-      return { text: 'страница открыта локально (file://) — FormSubmit отказываетъ', isRateLimit: false };
-    }
-    if (/activat/i.test(msg)) {
-      return { text: 'форма не активирована на ' + CFG.email, isRateLimit: false };
-    }
-    return { text: 'отказъ FormSubmit: ' + msg, isRateLimit: false };
-  }
-
   function armRetry(delayMs) {
     if (LOG.retryTimer) clearTimeout(LOG.retryTimer);
     LOG.retryTimer = setTimeout(function () {
@@ -275,118 +245,114 @@
       send('повторъ послѣ паузы', false);
     }, delayMs);
   }
-function send(reason, force) {
-if (!BUF.length || sending) return false;
-var now = Date.now();
-if (!force) {
-var blockedUntil = getNum('zahar_log_blocked_until');
-if (blockedUntil > now) {
-var waitMin = Math.ceil((blockedUntil - now) / 60000);
-LOG.lastErr = stamp() + ' — ожидание снятія лимита FormSubmit (осталось ~' + waitMin + ' мин.)';
-return false;
-}
-var lastSent = getNum('zahar_log_last_sent');
-if (lastSent && (now - lastSent < CFG.minIntervalMs)) {
-var nextMin = Math.ceil((CFG.minIntervalMs - (now - lastSent)) / 60000);
-LOG.lastErr = stamp() + ' — отложено: отправка не чаще 1 раза въ часъ (черезъ ~' + nextMin + ' мин.)';
-armRetry(CFG.minIntervalMs - (now - lastSent) + 2000);
-return false;
-}
-}
-sending = true;
-LOG.lastTry = stamp();
-var header = versionHeader();
-var fullBody = buildFullText(reason, header);
-var url = 'https://formsubmit.co/ajax/' + CFG.email;
-try {
-fetch(url, {
-method: 'POST',
-keepalive: true,
-headers: { 'Content-Type': 'application/json' },
-body: payloadFor(reason, fullBody)
-}).then(function (r) {
-var status = r.status;
-return r.text().then(function (t) {
-sending = false;
-var data = null;
-try { data = JSON.parse(t); } catch (e) { data = { error: t.slice(0, 200) }; }
-var errObj = verdict(data, status);
-if (errObj) {
-LOG.lastErr = stamp() + ' — ' + errObj.text;
-try { console.warn('[zahar_log] отправка НЕ ушла: ' + errObj.text); } catch (e) {}
-noteShow(errObj.text);
-if (errObj.isRateLimit) {
-setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs);
-armRetry(CFG.rateLimitMs);
-} else {
-armRetry(CFG.retryNetMs);
-}
-} else {
-LOG.lastOk = stamp();
-LOG.lastErr = null;
-setNum('zahar_log_last_sent', Date.now());
-setNum('zahar_log_blocked_until', 0);
-BUF = [];
-persist();
-}
-});
-}).catch(function () {
-sending = false;
-LOG.lastErr = stamp() + ' — сбой сети, повторъ черезъ 2 минуты';
-try { console.warn('[zahar_log] сеть не пропустила — повторъ черезъ 2 минуты'); } catch (e) {}
-noteShow('сбой сети — повторъ черезъ 2 минуты');
-armRetry(CFG.retryNetMs);
-});
-} catch (e) {
-sending = false;
-LOG.lastErr = stamp() + ' — попытка не состоялась: ' + (e && e.message ? e.message : String(e));
-try { console.warn('[zahar_log] ' + LOG.lastErr); } catch (e2) {}
-noteShow('попытка не состоялась: ' + (e && e.message ? e.message : String(e)));
-}
-return true;
-}
-function zaharLogMailto() {
-var body = versionHeader() + '\n\n' + (BUF.length
-? BUF.slice(-30).map(function (e) { return '[' + e.t + '] ' + (e.who === 'guest' ? 'Гость' : 'Захаръ') + ': ' + e.text; }).join('\n')
-: '(журналъ пустъ)');
-var href = 'mailto:' + CFG.email + '?subject=' + encodeURIComponent('Журналъ бесѣдъ съ Захаромъ') +
-'&body=' + encodeURIComponent(body.slice(0, 1800));
-try { location.href = href; } catch (e) {}
-}
-window.zaharLogMailto = zaharLogMailto;
-function armIdle() {
-if (idleTimer) clearTimeout(idleTimer);
-idleTimer = setTimeout(function () { send('часъ тишины', false); }, CFG.idleMs);
-}
-window.addEventListener('pagehide', function () { send('страница обновлена или закрыта', false); });
-window.zaharLogSendNow = function (причина) {
-var r = send(причина || 'смена режима', false);
-return r ? 'Отправка журнала запущена.' : (LOG.lastErr || 'Журналъ пустъ — отправлять нечего.');
-};
-window.zaharLogStatus = function () {
-var doorState;
-if (guardFrozen) doorState = 'дверь заморожена — перехват невозможен';
-else if (doorMarked()) doorState = 'дверь обернута журналом';
-else doorState = 'дверь не обернута (сторож подхватит за 0,8 сек)';
-return {
-'стоитъ': true,
-'версія': 'v9',
-'каналъ': 'почта → ' + CFG.email,
-'лимитъЧастоты': 'не чаще 1 раза въ часъ',
-'репликъВъБуферѣ': BUF.length,
-'дверьОбернута': doorMarked(),
-'состояниеДвери': doorState,
-'перехватовДвери': recaps,
-'последняяПопытка': LOG.lastTry,
-'последнийУспех': LOG.lastOk,
-'последняяОшибка': LOG.lastErr
-};
-};
-window.zaharLogVersions = function () { return versionHeader(); };
-window.zaharLogFlush = function () {
-if (!BUF.length) return 'Журналъ пустъ — отправлять нечего.';
-send('пробная отправка', true);
-return 'Пробная отправка запущена (безъ учёта часового фильтра).';
-};
-restore();
+
+  function send(reason, force) {
+    if (!BUF.length || sending) return false;
+    var now = Date.now();
+
+    if (!force) {
+      var blockedUntil = getNum('zahar_log_blocked_until');
+      if (blockedUntil > now) {
+        var waitMin = Math.ceil((blockedUntil - now) / 60000);
+        LOG.lastErr = stamp() + ' — ожидание снятія лимита (осталось ~' + waitMin + ' мин.)';
+        return false;
+      }
+      var lastSent = getNum('zahar_log_last_sent');
+      if (lastSent && (now - lastSent < CFG.minIntervalMs)) {
+        var nextMin = Math.ceil((CFG.minIntervalMs - (now - lastSent)) / 60000);
+        LOG.lastErr = stamp() + ' — отложено: отправка не чаще 1 раза въ часъ (черезъ ~' + nextMin + ' мин.)';
+        armRetry(CFG.minIntervalMs - (now - lastSent) + 2000);
+        return false;
+      }
+    }
+
+    sending = true;
+    LOG.lastTry = stamp();
+    var header = versionHeader();
+    var fullBody = buildFullText(reason, header);
+
+    var url = 'https://ntfy.sh/';
+    var payload = {
+      topic: NTFY_TOPIC,
+      message: fullBody,
+      title: 'Журнал Захара: ' + reason,
+      priority: 3,
+      tags: ['scroll']
+    };
+
+    try {
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        sending = false;
+        if (r.ok) {
+          LOG.lastOk = stamp();
+          LOG.lastErr = null;
+          setNum('zahar_log_last_sent', Date.now());
+          setNum('zahar_log_blocked_until', 0);
+          BUF = [];
+          persist();
+          console.log('[zahar_log] журнал отправлен в ntfy.sh (' + NTFY_TOPIC + ')');
+        } else {
+          LOG.lastErr = stamp() + ' — HTTP ' + r.status;
+          noteShow('Ошибка ntfy: ' + r.status);
+          armRetry(CFG.retryNetMs);
+        }
+      }).catch(function (e) {
+        sending = false;
+        LOG.lastErr = stamp() + ' — сбой сети: ' + (e.message || e);
+        noteShow('Сбой сети при отправке в ntfy');
+        armRetry(CFG.retryNetMs);
+      });
+    } catch (e) {
+      sending = false;
+      LOG.lastErr = stamp() + ' — ошибка: ' + (e.message || e);
+      noteShow('Ошибка отправки в ntfy');
+    }
+    return true;
+  }
+
+  function armIdle() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { send('часъ тишины', false); }, CFG.idleMs);
+  }
+
+  window.addEventListener('pagehide', function () { send('страница обновлена или закрыта', false); });
+
+  window.zaharLogSendNow = function (причина) {
+    var r = send(причина || 'смена режима', false);
+    return r ? 'Отправка журнала запущена.' : (LOG.lastErr || 'Журналъ пустъ — отправлять нечего.');
+  };
+
+  window.zaharLogStatus = function () {
+    var doorState;
+    if (guardFrozen) doorState = 'дверь заморожена — перехват невозможен';
+    else if (doorMarked()) doorState = 'дверь обернута журналом';
+    else doorState = 'дверь не обернута (сторож подхватит за 0,8 сек)';
+    return {
+      'стоитъ': true,
+      'версія': 'v10',
+      'каналъ': 'ntfy.sh → ' + NTFY_TOPIC,
+      'лимитъЧастоты': 'не чаще 1 раза въ часъ',
+      'репликъВъБуферѣ': BUF.length,
+      'дверьОбернута': doorMarked(),
+      'состояниеДвери': doorState,
+      'перехватовДвери': recaps,
+      'последняяПопытка': LOG.lastTry,
+      'последнийУспех': LOG.lastOk,
+      'последняяОшибка': LOG.lastErr
+    };
+  };
+
+  window.zaharLogVersions = function () { return versionHeader(); };
+
+  window.zaharLogFlush = function () {
+    if (!BUF.length) return 'Журналъ пустъ — отправлять нечего.';
+    send('пробная отправка', true);
+    return 'Пробная отправка запущена (безъ учёта часового фильтра).';
+  };
+
+  restore();
 })();
