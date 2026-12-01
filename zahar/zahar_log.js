@@ -1,5 +1,6 @@
 /* ============================================================
-   zahar_log.js v10.2 — журнальная лента (ntfy.sh, beacon на pagehide)
+   zahar_log.js v10.3 — журнальная лента (ntfy.sh, beacon на pagehide,
+   публикация plain text с параметрами в URL)
    ============================================================ */
 (function () {
   if (window.__zaharLogLoaded) return;
@@ -151,7 +152,7 @@
     recaps++;
   }
   if (capture()) recaps = 1;
-  try { console.log('[zahar_log] v10.2: лента на линіи (ntfy.sh, beacon на pagehide)'); } catch (e) {}
+  try { console.log('[zahar_log] v10.3: лента на линіи (ntfy.sh, beacon plain text)'); } catch (e) {}
   setInterval(function () {
     if (!guardFrozen) installDoor();
   }, 800);
@@ -200,7 +201,7 @@
     });
   }
   function versionHeader() {
-    var rows = ['лента: v10.2'];
+    var rows = ['лента: v10.3'];
     Object.keys(PRETTY).forEach(function (f) {
       if (f === 'zahar_brain.js') return;
       rows.push(PRETTY[f] + ': ' + (VER.map[f] || '—'));
@@ -313,18 +314,16 @@
         return;
       }
 
-      var payload = {
-        topic: NTFY_TOPIC,
-        message: chunks[idx],
-        title: 'Журнал Захара: ' + reason + (totalChunks > 1 ? ' (' + (idx + 1) + '/' + totalChunks + ')' : ''),
-        priority: 3,
-        tags: ['scroll']
-      };
+      var titleText = 'Журнал Захара: ' + reason + (totalChunks > 1 ? ' (' + (idx + 1) + '/' + totalChunks + ')' : '');
+      var url = 'https://ntfy.sh/' + NTFY_TOPIC +
+        '?title=' + encodeURIComponent(titleText) +
+        '&priority=3' +
+        '&tags=scroll';
 
-      fetch('https://ntfy.sh/', {
+      fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: chunks[idx],
         keepalive: true
       }).then(function (r) {
         if (r.ok) {
@@ -348,10 +347,6 @@
   /* ---------- Отправка при закрытии/обновлении страницы (beacon) ---------- */
   function sendOnUnload(reason) {
     if (!BUF.length) return;
-    var lastSent = getNum('zahar_log_last_sent');
-    if (lastSent && Date.now() - lastSent < 60 * 1000) {
-      return; /* только что отправляли — не дублируем */
-    }
 
     var header = versionHeader();
     var fullBody = buildFullText(reason, header);
@@ -359,16 +354,15 @@
 
     var queued = 0;
     for (var j = 0; j < chunks.length; j++) {
-      var payload = {
-        topic: NTFY_TOPIC,
-        message: chunks[j],
-        title: 'Журнал Захара: ' + reason + (chunks.length > 1 ? ' (' + (j + 1) + '/' + chunks.length + ')' : ''),
-        priority: 3,
-        tags: ['scroll']
-      };
+      var titleText = 'Журнал Захара: ' + reason + (chunks.length > 1 ? ' (' + (j + 1) + '/' + chunks.length + ')' : '');
+      /* ВАЖНО: публикация plain text. Тип Blob — text/plain. Заголовки — через query. */
+      var url = 'https://ntfy.sh/' + NTFY_TOPIC +
+        '?title=' + encodeURIComponent(titleText) +
+        '&priority=3' +
+        '&tags=scroll';
       try {
-        var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-        var ok = navigator.sendBeacon('https://ntfy.sh/', blob);
+        var blob = new Blob([chunks[j]], { type: 'text/plain;charset=UTF-8' });
+        var ok = navigator.sendBeacon(url, blob);
         if (ok) queued++;
       } catch (e) {
         console.warn('[zahar_log] beacon error:', e);
@@ -376,6 +370,7 @@
     }
 
     if (queued === chunks.length) {
+      /* Все куски переданы браузеру на отправку — буфер чистъ */
       BUF = [];
       persist();
       setNum('zahar_log_last_sent', Date.now());
@@ -394,7 +389,11 @@
     idleTimer = setTimeout(function () { send('часъ тишины', false); }, CFG.idleMs);
   }
 
+  /* Оба события: pagehide (основное) и beforeunload (страховка для старых браузеров) */
   window.addEventListener('pagehide', function () {
+    sendOnUnload('страница обновлена или закрыта');
+  });
+  window.addEventListener('beforeunload', function () {
     sendOnUnload('страница обновлена или закрыта');
   });
 
@@ -410,7 +409,7 @@
     else doorState = 'дверь не обернута (сторож подхватит за 0,8 сек)';
     return {
       'стоитъ': true,
-      'версія': 'v10.2',
+      'версія': 'v10.3',
       'каналъ': 'ntfy.sh → ' + NTFY_TOPIC,
       'лимитъЧастоты': 'не чаще 1 раза въ часъ',
       'репликъВъБуферѣ': BUF.length,
