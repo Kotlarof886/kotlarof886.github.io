@@ -151,6 +151,8 @@ function grabNameFromUser(text) {
 
 window.zaharSetStation = function (st) {
   if (!st) return;
+  /* №103 эт.8: канонъ — любая форма пишется какъ «Барнаулъ» */
+  if (/барнаул/i.test(st)) st = 'Барнаулъ';
   mem.notebook.station = String(st).trim().slice(0, 40);
   saveMem();
   console.log(TAG, 'тетрадка: станция записана —', mem.notebook.station);
