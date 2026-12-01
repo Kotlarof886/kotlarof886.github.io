@@ -9,9 +9,9 @@
 (function () {
 'use strict';
 var TAG = '[zahar_profile]';
-console.info(TAG + ' эт.9 на посту: тетрадь наблюдений открывается');
+console.info(TAG + ' эт.10 на посту: тетрадь наблюдений открывается');
 
-var VERSION = 'эт.9';
+var VERSION = 'эт.10';
 var KEY_TMP = 'zahar_guest__temp';
 var DAY = 864e5, COOL = 14 * DAY; // остываніе: за каждыя 14 дней простоя минусъ баллъ
 var VISIT_GAP = 30 * 60 * 1000;   // визитъ: пауза болѣе получаса — новый визитъ
@@ -93,17 +93,40 @@ function tops(p, n) {
   return arr.slice(0, n).map(function (x) { return x[0] + ' ' + x[1]; });
 }
 
+function bump(hit) {
+  var p = get(); var o = p.topics[hit] || (p.topics[hit] = { n: 0, last: 0 });
+  o.n++; o.last = Date.now();
+  var top = tops(p, 3); save(curKey(), p);
+  console.info(TAG + ' тема: «' + hit + '» +1 → ' + o.n + ' (топъ: ' + top.join(', ') + ')');
+}
 function noteTheme(q) {
   try {
     var s = String(q || ''); if (!s.trim()) return '';
     var hit = '';
     for (var t in THEMES) { if (THEMES[t].test(s)) { hit = t; break; } }
     if (!hit) return '';
-    var p = get(); var o = p.topics[hit] || (p.topics[hit] = { n: 0, last: 0 });
-    o.n++; o.last = Date.now();
-    var top = tops(p, 3); save(curKey(), p);
-    console.info(TAG + ' тема: «' + hit + '» +1 → ' + o.n + ' (топъ: ' + top.join(', ') + ')');
+    bump(hit);
     return hit;
+  } catch (e) { return ''; }
+}
+
+/* №103 эт.10: усилитель — тема по семантикѣ (слова не поймали, модель подсказываетъ) */
+var SEME103 = { fish: 'рыбалка', river: 'рыбалка', hunt: 'охота', tea: 'чай', samovar: 'чай',
+  wire: 'служба', weather: 'погода', city: 'город', market: 'город', birds: 'природа' };
+var SEME_MIN = 0.62;
+function semanticTheme(q) {
+  try {
+    var s = String(q || ''); if (!s.trim()) return '';
+    for (var t in THEMES) if (THEMES[t].test(s)) return ''; // слова уже учли
+    var probe = window.__zaharEmbedLastProbe;
+    if (!probe || !probe.length) return '';
+    var first = String(probe[0] || '').split(' ');
+    var intent = first[0], sc = parseFloat(first[1] || '0');
+    var th = SEME103[intent];
+    if (!th || !(sc >= SEME_MIN)) return '';
+    bump(th);
+    console.info(TAG + ' тема по семантикѣ: «' + th + '» (словъ нѣтъ, якорь ' + sc.toFixed(2) + ')');
+    return th;
   } catch (e) { return ''; }
 }
 
@@ -148,7 +171,7 @@ function noteCatch(fish, kg) {
     var p = get(); p.catches.push({ fish: String(fish || ''), kg: Number(kg) || 0, t: Date.now() });
     if (p.catches.length > 30) p.catches = p.catches.slice(-30);
     save(curKey(), p);
-    console.info(TAG + ' уловъ записанъ: ' + (fish || '') + (kg ? ', ' + kg + ' кг.' : ''));
+    console.info(TAG + ' уловъ записанъ: ' + (fish || '') + (kg ? ', ' + kg + ' кг.' : '') + ' (всего: ' + p.catches.length + ')');
   } catch (e) {}
 }
 function noteFact(key, val) {
@@ -220,8 +243,14 @@ function card() {
   ].join('\n');
 }
 
+function setTrust(n) {
+  try { var p = get(); p.trust = Math.max(0, Number(n) || 0); save(curKey(), p);
+    console.info(TAG + ' довѣріе установлено: ' + p.trust); } catch (e) {}
+}
+
 window.ZAHAR_PROFILE = {
   version: VERSION,
+  setTrust: setTrust,
   get: get, noteTheme: noteTheme, noteManner: noteManner, noteVisitIfNeeded: noteVisitIfNeeded,
   noteCatch: noteCatch, noteFact: noteFact, notePerson: notePerson, merge: merge,
   tops: function (n) { return tops(get(), n || 3); },
@@ -235,8 +264,13 @@ function hookAsk() {
   window.__zhpHook = true;
   var orig = window.ZAHAR_ASK;
   window.ZAHAR_ASK = function (q) {
-    try { noteVisitIfNeeded(); noteManner(String(q || '')); noteTheme(String(q || '')); } catch (e) {}
-    return orig.apply(this, arguments);
+    var th = '';
+    try { noteVisitIfNeeded(); noteManner(String(q || '')); th = noteTheme(String(q || '')); } catch (e) {}
+    var res = orig.apply(this, arguments);
+    if (!th && res && typeof res.then === 'function') {
+      res.then(function () { try { semanticTheme(q); } catch (e3) {} }, function () {});
+    }
+    return res;
   };
   console.info(TAG + ' тетрадь при проводѣ: каждое слово записывается');
   return true;

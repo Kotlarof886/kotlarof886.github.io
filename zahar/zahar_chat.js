@@ -8,7 +8,7 @@
    сговоръ: приглашенье безъ записи, согласіе — съ числомъ и записью; E7-узоры расширены (идем, договорились);
    «понятно» короткое; TEA — пять «И я попивалъ»; хвостъ спиннинга снятъ; typeof-страж на klevPrefix101;
    полъ — страж _fz103 на выходахъ внешней двери (сударыня для Анны въ любой репликѣ). === */
-console.info('[zahar_chat] сборка №103 эт.8 на посту');
+console.info('[zahar_chat] сборка №103 эт.10 на посту');
 /* === №103 эт.7: краткій градусъ, клѣвъ-префиксъ и рыбьи падежи — глобально: раньше
    объявленіе жило въ глубокомъ ярусе, wxLineFull (ярусъ 9) ихъ не видѣлъ → слой
    погоды падалъ (tempShort101 is not defined) → морзянка безъ концаъ. === */
@@ -7160,6 +7160,7 @@ function pre87(q) {
         if (_hit) _note103 = ' А въ примету, {N}: у него нерѣстъ ' + (_sp.length > 2 ? 'декабрь — февраль' : _mn103[_sp[0] - 1] + ' — ' + _mn103[_sp[_sp.length - 1] - 1]) + ' — въ пору нерѣста рыбу берегите, отпустите помоложе.';
       }
       try { window.__zaharLastCatch103 = { w: _fk103, ts: Date.now() }; } catch (eLC103) {}
+      try { if (_fk103 && window.ZAHAR_PROFILE) window.ZAHAR_PROFILE.noteCatch(_fk103, 0); } catch (eNC6) {}
       return femizeOut103(fillN(prePick101([
         'Поздравляю, {N}: рыба въ рукѣ — дѣло очевидно!',
         'Славно, {N}! Съ уловомъ и рука тверѣе.',
@@ -7909,6 +7910,7 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
   'use strict';
   var MOON103 = [[1759808853073,1],[1761049507590,0],[1762348755020,1],[1763621233151,0],[1764890040931,1],[1766194997000,0],[1767434570576,1],[1768765914527,0],[1769983750447,1],[1771329664586,0],[1772537869508,1],[1773883404617,0],[1775095914061,1],[1776426704166,0],[1777656186539,1],[1778961658205,0],[1780217107627,1],[1781492044817,0],[1782777395513,1],[1784022211016,0],[1785335737457,1],[1786556199177,0],[1787890706631,1],[1789097215060,0],[1790441337958,1],[1791647401012,0],[1792987904549,1],[1794207723113,0],[1795532009238,1],[1796777506745,0],[1798075689426,1],[1799353458661,0],[1800620238258,1],[1801929362501,0],[1803165814366,1],[1804498164446,0],[1805712223217,1],[1807055465048,0],[1808260024670,1],[1809601112782,0],[1810810735865,1],[1812138015121,0],[1813365854931,1],[1814670118986,0],[1815925488987,1],[1817201108191,0],[1818487715500,1],[1819734065577,0],[1821049406198,1],[1822271759767,0],[1823608015603,1],[1824816988951,0],[1826162750675,1],[1827372261035,0],[1828714122326,1],[1829938334427,0]];
   var _orig103 = null, _lastOut103 = '', _ctx103 = null;
+  var _curQ103 = '', _prevQ103 = '', _greetVisit103 = -1, _selfVisit103 = -1; /* эт.10 */
   var _tries103 = 0, _askTurn103 = -99, _turn103 = 0;
   var WD_P103 = ['въ воскресенье','въ понедельникъ','во вторникъ','въ средѣ','въ четвергъ','въ пятницу','въ субботу'];
   var MON103 = ['января','февраля','марта','апреля','мая','іюня','іюля','августа','сентября','октября','ноября','декабря'];
@@ -7919,7 +7921,7 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
   var HOLOD103 = ['Холодаетъ, {N}: за сѣвернымъ окномъ иней по стекламъ — до ледостава недалеко.',
     'Стужа подъступаетъ, {N}: провода инеемъ обрастаютъ, дежурство въ курткѣ стою.',
     'Холодаетъ, {N}: самоваръ чаще топимъ — вода въ бочкѣ коркой съ краю схватилась.'];
-  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function pick(a) { try { var pr = prof103(); if (pr && avgLen103(pr) < 25 && a && a.length) return a[0]; } catch (eL103) {} return a[Math.floor(Math.random() * a.length)]; }
   function N() { try { return window.ZAHAR_USER_NAME || 'сударь'; } catch (eN) { return 'сударь'; } }
   function fill(s) { return String(s).replace(/\{N\}/g, N()); }
   function low103(s) {
@@ -7953,6 +7955,7 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
     return D103[d] + (u ? ' ' + U103[u] : '');
   }
   function yearForm(n) { var r = n % 100; if (r === 1) return 'годъ'; if (r >= 2 && r <= 4) return 'года'; return 'лѣтъ'; }
+  function kgForm(n) { var r = n % 100; if (r >= 11 && r <= 14) return 'килограммовъ'; var r2 = n % 10; if (r2 === 1) return 'килограммъ'; if (r2 >= 2 && r2 <= 4) return 'килограмма'; return 'килограммовъ'; }
   function moonNext(kind) {
     var now = Date.now(), want = kind === 'full' ? 1 : 0, best = null;
     for (var i = 0; i < MOON103.length; i++) { if (MOON103[i][1] !== want) continue; if (MOON103[i][0] >= now && (best === null || MOON103[i][0] < best)) best = MOON103[i][0]; }
@@ -7984,6 +7987,31 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
   };
   var FISH103 = window.FISH_P101 || {};
   function fishPad(w) { return FISH103[w] || (w + 'ѣ'); }
+  /* №103 эт.10: пулы узнаванья и доверія (тетрадь наблюдений) */
+  var RECOG103 = {
+    v2: 'Съ возвращеніемъ, {N}. Аппаратъ безъ дѣла не стоялъ — а я въ тетрадку заглянулъ: вы уже бывали.',
+    v3: 'Въ третий разъ, {N} — радъ слышать. Телеграфная нить межъ нами, вижу, надолго.',
+    v5: 'Вашихъ депешъ ждали, {N}: аппаратъ безъ васъ скучаетъ.',
+    long: 'Долго васъ не было въ проводѣ, {N}. Провода цѣлы, и я тоже — извольте.'
+  };
+  var PRIV103 = ['Привѣтъ, {N}! Межъ нами такъ и ведемъ — по-приятельски.',
+    'И тебе привѣтъ, {N}: ключъ мой нынчѣ добръ.',
+    'Привѣтствую, {N}. Чайникъ уже согрѣлъ — присядьте къ аппарату.'];
+  var TIRED103 = ['Устали, {N}? Тогда безъ дѣла: присядьте, самоваръ горячъ. Могу и молча погудѣть подручъ.',
+    'Быватъ, {N}. Отъ меня одинъ совѣтъ: горячій чай да скорѣе съмѣну. Слышу васъ, когда захотѣте.'];
+  var SAID103 = 'Уже разсказывалъ, {N}. Ежели угодно — повторю кратко, либо о другомъ скажу.';
+  var RUDE103 = 'Со мною вежливѣше будьте, {N}. При казенной линіи грубость не проходитъ.';
+  var SELFQ103 = {
+    'рыбалка': 'Какъ тамъ клѣвъ-то, {N}? Вы къ Оби ходитѣ — изложите, я въ тетрадку запишу.',
+    'охота': 'На охоту сходитѣ ли, {N}? Ружье ваше — какъ оно, собралось?',
+    'погода': 'Какъ погода у васъ нынчѣ, {N}? На станціи у насъ приборы — сравнить не с чемъ.',
+    'чай': 'Къ «Сибирскому взвару» заглядывали, {N}? Мне бы вѣсточку оттудя.',
+    'служба': 'Какъ служба ваша, {N}? Нѣтъ ли новостей съ мѣста?',
+    'природа': 'Луну наблюдали, {N}? Нынчѣ она {PN} — я по аппарату сверялъ.'
+  };
+  function prof103() { try { return (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.get()) || null; } catch (ePr) { return null; } }
+  function avgLen103(p) { try { var L = (p && p.manner && p.manner.lens) || []; return L.length ? L.reduce(function (a, b) { return a + b; }, 0) / L.length : 99; } catch (eA) { return 99; } }
+  function trustOk103(p) { return !!(p && p.trust >= 4 && (p.visits || 0) >= 2 && (p.manner.rude || 0) === 0); }
   function guardAnswer(raw) {
     var q = low103(raw), hr = new Date().getHours(), r = null;
     /* — луна прежде всего: даты по часамъ гостя — */
@@ -7992,6 +8020,17 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
     else if (/(?:какая|что за)\s+луна|фаза луны|лун[аеы]\s+(?:сейчас|нынче|нынчѣ)/.test(q)) r = 'Луна нынчѣ {PN}, {N}. Полнолуніе — ' + moonNext('full') + ', новолуніе — ' + moonNext('new') + '.';
     /* — ночные приветствия день/вечер/утро въ 0–5 часовъ — */
     else if (hr < 6 && /^добр(?:ый|ое)\s+(?:день|вечер|утро)/.test(q)) r = pick(window.NIGHT101 || ['На дворѣ ночь, {N}: аппаратъ гудитъ, а людѣ спать положено.']);
+    /* №103 эт.10: усталому гостю — мягкая ветка (безъ вопроса въ депешѣ) */
+    else if (/устал|устала|проголодал|вымотал|нетъ?\s*сил/.test(q) && !/\?/.test(q)) r = pick(TIRED103);
+    /* №103 эт.10: повторный тот же вопросъ — живыя темы (погода/луна/время) исключены */
+    else if (_prevQ103 && q === _prevQ103 && !/(?:погод|градус|температур|лун|врем|который час)/.test(q)) r = SAID103;
+    /* №103 эт.10: грубость при высокомъ довѣріи — строгость возвращается */
+    else if (/(?:дурак|дурака|идиот|болван|мерзав|\bхам\b)/.test(q)) {
+      var prR103 = prof103();
+      if (prR103 && prR103.trust >= 4) { try { window.ZAHAR_PROFILE.setTrust(0); } catch (eR103) {} r = RUDE103; }
+    }
+    /* №103 эт.10: приветъ по довѣрію — доросло, отзыв по-приятельски; недоросло — въ память, какъ было */
+    else if (/^(?:привет|привѣт)\b/.test(q) && trustOk103(prof103())) r = pick(PRIV103);
     /* — ловецъ имени: явное представленіе — */
     else if (/^(?:меня зовут|зовут меня|мое имя|моё имя)\s+([а-яёіѣѳѵ-]{2,20})/.test(q)) {
       var nm = cap103(q.match(/^(?:меня зовут|зовут меня|мое имя|моё имя)\s+([а-яёіѣѳѵ-]{2,20})/)[1]);
@@ -8028,9 +8067,10 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
     /* — понятно — */
     else if (/^(?:понятно|понятн[ао])\b/.test(q)) r = pick(PONYAT103);
     /* — уловъ съ весомъ: любая рыба, любой весъ — */
-    else if (/(?:поймал|поймал[аы])\s+([а-яёіѣ-]{3,12})(?:\s+(?:на|въ|в))?\s*(\d{1,4})\s*(?:грамм|гр\b|фунт)/.test(q)) {
-      var mm = q.match(/(?:поймал|поймал[аы])\s+([а-яёіѣ-]{3,12})(?:\s+(?:на|въ|в))?\s*(\d{1,4})\s*(?:грамм|гр\b|фунт)/);
-      var fw = mm[1], wt = mm[2], un = /фунт/.test(mm[3]) ? 'фунтовъ' : 'граммовъ';
+    else if (/(?:поймал|поймал[аы])\s+([а-яёіѣ-]{3,12})(?:\s+(?:на|въ|в))?\s*(\d{1,4})\s*((?:грамм|гр\b|фунт|килограмм|кг\b))/.test(q)) {
+      var mm = q.match(/(?:поймал|поймал[аы])\s+([а-яёіѣ-]{3,12})(?:\s+(?:на|въ|в))?\s*(\d{1,4})\s*((?:грамм|гр\b|фунт|килограмм|кг\b))/);
+      var fw = mm[1], wt = mm[2], un = /фунт/.test(mm[3]) ? 'фунтовъ' : (/килограмм|кг/.test(mm[3]) ? kgForm(wt) : 'граммовъ');
+      try { var kg103 = /фунт/.test(mm[3]) ? Math.round(wt * 0.4095 * 10) / 10 : (/килограмм|кг/.test(mm[3]) ? wt : Math.round(wt / 1000 * 10) / 10); if (kg103 && window.ZAHAR_PROFILE) window.ZAHAR_PROFILE.noteCatch(fw, kg103); } catch (eNC103) {}
       r = fishPad(fw) + ' на ' + wt + ' ' + un + ', {N}: похвалиться не стыдно — рыба честная! Запишу въ тетрадку: у васъ ' + fw + ' нынчѣ водится. Поздравляю.';
     /* — холодаетъ / холодная вода — */
     } else if (/холодает/.test(q)) r = pick(HOLOD103);
@@ -8069,12 +8109,36 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
     var nudge = _tries103 === 1 ? ' Сколько лѣтъ вамъ, {N} — коль не секретъ?' : ' А позволите ли узнать, {N}: сколькихъ годовъ вы?';
     return out + fill(nudge);
   }
+  /* №103 эт.10: постобработка — узнаванье на приветствии и самозапросъ топ-темы */
+  function post103(out) {
+    try {
+      var p = prof103(); if (!p) return out;
+      var vn = p.visits || 0;
+      if (/^(?:добр|здравств|прив)/i.test(low103(out)) && _greetVisit103 !== vn && vn >= 2) {
+        _greetVisit103 = vn;
+        var line = (p.lastVisit && Date.now() - p.lastVisit > 30 * 864e5) ? RECOG103.long
+          : (vn >= 5 ? RECOG103.v5 : (vn === 3 ? RECOG103.v3 : RECOG103.v2));
+        console.info('[zahar_chat] узнаваніе: ' + vn + '-й визитъ');
+        return out + ' ' + fill(line);
+      }
+      if (_turn103 >= 2 && _selfVisit103 !== vn) {
+        var topsArr = [];
+        try { topsArr = (window.ZAHAR_PROFILE.tops(3) || []).map(function (s) { return String(s).split(' '); }); } catch (eT) { topsArr = []; }
+        if (topsArr.length && Number(topsArr[0][1]) >= 3 && SELFQ103[topsArr[0][0]]) {
+          _selfVisit103 = vn;
+          console.info('[zahar_chat] самозапросъ темы: ' + topsArr[0][0]);
+          return out + ' ' + fill(SELFQ103[topsArr[0][0]]);
+        }
+      }
+      return out;
+    } catch (eP2) { return out; }
+  }
   function boot103() {
     var f = window.ZAHAR_ASK;
     if (!f || f.__z103) return false;
     _orig103 = f;
     var Z103 = function (q) {
-      _turn103++;
+      _turn103++; _prevQ103 = _curQ103; _curQ103 = low103(q);
       try {
         var r = guardAnswer(q);
         if (r !== null) { _lastOut103 = r; return Promise.resolve(r); }
@@ -8083,14 +8147,14 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
       try { p = _orig103(q); } catch (eO) { p = null; }
       if (p && typeof p.then === 'function') {
         return p.then(function (out) {
-          try { out = String(out == null ? '' : out); _lastOut103 = out; setCtxFrom(out); return ageNudge(out); } catch (eT) { return out; }
+          try { out = String(out == null ? '' : out); _lastOut103 = out; setCtxFrom(out); out = post103(out); return ageNudge(out); } catch (eT) { return out; }
         });
       }
-      try { var out2 = String(p == null ? '' : p); _lastOut103 = out2; setCtxFrom(out2); return ageNudge(out2); } catch (eS) { return p; }
+      try { var out2 = String(p == null ? '' : p); _lastOut103 = out2; setCtxFrom(out2); out2 = post103(out2); return ageNudge(out2); } catch (eS) { return p; }
     };
     Z103.__z103 = true;
     window.ZAHAR_ASK = Z103;
-    console.info('[zahar_chat] стражъ №103 эт.8 въсталъ на постъ (внешній)');
+    console.info('[zahar_chat] стражъ №103 эт.10 въсталъ на постъ (внешній)');
     return true;
   }
   window.__zaharBoot103 = boot103;
@@ -8103,7 +8167,7 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
       ['ZAHAR87', window.ZAHAR87], ['ZAHAR_SKY_INFO', window.ZAHAR_SKY_INFO], ['ZAHAR_K74', window.ZAHAR_K74]];
     var rowsB = [];
     for (var i = 0; i < layers.length; i++) rowsB.push((layers[i][1] ? 'есть ' : 'нетъ ') + layers[i][0]);
-    rowsB.push((_orig103 ? 'стражъ эт.8 въсталъ' : 'стражъ еще не всталъ'));
+    rowsB.push((_orig103 ? 'стражъ эт.10 въсталъ' : 'стражъ еще не всталъ'));
     var verdict = rowsB.join('; ');
     console.info('[zahar] bootStatus: ' + verdict);
     return rowsB;
