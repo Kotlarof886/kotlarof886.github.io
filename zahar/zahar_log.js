@@ -320,10 +320,11 @@
         tags: ['scroll']
       };
 
-      fetch('https://ntfy.sh/', {
+       fetch('https://ntfy.sh/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        keepalive: true // <--- ВОТ ЭТО ДОБАВИТЬ
       }).then(function (r) {
         if (r.ok) {
           idx++;
@@ -348,7 +349,7 @@
     idleTimer = setTimeout(function () { send('часъ тишины', false); }, CFG.idleMs);
   }
 
-  window.addEventListener('pagehide', function () { send('страница обновлена или закрыта', false); });
+  window.addEventListener('pagehide', function () { send('страница обновлена или закрыта', true); });
 
   window.zaharLogSendNow = function (причина) {
     var r = send(причина || 'смена режима', false);

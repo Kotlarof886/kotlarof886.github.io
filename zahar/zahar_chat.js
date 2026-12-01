@@ -8,7 +8,7 @@
    сговоръ: приглашенье безъ записи, согласіе — съ числомъ и записью; E7-узоры расширены (идем, договорились);
    «понятно» короткое; TEA — пять «И я попивалъ»; хвостъ спиннинга снятъ; typeof-страж на klevPrefix101;
    полъ — страж _fz103 на выходахъ внешней двери (сударыня для Анны въ любой репликѣ). === */
-console.info('[zahar_chat] сборка №103 эт.11-фикс на посту');
+console.info('[zahar_chat] сборка №109 эт.1 на посту (стражи имени на возрастныхъ веткахъ)');
 /* === №103 эт.7: краткій градусъ, клѣвъ-префиксъ и рыбьи падежи — глобально: раньше
    объявленіе жило въ глубокомъ ярусе, wxLineFull (ярусъ 9) ихъ не видѣлъ → слой
    погоды падалъ (tempShort101 is not defined) → морзянка безъ концаъ. === */
@@ -49,6 +49,8 @@ function zaharOut11(x) {
       }
       x = keptD11.join(' ').replace(/\s{2,}/g, ' ').trim();
     }
+    /* №107: слой спросил имя — пост-вопросъ «величать, кстати» лишній */
+    if (/представьтесь|звать-величать/i.test(x)) { x = x.replace(/\s*Как вас величать, кстати\?/g, ''); }
   } catch (eO11) {}
   return x;
 }
@@ -95,6 +97,17 @@ var PRIV11 = ['Привѣтъ, {N}! Межъ нами такъ и ведемъ �
 var TIRED11 = ['Устали, {N}? Тогда безъ дѣла: присядьте, самоваръ горячъ. Могу и молча погудѣть подручъ.','Быватъ, {N}. Отъ меня одинъ совѣтъ: горячій чай да скорѣе съмѣну. Слышу васъ, когда захотѣте.'];
 var RECOG11 = { v2: 'Съ возвращеніемъ, {N}. Аппаратъ безъ дѣла не стоялъ — а я въ тетрадку заглянулъ: вы уже бывали.', v3: 'Въ третий разъ, {N} — радъ слышать. Телеграфная нить межъ нами, вижу, надолго.', v5: 'Вашихъ депешъ ждали, {N}: аппаратъ безъ васъ скучаетъ.', long: 'Долго васъ не было въ проводѣ, {N}. Провода цѣлы, и я тоже — извольте.' };
 var ID11 = ['Захаръ Давыдовичъ Кузнецовъ, девятнадцати лѣтъ отъ роду, младшій телеграфистъ барнаульской станціи. Служу неполный годъ; очки ношу, усы отращиваю съ подкрутомъ — покуда безуспѣшно. Извольте спрашивать, {N}. А васъ какъ звать-величать?','Я — Захаръ Кузнецовъ. Служу на телеграфѣ неполный годъ, толкую слова, читаю фантастиковъ и мечтаю объ автоматическомъ аппаратѣ безъ проводовъ. Чемъ могу услужить, {N}? А васъ какъ звать-величать?','Кузнецовъ Захаръ Давыдовичъ, къ вашимъ услугамъ, {N}. Телеграфъ — мое дѣло, рыбалка — отдохновеніе, книги господина Верна — пища для головы. А васъ какъ звать-величать?'];
+/* №107: сезонность статей — щукѣ въ перволѣдье своя пора */
+function zaharSeason103(_fishS, _artS) {
+  try {
+    var _moS = new Date().getMonth() + 1;
+    if ((/щук/.test(_fishS) || /щук/.test(String(_fishS))) && (_moS === 12 || _moS === 1 || _moS === 2) && /по осени/.test(_artS)) {
+      var _seS = { 12: 'Перволѣдье — самая пора.', 1: 'Зимой на живца — самый жоръ.', 2: 'Послѣдній месяцъ перволѣдья — бери покуда.' }[_moS];
+      return _artS.replace(/по осени[^.]*\./, _seS);
+    }
+  } catch (eSS) {}
+  return _artS;
+}
 function fillN11(x) {
   try {
     var nm11 = '';
@@ -242,6 +255,13 @@ function zaharOuterPre103(q) {
       return zaharOut11('Станція Барнаулъ въ журнале, {N} — помню. Слушаю дальше.');
     }
   } catch (eST11) {}
+  /* №107: анафора клѣва — при живой сводкѣ пропускаемъ къ клѣвъ-воротамъ (балльная система) */
+  try {
+    if (/кл[её]в/.test(low) && /(у него|про него|о нем|о нём)/.test(low) &&
+        window.ZAHAR_K74 && window.ZAHAR_K74.data && window.ZAHAR_K74.data.days && window.ZAHAR_K74.data.days.length) {
+      return null;
+    }
+  } catch (eK7411) {}
   /* анафора клѣва по свежему улову */
   try {
     if (/кл[её]в/.test(low) && /(у него|про него|о нем|о нём)/.test(low) && window.__zaharLastCatch103 &&
@@ -253,9 +273,44 @@ function zaharOuterPre103(q) {
       return zaharOut11('Изъ тетради так, {N}: послѣдній уловъ вашъ — ' + w11 + (wt11 ? ' (' + wt11.replace(/\s*\((.*?)\)\s*$/, ' — $1') + ')' : '') + '. А клѣвъ сей часъ не сверялъ.');
     }
   } catch (eK11) {}
+  /* №107: голое «а ещё» — переспросъ, не эхо словаря */
+  try {
+    if (/^\s*а?\s*ещ[её]\s*$/i.test(low)) {
+      var poolM11 = ['Что именно ещё, {N}? Депеша обрывиста — изложите полнѣе.','А ещё — что разтолковать, {N}? Слова мало.','Назовите, что именно, {N} — въ тетради очередь запишу.'];
+      var pickM11 = poolM11[Math.floor(Math.random() * poolM11.length)];
+      var lastM11 = window.__zaharOnceMore11 || '';
+      if (pickM11 === lastM11) pickM11 = poolM11[(poolM11.indexOf(pickM11) + 1) % poolM11.length];
+      window.__zaharOnceMore11 = pickM11;
+      return zaharOut11(pickM11);
+    }
+  } catch (eM11) {}
+  /* №107: где чайная — лоръ «Сибирскій взваръ» (пулъ памяти перекрытъ TEA-слоемъ) */
+  try {
+    if (/чайн/.test(low) && /(гд[её]|находится|какой улиц|как попасть)/.test(low)) {
+      return zaharOut11('Въ чайной «Сибирскій взваръ», {N}: на Мало-Тобольской, у самого края Базарной площади — сахаръ въприкуску, кипятокъ безъ счету.');
+    }
+  } catch (eT11) {}
+  /* №107: кофе — пулъ кастома съ ротацией (кофей Захаромъ не пробованъ) */
+  try {
+    if (/коф[её]/.test(low) && window.ZAHAR_CUSTOM_DATA && window.ZAHAR_CUSTOM_DATA.pairs) {
+      var _cp11 = null;
+      for (var _ci11 = 0; _ci11 < window.ZAHAR_CUSTOM_DATA.pairs.length; _ci11++) {
+        var _pq11 = window.ZAHAR_CUSTOM_DATA.pairs[_ci11];
+        if (_pq11.qs && _pq11.qs.join(' ').indexOf('коф') >= 0) { _cp11 = _pq11; break; }
+      }
+      if (_cp11 && _cp11.vars && _cp11.vars.length) {
+        var _lastC11 = window.__zaharLastCoffee11 || '';
+        var _cands11 = _cp11.vars.filter(function (v) { return v.t !== _lastC11; });
+        if (!_cands11.length) _cands11 = _cp11.vars;
+        var _cv11 = _cands11[Math.floor(Math.random() * _cands11.length)];
+        window.__zaharLastCoffee11 = _cv11.t;
+        return zaharOut11(_cv11.t);
+      }
+    }
+  } catch (eC11) {}
   /* уловъ — любое положеніе словъ, вѣсъ кг/фунты/пуды/граммы */
   try {
-    if (/(поймал|поймала|наловил|выловил)/.test(low) && !/(не\s+поймал|хочу|пойду|пойд[её]м|собираюсь|буду|когда)/.test(low)) {
+    if (/(поймал|поймала|наловил|выловил|взял|брал|достал)/.test(low) && !/(не\s+(?:поймал|взял|брал|достал)|хочу|пойду|пойд[её]м|собираюсь|буду|когда)/.test(low)) {
       var can11 = '';
       var keys11 = FISHSET11.slice().sort(function (a, b) { return b[0].length - a[0].length; });
       for (var ki = 0; ki < keys11.length; ki++) if (low.indexOf(keys11[ki][0]) >= 0) { can11 = keys11[ki][1]; break; }
@@ -269,9 +324,9 @@ function zaharOuterPre103(q) {
           'Хвалю, {N}: не въ вранье, а въ дѣлѣ — уловъ засчитанъ.',
           'И славно, {N}! Аппаратъ поздравляетъ — записываю въ тетрадку.',
           'Отлично, {N}! Рыба не промахнулась — значитъ, снасть вѣрная.'
-        ]));
+        , 'Диво, {N}: и вправду въ руки взялъ!','Вотъ это промыселъ, {N}.','Не всякій такой трофей достанетъ, {N}.','Экій уловъ, {N}! Снасть твоя дѣло знаетъ.','Славная добыча, {N}. Хвастаться не грешно.','Ну и рука у васъ, {N}, вѣрная.' , 'Диво, {N}: и вправду въ руки взялъ!','Вотъ это промыселъ, {N}.','Не всякій такой трофей достанетъ, {N}.','Экій уловъ, {N}! Снасть твоя дѣло знаетъ.','Славная добыча, {N}. Хвастаться не грешно.','Ну и рука у васъ, {N}, вѣрная.' ]));
         if (wt11b) pg11 += ' Вѣсъ записалъ: ' + wt11b.txt + (/\.$/.test(wt11b.txt) ? '' : '.');
-        var how11 = (typeof FISH_HOW59 === 'object' && FISH_HOW59 && FISH_HOW59[can11]) ? FISH_HOW59[can11] : (zaharDictFish103(can11) || '');
+        var how11 = (typeof FISH_HOW59 === 'object' && FISH_HOW59 && FISH_HOW59[can11]) ? FISH_HOW59[can11] : (zaharDictFish103(can11) || ''); how11 = zaharSeason103(can11, how11);
         var ne11 = '';
         if (NEREST11[can11]) {
           var mo11 = new Date().getMonth() + 1, sp11 = NEREST11[can11], hit11 = false;
@@ -316,7 +371,7 @@ function zaharOuterPost103(q, r) {
       var g11 = pr.get();
       var v11 = g11 ? (g11.visits || 0) : 0;
       var gapLong = g11 && g11.lastVisit ? (Date.now() - g11.lastVisit > 30 * 864e5) : false;
-      if (v11 >= 2 && !window.__zaharTail11 && !/(Съ возвращеніемъ|Въ третий разъ|Вашихъ депешъ ждали|Долго васъ не было|не хворать|уже бывали|Аппаратъ безъ дѣла)/.test(out)) {
+      if (v11 >= 2 && g11 && g11.name && !window.__zaharTail11 && !/(Съ возвращеніемъ|Въ третий разъ|Вашихъ депешъ ждали|Долго васъ не было|не хворать|уже бывали|Аппаратъ безъ дѣла)/.test(out)) {
         __recog11 = true;
         window.__zaharTail11 = true;
         out = out + ' ' + (gapLong ? RECOG11.long : (v11 === 2 ? RECOG11.v2 : (v11 === 3 ? RECOG11.v3 : RECOG11.v5)));
@@ -794,7 +849,7 @@ function klevPrefix101(k,txt){try{var d=(window.ZAHAR_K74&&window.ZAHAR_K74.data
     return 'сударь';
   }
   function nmOr() { return window.ZAHAR_USER_NAME || addr(); }
-  function fill(s) { return String(s || '').replace(/\{N\}/g, String(nmOr() || '').replace(/\S+/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1); })).replace(/\{A\}/g, addr()); }
+  function fill(s) { /* №107: имя — с заглавной; пустое мѣсто — строчный «сударь», не «Сударь» */ var _nmF = String(window.ZAHAR_USER_NAME || '').trim(); var _capF = _nmF ? _nmF.replace(/\S+/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }) : String(addr()); return String(s || '').replace(/\{N\}/g, _capF).replace(/\{A\}/g, addr()); }
 
   /* ---------- нечеткий разбор: Левенштейн ---------- */
   function lev(a, b) {
@@ -2701,6 +2756,8 @@ function klevPrefix101(k,txt){try{var d=(window.ZAHAR_K74&&window.ZAHAR_K74.data
         }
       } catch (e88) {}
       if (_dictPass88) { FRAME.done = true; FRAME.station = true; try { if (typeof window.zaharSetStation === 'function') window.zaharSetStation('Барнаулъ'); } catch (e88b) {} return null; }
+      /* №107: имя-байпас — вопросъ о названии не депеша, рамка не дѣлаетъ deny */
+      if (/как(?:ого)?\s+(?:зовут|звать)|звать-величать|кто\s+вы/i.test(n)) { return null; }
       FRAME.deny++;
       if (FRAME.deny === 1) return fill('А как же вы мне сейчас телеграфируете, {A}? Для депеши нужна станция — с какой пишете?');
       if (FRAME.deny === 2) return fill('Шутить изволите? Депеши безъ подписи станции не проходят. Буду звать васъ незнакомцемъ, покуда не изволите назваться и станцію назвать.');
@@ -2899,7 +2956,7 @@ function tryName(raw) {
     { q: 'Как слышно у вас, {N}? Помехи не грызут линию?', topic: 'kray' },
     { q: 'А вы чай горячий нынче отведали, {N}? Самовар у меня не зря топится.', topic: 'tea' }
   ];
-  var lastCounter = false, counterTopic = null, askNameDone = false, lastTopic = null, awaitingJob = false, counterCd45 = 0;
+  var lastCounter = false, counterTopic = null, askNameDone = false, askAgeDone = false, lastTopic = null, awaitingJob = false, counterCd45 = 0;
   var noCounterOnce = false;
   var lastTopic59 = null; /* 59.9ч: нить разговора */
   var lastFish59 = null; /* №59.9х: послѣдняя рыба — для «онъ клюетъ?» */
@@ -2923,6 +2980,17 @@ function tryName(raw) {
   }
   function counterText() {
     var c;
+    /* №107: возраст — прежде темъ, разъ за визитъ (механика №87, канон AGEQX101) */
+    try {
+      if (window.ZAHAR_USER_NAME && !askAgeDone) {
+        var _nbA = (typeof window.zaharMemory === 'function' ? (window.zaharMemory() || {}) : {});
+        if (_nbA && _nbA.notebook && _nbA.notebook.age == null) {
+          askAgeDone = true; lastCounter = true;
+          var AQ11 = ['А позволите ли узнать, {N}: что за лѣта вашія? Въ тетрадку запишу.','Позвольте осведомиться, {N}: сколькихъ годовъ? Къ вежливости.','Не погрешу ли, {N}: сколько лѣтъ? Въ тетрадку — по чину.','Любопытно бы знать, {N}: сколько вамъ годовъ?'];
+          return fill(AQ11[Math.floor(Math.random() * AQ11.length)]);
+        }
+      }
+    } catch (eAge11) {}
     if (!window.ZAHAR_USER_NAME && !askNameDone) { askNameDone = true; counterTopic = null; lastCounter = true; return 'Как вас величать, кстати?'; }
     /* №59.7: полка использованных тем въ тетрадке — нельма не возвращается каждый ход */
     try {
@@ -4800,6 +4868,14 @@ if (/(пойдем|пойдемъ|пошли|сходим|идем|идемъ|с
             if (_pool61.length) _m59r = _pool61[Math.floor(Math.random() * _pool61.length)];
           }
         } catch (eM61) {}
+        try { /* №108: добивка по фазѣ — ротация */
+          var _sk78 = (typeof window.ZAHAR_SKY_INFO === 'function') ? window.ZAHAR_SKY_INFO() : null;
+          var _mc78;
+          if (_sk78 && typeof _sk78.ph12 === 'number') { var _t78n = _sk78.ph12; _mc78 = (_t78n === 0 || _t78n === 12) ? 'new' : (_t78n === 6 ? 'full' : (_t78n < 6 ? 'wax' : 'wan')); }
+          else { _mc78 = moonCat78(); }
+          var _mt78 = moonTail78(_mc78, '');
+          if (_mt78) _m59r = _m59r + ' ' + fill(_mt78);
+        } catch (eMT78) {}
         if (_sky59.night && _sky59.moonUp) {
           if (_sky59.stars) _m59r += ' ' + _sky59.stars.charAt(0).toUpperCase() + _sky59.stars.slice(1) + '.';
         } else if (_sky59.night) {
@@ -6061,7 +6137,69 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
   } catch (e51) {}
 
   /* ===== №70 (20.11.2026): полнолуніе по синодическому мѣсяцу ===== */
-  function moonFull70() {
+  
+  /* ===== №108 (2.12.2026): лунныя добивки по фазамъ — ротация «не та же, что прошлый ход» ===== */
+  var MOON_TAIL78 = {
+    full: [
+      'По лунѣ примечають: налимъ на светлую ночь беретъ бойче.',
+      'Въ канторѣ светло, какъ днёмъ — и свечи не нужны, и лампа молчитъ.',
+      'Примечають: круглая — къ стужѣ, одѣвайтесь теплѣѣ.',
+      'Въ светлую ночь и по улицамъ идти не страшно — луна дорогу осветитъ.',
+      'Народъ на Оби ночной рыбу беретъ — въ такую ночь и клѣвъ бойче.',
+      'По приметамъ — погода къ переменѣ.'
+    ],
+    new: [
+      'По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.',
+      'Темень такая, что лапу передъ носомъ не увидишь — фонарчикъ съ собой имѣйте.',
+      'Звѣзды въ полную силу: считалъ ихъ въ смѣну — счётъ потерялъ.',
+      'А къ утру поприбавится: серпъ тоненькій выйдетъ.',
+      'Примечають: какъ серпъ встанетъ, такъ и погода повернетъ.',
+      'Въ темную ночь и работа въ канторѣ тише: только лента стучитъ да звѣзды смотрятъ.'
+    ],
+    wax: [
+      'Ночь съ ночью светлѣе.',
+      'Съ каждымъ днёмъ ярче — светлые ночи впереди.',
+      'Барышни на него загадываютъ, а рыбаки клѣвъ примечаютъ.',
+      'Рога на сѣверъ — къ строгой зимѣ, на югъ — къ оттѣпели.'
+    ],
+    wan: [
+      'Къ новолунію клонится — темныя ночи впереди.',
+      'По приметамъ — къ снѣгу или дождю.',
+      'Светлые ночи сжимаются — покуда светло, извольте рыбачить.',
+      'Къ новой лунѣ совсемъ погаснетъ — свѣчей запасите.'
+    ]
+  };
+  function moonCat78() {
+    var SYN = 29.530588853;
+    var ref = Date.UTC(2000, 0, 6, 18, 14);
+    var days = (Date.now() - ref) / 86400000;
+    var frac = days / SYN - Math.floor(days / SYN);
+    if (frac < 0.03 || frac >= 0.97) return 'new';
+    if (frac < 0.47) return 'wax';
+    if (frac < 0.53) return 'full';
+    return 'wan';
+  }
+  function moonTail78(cat, keep, skip) {
+    try {
+      var pool = (MOON_TAIL78[cat] || []).slice();
+      if (keep && pool.indexOf(keep) < 0) pool.unshift(keep);
+      if (skip && skip.length) {
+        var _pl78 = [];
+        for (var _i78 = 0; _i78 < pool.length; _i78++) if (skip.indexOf(pool[_i78]) < 0) _pl78.push(pool[_i78]);
+        pool = _pl78;
+      }
+      if (!pool.length) return '';
+      var _last78 = window.__zaharMoonTail78 || '';
+      var cand = [];
+      for (var _j78 = 0; _j78 < pool.length; _j78++) if (pool[_j78] !== _last78) cand.push(pool[_j78]);
+      if (!cand.length) cand = pool;
+      var pick = cand[Math.floor(Math.random() * cand.length)];
+      window.__zaharMoonTail78 = pick;
+      return pick;
+    } catch (eT78) { return keep || ''; }
+  }
+
+function moonFull70() {
     var SYN = 29.530588853;
     var MN70 = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
     var WD70 = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
@@ -6070,9 +6208,9 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
     var days = (now.getTime() - ref) / 86400000;
     var frac = days / SYN - Math.floor(days / SYN);
     var toFull = (0.5 - frac + 1) % 1;
-    if (toFull < 0.02) return 'Нынчѣ, {N}, полнолуніе — луна въ полный кругъ. Светлая ночь на Оби: налимъ беретъ бойче, закидку ставьте.';
+    if (toFull < 0.02) return 'Нынчѣ, {N}, полнолуніе — луна въ полный кругъ. Светлая ночь на Оби: налимъ беретъ бойче, закидку ставьте. ' + moonTail78('full', '', ['По лунѣ примечають: налимъ на светлую ночь беретъ бойче.']);
     var res = new Date(now.getTime() + Math.round(toFull * SYN) * 86400000);
-    return 'Полнолуніе, {N}, выйдетъ ' + res.getDate() + '-го ' + MN70[res.getMonth()] + ' (' + WD70[res.getDay()] + '). По лунѣ примечають: налимъ на светлую ночь беретъ бойче.';
+    return 'Полнолуніе, {N}, выйдетъ ' + res.getDate() + '-го ' + MN70[res.getMonth()] + ' (' + WD70[res.getDay()] + '). ' + moonTail78('full', 'По лунѣ примечають: налимъ на светлую ночь беретъ бойче.');
   }
   /* ===== №70: стать о звѣряхъ — «кто такой лось» и пр. ===== */
   var BEAST_WHO70 = {
@@ -7253,9 +7391,9 @@ var body;
     var days = (now.getTime() - ref) / 86400000;
     var frac = days / SYN - Math.floor(days / SYN);
     var toNew = (1 - frac) % 1;
-    if (toNew < 0.02 || toNew > 0.98) return 'Нынчѣ, {N}, новолуніе — мѣсяца на нѣбѣ нетъ: темная ночь, налимъ беретъ смирнѣе.';
+    if (toNew < 0.02 || toNew > 0.98) return 'Нынчѣ, {N}, новолуніе — мѣсяца на нѣбѣ нетъ: темная ночь, налимъ беретъ смирнѣе. ' + moonTail78('new', '', ['По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.']);
     var res = new Date(now.getTime() + Math.round(toNew * SYN) * 86400000);
-    return 'Новолуніе, {N}, выйдетъ ' + res.getDate() + '-го ' + MN77[res.getMonth()] + ' (' + WD77[res.getDay()] + '). По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.';
+    return 'Новолуніе, {N}, выйдетъ ' + res.getDate() + '-го ' + MN77[res.getMonth()] + ' (' + WD77[res.getDay()] + '). ' + moonTail78('new', 'По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.');
   }
   function zaharSkyGuard77(q) {
     var s = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
@@ -7266,7 +7404,7 @@ var body;
     }
     if (/лун/.test(s) && !/полнолун|новолун/.test(s)) {
       awaitingJob = false;
-      return femizeOut(fill('Луна нынчѣ, {N}, ' + moonPhase77().replace(/^луна\s+/, '') + '.'));
+      return femizeOut(fill('Луна нынчѣ, {N}, ' + moonPhase77().replace(/^луна\s+/, '') + '. ' + moonTail78(moonCat78(), '')));
     }
     if (/зв[её]зд/.test(s)) {
       awaitingJob = false;
@@ -7367,7 +7505,7 @@ console.log('ZAHAR-90 загружен');
   function hasPat() { return /[а-я]+(?:вич|ович|евич|вна|евна|овна|ична)$/i.test(nm()); }
   function nb() { try { return (typeof window.zaharMemory === 'function' && window.zaharMemory() && window.zaharMemory().notebook) ? window.zaharMemory().notebook : null; } catch (e) { return null; } }
   var AGE_Q = ' А позволите ли узнать, {N}: сколькихъ годовъ вы? Въ тетрадку запишу — по годамъ и вежливость моя выправится.';
-  var AGEQX101 = ['А позволите ли узнать, {N}: что за лѣта вашія? Въ тетрадку запишу.','Позвольте осведомиться, {N}: сколькихъ годовъ? Къ вежливости.','Не погрешу ли, {N}: сколько лѣтъ? Въ тетрадку — по чину.','Любопытно бы знать, {N}: сколько вамъ годовъ?','Записать бы въ тетрадку, {N}: сколько лѣтъ господину?'];
+  var AGEQX101 = ['А позволите ли узнать, {N}: что за лѣта вашія? Въ тетрадку запишу.','Позвольте осведомиться, {N}: сколькихъ годовъ? Къ вежливости.','Не погрешу ли, {N}: сколько лѣтъ? Въ тетрадку — по чину.','Любопытно бы знать, {N}: сколько вамъ годовъ?'];
   var PAT_Q = ' Позвольте узнать еще, {N}: по отчеству какъ величать? Въ тетрадку запишу.';
   var TOPIC87 = /(кто ты|кто вы|как тебя звать|как вас звать|как звать|сколько тебе|сколько вам|сколько годов|как дела|как поживаешь|как жизнь|как сам|чем занимаешься|чем занимаетесь|что делаешь|что делаете|служ|родител|отец|мать|семья|училс|школ|где жив|откуда|родом|чай|книг|хобби|любишь|любите|как выглядиш|внешност|устал|скучно|грустно|тоскливо|болен|болею|не спал|тайга|настроен)|зарабатыва|оклад|жалован|получаешь/;
   var W87 = { 'двадцать': 20, 'тридцать': 30, 'сорок': 40, 'пятьдесят': 50, 'шестьдесят': 60, 'семьдесят': 70, 'восемьдесят': 80, 'девяносто': 90 };
@@ -7508,7 +7646,7 @@ function pre87(q) {
         'Хвалю, {N}: не въ вранье, а въ дѣлѣ — уловъ засчитанъ.',
         'И славно, {N}! Аппаратъ поздравляетъ — записываю въ тетрадку.',
         'Отлично, {N}! Рыба не промахнулась — значитъ, снасть вѣрная.'
-      ]) + ' ' + (_art103 ? _art103 : 'А какая рыба — запишу въ тетрадку и сводку сверю, {N}.') + _note103));
+      , 'Диво, {N}: и вправду въ руки взялъ!','Вотъ это промыселъ, {N}.','Не всякій такой трофей достанетъ, {N}.','Экій уловъ, {N}! Снасть твоя дѣло знаетъ.','Славная добыча, {N}. Хвастаться не грешно.','Ну и рука у васъ, {N}, вѣрная.' ]) + ' ' + (_art103 ? zaharSeason103(_k74103 || can11, _art103) : 'А какая рыба — запишу въ тетрадку и сводку сверю, {N}.') + _note103));
     }
     /* анафора клѣва: «а какой у него клѣвъ» — по свежему улову */
     if (/кл[её]в/.test(_s103) && /у него|про него|о нем|о н[её]м/.test(_s103)) {
@@ -7685,7 +7823,7 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
       if (!_fish101 && _fishCtx101 && st.lastFish92) {
 
         if (st.lastFish92Turn == null) st.lastFish92Turn = st.turn; /* самолѣченіе: память безъ хода — свежая */
-        if ((st.turn - st.lastFish92Turn) <= 6) {
+        if ((st.turn - st.lastFish92Turn) <= 1) {
           var _stem101 = null;
           for (var _k101 in FISH_STEMS101) if (FISH_STEMS101[_k101] === st.lastFish92) { _stem101 = _k101; break; }
           if (_stem101) {
@@ -7706,7 +7844,7 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
       if (_clv101 && !/клюкв/.test(s) && !/(всех|всѣх|общ|сводк)/.test(s) &&
           !/как\s+(?:[а-я]+\s+)?(?:лов|поймат)/.test(s) && !(_genQ101 && !_fishNow101) && st.lastFish92) {
         if (st.lastFish92Turn == null) st.lastFish92Turn = st.turn;
-        if ((st.turn - st.lastFish92Turn) <= 6) {
+        if ((st.turn - st.lastFish92Turn) <= 1) {
           var _gB101 = st.lastFish92, _stB101 = null;
           for (var _kB101 in FISH_STEMS101) if (FISH_STEMS101[_kB101] === _gB101) { _stB101 = _kB101; break; }
           var _eB101 = null;
@@ -7739,7 +7877,7 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
     try {
       if (_clv101 && !/клюкв/.test(s) && !/(всех|всѣх|общ|сводк)/.test(s) &&
           !(_genQ101 && !_fishNow101) && !/как\s+(?:[а-я]+\s+)?(?:лов|поймат)/.test(s) &&
-          st.lastFish92 && st.lastFish92Turn != null && (st.turn - st.lastFish92Turn) <= 6) {
+          st.lastFish92 && st.lastFish92Turn != null && (st.turn - st.lastFish92Turn) <= 1) {
         var _gB100 = st.lastFish92, _stB100 = null;
         for (var _kB100 in FISH_K2W59) if (FISH_K2W59[_kB100] === _gB100) { _stB100 = _kB100; break; }
         var _eB100 = null;
@@ -8189,7 +8327,7 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
     }
     r = r.replace(/часъ\s+ливень/gi, 'часъ. Ливень').replace(/сгинетъ\s+давленіе/gi, 'сгинетъ. Давленіе');
     if (/сколькихъ годовъ вы|сколько вамъ годовъ/.test(r)) { st.ask = true; st.askedTurn = st.turn; save(); return r; }
-    if (!window.ZAHAR_USER_AGE && !st.ask && st.tries < 2 && Date.now() > (st.cd || 0) && TOPIC87.test(s)) {
+    if (!nm() && !window.ZAHAR_USER_AGE && !st.ask && st.tries < 2 && Date.now() > (st.cd || 0) && TOPIC87.test(s)) { /* №109: возрастъ — только гостю съ именемъ */
       r += fillN((function () { var _aq101 = [AGE_Q].concat(AGEQX101); return _aq101[Math.floor(Math.random()*_aq101.length)]; })());
       st.ask = true; st.askedTurn = st.turn; save();
     }
@@ -8441,6 +8579,7 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
     if (!out) return out;
     var bk = book();
     if (bk.age) return out;
+    if (!window.ZAHAR_USER_NAME) return out; /* №109: возрастъ — только гостю съ именемъ */
     if (_tries103 >= 2) return out;
     if (_turn103 - _askTurn103 < 4) return out;
     if (/сколькихъ годовъ|сколько лѣтъ вамъ/.test(low103(out))) return out;
