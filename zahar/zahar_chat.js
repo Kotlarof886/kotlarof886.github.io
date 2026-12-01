@@ -8,7 +8,7 @@
    сговоръ: приглашенье безъ записи, согласіе — съ числомъ и записью; E7-узоры расширены (идем, договорились);
    «понятно» короткое; TEA — пять «И я попивалъ»; хвостъ спиннинга снятъ; typeof-страж на klevPrefix101;
    полъ — страж _fz103 на выходахъ внешней двери (сударыня для Анны въ любой репликѣ). === */
-console.info('[zahar_chat] сборка №103 эт.10 на посту');
+console.info('[zahar_chat] сборка №103 эт.11 на посту');
 /* === №103 эт.7: краткій градусъ, клѣвъ-префиксъ и рыбьи падежи — глобально: раньше
    объявленіе жило въ глубокомъ ярусе, wxLineFull (ярусъ 9) ихъ не видѣлъ → слой
    погоды падалъ (tempShort101 is not defined) → морзянка безъ концаъ. === */
@@ -17,6 +17,233 @@ function tempShort101(v){return (v<0?'-':'')+Math.abs(Math.round(v))+'°С';}
 /* №103 эт.8: пулы краткихъ репликъ — глобально (секція №102 ихъ прятала въ закрытіи) */
 var TEMP_S101=['По приборамъ, {N}: {T}.','На градусникѣ нынчѣ {T}, {N}.','Морозъ нынчѣ, {N}: {T}.','Пишу точно, {N}: {T}.','Къ аппарату прилагаю сведение: {T}.'];
 var NIGHT101=['На дворѣ ночь, {N}: аппаратъ гудитъ, а людѣ спать положено. Доброго утра скажете поутру.','Ночь на дворе, {N}, — посторонимся до утра. Аппаратъ стучитъ, я при дѣле.','Ночь стоитъ, {N}. Телеграфъ не спитъ, а мне бы спать — да служба.','На дворѣ темень, {N}: депеши ночные идутъ. Здороваться утромъ извольте.','Ночь, {N}. Утромъ — дѣло, ночью — провода. Завтра здороваться будемъ.'];
+/* === №103 эт.11: внешняя оболочка слоя (zaharOuterInstall11) — ставится поверхъ слоя въ boot:
+   всѣ депеши проходятъ pre (тетрадь, имя, довѣріе, усталый, повторъ, станція, анафора, уловъ)
+   и post (узнаваніе, самозапросъ темы, выправка записки второй). === */
+function zaharOut11(x) {
+  try {
+    var g11 = window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.get ? window.ZAHAR_PROFILE.get() : null;
+    if (g11 && (g11.gender || '').toLowerCase().charAt(0) === 'ж') {
+      x = String(x).replace(/сударь/g, 'сударыня').replace(/Сударь/g, 'Сударыня');
+    }
+  } catch (eO11) {}
+  return x;
+}
+var NUMW11 = { 'один': 1, 'одна': 1, 'два': 2, 'две': 2, 'три': 3, 'четыре': 4, 'пять': 5, 'шесть': 6, 'семь': 7, 'восемь': 8, 'девять': 9, 'десять': 10, 'полтора': 1.5 };
+var FISHSET11 = [['налин','налив'],['налив','налив'],['щук','щука'],['судак','судак'],['окун','окунь'],['лещ','лещ'],['сорог','сорога'],['чебак','сорога'],['елец','елец'],['язь','язь'],['язя','язь'],['карас','карась'],['пеляд','пелядь'],['стерляд','стерлядь'],['осетр','осетр'],['нельм','нельма'],['муксун','муксун'],['хариус','хариус'],['таймен','таймень'],['сазан','сазан'],['ерш','ерш']];
+var NEREST11 = { 'налив': [12, 1, 2], 'щука': [4, 5], 'окунь': [5, 6], 'судак': [5, 6], 'лещ': [5, 6], 'язь': [5, 6], 'ерш': [4, 5], 'сорога': [4, 5], 'карась': [5, 6], 'елец': [3, 4], 'пелядь': [9, 10], 'хариус': [4, 5], 'таймень': [9, 10], 'муксун': [9, 10], 'нельма': [9, 10], 'стерлядь': [5, 6], 'осетр': [5, 6], 'сазан': [5, 6] };
+var MON11 = ['январь','февраль','мартъ','апрель','май','іюнь','іюль','августъ','сентябрь','октябрь','ноябрь','декабрь'];
+var SELFQ11 = { 'рыбалка': 'Какъ тамъ клѣвъ-то, {N}? Вы къ Оби ходите — изложите, я въ тетрадку запишу.', 'охота': 'На охоту сходитѣ ли, {N}? Ружье ваше — какъ оно, собралось?', 'погода': 'Какъ погода у васъ нынчѣ, {N}? На станціи у насъ приборы — сравнить не с чемъ.', 'чай': 'Къ «Сибирскому взвару» заглядывали, {N}? Мне бы вѣсточку оттудя.', 'служба': 'Какъ служба ваша, {N}? Нѣтъ ли новостей съ мѣста.', 'город': 'Что въ городѣ нынчѣ слыхали, {N}? Пристань да лесопилка — какъ тамъ дѣло?', 'природа': 'Луну да погоду наблюдали, {N}? У аппарата вѣсточки не было.' };
+var __turn11 = 0, __lastQ11 = '', __lastQT11 = 0, __greet11 = false, __recog11 = false, __selfq11 = false;
+
+function zaharDictFish103(w) {
+  try {
+    if (typeof ZAHAR_DICT_FILE !== 'undefined' && ZAHAR_DICT_FILE) {
+      for (var i = 0; i < ZAHAR_DICT_FILE.length; i++) if (ZAHAR_DICT_FILE[i].w === w) return ZAHAR_DICT_FILE[i].d || '';
+    }
+  } catch (eDF11) {}
+  return '';
+}
+function zaharWeight11(low) {
+  var m = low.match(/(\d+(?:[.,]\d+)?|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|полтора)\s*(килог?рамм[а-яё]*|киллограм[а-яё]*|кг\.?|фунт[а-яё]*|пуд[а-яё]*|грамм[а-яё]*)/);
+  if (!m) return null;
+  var n = parseFloat(m[1].replace(',', '.')) || NUMW11[m[1]] || 0;
+  if (!n) return null;
+  var u = m[2], kg = 0, txt = '';
+  if (u.indexOf('фунт') >= 0) { kg = n * 0.409512; txt = m[1] + ' фунтовъ (около ' + (Math.round(kg * 10) / 10) + ' кг.)'; }
+  else if (u.indexOf('пуд') >= 0) { kg = n * 16.3805; txt = m[1] + ' пудовъ (около ' + Math.round(kg) + ' кг.)'; }
+  else if (u.indexOf('грамм') >= 0) { kg = n / 1000; txt = m[1] + ' граммовъ'; }
+  else { kg = n; txt = m[1] + ' кг.'; }
+  return { kg: kg, txt: txt };
+}
+function zaharStationKnown11() {
+  try { if (window.__zaharStationSaid103) return true; } catch (eS11a) {}
+  try {
+    var nm11 = String(window.__zaharGuestName || window.__zaharName || '').trim();
+    var k11 = nm11 ? ('zahar_guest_' + nm11.replace(/[^а-яёa-z]/gi, '').toUpperCase()) : 'zahar_guest__temp';
+    var raw11 = localStorage.getItem(k11);
+    if (raw11) { var p11 = JSON.parse(raw11); if (p11 && p11.station) return true; }
+  } catch (eS11b) {}
+  return false;
+}
+function prePick103(pool) { try { if (typeof prePick101 === 'function') return prePick101(pool); } catch (ePP11) {} return Array.isArray(pool) ? pool[0] : ''; }
+function zaharOuterInstall11() {
+  if (window.__zaharOuter11) return true;
+  if (typeof window.ZAHAR_ASK !== 'function') return false;
+  window.__zaharOuter11 = true;
+  var _inner11 = window.ZAHAR_ASK;
+  window.ZAHAR_ASK = function (q11) {
+    var pre11 = null;
+    try { pre11 = zaharOuterPre103(q11); } catch (eP11) { console.warn('[zahar_chat] pre103 сбой: ' + eP11.message); }
+    if (pre11) return pre11;
+    var r11 = _inner11(q11);
+    if (r11 && typeof r11.then === 'function') {
+      return r11.then(function (x11) { try { var o11 = zaharOuterPost103(q11, x11); return (o11 !== undefined && o11 !== null) ? o11 : x11; } catch (eQ11) { return x11; } });
+    }
+    try { var o11b = zaharOuterPost103(q11, r11); return (o11b !== undefined && o11b !== null) ? o11b : r11; } catch (eQ12) { return r11; }
+  };
+  console.info('[zahar_chat] внешняя оболочка эт.11 надъ слоемъ: тетрадь видитъ всѣ депеши');
+  return true;
+}
+function zaharOuterPre103(q) {
+  var s = String(q || ''); if (!s.trim()) return null;
+  var low = s.toLowerCase().replace(/ъ/g, '').replace(/ё/g, 'е');
+  __turn11++;
+  var pr = window.ZAHAR_PROFILE;
+  /* тетрадь: тема и манера — прежде слоевъ (оболочка видитъ всѣ депеши) */
+  try {
+    if (pr) {
+      if (typeof pr.noteTheme === 'function') pr.noteTheme(s);
+      if (typeof pr.noteManner === 'function') pr.noteManner(s);
+    }
+  } catch (eN11) {}
+  /* грубость при высоком довѣріи — сбросъ */
+  try {
+    if (/(дурак|глупец|болван|олух|невежа|идиот)/.test(low) && pr && pr.get && pr.setTrust) {
+      var gR11 = pr.get();
+      if (gR11 && gR11.trust > 0) { pr.setTrust(0); return zaharOut11('Со мною вежливѣше будьте, {N}.'); }
+    }
+  } catch (eR11) {}
+  /* приёмъ имени после вопроса */
+  try {
+    if (window.__zaharExpectName103) {
+      var mN11 = s.trim().match(/^([а-яёА-ЯЁ]{3,15})$/);
+      if (mN11 && !/^(захар|так|да|нет|спасибо|понятно|добро|ладно|хорошо|буду|хочу|привет|пока|здравствуйте|сударь|сударыня|казак|барнаул)$/i.test(mN11[1])) {
+        window.__zaharExpectName103 = false;
+        try { if (typeof window.zaharSetName === 'function') window.zaharSetName(mN11[1]); } catch (eSN11) {}
+        return zaharOut11('Вашь покорный, {N}: въ тетрадку записалъ. Слушаю депешу.');
+      }
+      if (__turn11 > 2) window.__zaharExpectName103 = false;
+    }
+  } catch (eNI11) {}
+  /* приветъ по довѣрію (довѣріе >= 4, визитов >= 2, грубости ноль) */
+  try {
+    if (/^прив[её]т[аы]?$/.test(low.trim()) && pr && pr.get) {
+      var gP11 = pr.get();
+      if (gP11 && gP11.trust >= 4 && gP11.visits >= 2 && gP11.manner && gP11.manner.rude === 0) {
+        return zaharOut11(fillN(prePick103(PRIV103)));
+      }
+    }
+  } catch (ePV11) {}
+  /* усталый гость */
+  try {
+    if (/(^|[^а-яё])устал(а)?([^а-яё]|$)|н[её]тъ? сил|вымотал/.test(low)) {
+      return zaharOut11(fillN(prePick103(TIRED103)));
+    }
+  } catch (eT11) {}
+  /* повторный вопрос (та же депеша въ 60 сек) */
+  try {
+    var nw11 = Date.now();
+    if (__lastQ11 && low === __lastQ11 && nw11 - __lastQT11 < 60000 && low.split(/\s+/).length > 3 &&
+        !/погод|градус|лун|врем|прив[её]т|пока|до свидан/.test(low)) {
+      return zaharOut11('Уже разсказывалъ, {N}. Ежели угодно — повторю кратко, либо о другомъ скажу.');
+    }
+    __lastQ11 = low; __lastQT11 = nw11;
+  } catch (eR11b) {}
+  /* станція Барнаулъ — повторъ безъ лекціи */
+  try {
+    var stAsk11 = /из барнаул|в барнаул|барнаулск|родом из барнаул/.test(low) || low.trim().replace(/[ъ!.,?]/g, '') === 'барнаул';
+    if (stAsk11 && zaharStationKnown11()) {
+      return zaharOut11('Станція Барнаулъ въ журнале, {N} — помню. Слушаю дальше.');
+    }
+  } catch (eST11) {}
+  /* анафора клѣва по свежему улову */
+  try {
+    if (/кл[её]в/.test(low) && /(у него|про него|о нем|о нём)/.test(low) && window.__zaharLastCatch103 &&
+        (Date.now() - window.__zaharLastCatch103.ts) < 600000) {
+      var w11 = window.__zaharLastCatch103.w;
+      var wt11 = window.__zaharLastCatch103.wt || '';
+      var d11 = zaharDictFish103(w11);
+      if (d11) return zaharOut11('Изъ тетради так, {N}: послѣдній уловъ вашъ — ' + w11 + (wt11 ? ' (' + wt11 + ')' : '') + '. А словарь мой гласитъ: ' + d11);
+      return zaharOut11('Изъ тетради так, {N}: послѣдній уловъ вашъ — ' + w11 + (wt11 ? ' (' + wt11 + ')' : '') + '. А клѣвъ сей часъ не сверялъ.');
+    }
+  } catch (eK11) {}
+  /* уловъ — любое положеніе словъ, вѣсъ кг/фунты/пуды/граммы */
+  try {
+    if (/(поймал|поймала|наловил|выловил)/.test(low) && !/(не\s+поймал|хочу|пойду|пойд[её]м|собираюсь|буду|когда)/.test(low)) {
+      var can11 = '';
+      var keys11 = FISHSET11.slice().sort(function (a, b) { return b[0].length - a[0].length; });
+      for (var ki = 0; ki < keys11.length; ki++) if (low.indexOf(keys11[ki][0]) >= 0) { can11 = keys11[ki][1]; break; }
+      if (can11) {
+        var wt11b = zaharWeight11(low);
+        window.__zaharLastCatch103 = { w: can11, kg: wt11b ? wt11b.kg : 0, wt: wt11b ? wt11b.txt : '', ts: Date.now() };
+        try { if (pr && typeof pr.noteCatch === 'function') pr.noteCatch(can11, wt11b ? wt11b.kg : 0); } catch (eC11) {}
+        var pg11 = fillN(prePick101([
+          'Поздравляю, {N}: рыба въ рукѣ — дѣло очевидно!',
+          'Славно, {N}! Съ уловомъ и рука тверѣе.',
+          'Хвалю, {N}: не въ вранье, а въ дѣлѣ — уловъ засчитанъ.',
+          'И славно, {N}! Аппаратъ поздравляетъ — записываю въ тетрадку.',
+          'Отлично, {N}! Рыба не промахнулась — значитъ, снасть вѣрная.'
+        ]));
+        if (wt11b) pg11 += ' Вѣсъ записалъ: ' + wt11b.txt + '.';
+        var how11 = (typeof FISH_HOW59 === 'object' && FISH_HOW59 && FISH_HOW59[can11]) ? FISH_HOW59[can11] : (zaharDictFish103(can11) || '');
+        var ne11 = '';
+        if (NEREST11[can11]) {
+          var mo11 = new Date().getMonth() + 1, sp11 = NEREST11[can11], hit11 = false;
+          for (var si = 0; si < sp11.length; si++) if (sp11[si] === mo11) hit11 = true;
+          if (hit11) ne11 = (can11 === 'налив')
+            ? ' А въ примету, {N}: нерѣстъ у него декабрь — февраль — въ пору нерѣста рыбу берегите.'
+            : ' А въ примету, {N}: нерѣстъ у него ' + MON11[sp11[0] - 1] + ' — ' + MON11[sp11[sp11.length - 1] - 1] + ' — въ пору нерѣста рыбу берегите.';
+        }
+        return zaharOut11(pg11 + ' ' + (how11 || 'А какая рыба — въ сводку сверю, {N}.') + ne11);
+      }
+    }
+  } catch (eU11) {}
+  /* приветствіе — флаг для пост-обработки (узнаваніе) */
+  try {
+    if (/здравств|добрый день|доброе утро|добрый вечер|добряк|здорово/.test(low)) __greet11 = true;
+  } catch (eG11) {}
+  return null;
+}
+function zaharOuterPost103(q, r) {
+  if (r === undefined || r === null || typeof r !== 'string') return r;
+  var out = r;
+  /* выправка записки второй (offer148) — дореформенное написаніе */
+  try {
+    out = out.replace('Значится — в значении «стало быть», «выходит», «следовательно»', 'Значится — въ значеніи „стало бытьъ“, „выходитъ“, „слѣдовательно“');
+    out = out.replace('Ежели что еще въ словѣ непонятно', 'Ежели что ещѣ въ словѣ непонятно');
+  } catch (eZ11) {}
+  /* станція записана слоемъ — флагъ */
+  try { if (out.indexOf('Иркутской стою') >= 0) window.__zaharStationSaid103 = true; } catch (eS11) {}
+  /* узнаваніе на приветствіи (раз за визитъ) */
+  try {
+    var pr = window.ZAHAR_PROFILE;
+    if (__greet11 && pr && pr.get && !__recog11) {
+      var g11 = pr.get();
+      var v11 = g11 ? (g11.visits || 0) : 0;
+      var gapLong = g11 && g11.lastVisit ? (Date.now() - g11.lastVisit > 30 * 864e5) : false;
+      if (v11 >= 2 && !/(Съ возвращеніемъ|Въ третий разъ|Вашихъ депешъ ждали|Долго васъ не было)/.test(out)) {
+        __recog11 = true;
+        out = out + ' ' + (gapLong ? RECOG103.long : (v11 === 2 ? RECOG103.v2 : (v11 === 3 ? RECOG103.v3 : RECOG103.v5)));
+      }
+    }
+    __greet11 = false;
+  } catch (eRec11) {}
+  /* самозапрос топ-темы (не раньше второго хода, раз за визитъ) */
+  try {
+    var pr2 = window.ZAHAR_PROFILE;
+    if (!__selfq11 && __turn11 >= 2 && pr2 && pr2.get) {
+      var g21 = pr2.get();
+      if (g21 && g21.topics) {
+        var best = '', bn = 0;
+        for (var t in g21.topics) {
+          var o = g21.topics[t];
+          var n = (o && typeof o === 'object') ? (o.n || 0) : (Number(o) || 0);
+          if (n > bn) { bn = n; best = t; }
+        }
+        if (best && bn >= 3 && SELFQ11[best] && !/клѣвъ-то|На охоту сходитѣ|Какъ погода у васъ|Сибирскому взвару|Какъ служба ваша/.test(out)) {
+          __selfq11 = true;
+          out = out + ' ' + SELFQ11[best];
+        }
+      }
+    }
+  } catch (eSelf11) {}
+  return out;
+}
+window.zaharOuterInstall11 = zaharOuterInstall11;
+window.zaharOuterPost103 = zaharOuterPost103;
+window.zaharOuterPre103 = zaharOuterPre103;
+
 function klevPrefix101(k,txt){try{var d=(window.ZAHAR_K74&&window.ZAHAR_K74.data&&window.ZAHAR_K74.data.days&&window.ZAHAR_K74.data.days[0])||null;if(!d||typeof d.s!=='number'||!txt)return txt;var b=d.s>10?Math.round(d.s/10):d.s;var f=FISH_P101[k]||(k||'рыбѣ');var pre=b>=7?('Клѣвъ по '+f+' нынчѣ хорошій. '):b>=4?('Клѣвъ по '+f+' нынчѣ вялый. '):('Клѣвъ по '+f+' нынчѣ не предвидится. ');return pre+txt;}catch(eP101){return txt;}}
 /* === №99 (29.11.2026): NEWSPAPERS — «Ясная Стезя» вместо «Сибирскаго листка» (лоръ); FACTORY — стажъ «неполный годъ» въмѣсто «съ того же года» (лоръ: недавно поступилъ); пулы пополнены пятерыми репликами каждый (рандомъ pick-а къ услугамъ). Стражи, ярусы, тетрадь и механики не тронуты. === */
 /* === №86 (23.11.2026): ветеръ и давленіе — современныя меры первыми, старинныя въ скобкахъ; «Тепра»→«Тепръ»; «завтро»→«завтра»; луна безъ двоенія, «когда новолуніе» — прямымъ счетомъ (moonNew77); солнце: закатъ и рассветъ — порознь, датой въ вопросѣ поймано; клѣвъ: дальніе дни — «ожидается», рыбы равного балла — черезъ запятую. === */
@@ -5647,10 +5874,10 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
     return true;
   }
   function boot() {
-    if (install()) { warn('слой встал поверх мозга'); return; }
+    if (install()) { warn('слой встал поверх мозга'); try { if (window.zaharOuterInstall11) zaharOuterInstall11(); } catch (eOI11) {} return; }
     var tries = 0;
     var iv = setInterval(function () {
-      if (install()) { warn('слой встал поверх мозга'); clearInterval(iv); return; }
+      if (install()) { warn('слой встал поверх мозга'); clearInterval(iv); try { if (window.zaharOuterInstall11) zaharOuterInstall11(); } catch (eOI12) {} return; }
       if (++tries > 200) { clearInterval(iv); warn('мозг не найден за 10 секунд — слой НЕ встал.'); }
     }, 50);
   }
@@ -7131,6 +7358,14 @@ function pre87(q) {
     /* ==== №103 эт.6: стражи прежде слоевъ (локальная строка — краш исключенъ) ==== */
     var _s103 = String(s || '');
     function femizeOut103(x) { return x; } /* №103: локальный пропускъ — полъ правитъ _fz103 на внешней дверѣ */
+    /* №103 эт.11: земляки — прежде словаря и записки второй */
+    if (/земляк/.test(_s103)) {
+      return femizeOut103(fillN(prePick101([
+        'Земляки, {N} — доброе дѣло! Депеши отъ своихъ читаются охотнѣе.',
+        'Стало быть, земляки, {N}. На Оби рыбачить вмѣсте — тутъ и знакомиться сподручнѣе.',
+        'Землякъ въ проводѣ — радъ вдвойне, {N}: Барнаулъ нашъ городъ славный.'
+      ])));
+    }
     /* №103 эт.6: вода — чистый вопрос о температуре воды: воздухъ, а не уровень моста */
     if (/температур/.test(_s103) && /вод(а|ы|у|ой|е)/.test(_s103) && !/уровн|подъ(е|ё)м|мал[ао]|прибыл|убыл|спал/.test(_s103)) {
       if (typeof answerTempShort === 'function') {
