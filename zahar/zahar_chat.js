@@ -20,7 +20,7 @@
         утренняя», «заря вѣчерняя», «глухая ночь», «полуденное время». Нетъ полей —
         молчимъ (старая сводка не роняетъ).
    === */
-console.info('[zahar_chat] сборка №122 эт.1 на посту (трактирный крашъ fill снятъ, тишина безъ имени, возрастъ-регистръ и тетрадь, сменщикъ, смѣна по времени сутокъ, ружье-даръ, повтори, лѣдъ по iceInfo, клѣвъ прежде моста воды, нить «казенная/своя», честный повторъ отказа)');
+console.info('[zahar_chat] сборка №124 эт.1 на посту (смиреніе рыбьей нити: приглашенье и снасти — только по явной рыбѣ, «пойдемъ ловить» безъ имени — переспросъ, нить гаснетъ за одинъ ходъ, память рыбы — три минуты). Чинъ №124: ежели Захаръ не увѣренъ — переспрашиваетъ, а не угадываетъ.');
 /* === №103 эт.7: краткій градусъ, клѣвъ-префиксъ и рыбьи падежи — глобально: раньше
    объявленіе жило въ глубокомъ ярусе, wxLineFull (ярусъ 9) ихъ не видѣлъ → слой
    погоды падалъ (tempShort101 is not defined) → морзянка безъ концаъ. === */
@@ -4039,7 +4039,7 @@ function tryName(raw) {
         }
       }
     }
-    try { var _lfe101 = window.__zaharFishEarly; if (!noAna && _lfe101 && (Date.now() - (window.__zaharFishEarlyTime || 0)) < 600000) return zaharFishOf(_lfe101); } catch (eLFE101) {}
+    try { var _lfe101 = window.__zaharFishEarly; if (!noAna && _lfe101 && (Date.now() - (window.__zaharFishEarlyTime || 0)) < 180000) return zaharFishOf(_lfe101); } catch (eLFE101) {}
     try { if (!noAna && lastMention && lastMention.w) return zaharFishOf(norm(lastMention.w)); } catch (eF) {}
     return null;
   }
@@ -5261,7 +5261,7 @@ if (/(пойдем|пойдемъ|пошли|сходим|идем|идемъ|с
 
     var _shShort = _shW.length <= 7 && !/(что|как|сколько|который|когда|почему|зачем|проверк|погод|пагод|спасибо|пока(?:[^а-яё]|$)|привет|свидан|прощай|расскажи|растолк|разскаж|расскаж|как ловить|чем ловить|утро|утречк|добр[ое]|тебя|тебе|(?:^|[^а-яё])ты(?:$|[^а-яё])|новост|кошел|праздник|ружье|оруж|где|работ|контор|патронташ|станц|научи|забуд)/.test(_shM);
             /* №62: сводка клева без рыбы — прежде рыбьей нити */
-        var _klev62 = /кл[её]в/.test(_shM); var _gen62 = /((?:что|какая|кака[яо])\s*(?:сейчас\s*)?(?:клю[её]т|бер[ёе]т|ловится))|((?:что|какая)\s*(?:сейчас\s*)?(?:рыба|рыбы)\s*(?:сейчас\s*)?(?:клю[её]т|бер[ёе]т|ловится))/.test(_shM);if ((_klev62 && /что|какой/.test(_shM) && !(function(){ try { return zaharFishOf(_shM); } catch (eKG62) { return null; } })() && !(window.__zaharFishEarly && (Date.now() - (window.__zaharFishEarlyTime || 0)) < 600000)) || (_gen62 && !(function(){ try { return zaharFishOf(_shM); } catch (eKG62b) { return null; } })())) {
+        var _klev62 = /кл[её]в/.test(_shM); var _gen62 = /((?:что|какая|кака[яо])\s*(?:сейчас\s*)?(?:клю[её]т|бер[ёе]т|ловится))|((?:что|какая)\s*(?:сейчас\s*)?(?:рыба|рыбы)\s*(?:сейчас\s*)?(?:клю[её]т|бер[ёе]т|ловится))/.test(_shM);if ((_klev62 && /что|какой/.test(_shM) && !(function(){ try { return zaharFishOf(_shM); } catch (eKG62) { return null; } })() && !(window.__zaharFishEarly && (Date.now() - (window.__zaharFishEarlyTime || 0)) < 180000)) || (_gen62 && !(function(){ try { return zaharFishOf(_shM); } catch (eKG62b) { return null; } })())) {
             awaitingJob = false;
       window.__zaharLastTheme59 = 'fish'; window.__zaharThemeTick59 = (window.__zaharTurn59e || 0);
       /* №121: сводка одна — изъ zaharBiteReply, с сезоннымъ перечнемъ */
@@ -5376,7 +5376,7 @@ if (/(пойдем|пойдемъ|пошли|сходим|идем|идемъ|с
           var _beast106 = window.__zaharLastAnimal59 &&
             ((window.__zaharTurn59e || 0) - (window.__zaharLastAnimalTick59 || -999)) <= 3;
           if (_eF106w && FISH_HOW59[_eF106w] && !_beast106 &&
-              (Date.now() - (window.__zaharFishEarlyTime || 0)) < 600000) _howN = _eF106w;
+              (Date.now() - (window.__zaharFishEarlyTime || 0)) < 180000) _howN = _eF106w;
         } catch (eAn106) {}
       }
 
@@ -5384,6 +5384,22 @@ if (/(пойдем|пойдемъ|пошли|сходим|идем|идемъ|с
          отпускаемъ къ №109: тамъ согласіе товарища или отговорка съ лучшей рыбой */
       var _jointHow136 = /(пойдем|пойдемъ|пошли|сходим|вместе|давай)/.test(_shM) &&
                          !/не\s+(пойдем|пойдемъ|пошли|сходим)/.test(_shM);
+      /* №124: движенье къ ловле безъ имени рыбы — переспросъ, а не угадыванье памяти;
+         ежели свежъ звѣрь («пойдемъ его ловить» про зайца) — молчимъ, звѣрь слойъ ответитъ */
+      if (_jointHow136 && !_howN && !/ты|тебя|тебе/.test(_shM)) {
+        var _beast124 = false;
+        try { _beast124 = !!(zaharHuntAnimal59(_shM) || (window.__zaharLastAnimal59 && ((window.__zaharTurn59e || 0) - (window.__zaharLastAnimalTick59 || -999)) <= 3)); } catch (eB124) { _beast124 = false; }
+        if (!_beast124) {
+          awaitingJob = false;
+          return femizeOut(fill(pick([
+            'Извольте уточнить, {N}: кого же изволите ловить? Судакъ нынче у омутовъ беретъ, щука на живца — назовите рыбу, я и снасть подскажу.',
+            'Покорнейше переспрошу, {N}: на кого рыбалка-то? Налимъ ночами, щука по зарѣ — безъ имени рыбы и снасть не угадать.',
+            'Вестимо дѣло — на Обь, {N}, да только кого удить-то? Назовите рыбу: по ней и сводку дамъ, и мѣсто укажу.',
+            'Помилуйте, {N}, уточните: какую рыбу изволите ловить? На ершика — одна снасть, на щуку — жерлица, разница велика.',
+            'Экое дѣло безъ имени, {N}: ловить — ловимъ, да кого? Судакъ, окунь, налимъ — всякій по своей порѣ; назовите — скажу, гдѣ клѣвъ держитъ.'
+          ])));
+        }
+      }
       if (_howN && FISH_HOW59[_howN] && !_jointHow136) {
         awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} lastFish59 = _howN;
         var _kp103 = (typeof klevPrefix101 === 'function') ? klevPrefix101(_howN, fill(FISH_HOW59[_howN])) : fill(FISH_HOW59[_howN]); return femizeOut(_kp103);
@@ -5465,7 +5481,7 @@ var _dC101 = new Date();
             /* №109: нить не глотаетъ именованную рыбу (идетъ къ клѣв-оцѣнкѣ) и звѣря («ЗАЯЦ» мимо «запишу») */
         var _fishNow59 = null; try { _fishNow59 = zaharFishOf(_shM); } catch (eFn59) { _fishNow59 = null; }
     var _beastNow59 = false; try { _beastNow59 = !!zaharHuntAnimal59(_shM); } catch (eBn59) { _beastNow59 = false; }
-    if (lastTopic59 === 'fish' && !(_fishNow59 && _fishNow59.k && _fishNow59.k.length) && !_beastNow59 && !/(меня\s+зовут|зовут\s+меня|мо[её]\s+имя|люблю|охочус|спиннинг|спининг)/.test(_shM) && 
+    if (lastTopic59 === 'fish' && ((window.__zaharTurn59e || 0) - (lastTopicTick59 || -99)) <= 1 && !(_fishNow59 && _fishNow59.k && _fishNow59.k.length) && !_beastNow59 && !/(меня\s+зовут|зовут\s+меня|мо[её]\s+имя|люблю|охочус|спиннинг|спининг)/.test(_shM) && 
         !/(охот|ружь|промысл|на зайца|на медв|на утку|на глухар|на тетерев)/.test(_shM) && !/на\s+кого|какую\s+рыбу/.test(_shM)
 ) {
 
@@ -5502,7 +5518,7 @@ var _dC101 = new Date();
         ];
         try {
           if (/щук|нал[иі]м|судак|нельм/.test(String(window.__zaharFishEarly || '')) &&
-              (Date.now() - (window.__zaharFishEarlyTime || 0)) < 600000)
+              (Date.now() - (window.__zaharFishEarlyTime || 0)) < 180000)
             _when59.push('Запишу, {N}: воскресенье — выходной мой. Снасть наведите съ вечера; живца наканунѣ запасите — ершика или пескаря: рыбный рядъ на базарѣ да мальчишки возле трактира всегда выручатъ.');
         } catch (eW146) {}
         return femizeOut(fill(pick(_when59)));
@@ -5626,7 +5642,9 @@ var _dC101 = new Date();
       lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} awaitingJob = false;
       return femizeOut(fill(pick(FISH_PLAN)));
     }
-    if ((_fishNow59 && _fishNow59.k && _fishNow59.k.length) &&
+    /* №124: рыба — только явная въ депешѣ (безъ памяти): «пошли на охоту» къ судаку не вяжется */
+    var _fishStrict124 = null; try { _fishStrict124 = zaharFishOf(_shM, true); } catch (eFS124) { _fishStrict124 = null; }
+    if ((_fishStrict124 && _fishStrict124.k && _fishStrict124.k.length) &&
         /(пойду|собираюсь|хочу|пойдем|пойдемъ|пойдешь|пошли|иду|направляюсь)/.test(_shM) &&
         !/ты|тебя|тебе/.test(_shM) &&
         !/(что такое|кто такой|расскажи|разскажи|расскажы|рассажы|раскажи)/.test(_shM)) {
@@ -5703,7 +5721,7 @@ var _dC101 = new Date();
             } else if (/(пойду|собираюсь|хочу|пойдем|пойдемъ|пойдешь|пошли|иду|направляюсь)/.test(_shM) && /(рыбалк|рыбу\s+лов|удочк|рыбач|рыбк)/.test(_shM) && !/ты|тебя|тебе/.test(_shM) && !/(что такое|кто такой|расскажи|разскажи|расскажы|рассажы|раскажи)/.test(_shM) && !/щук|окун|нал[иі]м|судак|карас|коро[сз]|какас|сазан|лещ|леш|сорог|плотв|чебак|елец|язь|ерш|пескар/.test(_shM)) {
 
       /* №123: «на нее рыбачить» — анафора свежей рыбы ведетъ къ клев-оцѣнкѣ №109 */
-      var _ana123 = /нее|ней|нея/.test(_shM) && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEarlyTime || 0)) < 600000;
+      var _ana123 = /нее|ней|нея/.test(_shM) && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEarlyTime || 0)) < 180000; /* №124: окно памяти — три минуты, как всюду */
       if (_ana123) {
         lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} awaitingJob = false;
         var _invB123 = null; try { _invB123 = zaharBiteReply('клев ' + window.__zaharFishEarly); } catch (eInv123) { _invB123 = null; }
@@ -5741,7 +5759,7 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
 
 
       if (!_beastNow && !_genKlev113 && window.__zaharFishEarly &&
-          (Date.now() - (window.__zaharFishEarlyTime || 0)) < 600000)
+          (Date.now() - (window.__zaharFishEarlyTime || 0)) < 180000)
         _biteQ = String(_biteQ) + ' ' + window.__zaharFishEarly;
       } catch (eBq108) {}
 
@@ -8282,7 +8300,7 @@ function pre87(q) {
       }
             if (_fish101) console.info('[№101] рыба въ депешѣ:', _fish101);
       var _fishNow101 = _fish101; /* №100: рыба именно въ депешѣ */
-if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEarlyTime || 0)) < 600000) { _fish101 = window.__zaharFishEarly; } /* №106: ранняя память — дожившая до слоя */
+if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEarlyTime || 0)) < 180000) { _fish101 = window.__zaharFishEarly; } /* №106: ранняя память — дожившая до слоя */
 
       if (_fish101) { st.lastFish92 = _fish101; st.lastFish92Turn = st.turn; }
       s = s.replace(/ловят(?=[^а-я]|$)/g, 'ловит'); /* №105: «ловят» → «ловит» на любую депешу */
