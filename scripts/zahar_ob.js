@@ -1,5 +1,5 @@
 /* scripts/zahar_ob.js — уровень Оби в Барнауле, каскад источников.
-   Версия 9 (22.11.2026): температура воды — отдельный каскад источников
+   Версия 10 №111 (2.12.2026): первымъ источникомъ температуры — замеръ съ гидропоста allrivers (со свежей датой); зимняя отбраковка (ноябрь–март: выше +3°С — климатическая норма, отбрасываемъ). История: температура воды — отдельный каскад источников
    (temperaturavody.com, запас ru-meteo.com); rybalku убран — их цифры
    модельные усреднения, не замер; заглушку allrivers «0.00» не берём.
    Узоры температуры: «Текущая температура воды», «на сегодня …
@@ -24,6 +24,7 @@ const SOURCES = [
 
 /* температура воды — отдельные источники (замер/модель по месту) */
 const TEMP_SOURCES = [
+  { name: 'allrivers.info (замер УГМС)', url: 'https://allrivers.info/gauge/ob-barnaul/watertemperature/', fresh: true },
   { name: 'temperaturavody.com', url: 'https://temperaturavody.com/v/russia/barnaul-in-ob-river' },
   { name: 'ru-meteo.com',        url: 'https://ru-meteo.com/barnaul-temperatura-vody' },
 ];
@@ -202,6 +203,19 @@ async function ensureTemp(d) {
           : await fetchJina(s.url);
         const t = parseTemp(clean(text));
         if (t !== null) {
+          /* №111: замеръ съ гидропоста — только свежій (не старше 48 часовъ) */
+          if (s.fresh) {
+            const dd = clean(text).match(/на\s+(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+            if (!dd) { console.warn(s.name, '(замеръ) — даты нѣтъ, иду къ дальнѣйшему источнику'); continue; }
+            const dt = new Date(+dd[3], +dd[2] - 1, +dd[1], 12);
+            if (Date.now() - dt.getTime() > 48 * 3600 * 1000) { console.warn(s.name, '(замеръ) — устарѣлъ, иду дальшѣ'); continue; }
+          }
+          /* №111: зимняя отбраковка — норма не замеръ */
+          const mm = new Date(Date.now() + 7 * 3600 * 1000).getUTCMonth() + 1;
+          if (mm === 11 || mm === 12 || mm <= 3) {
+            if (t > 3) { console.warn(s.name, '— ' + t + '°С зимою не бываєтъ (это климатическая норма, не замеръ) — отбраковка'); continue; }
+            if (t < -0.5) { console.warn(s.name, '— вода холоднѣе −0,5 не бываєтъ — отбраковка'); continue; }
+          }
           d.temp = t;
           d.tempSource = s.name;
           return;
