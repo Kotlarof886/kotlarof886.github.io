@@ -348,6 +348,12 @@
   function sendOnUnload(reason) {
     if (!BUF.length) return;
 
+    /* Защита от частого спама: не чаще раза в час, как и обычная отправка */
+    var lastSent = getNum('zahar_log_last_sent');
+    if (lastSent && (Date.now() - lastSent < CFG.minIntervalMs)) {
+      return;
+    }
+
     var header = versionHeader();
     var fullBody = buildFullText(reason, header);
     var chunks = sliceChunks(fullBody);
@@ -355,7 +361,7 @@
     var queued = 0;
     for (var j = 0; j < chunks.length; j++) {
       var titleText = 'Журнал Захара: ' + reason + (chunks.length > 1 ? ' (' + (j + 1) + '/' + chunks.length + ')' : '');
-      /* ВАЖНО: публикация plain text. Тип Blob — text/plain. Заголовки — через query. */
+      /* Публикация plain text. Заголовки — через query-параметры URL. */
       var url = 'https://ntfy.sh/' + NTFY_TOPIC +
         '?title=' + encodeURIComponent(titleText) +
         '&priority=3' +
@@ -370,7 +376,6 @@
     }
 
     if (queued === chunks.length) {
-      /* Все куски переданы браузеру на отправку — буфер чистъ */
       BUF = [];
       persist();
       setNum('zahar_log_last_sent', Date.now());
@@ -389,12 +394,24 @@
     idleTimer = setTimeout(function () { send('часъ тишины', false); }, CFG.idleMs);
   }
 
-  /* Оба события: pagehide (основное) и beforeunload (страховка для старых браузеров) */
+  /* 1. pagehide — десктоп: закрытие или перезагрузка вкладки */
   window.addEventListener('pagehide', function () {
     sendOnUnload('страница обновлена или закрыта');
   });
+
+  /* 2. visibilitychange — мобильный: сворачивание браузера */
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') {
+      sendOnUnload('вкладка свёрнута (мобильный)');
+    } else if (document.visibilityState === 'visible') {
+      /* Вернулись на вкладку — перезапускаем таймер тишины с этой точки */
+      armIdle();
+    }
+  });
+
+  /* 3. beforeunload — страховка для старых браузеров, где pagehide может не сработать */
   window.addEventListener('beforeunload', function () {
-    sendOnUnload('страница обновлена или закрыта');
+    sendOnUnload('страница закрывается');
   });
 
   window.zaharLogSendNow = function (причина) {
