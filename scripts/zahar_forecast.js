@@ -1,15 +1,19 @@
 /* scripts/zahar_forecast.js — прогноз погоды Барнаула на 7 дней, дневной.
-   Версия 4 (22.11.2026): добавлены повторы — каждый путь пробуется до
-   трёх раз с паузой 5 секунд (Open-Meteo и прокси иногда молчат
-   несколько минут); остальное как в версии 3: направление ветра,
-   среднесуточная температура и её сдвиг, давление почасово с past_days=1. */
+   Версія 5 (2.12.2026): тянетъ и хранитъ почасовку — температура, вѣтръ,
+   направленіе, осадки, кодъ погоды — въ data/hours.json (отдѣльно, чтобы
+   forecast.json не менять и читателей не ломать); нали ей живуть зорьки
+   въ zahar_klev версии 6. Версія 4 (22.11.2026): добавлены повторы —
+   каждый путь пробуется до трёх раз съ паузой 5 секундъ (Open-Meteo
+   и прокси иногда молчатъ нѣсколько минутъ); остальное как въ версии 3:
+   направленіе вѣтра, среднесуточная температура и ея сдвигъ, давленіе
+   почасово съ past_days=1. */
 const fs = require('fs');
 const path = require('path');
 
 const URL_API =
   'https://api.open-meteo.com/v1/forecast?latitude=53.348&longitude=83.777' +
   '&daily=temperature_2m_max,temperature_2m_mean,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,weather_code' +
-  '&hourly=temperature_2m,pressure_msl' +
+  '&hourly=temperature_2m,pressure_msl,wind_speed_10m,wind_direction_10m,precipitation,weather_code' +
   '&timezone=Asia%2FBarnaul&forecast_days=7&past_days=1';
 
 const DOW = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
@@ -126,7 +130,28 @@ function parse(jsonText, via) {
   const todayStr = now.getUTCFullYear() + '-' + String(now.getUTCMonth() + 1).padStart(2, '0') + '-' + String(now.getUTCDate()).padStart(2, '0');
   const days = all.filter(x => x.date >= todayStr);
   if (!days.length) throw new Error('прогнозные дни не найдены');
-  return { ts: Date.now(), source: 'open-meteo.com', via, days };
+  /* почасовка для зорек: по дням, локальное барнаульское время */
+  const hp = o.hourly;
+  let hours = null;
+  if (hp && Array.isArray(hp.time)) {
+    hours = {};
+    for (let i = 0; i < hp.time.length; i++) {
+      const t = String(hp.time[i]);
+      if (t.length < 13) continue;
+      const day = t.slice(0, 10);
+      const h = +t.slice(11, 13);
+      (hours[day] = hours[day] || []).push({
+        h,
+        t: hp.temperature_2m ? num(hp.temperature_2m[i], 1) : null,
+        wind: hp.wind_speed_10m ? num(hp.wind_speed_10m[i]) : null,
+        wdir: hp.wind_direction_10m ? num(hp.wind_direction_10m[i]) : null,
+        precip: hp.precipitation ? num(hp.precipitation[i], 1) : null,
+        wcode: hp.weather_code ? (hp.weather_code[i] === null ? null : hp.weather_code[i]) : null,
+        pressure: hp.pressure_msl ? num(hp.pressure_msl[i], 1) : null,
+      });
+    }
+  }
+  return { ts: Date.now(), source: 'open-meteo.com', via, days, hours };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -143,13 +168,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       try {
         const f = parse(await fn(), via);
         fs.mkdirSync(dataDir, { recursive: true });
-        fs.writeFileSync(path.join(dataDir, 'forecast.json'), JSON.stringify(f, null, 2), 'utf8');
+        fs.writeFileSync(path.join(dataDir, 'forecast.json'),
+          JSON.stringify({ ts: f.ts, source: f.source, via: f.via, days: f.days }, null, 2), 'utf8');
+        if (f.hours && Object.keys(f.hours).length) {
+          fs.writeFileSync(path.join(dataDir, 'hours.json'),
+            JSON.stringify({ ts: f.ts, source: f.source, hours: f.hours }, null, 2), 'utf8');
+        }
         const t0 = f.days[0], t1 = f.days[1];
         console.log('OK: прогноз на', f.days.length, 'дней | сегодня', t0.tmin + '…' + t0.tmax + '°,',
           t0.wtext + ', ветер до', t0.wind, 'км/ч (' + t0.wdirName + '),',
           'давление', t0.pressure, 'гПа (' + t0.ptrend + '),',
           'тепло', t0.tshift === null ? 'н/д' : (t0.tshift > 0 ? '+' : '') + t0.tshift + '° ко вчера',
           '| завтра', t1.pressure, 'гПа (' + t1.ptrend + ')',
+          '| почасовые:', f.hours && Object.keys(f.hours).length ? 'взяты — зорьки въ силѣ' : 'нетъ',
           '| источник: open-meteo.com (' + via + ')');
         process.exit(0);
       } catch (e) {
