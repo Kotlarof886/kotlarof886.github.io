@@ -1,7 +1,5 @@
 /* scripts/zahar_ob.js — уровень Оби в Барнауле, каскад источников.
-   Версия 10 №111 (2.12.2026): первымъ источникомъ температуры — замеръ съ гидропоста allrivers (со свежей датой); зимняя отбраковка (ноябрь–март: выше +3°С — климатическая норма, отбрасываемъ). История: температура воды — отдельный каскад источников
-   (temperaturavody.com, запас ru-meteo.com); rybalku убран — их цифры
-   модельные усреднения, не замер; заглушку allrivers «0.00» не берём.
+   Версия 11 №112 (2.12.2026): сводная страница allrivers — замеръ УГМС со свежей датой («на 01.12.2026», «отъ 01 дек», «на сегодня, 02 декабря» — всѣ виды); temperaturavody.com изъятъ (модельная цифра, зимою врала); свежесть замера — 72 часа; зимняя отбраковка осталась (ноябрь–март: выше +3°С или холоднѣе −0,5°С — мимо); всѣ молчатъ — temp: null, «Вода въ Оби» исчезаетъ изъ фразъ.
    Узоры температуры: «Текущая температура воды», «на сегодня …
    составляет», «составляет N°C», запас «температура воды … N°C».
    Остальное как в версии 8: порядок источников уровня — allrivers,
@@ -24,10 +22,11 @@ const SOURCES = [
 
 /* температура воды — отдельные источники (замер/модель по месту) */
 const TEMP_SOURCES = [
-  { name: 'allrivers.info (замер УГМС)', url: 'https://allrivers.info/gauge/ob-barnaul/watertemperature/', fresh: true },
-  { name: 'temperaturavody.com', url: 'https://temperaturavody.com/v/russia/barnaul-in-ob-river' },
+  { name: 'allrivers.info (замер УГМС, сводная)', url: 'https://allrivers.info/gauge/ob-barnaul/', fresh: true },
   { name: 'ru-meteo.com',        url: 'https://ru-meteo.com/barnaul-temperatura-vody' },
 ];
+/* №112: temperaturavody.com изъятъ — модель, не замеръ (зимою врала 1,3°С).
+   Замеръ беремъ со сводной страницы allrivers — та же, где уровень. */
 
 const MONTHS = {
   'января': '01', 'февраля': '02', 'марта': '03', 'апреля': '04',
@@ -134,6 +133,8 @@ function clean(text) {
 /* температура воды: узоры наших источников */
 function parseTemp(text) {
   const patterns = [
+    /* №112: сводная allrivers — «Температура воды … N°C» (дата между словъ не мѣшаетъ) */
+    /температура\s+воды.{0,60}?(-?\d+(?:[.,]\d+)?)\s*°\s*[CcС]/i,
     /* temperaturavody: «Текущая температура воды 1.4°C» */
     /Текущая\s+температура\s+воды\s+(-?\d+(?:[.,]\d+)?)/i,
     /* ru-meteo: «Температура воды на сегодня … составляет 1.00°C» */
@@ -194,6 +195,29 @@ function parse(rawText, name) {
 }
 
 /* температура — своим каскадом: прямой, потом jina */
+/* №112: разборъ даты замера — всѣ виды сводной страницы */
+function obTempDate112(text) {
+  const now = new Date(Date.now() + 7 * 3600 * 1000);
+  const Y = now.getUTCFullYear();
+  const Mcur = now.getUTCMonth() + 1;
+  const dd = text.match(/на\s+(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if (dd) return new Date(+dd[3], +dd[2] - 1, +dd[1], 12);
+  const re = /(\d{1,2})\s+([а-яё]{3,8})\.?(?:\s+(\d{4}))?/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const word = m[2].toLowerCase();
+    if (MONTHS[word]) { return new Date(m[3] ? +m[3] : Y, +MONTHS[word] - 1, +m[1], 12); }
+    const cand = Object.keys(MONTHS).filter(k => k.startsWith(word));
+    if (cand.length === 1) {
+      const mm = +MONTHS[cand[0]];
+      const d = new Date(m[3] ? +m[3] : Y, mm - 1, +m[1], 12);
+      if (!m[3] && (mm - Mcur > 1)) d.setFullYear(Y - 1);
+      return d;
+    }
+  }
+  return null;
+}
+
 async function ensureTemp(d) {
   for (const s of TEMP_SOURCES) {
     for (const via of ['direct', 'jina']) {
@@ -203,12 +227,11 @@ async function ensureTemp(d) {
           : await fetchJina(s.url);
         const t = parseTemp(clean(text));
         if (t !== null) {
-          /* №111: замеръ съ гидропоста — только свежій (не старше 48 часовъ) */
+          /* №112: замеръ съ гидропоста — только свежій (не старше 72 часовъ); даты — всѣ виды сводной */
           if (s.fresh) {
-            const dd = clean(text).match(/на\s+(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-            if (!dd) { console.warn(s.name, '(замеръ) — даты нѣтъ, иду къ дальнѣйшему источнику'); continue; }
-            const dt = new Date(+dd[3], +dd[2] - 1, +dd[1], 12);
-            if (Date.now() - dt.getTime() > 48 * 3600 * 1000) { console.warn(s.name, '(замеръ) — устарѣлъ, иду дальшѣ'); continue; }
+            const dt = obTempDate112(clean(text));
+            if (!dt) { console.warn(s.name, '(замеръ) — даты нѣтъ, иду къ дальнѣйшему источнику'); continue; }
+            if (Date.now() - dt.getTime() > 72 * 3600 * 1000) { console.warn(s.name, '(замеръ) — устарѣлъ, иду дальшѣ'); continue; }
           }
           /* №111: зимняя отбраковка — норма не замеръ */
           const mm = new Date(Date.now() + 7 * 3600 * 1000).getUTCMonth() + 1;
