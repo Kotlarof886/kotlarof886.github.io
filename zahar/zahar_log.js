@@ -1,5 +1,5 @@
 /* ============================================================
-   zahar_log.js v10.4 — журнальная лента (ntfy.sh, beacon без Blob)
+   zahar_log.js v11.2 — исправление шторма и дублей
    ============================================================ */
 (function () {
   if (window.__zaharLogLoaded) return;
@@ -7,21 +7,23 @@
 
   var CFG = {
     idleMs: 60 * 60 * 1000,
-    minIntervalMs: 60 * 60 * 1000,
+    minIntervalMs: 60 * 60 * 1000, /* не чаще раза в час */
     rateLimitMs: 60 * 60 * 1000,
     retryNetMs: 2 * 60 * 1000,
     hideMs: 60 * 1000,
-    maxBuf: 500
+    maxBuf: 500,
+    periodicMs: 5 * 60 * 1000
   };
 
   var NTFY_TOPIC = 'zahar_log_99f2b_2026';
 
   var BUF = [];
-  var idleTimer = null, hideTimer = null;
+  var idleTimer = null, hideTimer = null, periodicTimer = null;
   var recaps = 0;
   var guardFrozen = false;
   var lastKey = '', lastAt = 0;
   var sending = false;
+  var isUnloading = false; /* ЗАЩИТА ОТ ШТОРМА */
 
   var LOG = { lastTry: null, lastOk: null, lastErr: null, retryTimer: null };
 
@@ -151,7 +153,7 @@
     recaps++;
   }
   if (capture()) recaps = 1;
-  try { console.log('[zahar_log] v10.4: лента на линіи (ntfy.sh, beacon без Blob)'); } catch (e) {}
+  try { console.log('[zahar_log] v11.2: исправление шторма'); } catch (e) {}
   setInterval(function () {
     if (!guardFrozen) installDoor();
   }, 800);
@@ -200,7 +202,7 @@
     });
   }
   function versionHeader() {
-    var rows = ['лента: v10.4'];
+    var rows = ['лента: v11.2'];
     Object.keys(PRETTY).forEach(function (f) {
       if (f === 'zahar_brain.js') return;
       rows.push(PRETTY[f] + ': ' + (VER.map[f] || '—'));
@@ -277,14 +279,10 @@
     if (!force) {
       var blockedUntil = getNum('zahar_log_blocked_until');
       if (blockedUntil > now) {
-        var waitMin = Math.ceil((blockedUntil - now) / 60000);
-        LOG.lastErr = stamp() + ' — ожидание снятія лимита (осталось ~' + waitMin + ' мин.)';
         return false;
       }
       var lastSent = getNum('zahar_log_last_sent');
       if (lastSent && (now - lastSent < CFG.minIntervalMs)) {
-        var nextMin = Math.ceil((CFG.minIntervalMs - (now - lastSent)) / 60000);
-        LOG.lastErr = stamp() + ' — отложено: отправка не чаще 1 раза въ часъ (черезъ ~' + nextMin + ' мин.)';
         armRetry(CFG.minIntervalMs - (now - lastSent) + 2000);
         return false;
       }
@@ -331,7 +329,6 @@
       }).catch(function (e) {
         sending = false;
         LOG.lastErr = stamp() + ' — сбой: ' + (e.message || e);
-        noteShow('Ошибка отправки: ' + e.message);
         armRetry(CFG.retryNetMs);
       });
     }
@@ -340,9 +337,9 @@
     return true;
   }
 
-  /* ---------- Отправка при уходе (beacon) ---------- */
+  /* ---------- ЗАЩИЩЕННАЯ отправка при уходе (beacon + XHR) ---------- */
   function sendOnUnload(reason) {
-    if (!BUF.length) return;
+    if (!BUF.length || isUnloading) return;
 
     var lastSent = getNum('zahar_log_last_sent');
     if (lastSent && (Date.now() - lastSent < CFG.minIntervalMs)) {
@@ -350,37 +347,64 @@
       return;
     }
 
+    /* Блокируем повторные вызовы на 5 секунд */
+    isUnloading = true;
+    setTimeout(function() { isUnloading = false; }, 5000);
+
+    /* Забираем буфер и мгновенно чистим его, чтобы не было дублей */
+    var currentBuf = BUF.slice();
+    BUF = [];
+    persist();
+
     var header = versionHeader();
-    var fullBody = buildFullText(reason, header);
+    var lines = [];
+    for (var i = 0; i < currentBuf.length; i++) {
+      lines.push('[' + currentBuf[i].t + '] ' + (currentBuf[i].who === 'guest' ? 'Гость' : 'Захаръ') + ': ' + currentBuf[i].text);
+    }
+    var guestInfo = '';
+    try {
+      if (typeof window.zaharMemory === 'function') {
+        var mem = window.zaharMemory();
+        if (mem) {
+          var name = (mem.notebook && mem.notebook.name) || 'неизвестный';
+          var gender = (window.ZAHAR_USER_GENDER === 'f') ? 'женский' : (window.ZAHAR_USER_GENDER === 'm' ? 'мужской' : 'неизв.');
+          guestInfo = '👤 ' + name + ' | ' + gender;
+        }
+      }
+    } catch (e) {}
+
+    var fullBody = (guestInfo ? guestInfo + '\n' : '') + header + '\n' +
+      'Причина: ' + reason + ' (репликъ: ' + currentBuf.length + ')\n\n' +
+      lines.join('\n');
     var chunks = sliceChunks(fullBody);
 
-    var queued = 0;
+    var totalSent = 0;
     for (var j = 0; j < chunks.length; j++) {
       var titleText = 'Журнал Захара: ' + reason + (chunks.length > 1 ? ' (' + (j + 1) + '/' + chunks.length + ')' : '');
       var params = new URLSearchParams({ title: titleText, priority: '3', tags: 'scroll' });
       var url = 'https://ntfy.sh/' + NTFY_TOPIC + '?' + params.toString();
 
+      var sent = false;
       try {
-        /* Передаем СТРОКУ напрямую (без Blob!) */
-        var ok = navigator.sendBeacon(url, chunks[j]);
-        if (ok) queued++;
-        else console.warn('[zahar_log] beacon вернул false для части ' + (j+1));
-      } catch (e) {
-        console.warn('[zahar_log] beacon error:', e);
+        sent = navigator.sendBeacon(url, chunks[j]);
+      } catch (e) {}
+
+      if (!sent) {
+        try {
+          var xhr = new XMLHttpRequest();
+          xhr.open('POST', url, false); /* Синхронный! */
+          xhr.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+          xhr.send(chunks[j]);
+          sent = true;
+        } catch (e) {}
       }
+      if (sent) totalSent++;
     }
 
-    if (queued === chunks.length) {
-      BUF = [];
-      persist();
+    if (totalSent > 0) {
       setNum('zahar_log_last_sent', Date.now());
-      setNum('zahar_log_blocked_until', 0);
       LOG.lastOk = stamp();
-      LOG.lastErr = null;
-      console.log('[zahar_log] при уходе передано кусков: ' + queued);
-    } else {
-      LOG.lastErr = stamp() + ' — beacon передал ' + queued + '/' + chunks.length;
-      console.warn('[zahar_log] beacon передал не всё: ' + queued + '/' + chunks.length);
+      console.log('[zahar_log] при уходе отправлено частей: ' + totalSent);
     }
   }
 
@@ -389,57 +413,40 @@
     idleTimer = setTimeout(function () { send('часъ тишины', false); }, CFG.idleMs);
   }
 
-  /* 1. pagehide */
-  window.addEventListener('pagehide', function () {
-    sendOnUnload('страница обновлена или закрыта');
-  });
+  function startPeriodic() {
+    if (periodicTimer) clearInterval(periodicTimer);
+    periodicTimer = setInterval(function () {
+      if (document.visibilityState === 'visible' && BUF.length > 0) {
+        send('периодическая (5 минут)', false);
+      }
+    }, CFG.periodicMs);
+  }
 
-  /* 2. visibilitychange (мобильный) */
+  window.addEventListener('pagehide', function () { sendOnUnload('pagehide'); });
+  window.addEventListener('beforeunload', function () { sendOnUnload('beforeunload'); });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') {
-      sendOnUnload('вкладка свёрнута');
+      sendOnUnload('hidden');
     } else if (document.visibilityState === 'visible') {
       armIdle();
+      startPeriodic();
     }
   });
 
-  /* 3. beforeunload */
-  window.addEventListener('beforeunload', function () {
-    sendOnUnload('страница закрывается');
-  });
-
-  window.zaharLogSendNow = function (причина) {
-    var r = send(причина || 'смена режима', false);
-    return r ? 'Отправка журнала запущена.' : (LOG.lastErr || 'Журналъ пустъ — отправлять нечего.');
-  };
-
   window.zaharLogStatus = function () {
-    var doorState;
-    if (guardFrozen) doorState = 'дверь заморожена — перехват невозможен';
-    else if (doorMarked()) doorState = 'дверь обернута журналом';
-    else doorState = 'дверь не обернута (сторож подхватит за 0,8 сек)';
     return {
-      'стоитъ': true,
-      'версія': 'v10.4',
-      'каналъ': 'ntfy.sh → ' + NTFY_TOPIC,
-      'лимитъЧастоты': 'не чаще 1 раза въ часъ',
+      'версія': 'v11.2',
       'репликъВъБуферѣ': BUF.length,
-      'дверьОбернута': doorMarked(),
-      'состояниеДвери': doorState,
-      'перехватовДвери': recaps,
-      'последняяПопытка': LOG.lastTry,
       'последнийУспех': LOG.lastOk,
-      'последняяОшибка': LOG.lastErr
+      'защита_от_дублей': isUnloading ? 'активна' : 'нет'
     };
   };
-
-  window.zaharLogVersions = function () { return versionHeader(); };
-
   window.zaharLogFlush = function () {
-    if (!BUF.length) return 'Журналъ пустъ — отправлять нечего.';
+    if (!BUF.length) return 'Журналъ пустъ.';
     send('пробная отправка', true);
-    return 'Пробная отправка запущена (безъ учёта часового фильтра).';
+    return 'Пробная отправка запущена.';
   };
 
   restore();
+  startPeriodic();
 })();
