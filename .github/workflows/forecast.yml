@@ -1,8 +1,7 @@
 name: forecast
 on:
-  workflow_run:
-    workflows: ["ob-level"]
-    types: [completed]
+  schedule:
+    - cron: '0 */6 * * *'   # Независимо от ob-level, каждые 6 часов
   workflow_dispatch:
 permissions:
   contents: write
