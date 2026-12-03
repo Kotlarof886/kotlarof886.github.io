@@ -8610,6 +8610,30 @@ function parseWttrPrecip(t) {
   } catch (e) { return null; }
 }
 
+/* No122i: парсер site-file (wxnow.json) — тот же файл, что читает Захар.
+   Формат ответа — тот же, что у parseOM: { code, fall, rain, precipitation, wind, wdir, vis, cloud }.
+   Свежесть: wxnow пишет будильник раз в 15 минут; стухшую (старше 40 мин.) не верим.
+   Страж здравого смысла: дождь при минусе (кроме ледяного 66/67) — снег. */
+function parseWxnowPrecip(t) {
+  try {
+    var o = JSON.parse(t);
+    if (!o || typeof o.wc !== 'number') return null;
+    if (typeof o.ts !== 'number' || Date.now() - o.ts > 40 * 60 * 1000) return null;
+    var _c = o.wc;
+    if ((_c === 51 || _c === 53 || _c === 55 || _c === 56 || _c === 57 || _c === 61 || _c === 63 || _c === 65 || _c === 80 || _c === 81 || _c === 82) && typeof o.t === 'number' && o.t <= -0.5) _c = 73;
+    return {
+      code: _c,
+      fall: null,
+      rain: null,
+      precipitation: (typeof o.pr === 'number') ? o.pr : null,
+      wind: (typeof o.ws === 'number') ? o.ws : null,
+      wdir: (typeof o.wd === 'number') ? o.wd : null,
+      vis: null,
+      cloud: (typeof o.cc === 'number') ? Math.round(o.cc) : null
+    };
+  } catch (e) { return null; }
+}
+
 /* MET-Norway (compact) → тот же формат, что parseOM.
    Поля Open-Meteo берём из MET-структуры:
    - code       ← symbol_code (text → WMO-приближение)
@@ -8815,8 +8839,7 @@ if (_winner) wxFrozenMirror = _winner;   /* ← замокъ: побѣдител
     if (wxFrozenMirror && !wxDeadMirrors[wxFrozenMirror]) {
       var locked = null;
             if (wxFrozenMirror === 'Open-Meteo (прямой)')         locked = { url: OM, name: wxFrozenMirror, T: 6000 };
-            else if (wxFrozenMirror === 'wttr.in')                 locked = { url: 'https://wttr.in/53.35,83.78?format=j1', name: wxFrozenMirror, T: 8000, parser: parseWttrPrecip };
-
+            else if (wxFrozenMirror === 'site-file (wxnow)')       locked = { url: 'data/wxnow.json?_cb=' + Date.now(), name: wxFrozenMirror, T: 5000, parser: parseWxnowPrecip };
       else if (wxFrozenMirror === 'Open-Meteo (corsproxy)')  locked = { url: 'https://corsproxy.io/?url=' + enc, name: wxFrozenMirror, T: 8000 };
       else if (wxFrozenMirror === 'Open-Meteo (allorigins)') locked = { url: 'https://api.allorigins.win/raw?url=' + enc, name: wxFrozenMirror, T: 8000 };
       else if (wxFrozenMirror === 'Open-Meteo (codetabs)')   locked = { url: 'https://api.codetabs.com/v1/proxy?quest=' + enc, name: wxFrozenMirror, T: 8000 };
@@ -8844,7 +8867,9 @@ if (_winner) wxFrozenMirror = _winner;   /* ← замокъ: побѣдител
     /* Гонка: какъ было, но мёртвыя зеркала выкидываемъ изъ старта. */
    function runRace() {
     var all = [
-    { url: 'https://wttr.in/53.35,83.78?format=j1', t: 7000, name: 'wttr.in', parser: parseWttrPrecip },
+    /* No122i: первым — site-file (wxnow.json), тот же источник, что у Захара;
+       wttr.in снят с поста: кэш отстаёт на полдня и рисует дождь в -21 */
+    { url: 'data/wxnow.json?_cb=' + Date.now(), t: 5000, name: 'site-file (wxnow)', parser: parseWxnowPrecip },
     { url: OM, t: 6000, name: 'Open-Meteo (прямой)' },
     { url: 'https://corsproxy.io/?url=' + enc, t: 8000, name: 'Open-Meteo (corsproxy)' },
     { url: 'https://api.allorigins.win/raw?url=' + enc, t: 8000, name: 'Open-Meteo (allorigins)' },
