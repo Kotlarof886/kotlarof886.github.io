@@ -1,8 +1,9 @@
+/* === №132 (4.12.2026): followUp — «еще/давай» безъ слова идутъ въ notFoundGarble (ветка помѣхъ, phrases v40). === */
 /* №103 эт.8 (1.12.2026): узоръ согласія расширенъ — «согласенъ/согласна/добро/буде» открываютъ записку вторую. */
 /* №82 (22.11.2026): мозгъ молчитъ на отказѣ (семантика добираетъ); свежесть статьей — дефолтъ «старое»; стражъ null. */
 /* №78 (22.11.2026): ремарки въ looks/fishing сняты; «съ семьей» → «съ родителями»; дата рожденія — просто 1877 годъ. */
 /* №68 (20.11.2026): забвенье «забыть» — узоръ приведенъ къ (?:забуд(?:ьте|ь)?|забыть);
-   проверено: «забуду» и «забывчивый» не задѣваны, «забыть все/забыть: работа» ловятся. */
+   проверено: «забуду» и «забывчивый» не задѣваны, «забыть все/(?:забуд(?:те|ть|ьте|ь)?|забыт|забыть)(\s|\$|:) работа» ловятся. */
 /* №66 (20.11.2026): «что такое/кто такой X» — выученное проверяется прежде эфира;
    анахронизмы вики в 1896 годъ больше не перебиваютъ выученное. */
 /* ============================================================
@@ -597,9 +598,11 @@ function zaharReplicaAnswer(m) {
 }
 
 /* ---------- продолженіе и сравненіе ---------- */
+/* === №132 (4.12.2026): «ЕЩЁ» безъ слова — рваная депеша: пул notFoundGarble (в phrases v40),
+   при старом phrases — откатъ на прежній notFound. === */
 function zaharFollowUp() {
   var lw = ZAHAR_SESSION.lastWord;
-  if (!lw) return pick('notFound');
+  if (!lw) { var _pg132 = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.notFoundGarble && window.ZAHAR_PHRASES.notFoundGarble.length) ? pick('notFoundGarble') : pick('notFound'); return _pg132; }
   var other = ZAHAR_SESSION.lastField === 'b' ? 'd' : 'b';
   var def = zaharEntryDef(lw, other);
   if (!def) return pick('followup') + '\n\nКазенныя записки о словѣ «' + zaharHardSign(lw.w) + '» всѣ ужѣ показаны, сударь. Спросите о другомъ словѣ.';
@@ -666,13 +669,13 @@ async function ZAHAR_ASK(raw) {
   var text = String(raw || '').trim();
   if (!text) return 'Пустая депеша, сударь.';
   var low = zaharNorm(text);
-  var _neg59e = /(^|[^а-я])(не|ни)\s*(хочу|буду|собираюсь|желаю|люблю|намерен|было|добр|хорош|рад)/.test(low); /* №59.9и: + «не доброе/не хорошее/не рад» */
+  var _neg59e = /(^|[^а-я])(не|ни)\s*((хочу|буду|собираюс|собираюсь|желаю)|люблю|намерен|было|добр|хорош|рад)/.test(low); /* №59.9и: + «не доброе/не хорошее/не рад» */
   /* №59.9и: отрицательное приветствіе — отказъ раньше темъ и словаря */
   if (_neg59e && /(утр|утречк|ден|день|вечер|добр)/.test(low)) return pick('refusal');
 
   /* научи: — старая команда */
-  if (/^науч(и|ить)(\s|:|$)/.test(text.toLowerCase())) {
-    var body = text.replace(/^науч(и|ить)\s*:?\s*/i, '');
+  if (/^науч(и|ит|ить)(\s|:|$)/.test(text.toLowerCase())) {
+    var body = text.replace(/^науч(и|ит|ить)\s*:?\s*/i, '');
     if (/=>/.test(body)) {
       var pr = body.split('=>');
       return zaharTeachReplicaText(pr[0].trim() + '-' + pr.slice(1).join('=>').trim());
@@ -680,9 +683,9 @@ async function ZAHAR_ASK(raw) {
     return zaharTeachReplicaText(body);
   }
 
-  /* забыть: — команда забвенья (v2.10) */
-  if (/^(?:забуд(?:ьте|ь)?|забыть)(\s|$|:)/.test(text.toLowerCase())) {
-    var fbody = text.replace(/^(?:забуд(?:ьте|ь)?|забыть)\s*:?\s*/i, '').trim();
+  /* (?:забуд(?:те|ть|ьте|ь)?|забыт|забыть)(\s|\$|:) — команда забвенья (v2.10) */
+  if (/^(?:забуд(?:те|ть|ьте|ь)?|забыт|забыть)(\s|$|:)/.test(text.toLowerCase())) {
+    var fbody = text.replace(/^(?:забуд(?:те|ть|ьте|ь)?|забыт|забыть)\s*:?\s*/i, '').trim();
     /* №61: «забудь мое имя» — тетрадка имени и страничное имя чистятся */
     if (/имя|зовут/.test(fbody)) {
       try { if (window.zaharMemory && window.zaharMemory() && window.zaharMemory().notebook) { window.zaharMemory().notebook.name = ''; if (typeof window.zaharSaveNotebook === 'function') window.zaharSaveNotebook(); } } catch (eFN61) {}
@@ -730,7 +733,7 @@ async function ZAHAR_ASK(raw) {
   if (!_neg59e && /(дурак|болван|глуп|идиот|проч|подит|замолчи|хам)/.test(low)) return pick('rude'); /* №59.9е */
 
   /* ---------- личность Захара: личные темы ---------- */
-  if (!_neg59e && /(кто ты|ты кто|как тебя зовут|как звать|представься|представьтесь|о себе|расскажи о себе)/.test(low)) return pick('persona'); /* №59.9е */
+  if (!_neg59e && /((кто ты|ты кто|как тебя зовут|как звать|как зват|как тебя зват|представься|представся|представьтесь|представтес|о себе|расскажи о себе))/.test(low)) return pick('persona'); /* №59.9е */
   if (!_neg59e && /(сколько мне|мне лет|у меня лет|мой возраст)/.test(low)) return pick('userAge'); /* №61: «сколько мне лет» — честный отказъ */
   if (!_neg59e && /(сколько теб|тебе лет|годов тебе|твой возраст|возраст)/.test(low)) return pick('age'); /* №59.9е */
   if (!_neg59e && /(собак|щенок|псов|пса)/.test(low)) return pick('dogs'); /* №59.9е */
@@ -742,7 +745,7 @@ async function ZAHAR_ASK(raw) {
   if (!_neg59e && /(работ|служб|телеграфист|аркадий|коллег|шеф|смена|ночная|аппарат юза)/.test(low)) return pick('worklife'); /* №59.9е */
   if (!_neg59e && /(немецк|немец|дойч|герман)/.test(low)) return pick('german'); /* №59.9е */
   /* №69: усы — прежде внешности */
-  if (/усы/.test(low) && /тебя|твои|твоих|есть\b/.test(low)) return zaharOut(pick('mustache'));
+  if (/усы/.test(low) && /тебя|твои|твоих|(?:ест|есть)(?![а-яё])/.test(low)) return zaharOut(pick('mustache'));
 
   if (!_neg59e && /(^| )(рост|усы)( |$)|роста|росту|росте|внешност|лацкан|подкрут|очки|усик|красив ус/.test(low)) return pick('looks'); /* №59.9е */
   if (!_neg59e && /(денег|деньг|денги|грош|копейк|рубл|жалован)/.test(low)) return pick('money'); /* №59.9е */

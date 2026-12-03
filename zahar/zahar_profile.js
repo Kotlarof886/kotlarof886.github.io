@@ -1,4 +1,4 @@
-// zahar_profile.js — тетрадь наблюдений Захара (эт.9)
+// zahar_profile.js — тетрадь наблюдений Захара (эт.11: имя изъ ZAHAR_USER_NAME; сліяніе temp-тетради при визитѣ)
 // Канонъ: Захаръ Давыдовичъ Кузнецовъ, Барнаулъ, 1896 годъ.
 // Тетрадь: у каждаго гостя свой профиль (имя, отчество, возрастъ, полъ,
 // станція, темы съ баллами, манера, визиты, дѣла). Безымянная тетрадь
@@ -9,9 +9,9 @@
 (function () {
 'use strict';
 var TAG = '[zahar_profile]';
-console.info(TAG + ' эт.10 на посту: тетрадь наблюдений открывается');
+console.info(TAG + ' эт.11 на посту: тетрадь наблюдений открывается (имя изъ ZAHAR_USER_NAME, сліяніе при визитѣ)');
 
-var VERSION = 'эт.10';
+var VERSION = 'эт.11';
 var KEY_TMP = 'zahar_guest__temp';
 var DAY = 864e5, COOL = 14 * DAY; // остываніе: за каждыя 14 дней простоя минусъ баллъ
 var VISIT_GAP = 30 * 60 * 1000;   // визитъ: пауза болѣе получаса — новый визитъ
@@ -50,7 +50,8 @@ function save(k, p) {
   } catch (e) { console.warn(TAG + ' тетрадь не сохранилась: ' + e.message); }
 }
 
-function curName() { var n = (window.__zaharGuestName || window.__zaharName || ''); return String(n || '').trim(); }
+// эт.11: имя находим и в ZAHAR_USER_NAME — чатъ держитъ его тамъ
+function curName() { var n = (window.__zaharGuestName || window.__zaharName || window.ZAHAR_USER_NAME || ''); return String(n || '').trim(); }
 function curKey() { var n = curName(); return n ? base(n) : KEY_TMP; }
 
 // Текущая тетрадь: именованная, а до представленья — безымянная
@@ -132,10 +133,10 @@ function semanticTheme(q) {
 
 // Манера общения (измеритель; реплики перекройки — эт.10)
 var POLITE = /здравств|добрый день|доброе утро|добрый вечер|до свидан|изволите|будьте любезн|спасибо|пожалуйста|позвольте/i;
-var SIMPLE = /^привет|эй,|^эй |\bну\b|чё|чего|ща/i;
+var SIMPLE = /^привет|эй,|^эй |(?<![а-яёa-z])ну(?![а-яёa-z])|чё|чего|ща/i;
 var RUDE = /дура[кч]|идиот|болван|хам|черт возьми|блин/i;
-var TY = /\bты\b|\bтво[йей]|\bтебя\b|\bтобой\b/i;
-var VY = /\bвы\b|\bваш|\bвас\b|\bвами\b/i;
+var TY = /(?<![а-яёa-z])ты(?![а-яёa-z])|(?<![а-яёa-z])тво[йей]|(?<![а-яёa-z])тебя(?![а-яёa-z])|(?<![а-яёa-z])тобой(?![а-яёa-z])/i;
+var VY = /(?<![а-яёa-z])вы(?![а-яёa-z])|(?<![а-яёa-z])ваш|(?<![а-яёa-z])вас(?![а-яёa-z])|(?<![а-яёa-z])вами(?![а-яёa-z])/i;
 function noteManner(q) {
   try {
     var s = String(q || ''); if (!s.trim()) return;
@@ -154,6 +155,8 @@ function noteManner(q) {
 // Визиты
 function noteVisitIfNeeded() {
   try {
+    // эт.11: имя живёт в ZAHAR_USER_NAME (чат) — слить безымянную тетрадь в личную прежде счёта
+    try { var un = String(window.ZAHAR_USER_NAME || '').trim(); if (un && !(window.__zaharGuestName || window.__zaharName)) merge(un); } catch (e2) {}
     var p = get(), now = Date.now();
     if (p.lastVisit && now - p.lastVisit < VISIT_GAP) return;
     p.visits++; p.lastVisit = now;
