@@ -20,12 +20,17 @@
         утренняя», «заря вѣчерняя», «глухая ночь», «полуденное время». Нетъ полей —
         молчимъ (старая сводка не роняетъ).
    === */
-console.info('[zahar_chat] сборка №127 эт.1 на посту (смиреніе рыбьей нити: приглашенье и снасти — только по явной рыбѣ, «пойдемъ ловить» безъ имени — переспросъ, нить гаснетъ за одинъ ходъ, память рыбы — три минуты). Чинъ №124/126/127: ежели Захаръ не увѣренъ — переспрашиваетъ, а не угадываетъ; словотолкованіе прежде рыбьей двери, точное совпаденіе прежде корня («боръ» не боровикъ), растолкуй/что такое — съ личнымъ словаремъ.');
+console.info('[zahar_chat] сборка №128 эт.2 на посту (ильичъ въ приѣмникѣ отечества) (смиреніе рыбьей нити: приглашенье и снасти — только по явной рыбѣ, «пойдемъ ловить» безъ имени — переспросъ, нить гаснетъ за одинъ ходъ, память рыбы — три минуты). Чинъ №124/126/127: ежели Захаръ не увѣренъ — переспрашиваетъ, а не угадываетъ; словотолкованіе прежде рыбьей двери, точное совпаденіе прежде корня («боръ» не боровикъ), растолкуй/что такое — съ личнымъ словаремъ.');
 /* === №103 эт.7: краткій градусъ, клѣвъ-префиксъ и рыбьи падежи — глобально: раньше
    объявленіе жило въ глубокомъ ярусе, wxLineFull (ярусъ 9) ихъ не видѣлъ → слой
    погоды падалъ (tempShort101 is not defined) → морзянка безъ концаъ. === */
 var FISH_P101={'щука':'щукѣ','налим':'налиму','судак':'судаку','окунь':'окуню','ерш':'ершу','лещ':'лещу','сорога':'сорогѣ','чебак':'сорогѣ','елец':'ельцу','язь':'язю','карась':'карасю','пелядь':'пеляди','стерлядь':'стерляди','осетр':'осетру','нельма':'нельмѣ','муксун':'муксуну','хариус':'хариусу','таймень':'тайменю','сазан':'сазану','уклейка':'уклейкѣ','густера':'густерѣ'};
 function tempShort101(v){return (v<0?'-':'')+Math.abs(Math.round(v))+'°С';}
+/* №128: числительные для возрастной реплики (дореволюционное письмо) */
+var _W128 = ['ноль','одинъ','два','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'];
+var _T128 = ['','','двадцать','тридцать','сорокъ','пятьдесятъ','шестьдесятъ','семьдесятъ','восемьдесятъ','девяносто'];
+function numWords128(n){ n = Math.round(n); if (n < 20) return _W128[n] || String(n); var d = Math.floor(n / 10), o = n % 10; return (_T128[d] || '') + (o ? ' ' + _W128[o] : ''); }
+function yearWord128(n){ if (n % 10 === 1 && n % 100 !== 11) return 'годъ'; if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) return 'года'; return 'лѣт'; }
 /* №110: единый источник градуса воды — мост прежде кэша */
 function zaharWater110(){
   try {
@@ -8159,6 +8164,72 @@ function pre87(q) {
     console.info('[pre87 №99] входъ:', s);
     /* ==== №103 эт.6: стражи прежде слоевъ (локальная строка — краш исключенъ) ==== */
     var _s103 = String(s || '');
+    /* ==== №128: гейты прежде слоевъ — тема, словарь, возрастъ, отчество ==== */
+    var _q128 = String(q || '').toLowerCase();
+    try { if (typeof window.zaharTalesTopic === 'function') window.zaharTalesTopic(_q128); } catch (eTT128) {}
+    try {
+      if (typeof window.zaharDictArticle126 === 'function') {
+        var _art128 = window.zaharDictArticle126(_q128);
+        if (_art128 && _art128.w && _art128.d) {
+          var _nmd128 = String(window.ZAHAR_USER_NAME || 'сударь');
+          console.info('[pre87 №128] словарная статья:', _art128.w);
+          return 'Слово «' + _art128.w + '», ' + _nmd128 + ': ' + _art128.b + ' ' + _art128.d;
+        }
+      }
+    } catch (eGD128) {}
+    var _mBare128 = /^(\d{1,3})$/.exec(_s103);
+    var _age128 = (_mBare128 && window.__zaharAgeAsked) ? parseInt(_mBare128[1], 10) : null;
+    if (_age128 != null && _age128 > 0 && _age128 < 130) {
+      var _nma128 = String(window.ZAHAR_USER_NAME || 'сударь');
+      var _had128 = null;
+      try { _had128 = window.ZAHAR_USER_AGE || (window.ZAHAR87 && window.ZAHAR87.age) || null; } catch (eH128) {}
+      try { window.ZAHAR_USER_AGE = _age128; } catch (eA1) {}
+      try { if (window.ZAHAR87) window.ZAHAR87.age = _age128; } catch (eA2) {}
+      try {
+        var _memA128 = (typeof zaharMemory === 'function') ? zaharMemory() : null;
+        if (_memA128 && _memA128.notebook) {
+          _memA128.notebook.age = _age128;
+          try { persistNotebook(); } catch (eA3) {}
+        }
+      } catch (eA4) {}
+      console.info('[pre87 №128] возрастъ записанъ:', _age128);
+      window.__z128patT = Date.now();
+      var _wA128 = numWords128(_age128) + ' ' + yearWord128(_age128);
+      if (_had128 && Number(_had128) === _age128) return 'Уже въ тетрадкѣ, ' + _nma128 + ': ' + _wA128 + ' записано. А какъ по отчеству васъ величать?';
+      return 'Записалъ въ тетрадку, ' + _nma128 + ': ' + _wA128 + '. А какъ по отчеству васъ величать?';
+    }
+    if (window.__z128patT && Date.now() - window.__z128patT < 10 * 60 * 1000) {
+      /* №128 эт.2: склейка честная — «юр евич» → «юрьевич» (еръ возвращаю по головкѣ на согласной),
+         «максим юрьевич» → отчество по послѣднему слову; старое испорченное отчество въ имени счищаю */
+      var _pat128 = null;
+      var _msuf128 = _q128.match(/(\S+)\s+(ович|евич|ична|инична|евна|овна|вич|ич)\s*$/);
+      if (_msuf128) {
+        var _hd128 = _msuf128[1].replace(/[^а-яёъь]/g, '');
+        if (_hd128.length >= 2 && /[^аеиоуыэюяё]$/i.test(_hd128) && !/ь$/i.test(_hd128)) _hd128 += 'ь';
+        _pat128 = _hd128 + _msuf128[2];
+      } else {
+        var _lw128 = _q128.split(/\s+/).pop().replace(/[^а-яёъь-]/g, '');
+        if (_lw128 && _lw128.length <= 20 && /(?:ович|евич|ична|инична|евна|ич)$/.test(_lw128)) _pat128 = _lw128;
+      }
+      if (_pat128) {
+        _pat128 = _pat128.charAt(0).toUpperCase() + _pat128.slice(1);
+        var _nmp128 = String(window.ZAHAR_USER_NAME || 'сударь');
+        var _base128 = String(window.ZAHAR_USER_NAME || '').trim().replace(/\s+[а-яё]+(?:ович|евич|ична|инична|евна|вич)$/i, '');
+        var _full128 = (_base128 ? _base128 + ' ' : '') + _pat128;
+        try { if (typeof window.zaharSetName === 'function') window.zaharSetName(_full128); } catch (ePN1) {}
+        try {
+          var _memP128 = (typeof zaharMemory === 'function') ? zaharMemory() : null;
+          if (_memP128 && _memP128.notebook) {
+            _memP128.notebook.name = _full128;
+            try { persistNotebook(); } catch (ePN2) {}
+          }
+        } catch (ePN3) {}
+        console.info('[pre87 №128] отчество принято:', _pat128);
+        window.__z128patT = 0;
+        return _full128 + ' — такъ и запомню, ' + _nmp128 + ': вежливѣе и не скажешь.';
+      }
+    }
+    /* ==== конецъ гейтовъ №128 ==== */
     /* === №125: чинъ тетрадного узнаванья — про гостя отвечаю по тетрадкѣ, а не своей биографіей === */
     try {
       var _g125 = String(_s103 || '');
@@ -8906,6 +8977,8 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
   }
   function post87(q, r) {
     if (!r || typeof r !== 'string') return r;
+    /* №128: нить отчества — взводится по вопросу въ ответѣ Захара */
+    try { if (/по отчеству васъ величать/.test(String(r))) window.__z128patT = Date.now(); } catch (eN128) {}
         var s = s87(String(q || '').toLowerCase());
     /* №97: «Договоръ въ депешахъ» — снасть по рыбѣ и сезону */
     if (/Договоръ въ депешахъ/.test(r)) {
@@ -8985,11 +9058,20 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
 
     if (!f || f.__z87) return;
     var Z = function (q) {
+      /* №128: дедуп дубль-прогона — та же депеша въ полторы секунды отдаётъ кэшъ */
+      var _k128 = 'z' + String(q || '');
+      var _n128 = Date.now();
+      try { if (Z.__l && Z.__l.k === _k128 && _n128 - Z.__l.t < 1500) return Z.__l.r; } catch (eDD128) {}
       try { st.turn++; } catch (eT) {}
-      try { var pre = pre87(q); if (pre != null) return pre; } catch (ePre) {}
-      var r = f.apply(this, arguments);
-      if (r && typeof r.then === 'function') return r;
-      try { return post87(q, r); } catch (ePost) { return r; }
+      var _res128 = null;
+      try { var pre = pre87(q); if (pre != null) _res128 = pre; } catch (ePre) {}
+      if (_res128 == null) {
+        var r = f.apply(this, arguments);
+        if (r && typeof r.then === 'function') { Z.__l = { k: _k128, t: _n128, r: r }; return r; }
+        try { _res128 = post87(q, r); } catch (ePost) { _res128 = r; }
+      }
+      Z.__l = { k: _k128, t: _n128, r: _res128 };
+      return _res128;
     };
     Z.__z87 = true;
     window.ZAHAR_ASK = Z;
@@ -9225,6 +9307,10 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
       if (_turn103 >= 2 && _selfVisit103 !== vn) {
         var topsArr = [];
         try { topsArr = (window.ZAHAR_PROFILE.tops(3) || []).map(function (s) { return String(s).split(' '); }); } catch (eT) { topsArr = []; }
+        /* №128: добивка черезъ tales-мостъ — по теме беседы; старые пулы фолбэкомъ */
+        var _tfo128 = null;
+        try { if (typeof window.zaharTalesFollow === 'function') _tfo128 = window.zaharTalesFollow(out); } catch (eTF128) {}
+        if (_tfo128 && _tfo128.length) { console.info('[zahar_chat] добивка tales'); return out + ' ' + _tfo128; }
         if (topsArr.length && Number(topsArr[0][1]) >= 3 && SELFQ103[topsArr[0][0]]) {
           if (String(out).indexOf('?') >= 0) return out;
           _selfVisit103 = vn;
