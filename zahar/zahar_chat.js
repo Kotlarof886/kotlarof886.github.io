@@ -20,7 +20,7 @@
         утренняя», «заря вѣчерняя», «глухая ночь», «полуденное время». Нетъ полей —
         молчимъ (старая сводка не роняетъ).
    === */
-console.info('[zahar_chat] сборка №125 эт.1 на посту (смиреніе рыбьей нити: приглашенье и снасти — только по явной рыбѣ, «пойдемъ ловить» безъ имени — переспросъ, нить гаснетъ за одинъ ходъ, память рыбы — три минуты). Чинъ №124: ежели Захаръ не увѣренъ — переспрашиваетъ, а не угадываетъ.');
+console.info('[zahar_chat] сборка №127 эт.1 на посту (смиреніе рыбьей нити: приглашенье и снасти — только по явной рыбѣ, «пойдемъ ловить» безъ имени — переспросъ, нить гаснетъ за одинъ ходъ, память рыбы — три минуты). Чинъ №124/126/127: ежели Захаръ не увѣренъ — переспрашиваетъ, а не угадываетъ; словотолкованіе прежде рыбьей двери, точное совпаденіе прежде корня («боръ» не боровикъ), растолкуй/что такое — съ личнымъ словаремъ.');
 /* === №103 эт.7: краткій градусъ, клѣвъ-префиксъ и рыбьи падежи — глобально: раньше
    объявленіе жило въ глубокомъ ярусе, wxLineFull (ярусъ 9) ихъ не видѣлъ → слой
    погоды падалъ (tempShort101 is not defined) → морзянка безъ концаъ. === */
@@ -3828,7 +3828,42 @@ function tryName(raw) {
         var _c88 = _word88.length > (4 + _k88) ? _word88.slice(0, -1 - _k88) : (_k88 === 0 ? _word88 : '');
         if (_c88 && window.ZAHAR_DICT_SET88[_c88] != null) { _eIdx88 = window.ZAHAR_DICT_SET88[_c88]; break; }
       }
-      if (_eIdx88 == null) return null;
+      /* №127: личный словарь Захара — второй источник; точное прежде корня */
+      if (_eIdx88 == null) {
+        try {
+          var _D88 = (typeof ZAHAR_DICT_FILE !== 'undefined' && ZAHAR_DICT_FILE && ZAHAR_DICT_FILE.length) ? ZAHAR_DICT_FILE : (window.ZAHAR_DICT_FILE || null);
+          if (_D88) {
+            var _pe88 = null; var _E88p = [];
+            for (var _i88p = 0; _i88p < _D88.length; _i88p++) {
+              var _ep88 = _D88[_i88p];
+              if (_ep88 && _ep88.w) {
+                var _dw88 = String(_ep88.w).toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '');
+                if (_dw88 === _word88) { _pe88 = _ep88; break; }
+                _E88p.push([_ep88, _dw88]);
+              }
+            }
+            if (!_pe88) {
+              for (var _k88p = 0; _k88p < _E88p.length; _k88p++) {
+                if (_word88.indexOf(_E88p[_k88p][1]) === 0 && /(ы|и|а|я|у|е|ю|ой|ом|ем|ах|ами|ями|ов|ев|ая|ий|ые|ие)$/.test(_word88.slice(_E88p[_k88p][1].length))) { _pe88 = _E88p[_k88p][0]; break; }
+              }
+            }
+            if (_pe88) {
+              var _ww88p = String(_pe88.w || '');
+              var _dd88p = String(_pe88.d || '').trim();
+              var _bb88p = String(_pe88.b || '').trim();
+              var _out88p = '«' + hardSign(cap(_ww88p)) + '» — ' + (_bb88p ? _bb88p + (_dd88p ? ' ' + _dd88p : '') : _dd88p);
+              try {
+                counterTopic = 'dictword';
+                window.ZAHAR_SESSION = window.ZAHAR_SESSION || { lastWord: null, lastField: null };
+                counterText = counterText || {};
+                counterText._word = { w: _ww88p, d: _dd88p, b: _bb88p };
+              } catch (eC88p) {}
+              return fill(_out88p);
+            }
+          }
+        } catch (eP88) {}
+        return null;
+      }
       var _e88 = _E88[_eIdx88];
       var _ww88 = String(_e88.w || '');
       var _dd88 = String(_e88.d || '').trim();
@@ -5724,7 +5759,7 @@ var _dC101 = new Date();
             } else if (/(пойду|собираюсь|хочу|пойдем|пойдемъ|пойдешь|пошли|иду|направляюсь)/.test(_shM) && /(рыбалк|рыбу\s+лов|удочк|рыбач|рыбк)/.test(_shM) && !/ты|тебя|тебе/.test(_shM) && !/(что такое|кто такой|расскажи|разскажи|расскажы|рассажы|раскажи)/.test(_shM) && !/щук|окун|нал[иі]м|судак|карас|коро[сз]|какас|сазан|лещ|леш|сорог|плотв|чебак|елец|язь|ерш|пескар/.test(_shM)) {
 
       /* №123: «на нее рыбачить» — анафора свежей рыбы ведетъ къ клев-оцѣнкѣ №109 */
-      var _ana123 = /нее|ней|нея/.test(_shM) && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEarlyTime || 0)) < 600000;
+      var _ana123 = /нее|ней|нея/.test(_shM) && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEarlyTime || 0)) < 180000;
       if (_ana123) {
         lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {} awaitingJob = false;
         var _invB123 = null; try { _invB123 = zaharBiteReply('клев ' + window.__zaharFishEarly); } catch (eInv123) { _invB123 = null; }
@@ -6700,24 +6735,53 @@ function moonFull70() {
       }
       if (/семен/.test(nq)) return null; /* Семена — кастому, какъ прежде */
       var _xw = '';
-      var _xm71 = nq.match(/кто так[а-яё]+\s+([а-яё]+)/);
-      if (_xm71) _xw = _xm71[1].replace(/[ъь]/g, '');
-      var _inDict = false;
+      /* №127: ять и еръ въ захватѣ — «язь» и «Обь» не отваливаются; длина по сырой словѣ */
+      var _xm71 = nq.match(/кто так[а-яё]+\s+([а-яёъь]+)/);
+      var _xwRaw71 = '';
+      if (_xm71) { _xwRaw71 = _xm71[1].toLowerCase().replace(/ё/g, 'е'); _xw = _xwRaw71.replace(/[ъь]/g, ''); }
+      var _inDict = false; var _d71e = null;
       try {
         var _D71 = (typeof ZAHAR_DICT_FILE !== 'undefined' && ZAHAR_DICT_FILE && ZAHAR_DICT_FILE.length) ? ZAHAR_DICT_FILE : (window.ZAHAR_DICT_FILE || null);
-        if (_D71 && _xw && _xw.length >= 3) {
+        if (_D71 && _xw && (_xw.length >= 3 || _xwRaw71.length >= 3)) {
+          var _cands71 = []; var _D127 = [];
           for (var _di71 = 0; _di71 < _D71.length; _di71++) {
             var _e71 = _D71[_di71];
             if (_e71 && _e71.w) {
               var _dw71 = String(_e71.w).toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '');
-              if (_dw71.indexOf(_xw) === 0) { _inDict = true; break; }
+              if (_dw71 === _xw) { _D127 = [[_e71, _dw71]]; break; }
+              _D127.push([_e71, _dw71]);
             }
+          }
+          /* №127: точное совпаденіе прежде корня — «боръ» не отвѣчаетъ боровикомъ */
+          if (_D127.length === 1) { _inDict = true; _d71e = _D127[0][0]; }
+          if (!_inDict) {
+            for (var _dj71 = 0; _dj71 < _D127.length; _dj71++) {
+              var _e71c = _D127[_dj71][0], _dw71c = _D127[_dj71][1];
+              /* мн. число и падежи: словарное слово — начало гостинаго («промысловики») */
+              if (_xw.indexOf(_dw71c) === 0 && /(ы|и|а|я|у|е|ю|ой|ом|ем|ах|ами|ями|ов|ев|ая|ий|ые|ие)$/.test(_xw.slice(_dw71c.length))) { _inDict = true; _d71e = _e71c; break; }
+              /* обрезанное слово — спорное, переспросъ по чину №124 */
+              if (_dw71c.indexOf(_xw) === 0 && _xw.length >= 3) _cands71.push(String(_e71c.w));
+            }
+          }
+          if (!_inDict && _cands71.length) {
+            awaitingJob = false;
+            return femizeOut(fill(['Позвольте уточнить, {N}: вы о «{W}» спрашивали али о чемъ иномъ? Слово цѣликомъ назовите — статью скажу.', 'Не понялъ въ точности, {N}: въ тетрадкѣ моей есть статья про «{W}» — о ней речь али о другомъ словѣ?', 'Уточните, {N}: «{W}» ли васъ интересуетъ? По цѣлому имени растолкую — тетрадка не врѣтъ.'][Math.floor(Math.random() * 3)]).replace('{W}', _cands71[0]));
           }
         }
       } catch (eD71) {}
       if (!_inDict) {
         awaitingJob = false;
         return femizeOut(fill('Такого не ведаю, {N}: въ тетрадкахъ моихъ о семъ не записано. Ежели звѣръ — спросите «кто такой медвѣдь», статью скажу; ежели человѣкъ — представьте сами, послушаю.'));
+      }
+      /* №126: статья найдена — выдаю ея, а не пропускаю въ рыбью дверь */
+      if (_d71e && typeof zaharFishOf === 'function') {
+        try {
+          var _f71 = zaharFishOf(_shM || nq);
+          if (!_f71) {
+            awaitingJob = false;
+            return femizeOut(fill(String(_d71e.b || '') + (_d71e.d ? ' ' + _d71e.d : '')));
+          }
+        } catch (eF71) {}
       }
       return null;
     }
@@ -7535,9 +7599,39 @@ var body;
     return null;
   }
   window.zaharService122 = zaharService122;
+  /* №126: словотолкованіе прежде рыбьей двери — «кто таковой промысловикъ» есть статья личнаго словаря */
+  window.zaharDictArticle126 = function (_nq126) {
+    try {
+      /* №127: формы растолкуй/что такое/что это въ словарной дверѣ; ять и еръ въ захватѣ */
+      var _m126 = String(_nq126 || '').match(/(?:кто так[а-яё]+|что так(?:о[еи]|имъ)?|что это(?: так[а-яё]+)?|растолкуй|объясни)\s+([а-яёъь]+)/);
+      var _r126 = _m126 ? _m126[1].toLowerCase().replace(/ё/g, 'е') : '';
+      var _w126 = _r126.replace(/[ъь]/g, '');
+      if (!_w126 || (_w126.length < 3 && _r126.length < 3)) return null;
+      /* №127: рыбы — сводкѣ клёва, не словарной статѣ */
+      try { if (typeof FISH_P101 !== 'undefined' && FISH_P101 && (FISH_P101[_r126] || FISH_P101[_w126])) return null; } catch (eF126) {}
+      var _D126 = (typeof ZAHAR_DICT_FILE !== 'undefined' && ZAHAR_DICT_FILE && ZAHAR_DICT_FILE.length) ? ZAHAR_DICT_FILE : (window.ZAHAR_DICT_FILE || null);
+      if (!_D126) return null;
+      var _E127 = [];
+      for (var _i126 = 0; _i126 < _D126.length; _i126++) {
+        var _e126 = _D126[_i126];
+        if (_e126 && _e126.w) {
+          var _dw126 = String(_e126.w).toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '');
+          if (_dw126 === _w126) return _e126;
+          _E127.push([_e126, _dw126]);
+        }
+      }
+      /* №127: точное прежде корня; корень — только падежи и мн. число */
+      for (var _j126 = 0; _j126 < _E127.length; _j126++) {
+        var _ec127 = _E127[_j126][0], _dw127 = _E127[_j126][1];
+        if (_w126.indexOf(_dw127) === 0 && /(ы|и|а|я|у|е|ю|ой|ом|ем|ах|ами|ями|ов|ев|ая|ий|ые|ие)$/.test(_w126.slice(_dw127.length))) return _ec127;
+      }
+    } catch (eD126) {}
+    return null;
+  };
   function zaharGuard74Klev(nq) {
     var s = z74canon(nq);
     if (!s) return null;
+    try { if (window.zaharDictArticle126 && window.zaharDictArticle126(nq)) return null; } catch (eD126b) {}
     if (/глухар|собол|косул|лос|охот|ружь|дроб|зайц|работ|служб/.test(s)) return null;
 
     var isKlev = /клев/.test(s);
