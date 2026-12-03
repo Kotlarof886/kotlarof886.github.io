@@ -35,7 +35,7 @@
 (function () {
 'use strict';
 
-const VERSION = 'правка №90 (пулъ money: окладъ двадцать пять, съ ночными около двадцати восьми; добавлены реплики)';
+const VERSION = 'правка №91 (стражъ имени: биографія не отдается за отвѣт о гостѣ; «как меня зовут» — изъ тетрадки; люби-лексика гаситъ name-интентъ)';
 const TAG = '[zahar_embed]';
   /* №82: щупъ семантики — zaharEmbedProbe('депеша') → топ-3 интента с баллами */
   window.zaharEmbedProbe = function (q82) {
@@ -275,6 +275,13 @@ const INTENTS = [
     responses: ['Здравия желаю и вам, {A}! Телеграф Барнаул готов к приему сообщения. С какой станции депеша?'] },
   { name: 'name', examples: ['как вас зовут', 'кто вы такой', 'как тебя зовут', 'представьтесь'],
     responses: ['Захар Давыдович Кузнецов, девятнадцати лет. Младший телеграфист Барнаульской станции — служу неполный год, при аппарате Юза.'] }
+];
+
+/* №91: стражъ имени — переспросы, когда непонятно: о госте или о Захаре */
+const _ASKGUEST91 = [
+  'Виноватъ, {N}: не разобралъ, депеша о васъ или обо мнѣ. Поясните яснѣе — и отвѣчу по чину.',
+  'Покорнейше переспрошу, {N}: о комъ идетъ речь — о васъ или о моей особѣ? Уточните, запишу въ тетрадь.',
+  'Сіе записано неясно, {N}: речь о васъ или обо мнѣ? Повторите депешу яснѣе.'
 ];
 
 function fillRep(rep) {
@@ -558,7 +565,29 @@ function tryHook() {
         return embed(q).then(vec => {
           console.log(TAG, 'эмбеддингъ за ' + Math.round(nowMs() - t0) + ' мс');
           state.lastVec = vec;
-          const hit = match(q);
+          let hit = match(q);
+          /* №91: стражъ имени — по чину №124: не увѣренъ — переспрашиваетъ */
+          if (hit && hit.name === 'name') {
+            var _m91 = q || '';
+            var _zNameQ91 = /как вас зовут|как тебя зовут|кто вы такой|кто ты такой|представьтесь|какое твое имя|как твое имя|какое твое отчество|сколько тебе лет/i.test(_m91);
+            var _zMyName91 = /как меня зовут|как меня звать|как я зовусь|какое у меня имя|как меня/i.test(_m91);
+            var _zGuest91 = /(\bу меня|\bмне\b|\bмой\b|\bмоем|\bмоей|\bменя\b)/i.test(_m91);
+            var _zReq91 = /(скажи|передай|ответь|расскажи|покажи|дай)/i.test(_m91);
+            var _zLike91 = /(любишь|любиш|любите|нравится|нравятся)/i.test(_m91);
+            if (_zNameQ91) {
+              /* честный вопрос о Захаре — биография как было */
+            } else if (_zMyName91) {
+              var _nm91 = '';
+              try { _nm91 = (window.ZAHAR_USER_NAME || (mem.notebook && mem.notebook.name) || '').trim(); } catch (eN91) {}
+              hit = _nm91
+                ? { name: 'askMyName', intent: { name: 'askMyName', responses: ['Звать васъ ' + _nm91 + ', сударь — такъ въ тетрадкѣ записано.'] }, __z91: true }
+                : { name: 'askGuest', intent: { name: 'askGuest', responses: _ASKGUEST91 }, __z91: true };
+            } else if (_zGuest91 && !_zReq91) {
+              hit = { name: 'askGuest', intent: { name: 'askGuest', responses: _ASKGUEST91 }, __z91: true };
+            } else if (_zLike91) {
+              hit = null; /* честный отказъ ниже */
+            }
+          }
           if (!hit) {
             console.log(TAG, 'семантика пропустила — финальный отказъ (за ' + Math.round(nowMs() - t0) + ' мс)');
             var _nf82 = null;
@@ -569,7 +598,7 @@ function tryHook() {
             console.log(TAG, 'погода — отдает слою (живые данные)');
             return null;
           }
-          zaharNoteTopic(hit.name);
+          if (!(hit && hit.__z91)) zaharNoteTopic(hit.name);
           let rep = fillRep(pick(hit.intent));
           if (__noStation && typeof rep === 'string') {
             /* №80: нейтральный хвостъ — станцію не выдаемъ за знаніе */
