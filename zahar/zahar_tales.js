@@ -1,12 +1,12 @@
-/* ============================================================
-   zahar_tales.js — мостъ исторій и добивокъ для Захара (№128 эт.1)
+﻿/* ============================================================
+   zahar_tales.js — мостъ исторій и добивокъ для Захара (№128 эт.3: имя изъ ZAHAR_USER_NAME, станція — изъ тетради, «нравятся», «звёздъ» съ ё)
    Входы: window.zaharTalesTopic(текст) — на каждую депешу (счёт ходов,
    выученіе темы, ловецъ «люблю/нравится»);
           window.zaharTalesFollow(ответ) — добивка по теме беседы.
    Правила: добивка не чаще раза въ 5 ходовъ; не после вопроса,
    отказа и «Ключъ слабо стучитъ»; история о пріяти — разъ въ 7 ходовъ
    и не раньше чемъ черезъ 2 хода после записи; безъ повторовъ.
-   Мостъ самостоятеленъ: чатъ зоветъ его съ typeof-стражемъ.
+   Мостъ самостоятенъ: чатъ зоветъ его съ typeof-стражемъ.
    ============================================================ */
 (function () {
   'use strict';
@@ -28,17 +28,15 @@
   window.zaharTalesName = function (n) { if (n) NAME = String(n); };
   function N() {
     if (NAME) return NAME;
+    try { if (window.ZAHAR_USER_NAME) return String(window.ZAHAR_USER_NAME); } catch (e) {}
     try { var p = window.ZAHAR_PROFILE; if (p && p.name) return p.name; } catch (e) {}
-    return '{N}';
+    return 'сударь';
   }
   function fill(s) { return String(s).replace(/\{N\}/g, N()); }
 
   function station() {
-    try {
-      var p = window.ZAHAR_PROFILE; if (p && p.station) return String(p.station);
-      var r = localStorage.getItem('zahar-profile');
-      if (r) { var o = JSON.parse(r); if (o && o.station) return String(o.station); }
-    } catch (e) {}
+    try { var nb = window.zaharMemory && window.zaharMemory(); if (nb && nb.notebook && nb.notebook.station) return String(nb.notebook.station); } catch (e) {}
+    try { var p = window.ZAHAR_PROFILE; if (p && p.station) return String(p.station); } catch (e) {}
     return null;
   }
 
@@ -142,9 +140,9 @@
     ['fishing', /рыб|клѣв|клев|снаст|удоч|поплав|спиннинг|насадк|прикорм|судак|язь|щук|лещ|окун|карас|ерш|налим|стерля|таймен|хариус|багор|подсѣк/i],
     ['hunting', /охот|ружь|урман|глухар|тетерев|рябчик|заяц|лись|капкан|порох|дроб|слѣд/i],
     ['lex',     /что значит|растолкуй|промысловик|ягольник|шамейка|забѣжалк|слов[оо]|глаголъ|наречіе/i],
-    ['service', /аппарат|юза|морз|телеграф|депеш|лент|станц|лині|лини|ключ|провода|знаков/i],
+    ['service', /аппарат|юза|морз|телеграф|депеш|лент|станц|лині|лини|ключ|провода|знаков|служб|смен|контор/i],
     ['tavern',  /трактир|пирог|калач|ватруш|шанѣжк|портер|чай|каша|щи|обедъ|ужин|хлѣб|пекарн/i],
-    ['stars',   /звезд|звѣзд|лун|мѣсяц|неб[оау]|примѣт|примет/i],
+    ['stars',   /звезд|звёзд|звѣзд|лун|мѣсяц|неб[оау]|примѣт|примет/i],
     ['weather', /погод|мороз|холод|тепл|градус|жар|ветер|вѣтер|дожд|снѣг|снег|морось/i]
   ];
   function topicKey(text) {
@@ -221,8 +219,8 @@
     return null;
   }
 
-  var CATCH_RE = /(?:^|[,.!?;:\s])(?:я\s+)?(?:очень\s+)?(?:люблю|нравится|обожаю)\s+([^,.!?]{2,60})/i;
-  var NOT_CATCH_RE = /(?:^|[,.!?;:\s])не\s+(?:люблю|нравится|обожаю)/i;
+  var CATCH_RE = /(?:^|[,.!?;:\s])(?:я\s+)?(?:очень\s+)?(?:люблю|нрав(?:ится|ятся)|обожаю)\s+([^,.!?]{2,60})/i;
+  var NOT_CATCH_RE = /(?:^|[,.!?;:\s])не\s+(?:люблю|нрав(?:ится|ятся)|обожаю)/i;
 
   function pickFrom(cands, st) {
     var unused = [], i, c;
