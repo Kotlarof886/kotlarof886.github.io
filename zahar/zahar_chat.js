@@ -1,3 +1,8 @@
+/* === №142 (4.12.2026): парный движок понимаетъ pwx:ok/pwx:no (неразрѣшенная вариація съъедается —
+   голыхъ скобокъ болѣе не будетъ); приборные токены {TW},{WW},{PR},{PW},{HG} въ fill (ZAHAR_WX_TOKENS);
+   сводка «какая погода» — влажная строка «влажность воздуха — N%»; проценты цѣлымъ со знакомъ %
+   во всѣхъ влажныхъ репликахъ; нить «завтра» — если въ депешѣ «влажн», отдаетъ влажность завтра
+   изъ ведомости, нѣтъ цифры — честная отписка. === */
 /* === №140 (4.12.2026): влажность воздуха — въ OM_URL relative_humidity_2m, разборъ hu,
    сводка «влажность воздуха — N процентовъ», прямой вопросъ «какая влажность» съ примѣтой
    (85+ — сырость, 30 и ниже — сухо); каналъ: humidity изъ forecast.json, живой кэшъ
@@ -1075,7 +1080,26 @@ function klevPrefix101(k,txt){try{var _can114=function(x){return String(x||'').t
     return 'сударь';
   }
   function nmOr() { return window.ZAHAR_USER_NAME || addr(); }
-  function fill(s) { /* №107: имя — с заглавной; пустое мѣсто — строчный «сударь», не «Сударь» */ var _nmF = String(window.ZAHAR_USER_NAME || '').trim(); var _capF = _nmF ? _nmF.replace(/\S+/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }) : String(addr()); return String(s || '').replace(/\{N\}/g, _capF).replace(/\{A\}/g, addr()); }
+  /* №142: приборные токены — изъ живого кэша и сводки; чего нѣтъ — честное «—» */
+  window.ZAHAR_WX_TOKENS = function (s) {
+    try {
+      var fc = null; try { fc = fullCacheGet(); } catch (eF142) {}
+      var d0 = (typeof W75 !== 'undefined' && W75 && W75.data && W75.data.days && W75.data.days[0]) || null;
+      var t = (typeof WXN !== 'undefined' && WXN && WXN.data && typeof WXN.data.t === 'number') ? WXN.data.t : null;
+      if (t === null && fc && typeof fc.t === 'number') t = fc.t;
+      if (t === null && d0 && typeof d0.temp === 'number') t = d0.temp;
+      var w = (d0 && typeof d0.wind === 'number') ? d0.wind : ((typeof WXN !== 'undefined' && WXN && WXN.data && typeof WXN.data.ws === 'number') ? WXN.data.ws : (fc && typeof fc.ws === 'number' ? fc.ws : null));
+      var pr = (typeof WXN !== 'undefined' && WXN && WXN.data && typeof WXN.data.pr === 'number') ? WXN.data.pr : (fc && typeof fc.pr === 'number' ? fc.pr : null);
+      var p = (d0 && typeof d0.pressure === 'number') ? d0.pressure : ((typeof WXN !== 'undefined' && WXN && WXN.data && typeof WXN.data.p === 'number') ? WXN.data.p : (fc && typeof fc.pressure === 'number' ? fc.pressure : null));
+      return String(s)
+        .replace(/\{TW\}/g, (t === null) ? '—' : tempShort101(t))
+        .replace(/\{WW\}/g, (w === null) ? '—' : String(Math.round(w * 10) / 10).replace('.', ',') + ' метра въ секунду')
+        .replace(/\{PR\}/g, (pr === null) ? '—' : (pr > 0 ? (String(Math.round(pr * 10) / 10).replace('.', ',') + ' ммъ') : 'нетъ'))
+        .replace(/\{PW\}/g, (p === null) ? '—' : (String(Math.round(p * 10) / 10).replace('.', ',') + ' гектопаскалей'))
+        .replace(/\{HG\}/g, (p === null) ? '—' : (String(Math.round(p * 0.750062)) + ' ммъ ртутнаго столба'));
+    } catch (eWxT142) { return s; }
+  };
+  function fill(s) { /* №107: имя — с заглавной; пустое мѣсто — строчный «сударь», не «Сударь» */ var _nmF = String(window.ZAHAR_USER_NAME || '').trim(); var _capF = _nmF ? _nmF.replace(/\S+/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }) : String(addr()); var _r142 = String(s || '').replace(/\{N\}/g, _capF).replace(/\{A\}/g, addr()); try { if (window.ZAHAR_WX_TOKENS) _r142 = window.ZAHAR_WX_TOKENS(_r142); } catch (eFx142) {} return _r142; }
 
   /* ---------- нечеткий разбор: Левенштейн ---------- */
   function lev(a, b) {
@@ -2555,6 +2579,14 @@ function klevPrefix101(k,txt){try{var _can114=function(x){return String(x||'').t
         s += '. Давленіе ' + _trw144 + ': ' + _p144.pressure + ' гектопаскалей (' + _pmm144 + ' ммъ ртутнаго столба)';
       }
     } catch (e144) {}
+    /* №142: влажность въ сводкѣ — живой кэшъ, запасомъ ведомость; нѣтъ цифры — молчимъ */
+    try {
+      var _hu142 = null;
+      if (W75 && W75.data && typeof W75.data.hu === 'number') _hu142 = W75.data.hu;
+      if (_hu142 === null) { var _fc142 = fullCacheGet(); if (_fc142 && typeof _fc142.hu === 'number') _hu142 = _fc142.hu; }
+      if (_hu142 === null && W75 && W75.data && W75.data.days && W75.data.days[0] && typeof W75.data.days[0].humidity === 'number') _hu142 = W75.data.days[0].humidity;
+      if (_hu142 !== null) s += '. Влажность воздуха — ' + Math.round(_hu142) + '%';
+    } catch (e142h) {}
 
     return s + '. ' + wxTailByTemp(t);
   }
@@ -4591,15 +4623,28 @@ function tryName(raw) {
       var vars = (pair.vars || []);
       var t1 = [], t2 = [], t3 = [];
       for (var i = 0; i < vars.length; i++) {
-        var v = vars[i], cs = (v.c || []), hasSeason = false, seasonOk = false, unknown = false;
+        var v = vars[i], cs = (v.c || []), hasSeason = false, seasonOk = false, hasPwx142 = false, pwxOk142 = true, unknown = false;
         for (var j = 0; j < cs.length; j++) {
           var cond = String(cs[j] || '');
           if (cond.indexOf('season:') === 0) { hasSeason = true; if (cond.slice(7) === season) seasonOk = true; }
+          /* №142: pwx:ok/pwx:no — наличіе давленія на приборахъ; неразрѣшенная вариація съъедается */
+          else if (cond.indexOf('pwx:') === 0) {
+            hasPwx142 = true;
+            var _pwOk = false;
+            try {
+              var _pd142 = (typeof W75 !== 'undefined' && W75 && W75.data && W75.data.days) ? (W75.data.days[0] || null) : null;
+              if (_pd142 && typeof _pd142.pressure === 'number') _pwOk = true;
+              if (!_pwOk && typeof WXN !== 'undefined' && WXN && WXN.data && typeof WXN.data.p === 'number') _pwOk = true;
+              if (!_pwOk) { var _fcp142 = fullCacheGet(); if (_fcp142 && typeof _fcp142.pressure === 'number') _pwOk = true; }
+            } catch (e142p) {}
+            pwxOk142 = (cond.slice(4) === 'ok') ? _pwOk : !_pwOk;
+          }
           else unknown = true;
         }
         if (!cs.length) t2.push(v);
         else if (unknown) t3.push(v);
-        else if (hasSeason && seasonOk) t1.push(v);
+        else if (!pwxOk142) { /* №142: условіе не сошлось — вариація не вылавливается */ }
+        else if ((hasSeason && seasonOk) || (!hasSeason && hasPwx142)) t1.push(v);
       }
       var pool = t1.length ? t1 : (t2.length ? t2 : (t3.length ? t3 : null));
       if (!pool) return '';
@@ -5286,6 +5331,14 @@ if (/(пойдем|пойдемъ|пошли|сходим|идем|идемъ|с
         return femizeOut(fill(_k156)); }
     }
     if (_az156 && _thFresh59 && window.__zaharLastTheme59 === 'weather') {
+      /* №142: «влажность завтра» — нить погоды отдаетъ влажность изъ ведомости; нѣтъ цифры — честно */
+      if (/влажн/.test(String(_shM || ''))) {
+        var _huD156 = (W75.data && W75.data.days && W75.data.days[1] && typeof W75.data.days[1].humidity === 'number') ? W75.data.days[1].humidity : null;
+        if (_huD156 === null) return femizeOut(fill('Влажности на завтра въ ведомости покаместъ нѣтъ, {N} — станція влажный столбецъ не телеграфируетъ.'));
+        var _huT156 = (_huD156 >= 85) ? ' Сырость изрядная — шуба въ сырости садится.' : ((_huD156 <= 30) ? ' Воздухъ сухой въ излишествѣ.' : '');
+        awaitingJob = false; lastTopic59 = 'wx';
+        return femizeOut(fill('Влажность воздуха на завтра — ' + Math.round(_huD156) + '%.' + _huT156));
+      }
       var _d156 = (W75.data && W75.data.days && W75.data.days[1]) ? W75.data.days[1] : null;
       if (_d156) {
         var _r156 = z75range(_d156);
@@ -8018,8 +8071,8 @@ var body;
       }
       var tailHu = (hu0 >= 85) ? ' Сырость изрядная — шуба въ сырости садится.' : ((hu0 <= 30) ? ' Воздухъ сухой въ излишествѣ.' : '');
       return femizeOut(fill(z75pick([
-        'Влажность воздуха ' + whenH + ' — ' + hu0 + ' процентовъ.' + tailHu,
-        'По гигрометру ' + whenH + ': ' + hu0 + ' процентовъ.' + tailHu
+        'Влажность воздуха ' + whenH + ' — ' + Math.round(hu0) + '%.' + tailHu,
+        'По гигрометру ' + whenH + ': ' + Math.round(hu0) + '%.' + tailHu
       ])));
     }
     if (isTemp) {
@@ -8051,7 +8104,7 @@ var body;
       /* №140: влажная строка въ сводкѣ */
       var hu140 = (day && typeof day.humidity === 'number') ? day.humidity : null;
       if (hu140 === null) { var _fc140b = fullCacheGet(); if (_fc140b && typeof _fc140b.hu === 'number') hu140 = _fc140b.hu; }
-      if (hu140 !== null) p0.push('Влажность воздуха — ' + hu140 + ' процентовъ.');
+      if (hu140 !== null) p0.push('Влажность воздуха — ' + Math.round(hu140) + '%.');
       var pres0 = d.days[0];
       if (pres0 && pres0.pressure !== null && pres0.pressure !== undefined) p0.push(z75pressPhrase(pres0, 'нынчѣ'));
       if (t0 !== null) p0.push(femizeOut(fill(z75tailByTemp(t0))));
@@ -8070,7 +8123,7 @@ var body;
       }
       p.push(z75pressPhrase(day, 'на ' + when));
       var hu141 = (day && typeof day.humidity === 'number') ? day.humidity : null;
-      if (hu141 !== null) p.push('Влажность воздуха — ' + hu141 + ' процентовъ.');
+      if (hu141 !== null) p.push('Влажность воздуха — ' + Math.round(hu141) + '%.');
       var preTxt = (day.precip !== null && day.precip !== undefined && day.precip > 0.5)
         ? (z75wtxt(day.wtext) + ', осадковъ за сутки — ' + String(day.precip).replace('.', ',') + ' ммъ.')
         : (z75wtxt(day.wtext) + ', осадковъ не обещаютъ.');
@@ -9287,7 +9340,7 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
     'Холодаетъ, {N}: самоваръ чаще топимъ — вода въ бочкѣ коркой съ краю схватилась.'];
   function pick(a) { try { var pr = prof103(); if (pr && avgLen103(pr) < 25 && a && a.length) return a[0]; } catch (eL103) {} return a[Math.floor(Math.random() * a.length)]; }
   function N() { try { return window.ZAHAR_USER_NAME || 'сударь'; } catch (eN) { return 'сударь'; } }
-  function fill(s) { return String(s).replace(/\{N\}/g, N()); }
+  function fill(s) { var _r142 = String(s).replace(/\{N\}/g, N()); try { if (window.ZAHAR_WX_TOKENS) _r142 = window.ZAHAR_WX_TOKENS(_r142); } catch (eFx142b) {} return _r142; }
   function low103(s) {
     return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '')
       .replace(/[^а-я0-9\s.,?!-]/g, ' ').replace(/\s+/g, ' ').trim();
