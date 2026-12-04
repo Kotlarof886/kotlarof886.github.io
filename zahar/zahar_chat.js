@@ -1,3 +1,7 @@
+/* === №140 (4.12.2026): влажность воздуха — въ OM_URL relative_humidity_2m, разборъ hu,
+   сводка «влажность воздуха — N процентовъ», прямой вопросъ «какая влажность» съ примѣтой
+   (85+ — сырость, 30 и ниже — сухо); каналъ: humidity изъ forecast.json, живой кэшъ
+   Open-Meteo на «сейчасъ»; влажности нетъ — честная отписка и подкачка. === */
 /* === №136 (4.12.2026): весточка гостя о погодѣ («у насъ −22») и вспоминанье — запись въ тетрадь гостя,
    сравненіе со станціей; разборъ по сырой строкѣ, знакъ не теряется. === */
 /* === №135 (4.12.2026): дубль отказныхъ репликъ погашенъ — имя при рожденiи въ zaharMissRep132,
@@ -2435,7 +2439,7 @@ function klevPrefix101(k,txt){try{var _can114=function(x){return String(x||'').t
     if (t > -16) return fill(wxRing('cold', WX_COLD));
     return fill(wxRing('frost', WX_FROST));
   }
-  var OM_URL = 'https://api.open-meteo.com/v1/forecast?latitude=53.35&longitude=83.78&current=temperature_2m,wind_speed_10m,wind_direction_10m,precipitation,weather_code';
+  var OM_URL = 'https://api.open-meteo.com/v1/forecast?latitude=53.35&longitude=83.78&current=temperature_2m,wind_speed_10m,wind_direction_10m,precipitation,weather_code,relative_humidity_2m';
   function fullCacheGet() {
     try {
       var s = JSON.parse(localStorage.getItem('zahar_wx_v2') || 'null');
@@ -2511,7 +2515,7 @@ function klevPrefix101(k,txt){try{var _can114=function(x){return String(x||'').t
             var c = o.current;
             d = { t: Math.round(c.temperature_2m), ws: Math.round(c.wind_speed_10m || 0),
                   wd: c.wind_direction_10m || 0, pr: Number(c.precipitation || 0),
-                  wc: c.weather_code, ts: Date.now() };
+                  wc: c.weather_code, hu: (c.relative_humidity_2m == null ? null : Math.round(c.relative_humidity_2m)), ts: Date.now() };
           } else if (j[1] === 'met') {
             var ts = o.properties && o.properties.timeseries;
             if (ts && ts.length) {
@@ -7968,6 +7972,8 @@ var body;
     var isPres = /давлен|ртутн|барометр/.test(s);
     var isTemp = !/вод/.test(s) && !/об[ьи]/.test(s) && !/рек/.test(s) && /(температур|тепл|градус|мороз|жарк|холодн)/.test(s);
     var isGen = /погод|за окн|на двор/.test(s);
+    /* №140: влажный вопросъ */
+    var isHum = /влажн/.test(s);
 
     if (j === -1) {
       var label = 'тотъ день';
@@ -7992,6 +7998,29 @@ var body;
     }
     if (isPres) {
       return z75pressPhrase(day, (j <= 0) ? 'нынчѣ' : 'на ' + z75whenP(s, day));
+    }
+    if (isHum) {
+      /* №140: влажность — по ведомости дня, на «сейчасъ» запасом живой кэшъ Open-Meteo */
+      var whenH = (j <= 0) ? 'нынчѣ' : 'на ' + z75whenP(s, day);
+      var hu0 = (day && typeof day.humidity === 'number') ? day.humidity : null;
+      if (hu0 === null && j <= 0) {
+        var _fc140 = fullCacheGet();
+        if (_fc140 && typeof _fc140.hu === 'number') hu0 = _fc140.hu;
+      }
+      if (hu0 === null) {
+        if (j <= 0) { try { fetchFull(); } catch (eHu140) {} }
+        return femizeOut(fill(z75pick(j <= 0 ? [
+          'Гигрометръ не поставленъ, {N}: влажности на приборахъ покаместъ нѣтъ. Справку подкачаю — переспросите черезъ минутку.',
+          'Влажности на приборахъ покаместъ нѣтъ, {N} — гигрометръ не поставленъ. Подкачаю и отвечу цифрой.'
+        ] : [
+          'О влажности на ' + z75whenP(s, day) + ' въ ведомости покаместъ не значится, {N}.'
+        ])));
+      }
+      var tailHu = (hu0 >= 85) ? ' Сырость изрядная — шуба въ сырости садится.' : ((hu0 <= 30) ? ' Воздухъ сухой въ излишествѣ.' : '');
+      return femizeOut(fill(z75pick([
+        'Влажность воздуха ' + whenH + ' — ' + hu0 + ' процентовъ.' + tailHu,
+        'По гигрометру ' + whenH + ': ' + hu0 + ' процентовъ.' + tailHu
+      ])));
     }
     if (isTemp) {
       if (j === 0) {
@@ -8019,6 +8048,10 @@ var body;
       } else {
         p0.push('Вѣтръ и осадковъ аппарат не телеграфирует.');
       }
+      /* №140: влажная строка въ сводкѣ */
+      var hu140 = (day && typeof day.humidity === 'number') ? day.humidity : null;
+      if (hu140 === null) { var _fc140b = fullCacheGet(); if (_fc140b && typeof _fc140b.hu === 'number') hu140 = _fc140b.hu; }
+      if (hu140 !== null) p0.push('Влажность воздуха — ' + hu140 + ' процентовъ.');
       var pres0 = d.days[0];
       if (pres0 && pres0.pressure !== null && pres0.pressure !== undefined) p0.push(z75pressPhrase(pres0, 'нынчѣ'));
       if (t0 !== null) p0.push(femizeOut(fill(z75tailByTemp(t0))));
@@ -8036,6 +8069,8 @@ var body;
         p.push('Вѣтръ ' + (day.wdirName || 'перѣменный') + ', ' + z75windWord(ms) + ': до ' + String(ms).replace('.', ',') + ' метра въ секунду (' + vr + ' верстъ въ часъ).');
       }
       p.push(z75pressPhrase(day, 'на ' + when));
+      var hu141 = (day && typeof day.humidity === 'number') ? day.humidity : null;
+      if (hu141 !== null) p.push('Влажность воздуха — ' + hu141 + ' процентовъ.');
       var preTxt = (day.precip !== null && day.precip !== undefined && day.precip > 0.5)
         ? (z75wtxt(day.wtext) + ', осадковъ за сутки — ' + String(day.precip).replace('.', ',') + ' ммъ.')
         : (z75wtxt(day.wtext) + ', осадковъ не обещаютъ.');
@@ -8053,7 +8088,7 @@ var body;
         /^что такое|^что так[оа]е|^кто такой/.test(s)) return null;
     if (/клев/.test(s)) return null;
     if (/уровен/.test(s)) return null;
-    if (!/погод|за окн|на двор|температур|тепл|градус|мороз|жарк|холодн|давлен|ртутн|барометр/.test(s)) return null;
+    if (!/погод|за окн|на двор|температур|тепл|градус|мороз|жарк|холодн|давлен|ртутн|барометр|влажн/.test(s)) return null;
     if (!W75.data) { zaharWxPrefetch(); return null; }
     return zaharWxReply(s);
   }
