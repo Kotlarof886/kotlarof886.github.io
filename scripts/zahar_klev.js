@@ -1,4 +1,9 @@
 /* scripts/zahar_klev.js — сводка клева Оби у Барнаула на 7 дней.
+   Версія 9 №134 (5.12.2026): честность по льду — коли мѣру льда не выкладываемъ,
+   сводка прямо говоритъ: «льда не сосчиталъ — данныхъ для просчета не достаточно».
+   Влажность въ счете (съ zahar_forecast v6): сырость въ воздухѣ съ морозомъ
+   (90% и болѣе при −5° и ниже) — туманъ да изморозь, клѣвъ вялый (−2 всѣмъ);
+   поле hum — въ каждомъ дне.
    Версія 8 №118 (3.12.2026): водяная память — сводка ведетъ data/ob_state.json
    (уровень да ходъ по днямъ) и смотритъ, что было тремя днями раньше:
    три дня прибыли — вода мутится (−2 всѣмъ), три дня спада — хищникъ на ямахъ
@@ -328,6 +333,9 @@ function fishScore(f, d, ctx, mo, iceStage, pHigh, ice) {
     else if (ice.o2 === 'weak') { if (f.name !== 'налимъ') s -= f.pred ? 1 : 3; }
   }
 
+  /* сырость съ морозомъ (№134): туманъ да изморозь — рыба прижалась, клѣвъ вялый */
+  if (d.hum != null && d.hum >= 90 && d.tmean != null && d.tmean <= -5) s -= 2;
+
   /* водяная память: три дня прибыли мутятъ воду, спадъ ставитъ хищника на ямы,
      устоявшаяся вода успокаиваетъ рыбу (сильный паводокъ уже штрафованъ выше) */
   const wl = d.wlevel;
@@ -379,7 +387,11 @@ function dayWhy(d, ctx, iceStage, pHigh, ice) {
     out.push('лёдъ по стефановой мѣрѣ — ' + String(ice.h) + ' смъ');
     if (ice.o2 === 'poor') out.push('кислородъ подъ льдомъ скудѣетъ — рыба вялая, тънко беретъ');
     else if (ice.o2 === 'weak') out.push('подъ льдомъ воздуха вполовину — рыба беретъ неохотно');
+  } else if (ice == null && (iceStage == null || iceStage === 'approach')) {
+    var _moDy = +String(d.date).slice(5, 7);
+    if (_moDy === 12 || _moDy <= 2) out.push('льда не сосчиталъ — данныхъ для просчета не достаточно');
   }
+  if (d.hum != null && d.tmean != null && d.tmean <= -5 && d.hum >= 90) out.push('воздухъ сырой съ морозомъ — туманъ да изморозь, клѣвъ вялый');
   if (d.pwave != null && d.pwave >= 5) out.push('давленіе скачетъ въ днѣ — рыба ко дну прижалась');
   const dc = dirClass(d.wdir);
   if (dc === 'good') out.push('вѣтръ ' + d.wdirName + ' — въ руку рыбаку');
@@ -625,6 +637,11 @@ function readJson(p) {
       const ps = HOURS[d.date].map((x) => x.pressure).filter((x) => x != null);
       if (ps.length >= 4) dd.pwave = Math.round((Math.max.apply(null, ps) - Math.min.apply(null, ps)) * 10) / 10;
     }
+    /* влажность дня: средняя по почасовымъ (№134) */
+    if (HOURS && Array.isArray(HOURS[d.date])) {
+      const rhs = HOURS[d.date].map((x) => x.rh).filter((x) => x != null);
+      if (rhs.length >= 4) dd.hum = Math.round(rhs.reduce((a, b) => a + b, 0) / rhs.length);
+    }
     const ice = iceInfoFor(d.date, d);
     const scored = FISHES.map((f) => ({ f, r: fishScore(f, dd, ctx, mo, iceStage, pHigh, ice) }));
     const alive = scored.filter((x) => !x.r.sleep).sort((a, b) => b.r.s - a.r.s);
@@ -648,6 +665,7 @@ function readJson(p) {
       date: d.date, dow: d.dow, moon: m.name, iceStage: iceStage || null, ice: ice || null,
       wtext: d.wtext || 'н/д', wdirName: d.wdirName || 'н/д',
       wind: d.wind, precip: d.precip, pressure: d.pressure, pdelta: d.pdelta, ptrend: d.ptrend,
+      hum: dd.hum ?? null,
       tmax: d.tmax, tmin: d.tmin, tshift: d.tshift,
       score: day, word,
       verdict: verdictFor(day)[dayHash(d.date)],
