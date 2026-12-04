@@ -2,7 +2,8 @@
 /*
   ============================================================
   zahar_conflict_scan.js — авто-сканер конфликтовъ словъ междуъ слоями.
-  №174 эт.2 (5.12.2026). Зависимостей нетъ: node tools/zahar_conflict_scan.js
+  №174 эт.3 (5.12.2026): w-ключи токенизируются (многословные и
+  съ кавычками/дефисами более не валятся въ регистръ одной строкой). Зависимостей нетъ: node tools/zahar_conflict_scan.js
   Вычитывает слои, собираетъ регистръ «слово -> читатели», пишетъ
   zahar/zahar_conflicts.js. Запускается GitHub Actions при каждомъ push —
   Максимъ ничего не дѣлаетъ: заливка любаго файла обновляетъ регистръ.
@@ -167,8 +168,10 @@ for (var f in FILES) {
     var seen2 = {}, words2 = [];
     var mw = /"w"\s*:\s*"((?:[^"\\]|\\.)*)"/g, mm2;
     while ((mm2 = mw.exec(txt)) !== null) {
-      var w = norm(mm2[1]);
-      if (w && w.length >= 3 && !seen2[w]) { seen2[w] = 1; words2.push(w); }
+      /* ключ можетъ быть многословнымъ или съ кавычками — токенизируемъ */
+      toks(mm2[1]).forEach(function (t) {
+        if (t && t.length >= 3 && !seen2[t]) { seen2[t] = 1; words2.push(t); }
+      });
     }
     stats[f].words = words2.length;
     addStems(f, (function () { var o = {}; words2.forEach(function (w) { o[w] = 1; }); return o; })());
