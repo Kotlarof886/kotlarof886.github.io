@@ -8,11 +8,18 @@ on:
 permissions:
   contents: write
 
+# одновременных прогонов нетъ: новый push отменяет старый сканъ — последний выигрываетъ
+concurrency:
+  group: zahar-scan
+  cancel-in-progress: true
+
 jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # полная история: для подтягиванія свежихъ коммитовъ передъ пушем
 
       - uses: actions/setup-node@v4
         with:
@@ -28,6 +35,8 @@ jobs:
           if [[ -n "$(git status --porcelain zahar/zahar_conflicts.js)" ]]; then
             git add zahar/zahar_conflicts.js
             git commit -m "Регистръ конфликтовъ словъ — автообновленіе [skip ci]"
+            # подтянуть свежіе коммиты (еслі за время скана заливали файлы) и запушить
+            git pull --rebase origin main || git pull --rebase origin master || true
             git push
           else
             echo "Регистръ безъ измененій — коммита нетъ."
