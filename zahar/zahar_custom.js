@@ -1,3 +1,4 @@
+/* === №133 (4.12.2026): fill() оживленъ (мёртвый return снятъ); короткій давленный перехватъ въ locatePair прежде паръ; кэшъ давленія TTL 6 часовъ. === */
 /* === №128 (3.12.2026): пары «я люблю чай» и «я люблю сладкое» (с правками помошника/сытно); фруктовая пара расширена до шести реплик + ключи про яблоки; вшитые «сударыни» въ парахъ сняты ({N}). === */
 /* === №103 эт.8 (1.12.2026): кофейные ключи расширены («кофей», «пьешь ли кофе», «не пил что ли кофе» и проч.); пара «что въ городѣ строятъ» — пристань + лесопилка; охота, черви и трактиръ не тронуты. === */
 /* === №100 (29.11.2026): кофейная пара пересобрана по канону: кофей Захаромъ не пробованъ; «у Игната» изъ пары снято; «Соболье зерно» — полдня жалованья за чашку; портеръ «Братьевъ Ворсиныхъ»; чай при самоварѣ. Пять репликъ. Черви, рыба и трактиръ не тронуты. === */
@@ -243,7 +244,7 @@ window.ZAHAR_CUSTOM_VERSION = 'v3.0';
     var deg = '—';
     if (!isNaN(t)) deg = (t > 0 ? '+' : '') + Math.round(t) + '°';
     var sfill = String(s || '');
-    return String(sfill)
+    var r = String(sfill)
       .split('{N}').join(String(window.ZAHAR_USER_NAME || addr()).replace(/\S+/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }))
 
       .split('{A}').join(addr())
@@ -252,7 +253,6 @@ window.ZAHAR_CUSTOM_VERSION = 'v3.0';
       .split('{W}').join(WXCMAP[c.wxc] || '')
       .split('{G}').join(deg);
     /* эт.4: динамическія подстановки (сговоръ, тетрадь, приборы) */
-    var r = sfill;
     r = r.split('{SUN}').join(sun());
     var pr = prof();
     var full = pr && pr.name ? (pr.name + (pr.patronym ? ' ' + pr.patronym : '')) : String(window.ZAHAR_USER_NAME || 'безыменный гость');
@@ -317,7 +317,7 @@ window.ZAHAR_CUSTOM_VERSION = 'v3.0';
   var PWX = null;
   function pwMm(pr) { return Math.round(pr * 0.750062); }
   function pwLoad() {
-    try { var raw = lsGet('zahar_wx_p75'); if (raw && Date.now() - raw.ts < 600000) PWX = raw; } catch (eP0) {}
+    try { var raw = lsGet('zahar_wx_p75'); if (raw && Date.now() - raw.ts < 21600000) PWX = raw; } catch (eP0) {}
     if (PWX || typeof fetch !== 'function') return;
     try {
       fetch('/data/forecast.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (jf) {
@@ -337,6 +337,19 @@ window.ZAHAR_CUSTOM_VERSION = 'v3.0';
     if (!n) return null;
     var noSweet = n.indexOf('не люблю') >= 0;
     var whatWhat = n.indexOf('что такое') === 0;
+    /* №133 (4.12.2026): короткій ответъ о давленіи прежде паръ */
+    if (!PWX) pwLoad();
+    if (PWX && !whatWhat && n.indexOf('давлен') >= 0 &&
+        n.indexOf('научи') !== 0 && n.indexOf('забуд') !== 0 &&
+        !/(шине|шинах|колесе|котле|газа|пара)/.test(n) &&
+        n.split(' ').length <= 6) {
+      var act133 = PWX.pr >= 1015 ? 'стоитъ высоко' : (PWX.pr < 1000 ? 'стоитъ низко' : 'стоитъ ровно');
+      return { q: 'давленіе', topic: 'погода', vars: [
+        { t: 'Давленіе нынчѣ, {N}: {PW} — ' + act133 + '.', c: [] },
+        { t: '{PW}, {N} — вотъ и вся сводка о давленіи. Столбъ ' + act133 + '.', c: [] },
+        { t: 'Барометръ, {N}: {PW}. Столбъ ' + act133 + ' — по нему и сводку правлю.', c: [] }
+      ] };
+    }
     for (var i = 0; i < D.pairs.length; i++) {
       var p = D.pairs[i];
       if (noSweet && nv(p.q) === 'я люблю сладкое') continue;
