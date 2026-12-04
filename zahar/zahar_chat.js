@@ -1,3 +1,9 @@
+/* === №170 (5.12.2026): сверка явленій съ приборами (Z166_DW170/Z166_DENY170/zaharVerify170/zaharPhenWrap170) —
+   Захаръ не идетъ на поводу: жара при −20 → «Поди ты!..», снегъ безъ осадковъ → «у насъ сухо»;
+   гость съ цифрой («у насъ холодно −20») — согласіе съ цифрой гостя и хвостъ «Въ тетрадку записалъ.»
+   №171 (5.12.2026): «какое давление завтра» — давленные и барометровые слова проходятъ мимо завтрашней нити (къ стражу 75).
+   №172 (5.12.2026): память погодной темы на 3 минуты — «а завтра» возвращаетъ влажность/давленіе/осадки на завтра.
+   №168 эт.2 (5.12.2026): {WW} съ формой слова (1 метръ / 2 метра / 10 метровъ), новый токенъ {HU}.
 /* === №166 (4.12.2026): явленийный страж — «у насъ холодно/жарко/метель и проч.» — 14 явленій по 5 утвержденныхъ репликъ, пулы зима/лѣто и день/ночь, прежде стража 75.
    №167 (4.12.2026): давленный ответъ — точный форматъ «Давленіе — 1034,2 гектопаскалей (776 ммъ ртутнаго столба).»; вёсточка — знак минуса; ветеръ — цифра прежде скобокъ; осадки на завтра — по ведомости, лужи зимой не ждутъ. === */
 /* === №142 (4.12.2026): парный движок понимаетъ pwx:ok/pwx:no (неразрѣшенная вариація съъедается —
@@ -615,7 +621,7 @@ function zaharOuterPost103(q, r) {
           var n = (o && typeof o === 'object') ? (o.n || 0) : (Number(o) || 0);
           if (n > bn) { bn = n; best = t; }
         }
-        if (best && bn >= 3 && SELFQ11[best] && !zaharRelev130(best, q) && out.indexOf('?') < 0 && !window.__zaharTail11 && !/клѣвъ-то|На охоту сходитѣ|Какъ погода у васъ|Сибирскому взвару|Какъ служба ваша/.test(out)) {
+        if (best && bn >= 3 && SELFQ11[best] && !zaharRelev130(best, q) && out.indexOf('?') < 0 && !window.__zaharTail11 && !(window.__zaharStarsOut && Date.now() - window.__zaharStarsOut < 3000) && !/клѣвъ-то|На охоту сходитѣ|Какъ погода у васъ|Сибирскому взвару|Какъ служба ваша/.test(out)) {
           __selfq11 = true;
           window.__zaharTail11 = true;
           out = out + ' ' + SELFQ11[best];
@@ -1093,12 +1099,14 @@ function klevPrefix101(k,txt){try{var _can114=function(x){return String(x||'').t
       var w = (d0 && typeof d0.wind === 'number') ? d0.wind : ((typeof WXN !== 'undefined' && WXN && WXN.data && typeof WXN.data.ws === 'number') ? WXN.data.ws : (fc && typeof fc.ws === 'number' ? fc.ws : null));
       var pr = (typeof WXN !== 'undefined' && WXN && WXN.data && typeof WXN.data.pr === 'number') ? WXN.data.pr : (fc && typeof fc.pr === 'number' ? fc.pr : null);
       var p = (d0 && typeof d0.pressure === 'number') ? d0.pressure : ((typeof WXN !== 'undefined' && WXN && WXN.data && typeof WXN.data.p === 'number') ? WXN.data.p : (fc && typeof fc.pressure === 'number' ? fc.pressure : null));
+      var hu = (d0 && typeof d0.humidity === 'number') ? d0.humidity : ((fc && typeof fc.hu === 'number') ? fc.hu : null);
       return String(s)
         .replace(/\{TW\}/g, (t === null) ? '—' : tempShort101(t))
-        .replace(/\{WW\}/g, (w === null) ? '—' : String(Math.round(w * 10) / 10).replace('.', ',') + ' метра въ секунду')
+        .replace(/\{WW\}/g, (w === null) ? '—' : String(Math.round(w * 10) / 10).replace('.', ',') + ' ' + (function (v170) { var a170 = Math.abs(v170); if (Math.round(a170 * 10) !== Math.round(a170) * 10) return 'метра'; var r170 = Math.round(a170); return r170 === 1 ? 'метръ' : (r170 >= 2 && r170 <= 4 ? 'метра' : 'метровъ'); })(w) + ' въ секунду')
         .replace(/\{PR\}/g, (pr === null) ? '—' : (pr > 0 ? (String(Math.round(pr * 10) / 10).replace('.', ',') + ' ммъ') : 'нетъ'))
         .replace(/\{PW\}/g, (p === null) ? '—' : (String(Math.round(p * 10) / 10).replace('.', ',') + ' гектопаскалей'))
-        .replace(/\{HG\}/g, (p === null) ? '—' : (String(Math.round(p * 0.750062)) + ' ммъ ртутнаго столба'));
+        .replace(/\{HG\}/g, (p === null) ? '—' : (String(Math.round(p * 0.750062)) + ' ммъ ртутнаго столба'))
+        .replace(/\{HU\}/g, (hu === null) ? '—' : String(Math.round(hu)));
     } catch (eWxT142) { return s; }
   };
   function fill(s) { /* №107: имя — с заглавной; пустое мѣсто — строчный «сударь», не «Сударь» */ var _nmF = String(window.ZAHAR_USER_NAME || '').trim(); var _capF = _nmF ? _nmF.replace(/\S+/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }) : String(addr()); var _r142 = String(s || '').replace(/\{N\}/g, _capF).replace(/\{A\}/g, addr()); try { if (window.ZAHAR_WX_TOKENS) _r142 = window.ZAHAR_WX_TOKENS(_r142); } catch (eFx142) {} return _r142; }
@@ -2655,6 +2663,7 @@ function klevPrefix101(k,txt){try{var _can114=function(x){return String(x||'').t
   function answerPrecip(q) {
     q = q || '';
     var c = fullCacheGet();
+    try { window.__zaharWxTopic = { k: 'prc', ts: Date.now() }; } catch (eT170f) {}
     var rep = function (d) {
       if (!d) return 'Об осадках, ' + nmOr() + ', приборы не доносят: без сети лента только градус ведет.';
       /* №166-ос (4.12.2026): завтра/послезавтра — по ведомости forecast.json */
@@ -5189,7 +5198,7 @@ if (/(пойдем|пойдемъ|пошли|сходим|идем|идемъ|с
       var _ni130 = (_sk69 && typeof _sk69.night === 'boolean') ? _sk69.night : (function () { var _h130 = new Date().getHours(); return _h130 >= 21 || _h130 < 5; })();
       var _mo130 = new Date().getMonth(); /* 0..11 */
       var _pr130 = (_mo130 === 11 || _mo130 <= 1) ? 'тучи ночные — по примѣтамъ, крѣпкій снѣгопадъ жди.' : (_mo130 >= 2 && _mo130 <= 7) ? 'тучи ночные — по примѣтамъ, дождь къ утру соберется.' : 'тучи ночные — по примѣтамъ, мокрый снѣгъ пойдетъ.';
-      if (_ni130 && _cl71 >= 60) return femizeOut(fill(pick(['Небо тучами затянуто, {N}: звездамъ сіять не по чину. ' + _pr130, 'Ночью тучи сплошные, {N} — ни Плеядъ, ни Оріона не разглядѣть. ' + _pr130])));
+      if (_ni130 && _cl71 >= 60) return femizeOut(fill(pick(['Ночью тучи сплошные, {N} — ни Плеядъ, ни Оріона не разглядѣть. ' + _pr130, 'Небо тучами накрыто, {N} — звѣздамъ нынчѣ не сіять. ' + _pr130])));
       if (_cl71 >= 60) return femizeOut(fill(pick(['Хмарь нынче, {N}: небо тучами затянуто — ни Плеядъ, ни Оріона не разглядѣть.', 'Звездамъ сіять не по чину, {N}: сплошныя тучи — погода съ завалинкой.'])));
       if (_cl71 >= 45) return femizeOut(fill(pick(['Кое-гдѣ звезды сквозятъ, {N}: да тучи частыми стаями ходятъ — то видать, то нетъ.', 'Плеяды то проглянутъ, то сгинуть, {N}: небо не пустое — тучки ходятъ.'])));
       if (_sk69 && _sk69.stars) return femizeOut(fill(pick(['Звезды нынче горятъ, {N}: Плеяды надъ Обью, Оріонъ въ полную силу — ночь душевна.', 'Много звездъ нынче, {N} — къ морозу, какъ въ примѣтахъ пишутъ.'])));
@@ -5350,13 +5359,33 @@ if (/(пойдем|пойдемъ|пошли|сходим|идем|идемъ|с
       if (_k156) { awaitingJob = false; lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
         return femizeOut(fill(_k156)); }
     }
-    if (_az156 && _thFresh59 && window.__zaharLastTheme59 === 'weather') {
+    var _topic170 = null;
+    try { if (window.__zaharWxTopic && Date.now() - window.__zaharWxTopic.ts < 180000) _topic170 = window.__zaharWxTopic.k; } catch (eT170) {}
+    if (_az156 && ((_thFresh59 && window.__zaharLastTheme59 === 'weather') || _topic170)) {
       /* №142: «влажность завтра» — нить погоды отдаетъ влажность изъ ведомости; нѣтъ цифры — честно */
-      if (/влажн/.test(String(_shM || ''))) {
+      var _sM170 = String(_shM || '');
+      /* №172 (5.12.2026): память темы — «а завтра» возвращается къ послѣдней погодной статьѣ */
+      if (/давлен|барометр/.test(_sM170) || (_topic170 === 'pr' && !/осадк|дожд|снег|влажн/.test(_sM170))) {
+        awaitingJob = false; lastTopic59 = 'wx';
+        try { if (window.__zaharWxTopic) window.__zaharWxTopic.ts = Date.now(); } catch (eT170a) {}
+        var _pd170 = (W75.data && W75.data.days && W75.data.days[1] && typeof W75.data.days[1].pressure === 'number') ? W75.data.days[1].pressure : null;
+        if (_pd170 === null) return femizeOut(fill('Давленія на завтра въ ведомости покаместъ нѣтъ, {N} — барометръ промолчалъ.'));
+        return femizeOut(fill('Давленіе на завтра — ' + Number(_pd170).toFixed(1).replace('.', ',') + ' гектопаскалей (' + Math.round(_pd170 * 0.750062) + ' ммъ ртутнаго столба).'));
+      }
+      if (/осадк|дожд|снег/.test(_sM170) || (_topic170 === 'prc' && !/давлен|барометр|влажн/.test(_sM170))) {
+        awaitingJob = false; lastTopic59 = 'wx';
+        try { if (window.__zaharWxTopic) window.__zaharWxTopic.ts = Date.now(); } catch (eT170b) {}
+        var _pd2 = (W75.data && W75.data.days && W75.data.days[1]) ? W75.data.days[1] : null;
+        var _pp170 = (_pd2 && typeof _pd2.precip === 'number') ? _pd2.precip : null;
+        if (_pp170 !== null && _pp170 > 0.5) return femizeOut(fill('Осадки на завтра обещаютъ, {N}: ' + (_pd2.wtext || 'осадки') + ' — ' + String(_pp170).replace('.', ',') + ' ммъ за сутки.'));
+        return femizeOut(fill('Осадков на завтра не обещаютъ, {N}.'));
+      }
+      if (/влажн/.test(_sM170) || _topic170 === 'hum') {
         var _huD156 = (W75.data && W75.data.days && W75.data.days[1] && typeof W75.data.days[1].humidity === 'number') ? W75.data.days[1].humidity : null;
         if (_huD156 === null) return femizeOut(fill('Влажности на завтра въ ведомости покаместъ нѣтъ, {N} — станція влажный столбецъ не телеграфируетъ.'));
         var _huT156 = (_huD156 >= 85) ? ' Сырость изрядная — шуба въ сырости садится.' : ((_huD156 <= 30) ? ' Воздухъ сухой въ излишествѣ.' : '');
         awaitingJob = false; lastTopic59 = 'wx';
+        try { window.__zaharWxTopic = { k: 'hum', ts: Date.now() }; } catch (eT170c) {}
         return femizeOut(fill('Влажность воздуха на завтра — ' + Math.round(_huD156) + '%.' + _huT156));
       }
       var _d156 = (W75.data && W75.data.days && W75.data.days[1]) ? W75.data.days[1] : null;
@@ -5381,7 +5410,7 @@ if (/(пойдем|пойдемъ|пошли|сходим|идем|идемъ|с
 
 
     /* №60.0а: «а завтра?» — завтрашній день недели, дата и святцы */
-    if (/((что|какой|какое|какого|какая|какова)\s+завтра|завтра\s+(что|какой|какое|какого|какая|число|день|дата)|(^|[^а-я])завтра\s*\?|(^|[^а-я])(а\s+)?завтра\s*[?!]?$)/.test(_shM) && !/праздник|до завтра|на завтра|пойдем|пойдемъ|сходим|пошли|рыбалк|охот|на лос|на за[йя]|завтрак/.test(_shM)
+    if (/((что|какой|какое|какого|какая|какова)\s+завтра|завтра\s+(что|какой|какое|какого|какая|число|день|дата)|(^|[^а-я])завтра\s*\?|(^|[^а-я])(а\s+)?завтра\s*[?!]?$)/.test(_shM) && !/праздник|до завтра|на завтра|пойдем|пойдемъ|сходим|пошли|рыбалк|охот|на лос|на за[йя]|завтрак|давлен|барометр/.test(_shM)
 ) {
       var _tm59 = new Date(); _tm59.setDate(_tm59.getDate() + 1);
       var _dw59c = ['воскресенье','понедельникъ','вторникъ','среда','четвергъ','пятница','суббота'][_tm59.getDay()];
@@ -8001,6 +8030,7 @@ var body;
   function z75pressPhrase(day, whenP) {
     if (!day || day.pressure === null || day.pressure === undefined) return femizeOut(fill(z75pick(Z75_NOPRES)));
     /* №167 (4.12.2026): точный форматъ — одинъ знакъ, запятая, старая мера въ скобкахъ всегда */
+    try { window.__zaharWxTopic = { k: 'pr', ts: Date.now() }; } catch (eT170e) {}
     var P167 = Number(day.pressure).toFixed(1).replace('.', ',');
     var M167 = Math.round(day.pressure * 0.750062);
     var lead167 = (whenP && whenP !== 'нынчѣ') ? ('Давленіе ' + whenP + ' — ') : 'Давленіе — ';
@@ -8085,6 +8115,7 @@ var body;
           'О влажности на ' + z75whenP(s, day) + ' въ ведомости покаместъ не значится, {N}.'
         ])));
       }
+      try { window.__zaharWxTopic = { k: 'hum', ts: Date.now() }; } catch (eT170d) {}
       var tailHu = (hu0 >= 85) ? ' Сырость изрядная — шуба въ сырости садится.' : ((hu0 <= 30) ? ' Воздухъ сухой въ излишествѣ.' : '');
       return femizeOut(fill(z75pick([
         'Влажность воздуха ' + whenH + ' — ' + Math.round(hu0) + '%.' + tailHu,
@@ -8433,7 +8464,120 @@ var body;
 
       try { r = zaharSkyGuard77(args[0]); } catch (eS77) { r = null; }
       if (r != null) return _fz103(_yo88(r));
-      try { r = zaharPhenGuard166(args[0]); } catch (eP166) { r = null; }
+      /* №170 (5.12.2026): сверка явленій съ приборами — Захаръ не идетъ на поводу у гостя */
+      var Z166_DW170 = [
+        ['blizzard', ['метель', 'пург', 'вьюг', 'буран']],
+        ['snow', ['снег ид', 'идет снег', 'снегопад', 'снежок пошел', 'снежит', 'снег валит']],
+        ['rain', ['дождь ид', 'идет дождь', 'дождик', 'ливень', 'моросит']],
+        ['ice', ['гололед', 'скользк']],
+        ['overcast', ['пасмурно', 'тучи', 'облачно', 'хмуро']],
+        ['clear', ['ясно', 'солнечно', 'солнце светит', 'небо чистое']],
+        ['damp', ['сыро', 'сырост', 'влажно']],
+        ['dry', ['сухо', 'суховато']],
+        ['thaw', ['оттепель', 'оттепел']],
+        ['hot', ['жар', 'зной', 'душно', 'печет', 'печёт']],
+        ['warm', ['тепло', 'потеплело', 'теплее']],
+        ['wind', ['ветрено', 'ветер дует', 'сквозняк', 'ветерок']],
+        ['calm', ['затишь', 'тихо', 'безветрен', 'штиль']],
+        ['cold', ['холодн', 'стужа', 'мороз', 'замерз', 'холодина']]
+      ];
+      var Z166_DENY170 = {
+        cold: ['Холодно у васъ? Странно, {N}: у насъ на станціи {T}°С — холоду и следа. У васъ, поди, свои заморозки.', 'Не по приборамъ ваша новость, {N}: у насъ {T}°С. Можетъ, у васъ куда севернее?'],
+        hot: ['Поди ты, {N}! У насъ столбъ {T}°С держитъ — жарко ли тутъ? Спишу на ваши края.', 'Жарко у васъ, говорите? У насъ на станціи {T}°С — о жаре и рѣчи нетъ. У васъ, поди, южнее.'],
+        warm: ['Тепло у васъ? У насъ на станціи {T}°С — тепломъ и не пахнетъ. У васъ зима милосерднее.', 'У насъ тепла нѣтъ, {N}: {T}°С — так что на вашъ счетъ не сработаю.'],
+        thaw: ['Оттепель у васъ? У насъ {T}°С — столбъ къ нулю и не подходилъ.', 'Не слыхалъ про оттепель, {N}: у насъ {T}°С — сосульки намертво.'],
+        wind: ['Ветрено у васъ? У насъ тихо: {W} метровъ въ секунду — дымъ столбомъ.', 'Не по приборамъ, {N}: у насъ {W} метровъ въ секунду — флюгарка и не шевелится.'],
+        calm: ['Тихо у васъ? А у насъ {W} метровъ въ секунду — провода поютъ.', 'Не скажу про затишье, {N}: у насъ ветеръ {W} метровъ въ секунду гуляетъ.'],
+        blizzard: ['Метель у васъ? А у насъ ни хлопа: осадковъ нѣтъ — небо пасмурно.', 'Не слыхалъ про метель, {N}: у насъ тихо, дорога чистая.'],
+        snow: ['Снегъ у васъ? А у насъ осадковъ нѣтъ — туча покаместъ не дошла.', 'Не по приборамъ, {N}: у насъ сухо, осадковъ нѣтъ.'],
+        rain: ['Дождь у васъ? У насъ осадковъ нѣтъ — небо пасмурно.', 'Не слыхалъ, {N}: у насъ сухо. Можетъ, у васъ туча стоитъ?'],
+        ice: ['Гололедица у васъ? У насъ {T}°С — сухой морозъ, льду нѣтъ.', 'У насъ гололедицы нѣтъ, {N}: {T}°С. У васъ, поди, оттепель была.'],
+        damp: ['Сыро у васъ? У насъ {H}% — сухо, какъ въ гимназіи на экзаменѣ.', 'Не по приборамъ, {N}: у насъ {H}% — воздухъ сухой.'],
+        dry: ['Сухо у васъ? У насъ {H}% — сырость изрядная.', 'Не соглашусъ, {N}: у насъ {H}% — окна потели. У васъ, поди, суше.'],
+        overcast: ['Пасмурно у васъ? А у насъ небо чистое — солнце глянуло.', 'Не по приборамъ, {N}: у насъ ясно. У васъ тучи, поди, идутъ.'],
+        clear: ['Ясно у васъ? У насъ тучи стоятъ — солнца не выдали.', 'Не скажу, {N}: у насъ пасмурно, облачность сплошная. У васъ, поди, разгулялось.']
+      };
+      function zaharVerify170(mq) {
+        try {
+          var q = String(mq || '').toLowerCase().split('ё').join('е').split('ѣ').join('е');
+          if (/^(как|какая|какой|какого|скольк|сколько|будет|будешь|когда|что|почему|зачем)/.test(q)) return null;
+          if (/влажност|давлен|градус|температур|уровен|снегир|погод|осадк|\bли\b| ли$/.test(q)) return null;
+          var key = null;
+          for (var i170 = 0; i170 < Z166_DW170.length; i170++) {
+            var wsl170 = Z166_DW170[i170][1];
+            for (var j170 = 0; j170 < wsl170.length; j170++) {
+              if (q.indexOf(wsl170[j170].split('ё').join('е')) >= 0) { key = Z166_DW170[i170][0]; break; }
+            }
+            if (key) break;
+          }
+          if (!key) return null;
+          var d = { t: null, ws: null, hu: null, pr: null, sky: null, wc: null };
+          try { if (typeof z75tempValue === 'function') { var _t = z75tempValue(); if (typeof _t === 'number') d.t = _t; } } catch (e170a) {}
+          try { var fc = (typeof fullCacheGet === 'function') ? fullCacheGet() : null;
+            if (fc) { if (d.t === null && typeof fc.t === 'number') d.t = fc.t; if (d.ws === null && typeof fc.ws === 'number') d.ws = fc.ws; if (d.hu === null && typeof fc.hu === 'number') d.hu = fc.hu; if (d.pr === null && typeof fc.pr === 'number') d.pr = fc.pr; if (d.wc === null && typeof fc.wc === 'number') d.wc = fc.wc; } } catch (e170b) {}
+          try { if (typeof W75 !== 'undefined' && W75 && W75.data && W75.data.days && W75.data.days[0]) { var d0 = W75.data.days[0];
+            if (d.t === null && typeof d0.tmean === 'number') d.t = d0.tmean; else if (d.t === null && typeof d0.temp === 'number') d.t = d0.temp;
+            if (d.ws === null && typeof d0.wind === 'number') d.ws = d0.wind;
+            if (d.hu === null && typeof d0.humidity === 'number') d.hu = d0.humidity;
+            if (d.pr === null && typeof d0.precip === 'number') d.pr = d0.precip;
+            if (d.sky === null && typeof d0.wtext === 'string') d.sky = d0.wtext; } } catch (e170c) {}
+          var t170 = d.t, w170 = d.ws, h170 = d.hu, p170 = d.pr;
+          var sky170 = d.sky || (typeof d.wc === 'number' ? (d.wc <= 1 ? 'ясно' : (d.wc <= 3 ? 'переменно' : 'облачно')) : null);
+          var now170 = new Date(), mo170 = now170.getMonth() + 1;
+          var winter170 = (mo170 === 12 || mo170 <= 3 || mo170 === 11);
+          var ok170 = null;
+          switch (key) {
+            case 'cold': ok170 = (t170 === null) ? null : (t170 <= 0); break;
+            case 'hot': ok170 = (t170 === null) ? null : (t170 >= 15); break;
+            case 'warm': ok170 = (t170 === null) ? null : (t170 >= (winter170 ? -3 : 10)); break;
+            case 'thaw': ok170 = (t170 === null || !winter170) ? false : (t170 >= 0); break;
+            case 'wind': ok170 = (w170 === null) ? null : (w170 >= 6); break;
+            case 'calm': ok170 = (w170 === null) ? null : (w170 <= 3); break;
+            case 'blizzard': ok170 = (p170 === null || w170 === null) ? null : (p170 > 0 && w170 >= 6); break;
+            case 'snow': ok170 = (p170 === null || t170 === null) ? null : (p170 > 0 && t170 <= 2); break;
+            case 'rain': ok170 = (p170 === null || t170 === null) ? null : (p170 > 0 && t170 > 0); break;
+            case 'ice': ok170 = (t170 === null) ? null : (t170 >= -2 && t170 <= 1); break;
+            case 'damp': ok170 = (h170 === null) ? null : (h170 >= 70); break;
+            case 'dry': ok170 = (h170 === null) ? null : (h170 <= 40); break;
+            case 'overcast': ok170 = (sky170 === null) ? null : (sky170.indexOf('ясн') < 0); break;
+            case 'clear': ok170 = (sky170 === null) ? null : (sky170.indexOf('ясн') >= 0); break;
+          }
+          if (ok170 !== false) return null;
+          var pool170 = Z166_DENY170[key];
+          if (!pool170) return null;
+          var rep170 = pool170[Math.floor(Math.random() * pool170.length)];
+          rep170 = rep170.split('{N}').join(String(window.ZAHAR_USER_NAME || 'сударь'));
+          if (t170 !== null) rep170 = rep170.split('{T}').join((t170 < 0 ? '-' : '') + Math.abs(Math.round(t170)));
+          if (w170 !== null) rep170 = rep170.split('{W}').join(String(Math.round(w170)));
+          if (h170 !== null) rep170 = rep170.split('{H}').join(String(Math.round(h170)));
+          return rep170;
+        } catch (eV170) { return null; }
+      }
+      function zaharPhenWrap170(mw) {
+        try {
+          var qg170 = String(mw || '').toLowerCase().split('ё').join('е').split('ѣ').join('е');
+          var gkey170 = null, gnum170 = null;
+          for (var i170b = 0; i170b < Z166_DW170.length; i170b++) {
+            var wsl170b = Z166_DW170[i170b][1];
+            for (var j170b = 0; j170b < wsl170b.length; j170b++) {
+              if (qg170.indexOf(wsl170b[j170b].split('ё').join('е')) >= 0) { gkey170 = Z166_DW170[i170b][0]; break; }
+            }
+            if (gkey170) break;
+          }
+          if (gkey170) { var _mn170 = qg170.match(/-?\d+(?:[.,]\d+)?/); if (_mn170) gnum170 = parseFloat(_mn170[0].replace(',', '.')); }
+          var g = (gkey170 && gnum170 !== null && /у нас|у меня|у насъ|у меня/.test(qg170)) ? { v: gnum170, ts: Date.now() } : window.__zaharPhenGuest;
+          var gf = !!(g && Date.now() - g.ts < 60000);
+          var r = null;
+          if (!gf && typeof zaharVerify170 === 'function') r = zaharVerify170(mw);
+          if (!r) r = zaharPhenGuard166(mw);
+          if (r && gf) {
+            if (typeof g.v === 'number') r = String(r).replace(/-?\d+(?:[.,]\d+)?°С/, String(g.v).replace('.', ',') + '°С');
+            if (String(r).indexOf('тетрадку') < 0) r += ' Въ тетрадку записалъ.';
+          }
+          return r;
+        } catch (eW170) { return zaharPhenGuard166(mw); }
+      }
+      try { r = zaharPhenWrap170(args[0]); } catch (eP166) { r = null; }
       if (r != null) return _fz103(_yo88(r));
       try { r = zaharGuard75Wx(args[0]); } catch (eW75) { r = null; }
       if (r != null) return _fz103(_yo88(r));
@@ -9741,9 +9885,10 @@ if (!_fish101 && window.__zaharFishEarly && (Date.now() - (window.__zaharFishEar
         /* №128: добивка черезъ tales-мостъ — по теме беседы; старые пулы фолбэкомъ */
         var _tfo128 = null;
         try { if (typeof window.zaharTalesFollow === 'function') _tfo128 = window.zaharTalesFollow(out); } catch (eTF128) {}
-        if (_tfo128 && _tfo128.length) { console.info('[zahar_chat] добивка tales'); return out + ' ' + _tfo128; }
+        if (_tfo128 && _tfo128.length && !(window.__zaharStarsOut && Date.now() - window.__zaharStarsOut < 3000)) { console.info('[zahar_chat] добивка tales'); return out + ' ' + _tfo128; }
         if (topsArr.length && Number(topsArr[0][1]) >= 3 && SELFQ103[topsArr[0][0]] && !window.__zaharTail11 && !zaharRelev130(topsArr[0][0], window.__zaharQNorm130)) {
           if (String(out).indexOf('?') >= 0) return out;
+      if (window.__zaharStarsOut && Date.now() - window.__zaharStarsOut < 3000) return out;
           _selfVisit103 = vn;
           console.info('[zahar_chat] самозапросъ темы: ' + topsArr[0][0]);
           return out + ' ' + fill(SELFQ103[topsArr[0][0]]);

@@ -1,5 +1,12 @@
 /* ============================================================
    zahar_stars.js — №124 (04.12.2026): звѣздный слой Захара.
+   №136 (05.12.2026): переспрос суженъ до истинныхъ омонимовъ: въ словарѣ
+   статьи «телецъ», «левъ», «орелъ» не заводились — переспросы по нимъ сняты,
+   депеши идутъ прямо къ звѣздной статьѣ (прочтеніе одно). Оставлены единственные
+   настоящіе омонимы — лебедь (царь-птица али Денеб) и медвѣдь (хозяинъ тайги али
+   Медвѣдица-Возъ; «медведица» идетъ прямо къ созвездію).
+   №136 же: капъ «10 въ часъ» снятъ — звѣздная тетрадь Захара отвечаетъ всегда,
+   странность «часъ звѣздного Захара» исчезла; вводка неба (разъ въ часъ) остается.
    Отдельный слой поверх двери (как кастом и тетрадь): zahar_chat.js
    не трогается. Ставить тегом ПОСЛЕ zahar_boot.js в index.html:
      <script src="zahar/zahar_stars.js?v=124"></script>
@@ -76,6 +83,16 @@
     'Небо затянуто, {N}, звѣздъ не видать. Но про нихъ — растолкую.'
   ];
 
+  /* clock вводки: не чаще раза въ 60 минутъ (по договоренности с Максимомъ) */
+  var KEY_INTRO = 'zahar-stars-intro-v1';
+  function introClock() {
+    var t0 = 0;
+    try { t0 = Number(localStorage.getItem(KEY_INTRO)) || 0; } catch (eI1) {}
+    if (t0 && Date.now() - t0 < 3600000) return '';
+    try { localStorage.setItem(KEY_INTRO, String(Date.now())); } catch (eI2) {}
+    return true;
+  }
+
   /* ---------- приметы погодныя ---------- */
   var PRIM_COMMON = [
     'Звѣзды сильно мерцаютъ — по старымъ приметамъ, къ вѣтру и непогодѣ.',
@@ -141,7 +158,7 @@
     ],
     folk: ['Наши зовутъ: Грабельцы, Кичиги; гдѣ и Пастухи.'],
     primeta: ['Коли поясъ въ дымѣ и звѣзды мутны — к оттепели.'],
-    fact: ['Звѣзды в нем разной породы, {N}: Бетельгейзе красная, Ригель бѣлая. По спектру, что Кирхгофъ разрабатывалъ, это всерьезъ узнаютъ — цветъ составу отвечаетъ.']
+    fact: ['Звѣзды въ немъ разной породы, {N}: Бетельгейзе красная, Ригель бѣлая. По спектру, что Кирхгофъ разрабатывалъ, это всерьезъ узнаютъ — цветъ составу отвечаетъ.']
   },
 
   { id: 'sirius', months: [12,2],
@@ -238,7 +255,7 @@
   },
 
   { id: 'vega', months: [5,10],
-    re: ['вега|лир(а|у|ы)'],
+    re: ['вег(а|у|е)|лир(а|у|ы)'],
     core: [
       'Вега, {N} — королева лѣтнихъ ночей, голубоватая. Въ июлѣ прямо надъ головой стоитъ.',
       'Лѣтняя Лира, {N}: Вега въ ней сіяетъ. Подлѣ ее двойная звѣздочка — глядишь, а ихъ дѣве.'
@@ -257,7 +274,7 @@
   },
 
   { id: 'altair', months: [5,9],
-    re: ['альтаир|орел'],
+    re: ['альтаир|ор[еѣ]л(ъ|а|е|у|ом|и)?|орл(а|е|у|ом|и)'],
     core: [
       'Альтаиръ, {N} — бѣлая звѣзда въ серединѣ южного неба въ лѣтнюю полночь. По бокамъ двѣ маленькія — какъ орелъ съ крыльями.',
       'Орелъ, {N}: Альтаиръ въ немъ горитъ. Лѣтом высоко и ясно.'
@@ -329,8 +346,63 @@
     fact: ['Ученыя примѣчаютъ: при сіяніи иголка компаса пляшетъ и провода безъ причины искрятъ.']
   },
 
+  { id: 'mercury', months: [1,12],
+    re: ['меркур'],
+    core: [
+      'Меркурий, {N}, — ближняя къ солнцу планета, бегаетъ такъ, что и не сыщешь: то передъ солнцемъ промелькнетъ, то позади — низко у горизонта.',
+      'Маленькій Меркурий, {N}, вьется около солнца, какъ муха около лампады: то съ одной стороны, то съ другой, а въ трубу — полукружкомъ, какъ луна.'
+    ],
+    folk: null,
+    primeta: null,
+    fact: ['Коперникъ, что въ журналахъ поминаютъ, жаловался, {N}: весь вѣкъ у горизонта Меркурий выжидаетъ — а туманъ съ приморья всякое разглядываніе глушитъ.']
+  },
+
+  { id: 'venus', months: [1,12],
+    re: ['венер|вечерниц|утренниц'],
+    core: [
+      'Венера, {N}, — Вечерница да Утренница: наипріятнѣйшая изъ планетъ. Ярче всехъ светитъ — после луны и солнца на небѣ ничего ярче не найдешь.',
+      'Венера, {N}, по небу — хозяйка: то въ вечерахъ надъ закатомъ стоитъ, то къ утру въ синевѣ. Побѣжитъ къ солнцу — и скрылась.'
+    ],
+    folk: ['Вечерницей зовутъ, {N}, да Утренницей: какъ порознь глянетъ — по ней и время примѣчаютъ.'],
+    primeta: null,
+    fact: null
+  },
+
+  { id: 'mars', months: [1,12],
+    re: ['марс(ъ|а|у|е|ом)?($|[ ,.!?])|марс(ъ|а|у|е|ом)[ ,.!?]'],
+    core: [
+      'Марсъ, {N}, — красная планета, огонькомъ на небѣ стоитъ. Годъ на немъ почти вдвое дольше нашего: я тамъ жилъ бы да старѣлъ медленно.',
+      'Марсъ, {N}, въ трубу — пятна на немъ да полярныя шапки примѣтили; а про «каналы» пишутъ иные — да только не доказано.'
+    ],
+    folk: null,
+    primeta: ['Марсъ ясный и не мигаетъ, {N} — погода ровная; мигаетъ — воздухъ мутится.'],
+    fact: null
+  },
+
+  { id: 'jupiter', months: [1,12],
+    re: ['юпитер|юпітер'],
+    core: [
+      'Юпитеръ, {N}, — самая крупная планета, ярче прочихъ горитъ и ровно, не мерцаетъ.',
+      'Юпитеръ въ трубу, {N} — полоса на полосѣ идетъ, да четыре лунки кругомъ: Галилей ихъ еще въ 1610 году примѣтилъ.'
+    ],
+    folk: null,
+    primeta: null,
+    fact: ['Лунки Юпитеровы именами зовутъ, {N}: Ио, Европа, Ганимедъ, Каллісто — въ журналахъ пишутъ.']
+  },
+
+  { id: 'saturn', months: [1,12],
+    re: ['сатурн'],
+    core: [
+      'Сатурнъ, {N}, — въ хорошую трубу съ кольцомъ кругомъ: ни у кого такого нетъ, одинъ онъ такой.',
+      'Сатурнъ, {N}, желтоватый, спокойный, а кольцо его въ трубу видно ясно — тонкое, кругомъ: одно такое на весь мiръ.'
+    ],
+    folk: null,
+    primeta: null,
+    fact: ['Гюйгенсъ, что въ журналахъ поминаютъ, кольцо Сатурна въ трубу разсмотрѣлъ, {N}: дотолѣ глядѣли — и не разумѣли.']
+  },
+
   { id: 'planets', months: [1,12],
-    re: ['планет|венер|утренниц|вечерниц|марс( |ъ|$)|юпитер|сатурн'],
+    re: ['планет(а|у|ы|ах)?($|[ ,.!?])|блужда'],
     core: [
       'Планета, {N}, — звѣзда, что блуждаетъ по небу. Венера — Вечерница, яркая надъ закатомъ; Марсъ — красная точка; Юпитеръ — бѣлая крупная точка, горитъ ровно, не мерцаетъ.',
       'Отличайте, {N}: звѣзды мерцаютъ, планеты горятъ ровно. Юпитеръ въ трубу — съ четырьмя лунками; Галилей ихъ еще въ 1610 году примѣтилъ.',
@@ -385,7 +457,9 @@
     aldebaran: 'Альдебаранъ', gemini: 'Близнецы', auriga: 'Капелла', leo: 'Левъ',
     bootes: 'Арктуръ', virgo: 'Спика', corona: 'Сѣверная Корона', vega: 'Вега',
     cygnus: 'Лебедь', altair: 'Альтаиръ', triangle: 'лѣтняя тройка', scorpius: 'Антаресъ',
-    pegasus: 'Пегасъ'
+    pegasus: 'Пегасъ', milkyway: 'Млечный Путь', meteors: 'падающія звѣзды', comets: 'кометы',
+    aurora: 'сѣверное сіяніе', mercury: 'Меркурий', venus: 'Венера', mars: 'Марсъ',
+    jupiter: 'Юпитеръ', saturn: 'Сатурнъ'
   };
 
   function surveyReply() {
@@ -413,25 +487,73 @@
     return false;
   }
 
-  /* частотный капъ: не болѣе 6 звѣздныхъ отвѣтовъ въ часъ */
-  var _starStamps = [];
-  function overCap() {
-    var now = Date.now();
-    _starStamps = _starStamps.filter(function (ts) { return now - ts < 3600000; });
-    return _starStamps.length >= 10;
+  /* капъ «10 въ часъ» снятъ (№136, решеніе Максима): звѣздная статьѣ отвечаетъ всегда,   отдачи къ обычному Захару по счету нѣтъ. Вводка неба (разъ въ часъ) — отдельная   механика, остается. */
+
+  /* ---------- механика переспроса: омонимы (птица/звѣрь али созвездіе) ----------
+     Слова, что въ лексиконѣ и на небѣ значатся одинаково: Захаръ не угадываетъ,
+     а спрашиваетъ; ответъ ловится в слѣдующую депешу (птица/звѣрь/первое — обычный
+     Захаръ; созвездіе/второе — звѣздная статья). Память переспроса — 2 минуты. */
+  var CLARIFY = {
+    'лебедь': { star: 'cygnus', q: 'Лебедь, {N}? У насъ ихъ двѣ статьи: лебедь — царь-птица на Оби, да Лебедь — созвездіе съ яркой Денебомъ. Про какого изволите: про птицу али про созвездіе?' },
+    'медведь': { star: 'ursa', q: 'Медвѣдь, {N}? У насъ ихъ двѣ статьи: медвѣдь — хозяинъ тайги, звѣрь могучій, да Медвѣдица — созвездіе, что Возомъ зовутъ. Про какое дѣло: про звѣря али про созвездіе?' }
+  };
+  var CLAR_RE = {
+    'лебедь': 'лебед(ь)?(я|а|е|у|ом|и)?',
+    'медведь': 'медвед(ь|я|а|е|у|ем)?'
+  };
+  function clarMatch(low) {
+    for (var w in CLARIFY) {
+      if (new RegExp('(^|[ ,.!?])' + CLAR_RE[w] + '($|[ ,.!?])').test(low)) return w;
+    }
+    return null;
+  }
+  function poolById(id) {
+    for (var i = 0; i < POOL.length; i++) if (POOL[i].id === id) return POOL[i];
+    return null;
   }
 
   /* ---------- главный разборъ ---------- */
   function starsReply(q) {
-    var low = String(q || '').toLowerCase().replace(/ё/g, 'е');
+    var low = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/і/g, 'и').replace(/ѣ/g, 'е').replace(/ъ/g, '');
     if (!low || low.length < 2) return null;
     if (threadAlive()) return null;
-    if (overCap()) return null;
+
+    /* переспросъ: ловимъ ответъ гостя */
+    var cl = window.__zaharStarsClar;
+    if (cl && CLARIFY[cl.word]) {
+      if (Date.now() - cl.at > 120000) { window.__zaharStarsClar = null; }
+      else if (/(^|[ ,.!?])(птиц|зв[еѣ]р|бык|перв)/.test(low)) { window.__zaharStarsClar = null; return null; }
+      else if (/(^|[ ,.!?])(созв[еѣ]зд|втор|зв[еѣ]зд)/.test(low)) {
+        window.__zaharStarsClar = null;
+        var st = poolById(CLARIFY[cl.word].star);
+        if (st) {
+          var sky0 = null; try { sky0 = (typeof window.ZAHAR_SKY_INFO === 'function') ? window.ZAHAR_SKY_INFO() : null; } catch (eC1) {}
+          var m0 = monthNow();
+          if (!inWin(m0, st.months)) {
+            var ic0 = introClock();
+            var intr0 = '';
+            if (ic0 === true) { var night0 = sky0 ? !!sky0.night : (function(){var h=new Date().getHours(); return (h>=21||h<=4);})(); intr0 = !night0 ? (pick(INTRO_DAY,'day') + ' ') : (sky0 && typeof sky0.cloud === 'number' && sky0.cloud >= 60 ? pick(INTRO_CLOUDY,'cloud') + ' ' : ((m0===12||m0<=2) ? pick(INTRO_WINTER_CLEAR,'wclear')+' ' : pick(INTRO_CLEAR,'clear')+' ')); }
+            return fillN(intr0 + '«' + (VISIBLE_TITLES[st.id] || 'Оно') + '» нынче не на посту, {N}: ' + seasonWord(m0) + ' не выйдешь. Спросите о комъ-нибудь иномъ — покажу.');
+          }
+          var ic2 = introClock();
+          var intr2 = '';
+          if (ic2 === true) { var night2 = sky0 ? !!sky0.night : (function(){var h=new Date().getHours(); return (h>=21||h<=4);})(); intr2 = !night2 ? (pick(INTRO_DAY,'day') + ' ') : (sky0 && typeof sky0.cloud === 'number' && sky0.cloud >= 60 ? pick(INTRO_CLOUDY,'cloud') + ' ' : ((m0===12||m0<=2) ? pick(INTRO_WINTER_CLEAR,'wclear')+' ' : pick(INTRO_CLEAR,'clear')+' ')); }
+          return fillN(intr2 + (pick(st.core, st.id) || ''));
+        }
+      } else { /* нераспознанный ответъ — снимаемъ вопросъ, пускаемъ въ обычный ходъ */ window.__zaharStarsClar = null; }
+    }
+
+    /* омонимъ — не угадываемъ, а переспрашиваемъ: у Захара двѣ настоящихъ статьи, и только тогда вопросъ */
+    var cw = clarMatch(low);
+    if (cw) {
+      window.__zaharStarsClar = { word: cw, at: Date.now() };
+      return fillN(CLARIFY[cw].q);
+    }
 
     /* сначало — «что видно» */
     if (/что( |ъ)?(видно|посмотреть|смотреть)|какие созв|какие зв/.test(low)) {
       var sv = surveyReply();
-      if (sv) { _starStamps.push(Date.now()); return sv; }
+      if (sv) { return sv; }
     }
 
     var entry = null;
@@ -454,13 +576,15 @@
     var night = sky ? !!sky.night : (function () { var h = new Date().getHours(); return (h >= 21 || h <= 4); })();
 
     var intro = '';
-    if (!night) {
-      intro = pick(INTRO_DAY, 'day') + ' ';
-    } else if (sky && typeof sky.cloud === 'number' && sky.cloud >= 60) {
-      intro = pick(INTRO_CLOUDY, 'cloud') + ' ';
-    } else {
-      var win = (m === 12 || m <= 2);
-      intro = (win) ? pick(INTRO_WINTER_CLEAR, 'wclear') + ' ' : pick(INTRO_CLEAR, 'clear') + ' ';
+    if (introClock() === true) {
+      if (!night) {
+        intro = pick(INTRO_DAY, 'day') + ' ';
+      } else if (sky && typeof sky.cloud === 'number' && sky.cloud >= 60) {
+        intro = pick(INTRO_CLOUDY, 'cloud') + ' ';
+      } else {
+        var win = (m === 12 || m <= 2);
+        intro = (win) ? pick(INTRO_WINTER_CLEAR, 'wclear') + ' ' : pick(INTRO_CLEAR, 'clear') + ' ';
+      }
     }
 
     var body;
@@ -477,7 +601,7 @@
     else if (entry.fact && r < 0.9) extra = ' ' + pick(entry.fact, entry.id + '_f');
     else if (entry.primeta) extra = ' ' + pick(PRIM_COMMON, 'prc');
 
-    _starStamps.push(Date.now());
+    window.__zaharStarsOut = Date.now();
     return fillN(intro + body + extra);
   }
 
@@ -494,6 +618,7 @@
       try { r = starsReply(q); } catch (e) { r = null; }
       if (r) {
         try {
+          window.__zaharStarsOut = Date.now();
           window.__zaharLastOut11 = r;
           window.__zaharLastWasRefusal11 = false;
           if (window.__zaharThread122) window.__zaharThread122 = null;
@@ -508,7 +633,7 @@
 
   window.zaharStarsAsk = starsReply;
   window.zaharStarsStatus = function () {
-    console.info(TAG + 'статьи: ' + POOL.length + '; обертка: ' + (window.__zaharStarsWrapDone ? 'встала' : 'ждетъ двери') + '; капъ: ' + _starStamps.length + '/10 за часъ');
+    console.info(TAG + 'статьи: ' + POOL.length + '; обертка: ' + (window.__zaharStarsWrapDone ? 'встала' : 'ждетъ двери') + '; капъ снятъ — отвечаю всегда');
     return { entries: POOL.length, wrapped: !!window.__zaharStarsWrapDone };
   };
 
