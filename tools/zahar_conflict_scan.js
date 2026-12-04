@@ -13,6 +13,7 @@
 */
 var fs = require('fs');
 var path = require('path');
+var crypto = require('crypto');
 
 var ROOT = process.argv[2] || '.';
 
@@ -248,7 +249,14 @@ if (SKIP_WORDS.length) {
   list = list.filter(function (c) { return SKIP_WORDS.indexOf(c.word) === -1; });
 }
 
-var now = new Date().toISOString();
+/* детерминированный хэш источниковъ (№174 эт.4): одинаковые файлы —
+   одинаковый регистъ — никакихъ ложныхъ коммитовъ и конфликтовъ на rebase */
+var hashInput = Object.keys(loadedFiles).sort().map(function (k) {
+  var f = stats[k].file;
+  if (!f) return k + ':none';
+  try { return k + ':' + crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 16); } catch (e) { return k + ':none'; }
+}).join('|');
+var sourceHash = crypto.createHash('sha256').update(hashInput).digest('hex').slice(0, 12);
 var conflictsObj = {};
 list.forEach(function (c) {
   conflictsObj[c.word] = {
@@ -259,14 +267,14 @@ list.forEach(function (c) {
 var head =
   '/* ============================================================\n' +
   '   zahar_conflicts.js — РЕГИСТРЪ КОНФЛИКТОВЪ СЛОВЪ (АВТОГЕНЕРНО!)\n' +
-  '   Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.2).\n' +
+  '   Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.4).\n' +
   '   НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.\n' +
   '   Читаетъ словотолковательный слой zahar_lex.js.\n' +
-  '   Выработанъ: ' + now + '\n' +
+  '   Хэшъ источниковъ: ' + sourceHash + ' — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.\n' +
   '   Файлы: ' + Object.keys(loadedFiles).map(function (k) { return k + (loadedFiles[k] ? '✓' : '✗'); }).join(', ') + '\n' +
   '   ============================================================ */\n\n';
 var body = 'window.ZAHAR_CONFLICTS = ' + JSON.stringify(conflictsObj, null, 1) + ';\n\n' +
-  'window.ZAHAR_CONFLICTS_META = ' + JSON.stringify({ generated: now, conflicts: list.length, files: stats }, null, 1) + ';\n';
+  'window.ZAHAR_CONFLICTS_META = ' + JSON.stringify({ sourceHash: sourceHash, conflicts: list.length, files: stats }, null, 1) + ';\n';
 var outPath = path.join(ROOT, 'zahar', 'zahar_conflicts.js');
 try { fs.mkdirSync(path.dirname(outPath), { recursive: true }); } catch (e) {}
 fs.writeFileSync(outPath, head + body, 'utf8');
