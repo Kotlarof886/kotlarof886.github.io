@@ -1,3 +1,5 @@
+# === №140-бот (4.12.2026): въ wxnow.json добавлены hu (влажность) и p (давленіе) —
+# запросъ къ Open-Meteo расширенъ: relative_humidity_2m, pressure_msl. Остальное не тронуто. ===
 name: Погода сейчас
 on:
   schedule:
@@ -18,8 +20,8 @@ jobs:
           node-version: '20'
       - name: Текущая погода → data/wxnow.json
         run: |
-          curl -s "https://api.open-meteo.com/v1/forecast?latitude=53.35&longitude=83.78&current=temperature_2m,wind_speed_10m,wind_direction_10m,precipitation,weather_code,cloud_cover" -o /tmp/om.json
-          node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('/tmp/om.json','utf8')).current;fs.writeFileSync('data/wxnow.json',JSON.stringify({t:Math.round(c.temperature_2m*10)/10,ws:Math.round(c.wind_speed_10m*10)/10,wd:Math.round(c.wind_direction_10m),pr:c.precipitation,wc:c.weather_code,cc:c.cloud_cover,ts:Date.now(),source:'open-meteo.com'},null,2))"
+          curl -s "https://api.open-meteo.com/v1/forecast?latitude=53.35&longitude=83.78&current=temperature_2m,wind_speed_10m,wind_direction_10m,precipitation,weather_code,cloud_cover,relative_humidity_2m,pressure_msl" -o /tmp/om.json
+          node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('/tmp/om.json','utf8')).current;fs.writeFileSync('data/wxnow.json',JSON.stringify({t:Math.round(c.temperature_2m*10)/10,ws:Math.round(c.wind_speed_10m*10)/10,wd:Math.round(c.wind_direction_10m),pr:c.precipitation,wc:c.weather_code,cc:c.cloud_cover,hu:Math.round(c.relative_humidity_2m),p:Math.round(c.pressure_msl*10)/10,ts:Date.now(),source:'open-meteo.com'},null,2))"
           cat data/wxnow.json
       - name: Записать
         run: |
