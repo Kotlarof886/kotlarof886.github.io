@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.2).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Выработанъ: 2026-12-04T22:04:04.443Z
+   Выработанъ: 2026-12-04T22:14:39.337Z
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -5596,7 +5596,7 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "generated": "2026-12-04T22:04:04.443Z",
+ "generated": "2026-12-04T22:14:39.337Z",
  "conflicts": 346,
  "files": {
   "custom": {
