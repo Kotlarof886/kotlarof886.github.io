@@ -1,4 +1,8 @@
 /* scripts/zahar_forecast.js — прогноз погоды Барнаула на 7 дней, дневной.
+   №141-бот (4.12.2026): по дням въ forecast.json добавлена влажность —
+   въ запросъ въписано hourly=relative_humidity_2m; средняя за сутки —
+   изъ почасовыхъ (какъ давленіе); въ hours.json — почасовая hu;
+   полё нетъ — пишется null, старые читатели не роняются.
    Версія 5 (2.12.2026): тянетъ и хранитъ почасовку — температура, вѣтръ,
    направленіе, осадки, кодъ погоды — въ data/hours.json (отдѣльно, чтобы
    forecast.json не менять и читателей не ломать); нали ей живуть зорьки
@@ -13,7 +17,7 @@ const path = require('path');
 const URL_API =
   'https://api.open-meteo.com/v1/forecast?latitude=53.348&longitude=83.777' +
   '&daily=temperature_2m_max,temperature_2m_mean,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,weather_code' +
-  '&hourly=temperature_2m,pressure_msl,wind_speed_10m,wind_direction_10m,precipitation,weather_code' +
+  '&hourly=temperature_2m,pressure_msl,wind_speed_10m,wind_direction_10m,precipitation,weather_code,relative_humidity_2m' +
   '&timezone=Asia%2FBarnaul&forecast_days=7&past_days=1';
 
 const DOW = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
@@ -98,6 +102,7 @@ function parse(jsonText, via) {
   }
   const pres = dailyFromHourly(o, 'pressure_msl');
   const tmean = dailyFromHourly(o, 'temperature_2m');
+  const hum = dailyFromHourly(o, 'relative_humidity_2m');
   const all = [];
   for (let i = 0; i < d.time.length; i++) {
     const date = d.time[i];
@@ -119,6 +124,7 @@ function parse(jsonText, via) {
       wdir: d.wind_direction_10m_dominant ? num(d.wind_direction_10m_dominant[i]) : null,
       wdirName: dirName(d.wind_direction_10m_dominant ? d.wind_direction_10m_dominant[i] : null),
       pressure: cur,
+      humidity: hum[date] ?? null,
       pdelta,
       ptrend: ptrend(pdelta),
       wcode: d.weather_code ? d.weather_code[i] : null,
@@ -148,6 +154,7 @@ function parse(jsonText, via) {
         precip: hp.precipitation ? num(hp.precipitation[i], 1) : null,
         wcode: hp.weather_code ? (hp.weather_code[i] === null ? null : hp.weather_code[i]) : null,
         pressure: hp.pressure_msl ? num(hp.pressure_msl[i], 1) : null,
+        hu: hp.relative_humidity_2m ? num(hp.relative_humidity_2m[i]) : null,
       });
     }
   }
@@ -177,7 +184,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         const t0 = f.days[0], t1 = f.days[1];
         console.log('OK: прогноз на', f.days.length, 'дней | сегодня', t0.tmin + '…' + t0.tmax + '°,',
           t0.wtext + ', ветер до', t0.wind, 'км/ч (' + t0.wdirName + '),',
-          'давление', t0.pressure, 'гПа (' + t0.ptrend + '),',
+          'давление', t0.pressure, 'гПа (' + t0.ptrend + '), влажность', t0.humidity === null ? 'н/д' : t0.humidity + '%',
           'тепло', t0.tshift === null ? 'н/д' : (t0.tshift > 0 ? '+' : '') + t0.tshift + '° ко вчера',
           '| завтра', t1.pressure, 'гПа (' + t1.ptrend + ')',
           '| почасовые:', f.hours && Object.keys(f.hours).length ? 'взяты — зорьки въ силѣ' : 'нетъ',
