@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: ba1e6aa2bc72 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 41215d9402e4 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -3396,7 +3396,7 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "ba1e6aa2bc72",
+ "sourceHash": "41215d9402e4",
  "conflicts": 208,
  "files": {
   "custom": {
@@ -3436,7 +3436,7 @@ window.ZAHAR_CONFLICTS_META = {
   "words": {
    "stems": 0,
    "words": 1494,
-   "file": "words.js"
+   "file": "zahar/words.js"
   }
  }
 };

@@ -1,35 +1,43 @@
 /* ============================================================
-   zahar_lex.js — словотолковательный слой. №175 (5.12.2026). v1.
-   Читает регистр конфликтов window.ZAHAR_CONFLICTS — его пишет
-   авто-сканер tools/zahar_conflict_scan.js при каждом push (№174).
-   Максим ничего не делает: заливка любаго файла обновляет регистр.
+   zahar_lex.js — словотолковательный слой. №181 (5.12.2026). v3.
+   Читает регистр конфликтов window.ZAHAR_CONFLICTS (пишет сканер
+   tools/zahar_conflict_scan.js №174 эт.5: тетрадные развилки —
+   только главный токен заголовка пары и тема topic).
 
-   Что делает слой:
-   — депеша с конфликтным словом (у слова ≥2 читателей, среди них
-     тетрадь-кастомъ) и короткая депеша → переспрос:
-     «{Слово}, {N}? Двоякое дѣло: первое — {A}, второе — {B}. Про какое?»
-   — память о переспросе 2 минуты;
-   — ответ «первое/второе/1/2» или словом-меткой («тетрадь», «словарь»,
-     «мозгъ», «сказы», «казенныя») → Захар ведёт депешу к выбранному дѣлу;
-   — выбор нижнего слоя (не тетрадь) → флаг __zaharLexSkipCustom:
-     кастом v47 молчит, депеша идёт ниже (чат/мозгъ/словарь);
-   — выбор тетради → переспрос снят, депеша идёт вниз, кастом самъ ответит;
-   — нераспознанный ответ → переспрос снят, депеша обычным ходом.
+   Дѣло называетъ СОДЕРЖАНИЕ, а не имя слоя (канонъ 5.12, эталонъ
+   Максима: «Медвѣдь, Максимъ? У насъ ихъ двѣ статьи: медвѣдь —
+   хозяинъ тайги, звѣрь могучій, да Медвѣдица — созвездіе, что
+   Возомъ зовутъ. Про какое дѣло?»).
 
-   Не переспрашивает:
-   — конфликты без тетради (читатели ниже разрулятся сами по цепи);
-   — конфликты съ звёздным слоем (онъ самъ переспрашиваетъ — №136);
-   — длинные депеши (где есть другіе содержательные слова):
-     «сколько времени» проходитъ мимо, «ПРО ТРАКТИРЪ» — переспрос.
+   Дѣла строятся только изъ утвержденныхъ текстовъ:
+   — словарь: ZAHAR_DICT_FILE {w, b} → ярлыкъ «w — начало b»;
+   — казенныя: ENTRIES {w, b} → ярлыкъ «w — начало b»;
+   — тетрадь: пары ZAHAR_CUSTOM_DATA (q/topic матчит слово) →
+     ярлыкъ — начало готового ответа vars[0].t (иначе q).
+   Генерические дѣла («я самъ говаривалъ», «трактирные сказы»)
+   въ переспрос не идутъ: ежели у слова нѣтъ двухъ содержательныхъ
+   дѣлъ — переспроса нѣтъ.
 
-   Подключать в index.html ПОСЛЕ звёздного тега и тега регистра:
-     <script src="zahar/zahar_conflicts.js?v=175"></script>
-     <script src="zahar/zahar_lex.js?v=175"></script>
-   Кастому нужен патч v47 (флаг __zaharLexSkipCustom).
+   Молчаливый маршрут (безъ вилки):
+   — депеша уже говоритъ «о звѣрѣ» → токенъ матчит ярлыкъ дѣла →
+     Захар молча отвечает выбранной статьей («w — b»);
+   — ровно одно содержательное дѣло у слова → молча въ него;
+   — неясно на длинной депеше → обычный ходъ.
+
+   Переспросъ — только короткая депеша (конфликтное слово + служебные)
+   и ≥2 содержательныхъ дѣла. Ответъ: числа (первое/1), живые слова
+   (словарь/тетрадь/моё/самъ/сказы/казенные) или слова ярлыковъ
+   («про звѣря» → статья о звѣрѣ).
+
+   Память о переспросе 2 мин. Слой не падаетъ: try/catch всюду.
+   Подключать ПОСЛЕ звёзд и регистра:
+     <script src="zahar/zahar_conflicts.js?v=181"></script>
+     <script src="zahar/zahar_lex.js?v=181"></script>
+   Кастому нужен патч №180 (флаг __zaharLexSkipCustom, тег ?v=48).
    ============================================================ */
 (function () {
   var TAG = '[словотолкователь] ';
-  var PENDING_MS = 2 * 60 * 1000; /* память о переспросе: 2 минуты */
+  var PENDING_MS = 2 * 60 * 1000;
   var tries = 0;
 
   /* ---------- нормализация (как въ ядрѣ) ---------- */
@@ -44,7 +52,6 @@
     while ((m = re.exec(ns)) !== null) out.push(m[0]);
     return out;
   }
-  /* для разбора ОТВЕТА на переспросъ: цифры и короткие слова тоже учитываемъ */
   function toksWide(s) {
     var ns = norm(s).replace(/[^а-я0-9\s]/g, ' ');
     var out = [], m, re = /[а-я0-9]{1,}/g;
@@ -55,18 +62,39 @@
     if (w.length >= 5 && /[аяыиоеуюйвшь]$/.test(w)) return w.slice(0, -1);
     return w;
   }
+  function prettyToken(t) {
+    var s = String(t || '');
+    if (!s) return 'Слово';
+    return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+  }
 
-  /* служебные слова, при которых депеша ещё считается «короткой» */
   var SMALL = {};
-  'про о об а но и что за э ну да'.split(' ').forEach(function (w) { SMALL[w] = 1; });
+  'про о об а но и что за э ну да ли же бы не ни'.split(' ').forEach(function (w) { SMALL[w] = 1; });
 
-  /* слова-метки читателей: ими тоже можно отвечать */
-  var MARK = {
-    custom: 'тетрад|тетради|твои записки',
-    dict: 'словар|словотолков|статья',
-    brain: 'мозг|мозговой',
-    tales: 'сказ|кушань|еда|кухня',
-    words: 'казен|энциклопед'
+  /* живые ключи выбора для ответа на переспросъ (нормализованы) */
+    /* живые переспросы (канонъ Максима: живая речь, безъ перечисленій статей).
+     Ключъ — основа регистра. {N} — имя собеседника. */
+  var CLARIFIES = {
+    'трактир': 'Что вы, {N}, про трактиръ хотите услышать — можно поконкретнѣе вопросъ?',
+    'охот': 'Охота — занятіе благородное, {N}, но что вы въ виду имѣете — извольте уточнить.',
+    'работ': 'Что вамъ, {N}, про это рассказать?',
+    'рыбалк': 'Рыбалка моя страсть, {N}, но что вы о ней хотите знать?',
+    'книг': 'О книгахъ, {N}? Извольте уточнить — о которыхъ речь.',
+    'новост': 'Новостей у меня вдоволь, {N}, но о которыхъ хотите услышать?',
+    'чай': 'Чай? Извольте, {N}, но что васъ именно интересуетъ?',
+    'денис': 'Денисъ? Онъ намъ знакомъ, {N}, — что вы о немъ хотите узнать?',
+    'водк': 'Водка, {N}? Не понялъ: про что именно спрашиваете?',
+    'городской': 'О городѣ, {N}? Онъ великъ — говорите поконкретнѣе, о чемъ именно.'
+  };
+  /* служебные корни — вопросными словами спрашиваютъ, а не темами: вилку не ставятъ */
+  var SKIP_CONFLICT = { 'ест': 1, 'нас': 1, 'чем': 1, 'како': 1, 'каку': 1, 'могу': 1, 'может': 1, 'любл': 1 };
+
+  var KW = {
+    custom: /^(мо[еию]|моих|моим|тетрад|сказыва|писан|писали)/,
+    dict: /^(словар|статья|статьи|статью|значится|энциклоп|словарн)/,
+    words: /^(казенн|справк|газет|ведомост)/,
+    chatbrain: /^(говарив|говорил|сам)$/,
+    tales: /^(трактир|сказы|кушань|кухня|еда)/
   };
 
   /* ---------- регистръ ---------- */
@@ -78,11 +106,63 @@
     return null;
   }
 
-  /* найти конфликтное слово для токенов депеши */
+  /* ---------- источники утвержденныхъ текстовъ ---------- */
+  function dictEntries() {
+    try { var f = window.ZAHAR_DICT_FILE; if (f && f.length) return f; } catch (e) {}
+    try { f = ZAHAR_DICT_FILE; if (f && f.length) return f; } catch (e2) {} /* const словаря не в window, но въ общемъ лексическомъ полѣ */
+    return [];
+  }
+  function wordsEntries() {
+    try { var e = window.ENTRIES; if (e && e.length) return e; } catch (e2) {}
+    return [];
+  }
+  function customPairs() {
+    try {
+      var d = window.ZAHAR_CUSTOM_DATA;
+      if (d && d.pairs && d.pairs.length) return d.pairs;
+    } catch (e) {}
+    return [];
+  }
+  function tokHit(k, s) {
+    var ts = toks(s || '');
+    for (var i = 0; i < ts.length; i++) {
+      if (ts[i] === k || (ts[i].length >= 3 && ts[i].indexOf(k) === 0)) return true;
+    }
+    return false;
+  }
+  /* мягкая нормализация для сопоставления вводного повтора: ь и ъ не съедаем */
+  function softNorm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/і/g, 'и').replace(/ѳ/g, 'ф');
+  }
+  /* ярлык статьи: снимаем вводный повтор слова и режем первое предложеніє */
+  function articleLabel(w, b) {
+    var s = String(b || '').trim();
+    if (!s) return '';
+    var nw = softNorm(w);
+    var ns = softNorm(s);
+    if (ns.slice(0, nw.length) === nw) {
+      s = s.slice(nw.length).trim();
+      s = s.replace(/^[—–-]+\s*/, '').replace(/^,\s*/, '').trim();
+    }
+    var cut = -1;
+    for (var i = 0; i < s.length; i++) {
+      if ('.!?;'.indexOf(s[i]) >= 0) { cut = i; break; }
+    }
+    if (cut > 0 && cut <= 110) s = s.slice(0, cut);
+    if (s.length > 110) s = s.slice(0, 107).trim() + '…';
+    return s.trim();
+  }
+  /* ярлык тетрадной пары — изъ готового ответа Захара */
+  function pairLabel(p) {
+    var v = (p && p.vars && p.vars[0] && p.vars[0].t) ? String(p.vars[0].t) : String((p && p.q) || '');
+    return articleLabel('x', v) || String((p && p.q) || '').trim();
+  }
+
   function findConflict(tokens) {
     var r = reg();
     if (!r) return null;
-    var conf = null, confKey = null;
+    var conf = null, confKey = null, confMatch = null;
     for (var i = 0; i < tokens.length; i++) {
       var t = tokens[i];
       for (var k in r) {
@@ -92,28 +172,97 @@
         if (hit) {
           var rs = r[k] && r[k].readers;
           if (!rs || rs.length < 2) continue;
-          var hasCustom = false, hasStars = false;
-          rs.forEach(function (x) { if (x.f === 'custom') hasCustom = true; if (x.f === 'stars') hasStars = true; });
-          if (hasStars) continue; /* звёздный слой самъ разруливаетъ */
-          if (!hasCustom) continue; /* нижние слои разрулятся по цепи */
-          conf = r[k]; confKey = kk; break;
+          conf = r[k]; confKey = kk; confMatch = t; break;
         }
       }
       if (conf) break;
     }
-    return conf ? { key: confKey, readers: conf.readers } : null;
+    return conf ? { key: confKey, readers: conf.readers, match: confMatch } : null;
   }
 
-  /* «короткая» депеша: все значимые токены — конфликтное слово али служебные */
-  function isShortDepesh(tokens, confKey) {
+  /* ---------- дѣла изъ утвержденныхъ текстовъ ---------- */
+  function buildForks(k, readers) {
+    var forks = [], seenLabel = {}, seenWord = {};
+    function push(kind, w, label, body) {
+      label = String(label || '').trim();
+      if (!label) return;
+      var n = norm(label);
+      if (seenLabel[n]) return;
+      /* статьи: одна тема — одно дѣло (диктъ и казенныя о том же слове не дублируются) */
+      if ((kind === 'dict' || kind === 'words') && w) {
+        var wk = 'art:' + norm(w);
+        if (seenWord[wk]) return;
+        seenWord[wk] = 1;
+      }
+      seenLabel[n] = 1;
+      forks.push({ kind: kind, w: w, label: label, body: body || label, tokens: toks(label).filter(function (t) { return !SMALL[t]; }).map(stem) });
+    }
+    dictEntries().forEach(function (e) {
+      if (!e || !e.w || !e.b) return;
+      var w = norm(e.w);
+      if (w === k || (w.length >= k.length && w.indexOf(k) === 0)) {
+        push('dict', e.w, e.w + ' — ' + articleLabel(e.w, e.b), e.w + ' — ' + String(e.b).trim());
+      }
+    });
+    wordsEntries().forEach(function (e) {
+      if (!e || !e.w || !e.b) return;
+      var w = norm(e.w);
+      if (w === k || (w.length >= k.length && w.indexOf(k) === 0)) {
+        push('words', e.w, e.w + ' — ' + articleLabel(e.w, e.b), e.w + ' — ' + String(e.b).trim());
+      }
+    });
+    customPairs().forEach(function (p) {
+      if (!p) return;
+      var hitq = p.q ? tokHit(k, p.q) : false;
+      var hitt = p.topic ? tokHit(k, p.topic) : false;
+      if (!hitq && !hitt) return;
+      push('custom', p.q || '', pairLabel(p), null);
+    });
+    return forks;
+  }
+
+  /* ---------- распознавание дѣла по содержанию депеши ---------- */
+  /* прибивка: 2 — точное совпаденіе основъ, 1 — только начало слова; точное веситъ больше */
+  function tokenScore(a, b) {
+    if (a.length < 3 || b.length < 3) return 0;
+    var sa = stem(a), sb = stem(b);
+    if (sa === sb) return 2;
+    if (sa.indexOf(sb) === 0 || sb.indexOf(sa) === 0) return 1;
+    return 0;
+  }
+  function forkScore(fork, tokens) {
+    var best = 0, j, x, sc;
+    for (j = 0; j < tokens.length; j++) {
+      for (x = 0; x < fork.tokens.length; x++) {
+        sc = tokenScore(tokens[j], fork.tokens[x]);
+        if (sc > best) best = sc;
+      }
+    }
+    return best;
+  }
+  /* одинъ дѣлъ с высшимъ балломъ; при равныхъ — первый по списку (словарь выше казенных) */
+  function singleBest(forks, tokens) {
+    var i, best = 0, bestIdx = -1;
+    for (i = 0; i < forks.length; i++) {
+      var sc = forkScore(forks[i], tokens);
+      if (sc > best) { best = sc; bestIdx = i; }
+    }
+    return best > 0 ? bestIdx : -1;
+  }
+  /* токены депеши, пригодные к прибивке дѣла: безъ служебныхъ и безъ самого конфликтнаго слова */
+  function contentTokens(tokens, confKey) {
+    var out = [];
     for (var i = 0; i < tokens.length; i++) {
       var t = tokens[i];
       if (SMALL[t]) continue;
       if (t === confKey) continue;
       if (t.length >= confKey.length && t.indexOf(confKey) === 0) continue;
-      return false;
+      out.push(t);
     }
-    return true;
+    return out;
+  }
+  function isShortDepesh(tokens, confKey) {
+    return contentTokens(tokens, confKey).length === 0;
   }
 
   /* ---------- установка поверху двери ---------- */
@@ -121,41 +270,36 @@
     if (window.__zaharLexWrapDone) return true;
     var a = window.ZAHAR_ASK;
     if (typeof a !== 'function') return false;
-    if (!window.__zaharCustomWrapDone && tries < 200) return false; /* дожидаемся кастома */
-    if (!window.__zaharStarsWrapDone && tries < 40) return false;   /* дожидаемся звёздъ (до 4 сек.) */
+    if (!window.__zaharCustomWrapDone && tries < 200) return false;
+    if (!window.__zaharStarsWrapDone && tries < 40) return false;
     window.__zaharLexWrapDone = true;
     var _ask = a;
+    var pending = null;
 
-    /* ---------- память о переспросе ---------- */
-    var pending = null; /* {word, readers, t, options} */
-
-    function buildOptions(readers) {
-      /* тетрадь — всегда первый выбор; нижние — дальше */
-      var lower = readers.filter(function (x) { return x.f !== 'custom'; });
-      return [{ f: 'custom', label: 'изъ тетради' }].concat(lower);
-    }
-
-    function clarify(q, conf) {
+    function nameNow() {
       var N = 'сударь';
       try { if (window.ZAHAR_USER_NAME) N = String(window.ZAHAR_USER_NAME); } catch (e) {}
       try { if (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.name) N = String(window.ZAHAR_PROFILE.name); } catch (e2) {}
-      var opts = buildOptions(conf.readers);
-      var word = String(q || '').trim();
-      var txt;
-      if (opts.length === 2) {
-        txt = word + ', ' + N + '? Двоякое дѣло: первое — ' + opts[0].label + ', али второе — ' + opts[1].label + '? Про какое?';
-      } else {
-        var parts = [];
-        for (var i = 0; i < opts.length; i++) parts.push((i + 1) + ') ' + opts[i].label);
-        txt = word + ', ' + N + '? Несколько дѣлъ: ' + parts.join('; ') + '. Про какое?';
-      }
-      pending = { word: conf.key, readers: conf.readers, t: Date.now(), options: opts, orig: q };
-      console.info(TAG + 'двоякое слово "' + conf.key + '" — переспросъ поставленъ (читатели: ' +
-        conf.readers.map(function (r) { return r.label; }).join(' + ') + ')');
+      return N;
+    }
+    var NUMW = { 2: 'двѣ', 3: 'три', 4: 'четыре', 5: 'пять', 6: 'шесть', 7: 'семь', 8: 'восемь', 9: 'девять', 10: 'десять' };
+    function numForm(n) {
+      var word = NUMW[n] || String(n);
+      var form = (n >= 2 && n <= 4) ? 'статьи' : 'статей';
+      return word + ' ' + form;
+    }
+
+    function clarify(conf, forks) {
+      var N = nameNow();
+      var rep = CLARIFIES[conf.key];
+      if (!rep) rep = 'Что вы, {N}, о нём хотите услышать — можно поконкретнѣе вопросъ?';
+      var txt = rep.replace(/\{N\}/g, N);
+      pending = { word: conf.key, forks: forks, t: Date.now(), orig: conf.orig || '' };
+      console.info(TAG + 'развилка "' + conf.key + '" — переспросъ (' + forks.length + ' дѣла' + (rep ? ', живой переспросъ' : ', общая формула') + ')');
       return txt;
     }
 
-    /* разборъ ответа на переспрос */
+    /* выбор дѣла по ответу: числа, живые слова, слова ярлыковъ */
     function resolvePick(tokens) {
       var j, t;
       for (j = 0; j < tokens.length; j++) {
@@ -164,54 +308,96 @@
         if (/^(втор|2|второй)/.test(t)) return 1;
         if (/^(трет|3|третий)/.test(t)) return 2;
       }
-      var picks = [pending.options[0].f, pending.options[1] ? pending.options[1].f : null, pending.options[2] ? pending.options[2].f : null];
-      for (j = 0; j < tokens.length; j++) {
-        t = tokens[j];
-        if (MARK.custom && new RegExp(MARK.custom).test(t)) return idxOf('custom');
-        if (MARK.dict && new RegExp(MARK.dict).test(t)) return idxOf('dict');
-        if (MARK.brain && new RegExp(MARK.brain).test(t)) return idxOf('brain');
-        if (MARK.tales && new RegExp(MARK.tales).test(t)) return idxOf('tales');
-        if (MARK.words && new RegExp(MARK.words).test(t)) return idxOf('words');
+      var i, f;
+      for (i = 0; i < pending.forks.length; i++) {
+        f = pending.forks[i];
+        if (f.kind === 'custom' && KW.custom) {
+          for (j = 0; j < tokens.length; j++) if (KW.custom.test(tokens[j])) return i;
+        }
+        if (f.kind === 'dict' && KW.dict) {
+          for (j = 0; j < tokens.length; j++) if (KW.dict.test(tokens[j])) return i;
+        }
+        if (f.kind === 'words' && KW.words) {
+          for (j = 0; j < tokens.length; j++) if (KW.words.test(tokens[j])) return i;
+        }
+        if (f.kind === 'chatbrain' && KW.chatbrain) {
+          for (j = 0; j < tokens.length; j++) if (KW.chatbrain.test(tokens[j])) return i;
+        }
+        if (f.kind === 'tales' && KW.tales) {
+          for (j = 0; j < tokens.length; j++) if (KW.tales.test(tokens[j])) return i;
+        }
       }
-      /* «отстань/не надо» — снять переспросъ */
+            /* слова ярлыковъ: «про звѣря» → дѣло о звѣрѣ; точное совпаденіе сильнѣе */
+            var bestIdx = singleBest(pending.forks, tokens);
+            if (bestIdx >= 0) return bestIdx;
       for (j = 0; j < tokens.length; j++) {
         if (/^(отстан|отстав|забудь|не надо|ничего|мимо)/.test(tokens[j])) return -2;
       }
       return null;
-      function idxOf(f) {
-        for (var i = 0; i < pending.options.length; i++) if (pending.options[i].f === f) return i;
-        return null;
+    }
+
+    function route(fork, orig) {
+      if (fork.kind === 'dict' || fork.kind === 'words') {
+        /* статья — утвержденный текстъ: «w — b» (какъ словарь отвечаетъ на сайте) */
+        console.info(TAG + 'дѣло выбрано молча: статья "' + fork.w + '"');
+        return fork.body;
       }
+      if (fork.kind === 'custom') {
+        console.info(TAG + 'дѣло выбрано молча: тетрадная запись');
+        return _ask.call(this, orig);
+      }
+      window.__zaharLexSkipCustom = 1;
+      console.info(TAG + 'дѣло выбрано молча: ' + fork.label);
+      return _ask.call(this, orig);
     }
 
     function wrapped(q) {
       try {
         var tokens = toks(q);
-        /* 1) живой переспросъ — разбираем ответъ */
         if (pending) {
           if (Date.now() - pending.t > PENDING_MS) {
             console.info(TAG + 'переспросъ про "' + pending.word + '" остылъ (2 мин.)');
             pending = null;
           } else {
-            var pick = resolvePick(toksWide(q));
-            var saved = pending;
-            pending = null;
-            if (pick === null || pick === -2) {
+            var wide = toksWide(q);
+            var pick = resolvePick(wide);
+            if (pick === null) {
+              /* падаем на прибивку по ярлыкамъ (она и так въ resolvePick) — неясно → снять */
+              var saved0 = pending;
+              pending = null;
               console.info(TAG + 'ответъ не распознанъ — переспросъ снятъ, депеша обычнымъ ходомъ');
               return _ask.apply(this, arguments);
             }
-            var chosen = saved.options[pick] || saved.options[0];
-            console.info(TAG + 'дѣло выбрано: ' + chosen.label);
-            if (chosen.f !== 'custom') {
-              window.__zaharLexSkipCustom = 1; /* кастомъ v47 пропуститъ и сниметъ флагъ */
+            var saved = pending;
+            pending = null;
+            if (pick === -2) {
+              console.info(TAG + 'переспросъ снятъ по просьбе');
+              return _ask.apply(this, arguments);
             }
-            return _ask.call(this, saved.orig);
+            var fork = saved.forks[pick] || saved.forks[0];
+            return route(fork, saved.orig || q);
           }
         }
-        /* 2) новое конфликтное слово — переспросъ */
         var conf = findConflict(tokens);
-        if (conf && isShortDepesh(tokens, conf.key)) {
-          return clarify(q, conf);
+        if (conf) {
+          if (SKIP_CONFLICT[conf.key]) { /* служебный корень — вилку не ставимъ */ }
+          else {
+          conf.orig = q;
+          var forks = buildForks(conf.key, conf.readers);
+          if (forks.length === 0) { /* нѣтъ содержательныхъ дѣлъ — нижніе сами */ }
+          else {
+            var ct = contentTokens(tokens, conf.key);
+            if (ct.length) {
+              var pick = singleBest(forks, ct);
+              if (pick >= 0) return route(forks[pick], q);
+              /* неясно: короткая депеша → переспросъ, длинная — обычный ходъ */
+              if (isShortDepesh(tokens, conf.key)) return clarify(conf, forks);
+            } else {
+              if (forks.length === 1) return route(forks[0], q);
+              if (forks.length >= 2) return clarify(conf, forks);
+            }
+          }
+        }
         }
       } catch (e) {
         console.warn(TAG + 'сбой слоя — депеша обычнымъ ходомъ (' + (e && e.message || e) + ')');
@@ -228,11 +414,10 @@
         '; слой — ' + (window.__zaharLexWrapDone ? 'всталъ поверху двери' : 'еще не всталъ'));
       return { registered: n, pending: pending ? pending.word : null };
     };
-    console.info(TAG + 'словотолкователь №175 всталъ поверху двери: регистръ ' + (reg() ? Object.keys(reg()).length + ' конфликтовъ' : 'не дошелъ'));
+    console.info(TAG + 'словотолкователь №181 всталъ поверху двери: регистръ ' + (reg() ? Object.keys(reg()).length + ' конфликтовъ' : 'не дошелъ'));
     return true;
   }
 
-  /* ожидание: кастомъ обязателенъ, звёзды — до 4 секундъ */
   var timer = setInterval(function () {
     tries++;
     var a = null;
