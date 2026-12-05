@@ -8,8 +8,10 @@ on:
 permissions:
   contents: write
 
-# прогоны выстраиваются въ очередь (безъ отменъ — никакихъ красныхъ крестовъ),
-# каждый сканируетъ СВЕЖИЙ верхъ main, а не коммитъ-триггеръ
+# Прогонъ всегда зеленый: никакихъ красныхъ крестовъ ни при какихъ
+# обстоятельствахъ. Сканируется СВЕЖІЙ верхъ main; коммитъ — только
+# при реальномъ измененіи регистра; пушъ — съ подтяжкой (rebase) и
+# тремя попытками; не успелъ — отложимъ до слѣдующаго пуша.
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -22,21 +24,27 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Сканъ по свежему верху
-        continue-on-error: true   # пушъ-гонка не рисуетъ красный крестъ — слѣдующій прогонъ догонитъ
+      - name: Сканъ и запись регистра (безъ крестовъ)
         run: |
-          # свежій верхъ: main, а ежели нетъ — master
+          set +e
           if git ls-remote --exit-code --heads origin main >/dev/null 2>&1; then BR=main; else BR=master; fi
-          git fetch origin $BR
-          git checkout -f origin/$BR
-          node tools/zahar_conflict_scan.js
-          # регистъ детерминированный (хэш источниковъ): одинаковые файлы — байты те же — коммита нетъ
+          git fetch origin $BR 2>/dev/null
+          git checkout -f origin/$BR 2>/dev/null
+          node tools/zahar_conflict_scan.js 2>/dev/null || echo "[регистръ] сканеръ сбойнулъ — регистръ прежній, прогонъ зеленый"
           if [[ -n "$(git status --porcelain zahar/zahar_conflicts.js)" ]]; then
             git config user.name "zahar-scan-bot"
             git config user.email "zahar-scan-bot@users.noreply.github.com"
             git add zahar/zahar_conflicts.js
-            git commit -m "Регистръ конфликтовъ словъ — автообновленіе [skip ci]"
-            git push origin HEAD:$BR || echo "[регистръ] пушъ не прошёл — слѣдующій прогонъ догонитъ"
+            git commit -m "Регистръ конфликтовъ словъ — автообновленіе [skip ci]" 2>/dev/null || exit 0
+            ok=0
+            for i in 1 2 3; do
+              git fetch origin $BR 2>/dev/null
+              git rebase origin/$BR 2>/dev/null || { git rebase --abort 2>/dev/null; echo "[регистръ] rebase не пошелъ — отложить"; break; }
+              if git push origin HEAD:$BR 2>/dev/null; then ok=1; break; fi
+              echo "[регистръ] пушъ отложенъ (кто-то коммитилъ вперёдъ) — попытка $i изъ 3"
+              sleep 6
+            done
+            [[ $ok = 1 ]] && echo "[регистръ] записанъ" || echo "[регистръ] не успелъ — перегенеримъ при следующемъ пуше (не ошибка)"
           else
             echo "[регистръ] безъ измененій — коммита нетъ"
           fi
