@@ -90,6 +90,8 @@
     try { t0 = Number(localStorage.getItem(KEY_INTRO)) || 0; } catch (eI1) {}
     if (t0 && Date.now() - t0 < 3600000) return '';
     try { localStorage.setItem(KEY_INTRO, String(Date.now())); } catch (eI2) {}
+    /* №191: помечаем ход — вступления из эт.12а уступают звёздной вводке */
+    try { window.__zaharStarsIntro = Date.now(); } catch (eI3) {}
     return true;
   }
 
@@ -596,10 +598,23 @@
     body = pick(entry.core, entry.id) || '';
     var extra = '';
     var r = Math.random();
-    if (entry.folk && r < 0.45) extra = ' ' + pick(entry.folk, entry.id + '_folk');
-    else if (entry.primeta && r < 0.75) extra = ' ' + pick(entry.primeta, entry.id + '_pr');
-    else if (entry.fact && r < 0.9) extra = ' ' + pick(entry.fact, entry.id + '_f');
-    else if (entry.primeta) extra = ' ' + pick(PRIM_COMMON, 'prc');
+    try {
+      /* №191: ветка extra по настроению гостя (психопортрет эт.12а) */
+      var _pm = (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.mood) ? window.ZAHAR_PROFILE.mood() : null;
+      if (_pm) {
+        var _top = '', _bn = 0, _tp = (window.ZAHAR_PROFILE.get) ? window.ZAHAR_PROFILE.get().topics : {};
+        for (var _k191 in _tp) { var _n191 = (_tp[_k191] && _tp[_k191].n) || 0; if (_n191 > _bn) { _bn = _n191; _top = _k191; } }
+        if ((_pm.temper <= -3 || _pm.focus <= -3) && entry.fact) extra = ' ' + pick(entry.fact, entry.id + '_f');
+        else if ((_pm.temper >= 3 || _pm.focus >= 3) && entry.folk) extra = ' ' + pick(entry.folk, entry.id + '_folk');
+        else if (/рыбал|охот|кл[еѣ]в/.test(_top) && entry.primeta) extra = ' ' + pick(entry.primeta, entry.id + '_pr');
+      }
+    } catch (eM191) {}
+    if (!extra) {
+      if (entry.folk && r < 0.45) extra = ' ' + pick(entry.folk, entry.id + '_folk');
+      else if (entry.primeta && r < 0.75) extra = ' ' + pick(entry.primeta, entry.id + '_pr');
+      else if (entry.fact && r < 0.9) extra = ' ' + pick(entry.fact, entry.id + '_f');
+      else if (entry.primeta) extra = ' ' + pick(PRIM_COMMON, 'prc');
+    }
 
     window.__zaharStarsOut = Date.now();
     return fillN(intro + body + extra);

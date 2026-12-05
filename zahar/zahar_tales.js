@@ -1,3 +1,6 @@
+/* === №190 (6.12.2026): байки по настроению — кулдаун динамический по ZAHAR_PROFILE.mood()
+   (Дѣловой/Торопливый — 12 ходовъ, Душевный/Обстоятельный — 3, нѣтрально — 5);
+   въ ночные часы (22–05) шумные дневные байки замолкаютъ, остаются камерные. === */
 ﻿/* ============================================================
    zahar_tales.js — мостъ исторій и добивокъ для Захара (№128 эт.3: имя изъ ZAHAR_USER_NAME, станція — изъ тетради, «нравятся», «звѣздъ» — по канону, безъ ё)
    Входы: window.zaharTalesTopic(текст) — на каждую депешу (счёт ходов,
@@ -276,9 +279,29 @@
         save(st); return st.lastText;
       }
     }
-    if (st.turn - st.lastFollow < 5) return '';
+    /* №190: кулдаун байки по настроенію гостя */
+    try {
+      var _md43 = (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.mood) ? window.ZAHAR_PROFILE.mood() : null;
+      var _cool43 = 5;
+      if (_md43 && (_md43.focus <= -4 || _md43.tempo <= -4)) _cool43 = 12;
+      else if (_md43 && (_md43.focus >= 4 || _md43.tempo >= 4)) _cool43 = 3;
+      if (st.turn - st.lastFollow < _cool43) return '';
+    } catch (eC43) {
+      if (st.turn - st.lastFollow < 5) return '';
+    }
     if (!st.lastTopic) return '';
     var cands = resolvePool(st.lastTopic);
+    /* №190: ночные часы — камерные байки только (шумные дневные молчатъ) */
+    try {
+      var _hr43 = new Date().getHours();
+      if (_hr43 >= 22 || _hr43 < 5) {
+        var _quiet43 = cands.filter(function (x43) {
+          var l43 = String(x43).toLowerCase();
+          return !/ярмарк|гулянь|рынок|праздник|солнц[еѣ]|полдень|улиц[еѣ]/.test(l43);
+        });
+        if (_quiet43.length) cands = _quiet43;
+      }
+    } catch (eN43) {}
     if (!cands.length) return '';
     var t = pickFrom(cands, st);
     if (!t || t === st.lastText) return '';
