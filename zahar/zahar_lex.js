@@ -1,5 +1,5 @@
 /* ============================================================
-   zahar_lex.js — словотолковательный слой. №181 (5.12.2026). v3.
+   zahar_lex.js — словотолковательный слой. №182 (5.12.2026). v4.
    Читает регистр конфликтов window.ZAHAR_CONFLICTS (пишет сканер
    tools/zahar_conflict_scan.js №174 эт.5: тетрадные развилки —
    только главный токен заголовка пары и тема topic).
@@ -30,6 +30,15 @@
    («про звѣря» → статья о звѣрѣ).
 
    Память о переспросе 2 мин. Слой не падаетъ: try/catch всюду.
+
+   №182: ежели ответъ на переспросъ не распознанъ — переспросъ
+   снимается, но НИЖНИМ дѣламъ идетъ ОБЪЕДИНЕННАЯ депеша: исходный
+   вопросъ + ответъ гостя. «Книги» → «какие любишь» → нижнимъ
+   «книги какие любишь» — тетрадь и чатъ сами находятъ тему.
+   А ежели въ ответе новыя содержательная тема (конфликт, не
+   служебный корень, не тотъ что переспрашивали) — переспросъ
+   снимается и тема обрабатывается заново, безъ слиянія: «трактиръ»
+   → «книги» — вилка книгъ, а не «трактиръ про книги».
    Подключать ПОСЛЕ звёзд и регистра:
      <script src="zahar/zahar_conflicts.js?v=181"></script>
      <script src="zahar/zahar_lex.js?v=181"></script>
@@ -361,19 +370,26 @@
           } else {
             var wide = toksWide(q);
             var pick = resolvePick(wide);
-            if (pick === null) {
-              /* падаем на прибивку по ярлыкамъ (она и так въ resolvePick) — неясно → снять */
-              var saved0 = pending;
+            var saved0 = pending;
+            if (pick === null || pick === -2) {
               pending = null;
-              console.info(TAG + 'ответъ не распознанъ — переспросъ снятъ, депеша обычнымъ ходомъ');
-              return _ask.apply(this, arguments);
+              /* №182: въ ответе на переспросъ можетъ прийти НОВАЯ содержательная
+                 тема (конфликт, не служебный корень, не то что переспрашивали) —
+                 тогда тема обрабатывается заново, безъ слиянія. Иначе — слияніе:
+                 тема переспроса + ответъ гостя идутъ нижнимъ дѣламъ. */
+              var conf2 = findConflict(wide);
+              if (conf2 && conf2.key !== saved0.word && !SKIP_CONFLICT[conf2.key]) {
+                console.info(TAG + 'на ответе переспроса — новая тема «' + conf2.key + '» — переспросъ снятъ, тему обрабатываю заново');
+                return wrapped.call(this, q);
+              }
+              var merged = String(saved0.orig || '') + ' ' + String(q || '');
+              merged = merged.replace(/\s+/g, ' ').trim();
+              console.info(TAG + (pick === -2 ? 'переспросъ снятъ по просьбе' : 'ответъ не распознанъ — переспросъ снятъ') + ', тема сохранена: «' + merged + '»');
+              var rest = Array.prototype.slice.call(arguments, 1);
+              return _ask.call(this, merged, rest[0], rest[1], rest[2], rest[3], rest[4]);
             }
             var saved = pending;
             pending = null;
-            if (pick === -2) {
-              console.info(TAG + 'переспросъ снятъ по просьбе');
-              return _ask.apply(this, arguments);
-            }
             var fork = saved.forks[pick] || saved.forks[0];
             return route(fork, saved.orig || q);
           }
@@ -414,7 +430,7 @@
         '; слой — ' + (window.__zaharLexWrapDone ? 'всталъ поверху двери' : 'еще не всталъ'));
       return { registered: n, pending: pending ? pending.word : null };
     };
-    console.info(TAG + 'словотолкователь №181 всталъ поверху двери: регистръ ' + (reg() ? Object.keys(reg()).length + ' конфликтовъ' : 'не дошелъ'));
+    console.info(TAG + 'словотолкователь №182 всталъ поверху двери: регистръ ' + (reg() ? Object.keys(reg()).length + ' конфликтовъ' : 'не дошелъ'));
     return true;
   }
 
