@@ -147,21 +147,30 @@ for (var f in FILES) {
   if (!r) continue;
   var txt = r.txt;
   if (f === 'custom') {
+    /* №174 эт.5 (5.12.2026): тетрадным читателем — только ГЛАВНЫЙ содержательный токен
+       заголовка пары (q) и токены явной метки темы (topic). Перефразы qs — формулировки
+       вопросов, ими Максимъ спрашивалъ, а не училъ: ложныхъ тетрадныхъ развилокъ болѣе нетъ. */
     var seen = {}, stems = {};
-    var mq = /"q"\s*:\s*"((?:[^"\\]|\\.)*)"/g, m;
-    function feedToks(s) {
+    function feedPrincipal(s) {
+      var tt = toks(s);
+      for (var i = 0; i < tt.length; i++) {
+        if (STOP[tt[i]] || EXCLUDE[tt[i]]) continue;
+        var st = stem(tt[i]);
+        if (!seen[st]) { seen[st] = 1; stems[st] = (stems[st] || 0) + 1; }
+        return; /* лишь первый содержательный токенъ заголовка */
+      }
+    }
+    function feedTopic(s) {
       toks(s).forEach(function (t) {
         if (STOP[t] || EXCLUDE[t]) return;
         var st = stem(t);
         if (!seen[st]) { seen[st] = 1; stems[st] = (stems[st] || 0) + 1; }
       });
     }
-    while ((m = mq.exec(txt)) !== null) feedToks(m[1]);
-    var mqs = /"qs"\s*:\s*\[([^\]]*)\]/g;
-    while ((m = mqs.exec(txt)) !== null) {
-      var inner = /"((?:[^"\\]|\\.)*)"/g, mm;
-      while ((mm = inner.exec(m[1])) !== null) feedToks(mm[1]);
-    }
+    var mq = /"q"\s*:\s*"((?:[^"\\]|\\.)*)"/g, m;
+    while ((m = mq.exec(txt)) !== null) feedPrincipal(m[1]);
+    var mt = /"topic"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
+    while ((m = mt.exec(txt)) !== null) feedTopic(m[1]);
     stats[f].stems = Object.keys(stems).length;
     stats[f].words = Object.keys(seen).length;
     addStems(f, stems);
@@ -249,7 +258,7 @@ if (SKIP_WORDS.length) {
   list = list.filter(function (c) { return SKIP_WORDS.indexOf(c.word) === -1; });
 }
 
-/* детерминированный хэш источниковъ (№174 эт.4): одинаковые файлы —
+/* детерминированный хэш источниковъ (№174 эт.5): одинаковые файлы —
    одинаковый регистъ — никакихъ ложныхъ коммитовъ и конфликтовъ на rebase */
 var hashInput = Object.keys(loadedFiles).sort().map(function (k) {
   var f = stats[k].file;
@@ -267,7 +276,7 @@ list.forEach(function (c) {
 var head =
   '/* ============================================================\n' +
   '   zahar_conflicts.js — РЕГИСТРЪ КОНФЛИКТОВЪ СЛОВЪ (АВТОГЕНЕРНО!)\n' +
-  '   Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.4).\n' +
+  '   Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).\n' +
   '   НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.\n' +
   '   Читаетъ словотолковательный слой zahar_lex.js.\n' +
   '   Хэшъ источниковъ: ' + sourceHash + ' — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.\n' +
