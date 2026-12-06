@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: cf1abe805840 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 17dda62a98f7 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -1193,13 +1193,28 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "ветер": {
+  "word": "ветер",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "ветра": {
   "word": "ветра",
   "readers": [
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 4
    },
    {
     "f": "words",
@@ -1214,7 +1229,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 4
    },
    {
     "f": "words",
@@ -1229,7 +1244,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 4
    },
    {
     "f": "words",
@@ -1244,7 +1259,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 4
    },
    {
     "f": "words",
@@ -1444,36 +1459,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "dict",
     "label": "словарная статья",
-    "n": 1
-   }
-  ]
- },
- "дворник": {
-  "word": "дворник",
-  "readers": [
-   {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
-    "n": 1
-   }
-  ]
- },
- "дворянин": {
-  "word": "дворянин",
-  "readers": [
-   {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -1784,7 +1769,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 4
    },
    {
     "f": "brain",
@@ -2575,21 +2560,6 @@ window.ZAHAR_CONFLICTS = {
  },
  "огон": {
   "word": "огон",
-  "readers": [
-   {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
-    "n": 1
-   }
-  ]
- },
- "окном": {
-  "word": "окном",
   "readers": [
    {
     "f": "words",
@@ -3398,6 +3368,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "тетрад": {
+  "word": "тетрад",
+  "readers": [
+   {
+    "f": "custom",
+    "label": "изъ тетради",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
  "три": {
   "word": "три",
   "readers": [
@@ -3537,13 +3522,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "часа",
   "readers": [
    {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -3552,13 +3537,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "часовые",
   "readers": [
    {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -3567,13 +3552,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "частный",
   "readers": [
    {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -3761,8 +3746,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "cf1abe805840",
- "conflicts": 230,
+ "sourceHash": "17dda62a98f7",
+ "conflicts": 229,
  "files": {
   "custom": {
    "stems": 67,
@@ -3775,7 +3760,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 316,
+   "stems": 320,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
