@@ -280,7 +280,7 @@
     var a = window.ZAHAR_ASK;
     if (typeof a !== 'function') return false;
     if (!window.__zaharCustomWrapDone && tries < 200) return false;
-    if (!window.__zaharStarsWrapDone && tries < 40) return false;
+    /* эт.12б: звёздное ожиданіе снято — порядокъ даетъ lex раньше звёздъ */
     window.__zaharLexWrapDone = true;
     var _ask = a;
     var pending = null;
@@ -394,7 +394,27 @@
             return route(fork, saved.orig || q);
           }
         }
+        try { /* эт.12б: звёздная вилка — «что видно» и т.д. — звёздамъ */
+          if (/^что\s+видно|^что\s+на\s+небе|^как(?:ие)?\s+(?:зв[еѣ]зд|созв[еѣ]зд)|^каков[аы]?\s+(?:зв[еѣ]зд|небо)|солнцестоян|солнцеворот|равноденств/.test(String(q || '').toLowerCase()) && typeof window.zaharStarsReply === 'function') return window.zaharStarsReply(q);
+        } catch (eZ21) {}
+        /* эт.12б: возрастные и отчество-депеши — сквозь вилку прямо вниз (№128 ниже) */
+        try {
+          var _qg11c = String(q || '').toLowerCase().replace(/ё/g, 'е');
+          if (/^\d{1,3}(?:\s+(?:года|годов|лет))?(?![а-яё])/.test(_qg11c)) { window.__zLexSkip71 = 1; conf = null; }
+          if (/^(?:мо[её]|мое)\s+отчество/.test(_qg11c)) { window.__zLexSkip71 = 1; conf = null; }
+        } catch (eQ11c) {}
         var conf = findConflict(tokens);
+        try { /* эт.12б: стоп-гейты — вилка не глотаетъ приветствія, отбивки, словарь, чай, имя, возрастъ */
+          var _qg71b = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
+          if (/^(?:привет|здравств|добр[оыыйй]|доброе утро|добрый день|добрый вечер|здорово|салам|приветик|бай|пока|до свидан|проща|сударь|мой дорог|господин|поехали|ладно|ок|окей|хорошо|да|нет|ясно|понятно|спасибо|благодарствую|отбой|вот и всё|список|тетрадь|проверка)/.test(_qg71b)) conf = null;
+          if (/^что\s+такое|^кто\s+такой|^что\s+за\s/.test(_qg71b)) conf = null;
+          if (/(?:^|[^а-я])чай(?:[^а-я]|$)/.test(_qg71b) && /пью|пил|попил|попивал|люблю|нрав|отведал/.test(_qg71b)) conf = null;
+          if (/(?:^|[^а-я])я\s+из\s+[а-я]{3,20}/.test(_qg71b)) conf = null;
+          if (/^\d{1,3}(?:\s+(?:года|годов|лет))?(?![а-яё])/.test(_qg71b)) conf = null;
+          if (/(?:^|[^а-я])совет(?:[^а-я]|$)/.test(_qg71b) && /(?:^|[^а-я])(рыбачит|рыбалк|удочк|кл[еѣ]в|клев)/.test(_qg71b)) conf = null;
+          if (/^(?:мо[её]|мое)\s+отчество/.test(_qg71b)) conf = null;
+          if (/^дальше|^еще/.test(_qg71b)) conf = null;
+        } catch (eGates71) {}
         if (conf) {
           if (SKIP_CONFLICT[conf.key]) { /* служебный корень — вилку не ставимъ */ }
           else {
@@ -439,8 +459,7 @@
     var a = null;
     try { a = window.ZAHAR_ASK; } catch (e) { a = null; }
     if (typeof a !== 'function') { if (tries > 400) clearInterval(timer); return; }
-    var starsSettled = window.__zaharStarsWrapDone || tries > 40;
-    if (window.__zaharCustomWrapDone && starsSettled) {
+    if (window.__zaharCustomWrapDone) { /* эт.12б: звёздное ожиданіе снято */
       clearInterval(timer);
       install();
     } else if (tries > 400) {
