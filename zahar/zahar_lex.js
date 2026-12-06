@@ -363,6 +363,7 @@
     function wrapped(q) {
       try {
         var tokens = toks(q);
+        try { if (/сколько мне лет|сколько мне годов|какой мой возраст|\d+\s*(?:год|года|годов|лет)/i.test(String(q || '').toLowerCase())) window.__zaharAgeAsked = true; } catch (eFlagAge) {}
         if (pending) {
           if (Date.now() - pending.t > PENDING_MS) {
             console.info(TAG + 'переспросъ про "' + pending.word + '" остылъ (2 мин.)');
@@ -402,6 +403,8 @@
           var _qg11c = String(q || '').toLowerCase().replace(/ё/g, 'е');
           if (/^\d{1,3}(?:\s+(?:года|годов|лет))?(?![а-яё])/.test(_qg11c)) { window.__zLexSkip71 = 1; conf = null; }
           if (/^(?:мо[её]|мое)\s+отчество/.test(_qg11c)) { window.__zLexSkip71 = 1; conf = null; }
+          if (/живц|давлен|барометр/.test(_qg11c)) { window.__zLexSkip71 = 1; conf = null; }
+          if (/(?:^|[^а-я])коф[её](?:[^а-я]|$)/.test(_qg11c) && /пью|пил|попил|попивал|люблю|нрав|отведал/.test(_qg11c)) conf = null;
         } catch (eQ11c) {}
         var conf = findConflict(tokens);
         try { /* эт.12б: стоп-гейты — вилка не глотаетъ приветствія, отбивки, словарь, чай, имя, возрастъ */
@@ -409,8 +412,19 @@
           if (/^(?:привет|здравств|добр[оыыйй]|доброе утро|добрый день|добрый вечер|здорово|салам|приветик|бай|пока|до свидан|проща|сударь|мой дорог|господин|поехали|ладно|ок|окей|хорошо|да|нет|ясно|понятно|спасибо|благодарствую|отбой|вот и всё|список|тетрадь|проверка)/.test(_qg71b)) conf = null;
           if (/^что\s+такое|^кто\s+такой|^что\s+за\s/.test(_qg71b)) conf = null;
           if (/(?:^|[^а-я])чай(?:[^а-я]|$)/.test(_qg71b) && /пью|пил|попил|попивал|люблю|нрав|отведал/.test(_qg71b)) conf = null;
+          if (/(?:^|[^а-я])коф[её](?:[^а-я]|$)/.test(_qg71b) && /пью|пю|пил|попил|попивал|люблю|нрав|отведал/.test(_qg71b)) conf = null;
           if (/(?:^|[^а-я])я\s+из\s+[а-я]{3,20}/.test(_qg71b)) conf = null;
           if (/^\d{1,3}(?:\s+(?:года|годов|лет))?(?![а-яё])/.test(_qg71b)) conf = null;
+          if (/^\d{1,3}$/.test(_qg71b.trim()) && window.__zaharAgeAsked) {
+            var _ageLx = parseInt(_qg71b.trim(), 10);
+            if (_ageLx >= 5 && _ageLx <= 99) {
+              window.ZAHAR_USER_AGE = _ageLx;
+              try { if (window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.notePerson === 'function') window.ZAHAR_PROFILE.notePerson('', '', _ageLx, '', ''); } catch (eAgeLx) {}
+              window.__zaharAgeAsked = false;
+              var _ywLx = (_ageLx % 10 === 1 && _ageLx % 100 !== 11) ? 'годъ' : ((_ageLx % 10 >= 2 && _ageLx % 10 <= 4 && (_ageLx % 100 < 10 || _ageLx % 100 >= 20)) ? 'года' : 'лет');
+              return 'Въ тетрадку записалъ: вамъ ' + _ageLx + ' ' + _ywLx + (typeof window.ZAHAR_USER_NAME === 'string' && window.ZAHAR_USER_NAME ? ', ' + window.ZAHAR_USER_NAME : '') + '. Такъ и значится.';
+            }
+          }
           if (/(?:^|[^а-я])совет(?:[^а-я]|$)/.test(_qg71b) && /(?:^|[^а-я])(рыбачит|рыбалк|удочк|кл[еѣ]в|клев)/.test(_qg71b)) conf = null;
           if (/^(?:мо[её]|мое)\s+отчество/.test(_qg71b)) conf = null;
           if (/^дальше|^еще/.test(_qg71b)) conf = null;
