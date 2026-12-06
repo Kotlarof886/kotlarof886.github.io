@@ -608,6 +608,12 @@ function starsReply(q) {
 
     /* эт.12б: солнцестоянія и равноденствія — SOLSTICE71 въ ходъ */
     try {
+      /* эт.12д: голое «солнцестояніе/равноденствіе» безъ сезона — обѣ даты по порядку */
+      if (/(?:солнцестоян|солнцеворот|равноденств)/.test(low) && !SOLSTICE71.spring.re.test(low) && !SOLSTICE71.summer.re.test(low) && !SOLSTICE71.autumn.re.test(low) && !SOLSTICE71.winter.re.test(low)) {
+        var _p189s = SOLSTICE71.spring.list[0] + ' А лѣтнее солнцестояніе, {N}, — 21-го іюня, осеннее равноденствіе — 23-го сентября.';
+        window.__zaharStarsLast71 = _p189s;
+        return fillN(_p189s);
+      }
       for (var _sk71 in SOLSTICE71) {
         if (SOLSTICE71[_sk71].re.test(low)) {
           var _lst71 = SOLSTICE71[_sk71].list.slice();
