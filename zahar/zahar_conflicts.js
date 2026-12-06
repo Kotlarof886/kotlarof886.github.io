@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: a458f0ee48af — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: cf1abe805840 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -323,6 +323,26 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "год": {
+  "word": "год",
+  "readers": [
+   {
+    "f": "custom",
+    "label": "изъ тетради",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "денгам": {
   "word": "денгам",
   "readers": [
@@ -509,7 +529,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 1
+    "n": 2
    },
    {
     "f": "brain",
@@ -1009,7 +1029,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 4
    },
    {
     "f": "custom",
@@ -1368,21 +1388,6 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
- "год": {
-  "word": "год",
-  "readers": [
-   {
-    "f": "custom",
-    "label": "изъ тетради",
-    "n": 1
-   },
-   {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   }
-  ]
- },
  "города": {
   "word": "города",
   "readers": [
@@ -1514,6 +1519,21 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
+ "долгот": {
+  "word": "долгот",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   },
+   {
+    "f": "stars",
+    "label": "звездное дѣло",
     "n": 1
    }
   ]
@@ -2527,13 +2547,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "новост",
   "readers": [
    {
-    "f": "custom",
-    "label": "изъ тетради",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
+    "f": "custom",
+    "label": "изъ тетради",
     "n": 1
    }
   ]
@@ -3741,8 +3761,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "a458f0ee48af",
- "conflicts": 229,
+ "sourceHash": "cf1abe805840",
+ "conflicts": 230,
  "files": {
   "custom": {
    "stems": 67,
@@ -3755,13 +3775,13 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 308,
+   "stems": 316,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
   },
   "stars": {
-   "stems": 130,
+   "stems": 136,
    "words": 0,
    "file": "zahar/zahar_stars.js",
    "count": null
