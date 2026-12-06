@@ -1,5 +1,7 @@
 /* ============================================================
    zahar_stars.js — №124 (04.12.2026): звѣздный слой Захара.
+   эт.12з (07.12.2026): выборъ съ списка 1/2/3 перенесенъ наверхъ starsReply —
+   голая цифра «1» доходитъ до звѣздной статьи, не отсѣкается вилкой.
    №136 (05.12.2026): переспрос суженъ до истинныхъ омонимовъ: въ словарѣ
    статьи «телецъ», «левъ», «орелъ» не заводились — переспросы по нимъ сняты,
    депеши идутъ прямо къ звѣздной статьѣ (прочтеніе одно). Оставлены единственные
@@ -565,8 +567,28 @@
   window.zaharStarsReply = starsReply; /* эт.12б: экспорт для звёздной вилки */
 function starsReply(q) {
     var low = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/і/g, 'и').replace(/ѣ/g, 'е').replace(/ъ/g, '');
-    if (!low || low.length < 2) return null;
-    if (threadAlive() && !/равноденств|солнцестоян|солнцеворот|прибавлят|убавлят|долгот/i.test(low)) return null;
+    /* эт.12з №190: выборъ съ списка 1/2/3 («первое/второе/третье» или названіе) — до всѣхъ отсѣчекъ,
+       иначѣ голая цифра «1» отсѣкалась по длине и по «звезд» не входила */
+    var entry = null;
+    try {
+      var _slTop = window.__zaharStarsSurveyList;
+      if (_slTop && _slTop.list && _slTop.list.length) {
+        var _dmTop = /^\s*(\d|первое|второе|третье|первый|второй|третий)\s*[.!]?\s*$/i.exec(String(q || '').trim());
+        if (_dmTop) {
+          var _tokTop = _dmTop[1].toLowerCase().replace(/ё/g, 'е').replace(/і/g, 'и').replace(/ѣ/g, 'е').replace(/ъ/g, '');
+          var _ORD = { 'первое': 0, 'второе': 1, 'третье': 2, 'первый': 0, 'второй': 1, 'третий': 2 };
+          var _numTop = /^\d$/.test(_tokTop) ? (parseInt(_tokTop, 10) - 1) : ((_ORD[_tokTop] != null) ? _ORD[_tokTop] : -1);
+          if (_numTop >= 0 && _numTop < _slTop.list.length) { entry = _slTop.list[_numTop]; try { window.__zaharStarsSurveyList = null; } catch (eSl71t) {} }
+        }
+        if (!entry) {
+          for (var _siTop = 0; _siTop < _slTop.list.length; _siTop++) {
+            if (String(low || '').indexOf(_slTop.list[_siTop].re) === 0) { entry = _slTop.list[_siTop]; try { window.__zaharStarsSurveyList = null; } catch (eSl71t2) {} break; }
+          }
+        }
+      }
+    } catch (eSlTop) {}
+    if ((!low || low.length < 2) && !entry) return null;
+    if (threadAlive() && !entry && !/равноденств|солнцестоян|солнцеворот|прибавлят|убавлят|долгот/i.test(low)) return null;
 
     /* переспросъ: ловимъ ответъ гостя */
     var cl = window.__zaharStarsClar;
@@ -630,17 +652,18 @@ function starsReply(q) {
       }
     } catch (eS71c) {}
 
-    /* эт.12б: выборъ съ списка 1/2/3 */
-    var _sl71 = window.__zaharStarsSurveyList;
-    var entry = null;
-    if (_sl71 && _sl71.list && _sl71.list.length) {
-      var _dm71 = /^(\d)\s*[.!]?$/.exec(String(low || '').trim());
-      if (_dm71) {
-        var _di71 = parseInt(_dm71[1], 10) - 1;
-        if (_di71 >= 0 && _di71 < _sl71.list.length) { entry = _sl71.list[_di71]; try { window.__zaharStarsSurveyList = null; } catch (eSl71b) {} }
-      } else {
-        for (var _si71 = 0; _si71 < _sl71.list.length; _si71++) {
-          if (String(low || '').indexOf(_sl71.list[_si71].re) === 0) { entry = _sl71.list[_si71]; try { window.__zaharStarsSurveyList = null; } catch (eSl71c) {} break; }
+    /* эт.12з: выборъ съ списка перенесёнъ наверхъ (голая цифра теперь доходитъ) */
+    if (!entry) {
+      var _sl71 = window.__zaharStarsSurveyList;
+      if (_sl71 && _sl71.list && _sl71.list.length) {
+        var _dm71 = /^(\d)\s*[.!]?$/.exec(String(low || '').trim());
+        if (_dm71) {
+          var _di71 = parseInt(_dm71[1], 10) - 1;
+          if (_di71 >= 0 && _di71 < _sl71.list.length) { entry = _sl71.list[_di71]; try { window.__zaharStarsSurveyList = null; } catch (eSl71b) {} }
+        } else {
+          for (var _si71 = 0; _si71 < _sl71.list.length; _si71++) {
+            if (String(low || '').indexOf(_sl71.list[_si71].re) === 0) { entry = _sl71.list[_si71]; try { window.__zaharStarsSurveyList = null; } catch (eSl71c) {} break; }
+          }
         }
       }
     }

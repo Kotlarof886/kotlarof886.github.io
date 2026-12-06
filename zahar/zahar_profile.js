@@ -22,7 +22,7 @@
 var TAG = '[zahar_profile]';
 console.info(TAG + ' живая тетрадь эт.12 на посту: телеметрія, портретъ, вступленія и добивки готовы');
 
-var VERSION = '№44 v7 (7.12.2026): эт.12е — тетрадь: NBHOOK+hookAsk, имена/отчества дореформенные, орфография батюшки; прежніе правки: эт.12б — гейтъ командъ въ buildSuffix, слотъ добивки по Tail11 (флагъ не сгораетъ), probeTone: вопросъ не насмешка, порогъ камертона 0.72, MODERN_RE опечатки словоцельно, THEMES+подтемы. Прежніе правки: эт.12а v5 — эт.12а — fillN43 с честным get() (безымянный гость не падает); MODERN_RE словоцельный: бот и мем не ловят работу/заботу/субботу/моментом; пул POST_MODERN (5 реплик)';
+var VERSION = '№44 v8 (7.12.2026): эт.12з — тетрадь: краткая роспись — полное имя съ отчествомъ, городъ проживания графа, уловъ безъ двойной точки, концовка по чину; подтемы «раза/разъ»; прежніе правки: №44 v7 — эт.12е: NBHOOK+hookAsk, имена/отчества дореформенные, орфография батюшки; эт.12б — гейтъ командъ въ buildSuffix, слотъ добивки по Tail11 (феминизация «сударь/сударыня» при счетѣ)';
 var KEY_TMP = 'zahar_guest__temp';
 var DAY = 864e5, COOL = 14 * DAY; // остываніе: за каждыя 14 дней простоя минусъ баллъ
 var VISIT_GAP = 30 * 60 * 1000;   // визитъ: пауза болѣе получаса — новый визитъ
@@ -824,11 +824,9 @@ function renderNotebook(isFull) {
       for (var ti = 0; ti < 3; ti++) if (arrN[ti]) tops3[ti] = arrN[ti][0] + ' (' + arrN[ti][1] + ')';
       var cat = 'покуда пусто';
       if (p.catches && p.catches.length) cat = p.catches[p.catches.length - 1].fish + (p.catches[p.catches.length - 1].kg ? ' — ' + p.catches[p.catches.length - 1].kg + ' кг.' : '');
-      var _pnB = patClean(p.name);
-      var _patR = String(p.patronym || '').replace(/\s*[а-яё]+(?:вич|ович|евич|ична|инична|евна|овна|вна|ич)[ъь]?/gi, '').trim();
-      if (_patR && _pnB.toLowerCase().endsWith(_patR.toLowerCase())) _patR = '';
-      full = ((_pnB || String(p.name || '').trim()) + (_patR ? ' ' + _patR : '')) || (String(window.ZAHAR_USER_NAME || '') || 'безыменный гость');
-      return 'Роспись по тетради, {N}: имя ваше — ' + full + (age ? ', возрастъ — ' + age : '') + ', полъ — ' + pol + ', станція — ' + st + (city ? ', городъ проживания — ' + city : '') + ', визитовъ — ' + vis + '. Записалъ: ' + tops3[0] + ', ' + tops3[1] + ', ' + tops3[2] + '. Уловъ послѣдній: ' + cat + '. Къ подробностямъ — «тетрадь подробную» изволите.';
+      /* эт.12з: полное имя съ отчествомъ, городъ — графа, уловъ безъ двойной точки */
+      full = (p.name ? (p.name + (p.patronym ? ' ' + p.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'безыменный гость'));
+      return 'Роспись по тетради, {N}: имя ваше — ' + (full || 'не назвали') + (age ? ', возрастъ — ' + age : '') + ', полъ — ' + pol + ', станція — ' + st + ', городъ проживания — ' + (city || 'не указанъ') + ', визитовъ — ' + vis + '. Записалъ: ' + tops3[0] + ', ' + tops3[1] + ', ' + tops3[2] + '. Уловъ послѣдній: ' + (String(cat).replace(/\.$/, '')) + '. Что невѣрно — изволите поправить: перезапишу по чину. Ежели желаете полную выписку — спросите «тетрадь подробную».';
     }
     var L2 = [];
     L2.push('Подробная роспись тетради, {N}:');
@@ -840,7 +838,7 @@ function renderNotebook(isFull) {
     L2.push('— Всѣ темы: ' + (arrN2.length ? arrN2.map(function (x) { return x[0] + ' (' + x[1] + ')'; }).join(', ') : 'покуда ни одной') + ';');
     if (p.subtopics && typeof p.subtopics === 'object') {
       var subs = Object.keys(p.subtopics).sort(function (a, b) { return (p.subtopics[b] || 0) - (p.subtopics[a] || 0); }).slice(0, 5);
-      if (subs.length) L2.push('— подтемы: ' + subs.map(function (sk) { return sk + ' — ' + p.subtopics[sk] + ' разъ'; }).join('; ') + ';');
+      if (subs.length) L2.push('— подтемы: ' + subs.map(function (sk) { var _cntRz = Number(p.subtopics[sk]) || 0; var _rzWord = (_cntRz % 10 >= 2 && _cntRz % 10 <= 4 && (_cntRz % 100 < 10 || _cntRz % 100 >= 20)) ? 'раза' : 'разъ'; return sk + ' — ' + _cntRz + ' ' + _rzWord; }).join('; ') + ';');
     }
     if (p.catches && p.catches.length) {
       L2.push('— уловы (' + p.catches.length + '): ' + p.catches.slice(-6).reverse().map(function (c) { return c.fish + (c.kg ? ' — ' + c.kg + ' кг.' : '') + ' (' + (new Date(c.t).getDate()) + '-е)'; }).join('; ') + ';');
