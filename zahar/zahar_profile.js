@@ -22,13 +22,13 @@
 var TAG = '[zahar_profile]';
 console.info(TAG + ' живая тетрадь эт.12 на посту: телеметрія, портретъ, вступленія и добивки готовы');
 
-var VERSION = '№44 v6 (6.12.2026): эт.12б — гейтъ командъ въ buildSuffix, слотъ добивки по Tail11 (флагъ не сгораетъ), probeTone: вопросъ не насмешка, порогъ камертона 0.72, MODERN_RE опечатки словоцельно, THEMES+подтемы. Прежніе правки: эт.12а v5 — эт.12а — fillN43 с честным get() (безымянный гость не падает); MODERN_RE словоцельный: бот и мем не ловят работу/заботу/субботу/моментом; пул POST_MODERN (5 реплик)';
+var VERSION = '№44 v7 (7.12.2026): эт.12е — тетрадь: NBHOOK+hookAsk, имена/отчества дореформенные, орфография батюшки; прежніе правки: эт.12б — гейтъ командъ въ buildSuffix, слотъ добивки по Tail11 (флагъ не сгораетъ), probeTone: вопросъ не насмешка, порогъ камертона 0.72, MODERN_RE опечатки словоцельно, THEMES+подтемы. Прежніе правки: эт.12а v5 — эт.12а — fillN43 с честным get() (безымянный гость не падает); MODERN_RE словоцельный: бот и мем не ловят работу/заботу/субботу/моментом; пул POST_MODERN (5 реплик)';
 var KEY_TMP = 'zahar_guest__temp';
 var DAY = 864e5, COOL = 14 * DAY; // остываніе: за каждыя 14 дней простоя минусъ баллъ
 var VISIT_GAP = 30 * 60 * 1000;   // визитъ: пауза болѣе получаса — новый визитъ
 
 function normName(n) { var x = String(n || '').replace(/[^а-яёa-z]/gi, ' ').trim(); x = x.split(/\s+/)[0] || ''; return x.toUpperCase(); }
-function patClean(n) { return String(n || '').trim().replace(/\s+[а-яё]+(?:вич|ович|евич|ична|инична|евна|овна|вна)\s*$/i, '').trim(); }
+function patClean(n) { return String(n || '').trim().replace(/(?:\s+[а-яё]+(?:вич|ович|евич|ична|инична|евна|овна|вна|ич)[ъь]?)+\s*$/i, '').trim(); }
 function base(n) { return 'zahar_guest_' + normName(n); }
 
 function empty() {
@@ -276,7 +276,18 @@ function noteFact(key, val) {
 function notePerson(name, patronym, age, gender, station) {
   try {
     var p = get(), ch = false;
-    if (name) { p.name = String(name); ch = true; }
+    if (name) {
+      /* №189: сплитъ имени с отечествомъ въ хвостѣ + дореформенный еръ на концѣ отчества */
+      var _nP = String(name).trim();
+      var _nPm = _nP.match(/^(.+?)\s+([а-яё]+(?:ович|евич|ична|инична|евна|овна|вна|вич|ич)[ъь]?)$/i);
+      if (_nPm && !_nPm[2].match(new RegExp('^(?:' + _nPm[1].replace(/\s+.*$/, '') + ')', 'i'))) {}
+      if (_nPm) { name = _nPm[1]; if (!patronym) patronym = _nPm[2]; }
+      if (patronym) {
+        var _pP = String(patronym).replace(/[ъь]+$/, '');
+        if (/[^аеиоуыэюяё]$/i.test(_pP)) patronym = _pP + 'ъ';
+      }
+      p.name = String(name); ch = true;
+    }
     if (patronym) { p.patronym = String(patronym); ch = true; }
     if (age) { p.age = Number(age) || 0; p.ageTxt = String(age); ch = true; }
     if (gender) { p.gender = String(gender); ch = true; }
@@ -813,16 +824,20 @@ function renderNotebook(isFull) {
       for (var ti = 0; ti < 3; ti++) if (arrN[ti]) tops3[ti] = arrN[ti][0] + ' (' + arrN[ti][1] + ')';
       var cat = 'покуда пусто';
       if (p.catches && p.catches.length) cat = p.catches[p.catches.length - 1].fish + (p.catches[p.catches.length - 1].kg ? ' — ' + p.catches[p.catches.length - 1].kg + ' кг.' : '');
-      return 'Веду я тетрадь, {N}: ' + full + (age ? ', возрастъ — ' + age : '') + ', полъ — ' + pol + ', станція — ' + st + (city ? ', городъ — ' + city : '') + ', визитовъ — ' + vis + '. Записалъ: ' + tops3[0] + ', ' + tops3[1] + ', ' + tops3[2] + '. Уловъ послѣдній: ' + cat + '. Къ подробностямъ — «тетрадь подробную» изволите.';
+      var _pnB = patClean(p.name);
+      var _patR = String(p.patronym || '').replace(/\s*[а-яё]+(?:вич|ович|евич|ична|инична|евна|овна|вна|ич)[ъь]?/gi, '').trim();
+      if (_patR && _pnB.toLowerCase().endsWith(_patR.toLowerCase())) _patR = '';
+      full = ((_pnB || String(p.name || '').trim()) + (_patR ? ' ' + _patR : '')) || (String(window.ZAHAR_USER_NAME || '') || 'безыменный гость');
+      return 'Роспись по тетради, {N}: имя ваше — ' + full + (age ? ', возрастъ — ' + age : '') + ', полъ — ' + pol + ', станція — ' + st + (city ? ', городъ проживания — ' + city : '') + ', визитовъ — ' + vis + '. Записалъ: ' + tops3[0] + ', ' + tops3[1] + ', ' + tops3[2] + '. Уловъ послѣдній: ' + cat + '. Къ подробностямъ — «тетрадь подробную» изволите.';
     }
     var L2 = [];
     L2.push('Подробная роспись тетради, {N}:');
     L2.push('— имя ваше: ' + full + (age ? '; возрастъ — ' + age : '; возрастъ покуда не докладывали') + '; полъ — ' + pol + ';');
-    L2.push('— станція — ' + st + (city ? '; городъ — ' + city : '') + '; визитовъ по счёту — ' + vis + ';');
+    L2.push('— станція — ' + st + '; городъ проживания — ' + (city || 'не указанъ') + '; визитовъ по счёту — ' + vis + ';');
     var arrN2 = [];
     if (p.topics) for (var tk2 in p.topics) { var ob2 = p.topics[tk2]; arrN2.push([tk2, (ob2 && typeof ob2 === 'object') ? (ob2.n || 0) : (ob2 || 0)]); }
     arrN2.sort(function (a, b) { return b[1] - a[1]; });
-    L2.push('— темы, чемъ живемъ: ' + (arrN2.length ? arrN2.map(function (x) { return x[0] + ' (' + x[1] + ')'; }).join(', ') : 'покуда ни одной') + ';');
+    L2.push('— Всѣ темы: ' + (arrN2.length ? arrN2.map(function (x) { return x[0] + ' (' + x[1] + ')'; }).join(', ') : 'покуда ни одной') + ';');
     if (p.subtopics && typeof p.subtopics === 'object') {
       var subs = Object.keys(p.subtopics).sort(function (a, b) { return (p.subtopics[b] || 0) - (p.subtopics[a] || 0); }).slice(0, 5);
       if (subs.length) L2.push('— подтемы: ' + subs.map(function (sk) { return sk + ' — ' + p.subtopics[sk] + ' разъ'; }).join('; ') + ';');
@@ -873,6 +888,20 @@ function hookAsk() {
   window.__zhpHook = true;
   var orig = window.ZAHAR_ASK;
   window.ZAHAR_ASK = function (q) {
+    /* №189: тетрадный перехватъ на самомъ входѣ (решеніе Б) */
+    try {
+      var _nbQ = String(q || '').trim().toLowerCase();
+      if (/^\s*(?:покажи\s+)?(?:подробн[а-яё]*\s+тетрад[а-яё]*|тетрад[а-яё]*(?:\s+подробн[а-яё]*)?|досье)(?=$|[\s,.!?;:])/.test(_nbQ) || /^(?:что ты про меня записал|что про меня записал|что у тебя в тетради|что знаешь обо мне)(?:\s|$|[,.!?;:])/.test(_nbQ)) {
+        var _nbOut = renderNotebook(/подробн/.test(_nbQ));
+        var _pNb = get();
+        var _nNb = (_pNb.name ? (_pNb.name + (_pNb.patronym ? ' ' + _pNb.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'сударь'));
+        var _aNb = _pNb.patronym || 'сударь';
+        _nbOut = _nbOut.split('{N}').join(_nNb).split('{A}').join(_aNb);
+        if (String(window.ZAHAR_USER_GENDER || '') === 'f') _nbOut = _nbOut.replace(/сударь/g, 'сударыня');
+        try { noteVisitIfNeeded(); noteManner(String(q || '')); } catch (eNbM) {}
+        return Promise.resolve(_nbOut);
+      }
+    } catch (eNbHook189) {}
     var th = '';
     try { noteVisitIfNeeded(); noteManner(String(q || '')); th = noteTheme(String(q || '')); } catch (e) {}
     var res = orig.apply(this, arguments);
