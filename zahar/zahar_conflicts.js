@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: 17dda62a98f7 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 222612f20785 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -74,7 +74,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 7
+    "n": 8
    },
    {
     "f": "tales",
@@ -949,7 +949,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 4
+    "n": 5
    },
    {
     "f": "dict",
@@ -1109,6 +1109,21 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "dict",
     "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "брат": {
+  "word": "брат",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
     "n": 1
    },
    {
@@ -1684,6 +1699,51 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
+ "замолаживатся": {
+  "word": "замолаживатся",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "замолкшая": {
+  "word": "замолкшая",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "замят": {
+  "word": "замят",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -2603,6 +2663,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "осведомится": {
+  "word": "осведомится",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
  "патронташ": {
   "word": "патронташ",
   "readers": [
@@ -3368,21 +3443,6 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
- "тетрад": {
-  "word": "тетрад",
-  "readers": [
-   {
-    "f": "custom",
-    "label": "изъ тетради",
-    "n": 1
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
-    "n": 1
-   }
-  ]
- },
  "три": {
   "word": "три",
   "readers": [
@@ -3746,12 +3806,12 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "17dda62a98f7",
- "conflicts": 229,
+ "sourceHash": "222612f20785",
+ "conflicts": 233,
  "files": {
   "custom": {
-   "stems": 67,
-   "words": 67,
+   "stems": 65,
+   "words": 65,
    "file": "zahar/zahar_custom.js"
   },
   "dict": {
@@ -3760,7 +3820,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 320,
+   "stems": 332,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
