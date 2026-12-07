@@ -121,7 +121,7 @@
       'Большой Возъ, {N}: семь яркихъ звѣздъ, что круглый годъ въ сѣверной части кружатъ — само небо вокругъ Полярной оборачивается.',
       'Возъ, {N}, съ дышломъ на Полярную. Ямщики по нему правятъ, охотники по нему ходятъ; ночью самое точное указаніе, что есть на свѣтѣ.'
     ],
-    folk: ['Иные зовутъ его Возомъ, иные — Телегой, а у насъ — Конемъ на приколе; въ Сибири — Лосихой: рога у лосихи теми же вилами стоятъ.'],
+    folk: ['Иные зовутъ его Возомъ, иные — Телегой, въ Сибири — Лосихой: рога у лосихи теми же вилами стоятъ, а у насъ — Конемъ на Приколѣ, коій холодно блеститъ застывшимъ свѣтомъ далекихъ звѣздъ.'],
     primeta: ['Примета простая: коли звѣзды въ Возѣ дрожатъ и пляшутъ — на дворѣ вѣтръ.'],
     fact: ['Гершель, что въ журналахъ поминаютъ, этимъ ковшомъ небо смѣрялъ и звѣзды въ сотни тысячъ пересчитывалъ.']
   },
@@ -578,7 +578,11 @@ function starsReply(q) {
           var _tokTop = _dmTop[1].toLowerCase().replace(/ё/g, 'е').replace(/і/g, 'и').replace(/ѣ/g, 'е').replace(/ъ/g, '');
           var _ORD = { 'первое': 0, 'второе': 1, 'третье': 2, 'первый': 0, 'второй': 1, 'третий': 2 };
           var _numTop = /^\d$/.test(_tokTop) ? (parseInt(_tokTop, 10) - 1) : ((_ORD[_tokTop] != null) ? _ORD[_tokTop] : -1);
-          if (_numTop >= 0 && _numTop < _slTop.list.length) { entry = _slTop.list[_numTop]; try { window.__zaharStarsSurveyList = null; } catch (eSl71t) {} }
+          if (_numTop >= 0 && _numTop < _slTop.list.length) {
+            entry = _slTop.list[_numTop];
+            try { window.__zaharStarsLeft15 = _slTop.list.filter(function (x, i) { return i !== _numTop; }); } catch (eSlL86) {}
+            try { window.__zaharStarsSurveyList = null; } catch (eSl71t) {}
+          }
         }
         if (!entry) {
           for (var _siTop = 0; _siTop < _slTop.list.length; _siTop++) {
@@ -622,6 +626,11 @@ function starsReply(q) {
       return fillN(CLARIFY[cw].q);
     }
 
+    /* эт.15 №86: «А еще какие?» — два оставшихся созвездия изъ тройки */
+    if (/еще\s+как|как[ыеи]?\s+еще/i.test(low) && window.__zaharStarsLeft15 && window.__zaharStarsLeft15.length) {
+      var _lt86 = window.__zaharStarsLeft15;
+      return fillN('А еще, {N}, изъ звѣздныхъ статей: ' + _lt86.map(function (sl) { return String(sl.t || sl.re || '').replace(/\|.*$/, '') || 'оно'; }).join(', ') + '.');
+    }
     /* сначало — «что видно» */
     if (/что( |ъ)?(видно|посмотреть|смотреть)|какие созв|какие зв/.test(low)) {
       var sv = surveyReply();

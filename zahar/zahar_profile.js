@@ -297,7 +297,13 @@ function notePerson(name, patronym, age, gender, station) {
       }
       p.name = String(name); ch = true;
     }
-    if (patronym) { p.patronym = String(patronym); ch = true; }
+    if (patronym) {
+      /* эт.15 №86: каноническую форму съ ятомъ не перезаписываемъ современной */
+      var _pNew86 = String(patronym);
+      var _pOld86 = String(p.patronym || '');
+      if (_pOld86 && /[ѣі]/.test(_pOld86) && _pOld86.replace(/ѣ/g, 'е').replace(/і/g, 'и') === _pNew86.replace(/ѣ/g, 'е').replace(/і/g, 'и')) { /* канонъ держимъ */ }
+      else { p.patronym = _pNew86; ch = true; }
+    }
     if (age) { p.age = Number(age) || 0; p.ageTxt = String(age); ch = true; }
     if (gender) { p.gender = String(gender); ch = true; }
     if (station) {
@@ -1128,7 +1134,7 @@ function ZaharLadder14(q, out, p, now) {
     else if (!p.station) t14 = 'Для депеши нужна станція, {N} — съ какой вы пишете? Въ тетрадку запишу.';
     else if (!p.age) t14 = 'А позволите ли узнать, {N}: что за лѣта вашія? Въ тетрадку запишу.';
     else if (p.age > 30 && !p.patronym) t14 = 'А по отчеству, {N}, какъ васъ величать? Въ тетрадку по чину запишу.';
-    else if (!p.city) t14 = pick(ASK_CITY190);
+    else if (!p.city) t14 = rotPick(ASK_CITY190, 'city'); /* эт.15 №86: pick въ profile нѣтъ — лесенка молчала */
     else return null;
     p.tail13.askTurn = turn; save(curKey(), p);
     try { console.info(TAG + ' эт.14: анкетная лесенка — графа запрошена'); } catch (eL14) {}
@@ -1258,11 +1264,11 @@ function renderNotebook(isFull) {
       /* эт.12з: полное имя съ отчествомъ, городъ — графа, уловъ безъ двойной точки */
       var _nm14b = (typeof patClean === 'function' && p.name) ? patClean(String(p.name)) : String(p.name || '');
       full = (p.name ? (_nm14b + (p.patronym ? ' ' + p.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'безыменный гость'));
-      return 'Роспись по тетради, {N}: имя ваше — ' + (full || 'не назвали') + (age ? ', возрастъ — ' + age : '') + ', полъ — ' + pol + ', станція — ' + st + ', городъ проживания — ' + (city || 'не указанъ') + ', визитовъ — ' + vis + '. Записалъ: ' + tops3[0] + ', ' + tops3[1] + ', ' + tops3[2] + '. Уловъ послѣдній: ' + (String(cat).replace(/\.$/, '')) + '. Что невѣрно — изволите поправить: перезапишу по чину. Ежели желаете полную выписку — спросите «тетрадь подробную».';
+      return 'Роспись по тетради, {N}: имя ваше — ' + (p.name ? _nm14b : 'не назвали') + (p.patronym ? ', отчество — ' + p.patronym : '') + (age ? ', возрастъ — ' + age : '') + ', полъ — ' + pol + ', станція — ' + st + ', городъ проживания — ' + (city || 'не указанъ') + ', визитовъ — ' + vis + '. Записалъ: ' + tops3[0] + ', ' + tops3[1] + ', ' + tops3[2] + '. Уловъ послѣдній: ' + (String(cat).replace(/\.$/, '')) + '. Что невѣрно — изволите поправить: перезапишу по чину. Ежели желаете полную выписку — спросите «тетрадь подробную».';
     }
     var L2 = [];
     L2.push('Подробная роспись тетради, {N}:');
-    L2.push('— имя ваше: ' + full + (age ? '; возрастъ — ' + age : '; возрастъ покуда не докладывали') + '; полъ — ' + pol + ';');
+    L2.push('— имя ваше: ' + (p.name ? _nm14b : 'не назвали') + '; отчество — ' + (p.patronym || 'не докладывали') + (age ? '; возрастъ — ' + age : '; возрастъ покуда не докладывали') + '; полъ — ' + pol + ';');
     L2.push('— станція — ' + st + '; городъ проживания — ' + (city || 'не указанъ') + '; визитовъ по счёту — ' + vis + ';');
     var arrN2 = [];
     if (p.topics) for (var tk2 in p.topics) { var ob2 = p.topics[tk2]; arrN2.push([tk2, (ob2 && typeof ob2 === 'object') ? (ob2.n || 0) : (ob2 || 0)]); }
@@ -1277,8 +1283,14 @@ function renderNotebook(isFull) {
     } else L2.push('— улововъ покуда не записалъ;');
     var taught = 0;
     try { ['zahar_learned_v1', 'zahar_dict_v1'].forEach(function (kk) { var tp = JSON.parse(localStorage.getItem(kk) || 'null'); if (Array.isArray(tp)) taught += tp.length; else if (tp) for (var kk2 in tp) if (tp[kk2]) taught++; }); } catch (eTnb) {}
-    L2.push('— словъ на полкахъ: ' + (taught ? String(taught) : 'покуда ни единаго') + ';');
-    try { var pp = JSON.parse(localStorage.getItem('zahar_prefs101') || 'null'); if (pp && pp.pref) L2.push('— вкусъ вашъ: ' + String(pp.pref) + ';'); } catch (eLn) {}
+    L2.push('— словъ въ лексиконѣ станціи: 8590; выучено отъ васъ: ' + (taught || 0) + ';');
+    try { var pp = JSON.parse(localStorage.getItem('zahar_prefs101') || 'null');
+      if (pp && pp.pref) {
+        var _EATS86 = ['кофей','кофе','чай','портер','портвейн','сбитень','кисель','мед','сахар','пирог','калач','оладьи','баранки','ватрушк','пряник','щи','каша','гречк','пшено','сало','рыба','икра','огурц','репа','капуст','картоф','борщ','уха','стерляд','судак','нельма','сиг','хариус','щук','окунь','налим','карас','лещ','квас','грог','пунш','водка','коньяк','шампанск','вино','виноград','яблок','груш','вишн','малин','смородин','клюкв','брусник','черник','орех','миндаль','изюм','колбас','ветчин','сыр','масло','молок','сливк','сметан','творог','яичн','яйца','хлеб','булк','бубликов','крендель','куриц','гусь','утк','свин','говяд','телят','баранин','калина','крыжовник','печен','блин','кочер','шашлык','графин'];
+        var _taste86 = String(pp.pref).split(/[,;]+/).map(function (w) { return w.trim(); }).filter(function (w) { return w && _EATS86.some(function (e) { return w.toLowerCase().indexOf(e) >= 0; }); });
+        if (_taste86.length) L2.push('— вкусъ вашъ: ' + _taste86.join(', ') + ';');
+      }
+    } catch (eLn) {}
     var tm2 = p.timing || {}, tg2 = p.telegraph || {}, ps2 = p.psyche || {};
     var hh = tm2.hoursHist || [], sumH = 0; for (var i = 0; i < 24; i++) sumH += hh[i] || 0;
     var nh = 0; for (var j = 22; j <= 23; j++) nh += hh[j] || 0; nh += hh[0] || 0;
