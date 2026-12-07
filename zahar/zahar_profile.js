@@ -22,7 +22,7 @@
 var TAG = '[zahar_profile]';
 console.info(TAG + ' живая тетрадь эт.12 на посту: телеметрія, портретъ, вступленія и добивки готовы');
 
-var VERSION = '№44 v9 (7.12.2026): эт.13 — мостики ассоціативные и барабаны мыслей, якоря въ тетради; прежніе правки: №44 v8 (7.12.2026): эт.12з — тетрадь: краткая роспись — полное имя съ отчествомъ, городъ проживания графа, уловъ безъ двойной точки, концовка по чину; подтемы «раза/разъ»; прежніе правки: №44 v7 — эт.12е: NBHOOK+hookAsk, имена/отчества дореформенные, орфография батюшки; эт.12б — гейтъ командъ въ buildSuffix, слотъ добивки по Tail11 (феминизация «сударь/сударыня» при счетѣ)';
+var VERSION = '№44 v10 (7.12.2026): эт.14 — зачистка по прогону: анкетная лесенка, дисциплина добивокъ, анти-повторъ барабановъ, мостики въ тонкій настройкѣ, городъ въ тетради, дубль отчества и вѣсъ; прежніе правки: №44 v9 (7.12.2026): эт.13 — мостики ассоціативные и барабаны мыслей, якоря въ тетради; прежніе правки: №44 v8 (7.12.2026): эт.12з — тетрадь: краткая роспись — полное имя съ отчествомъ, городъ проживания графа, уловъ безъ двойной точки, концовка по чину; подтемы «раза/разъ»; прежніе правки: №44 v7 — эт.12е: NBHOOK+hookAsk, имена/отчества дореформенные, орфография батюшки; эт.12б — гейтъ командъ въ buildSuffix, слотъ добивки по Tail11 (феминизация «сударь/сударыня» при счетѣ)';
 var KEY_TMP = 'zahar_guest__temp';
 var DAY = 864e5, COOL = 14 * DAY; // остываніе: за каждыя 14 дней простоя минусъ баллъ
 var VISIT_GAP = 30 * 60 * 1000;   // визитъ: пауза болѣе получаса — новый визитъ
@@ -86,6 +86,10 @@ function load(k) {
       if (typeof p.psyche[ax] !== 'number') p.psyche[ax] = 0;
     });
     if (!p.psyche.lastTone) p.psyche.lastTone = 'neutral';
+    /* эт.14 №82: имя безъ хвостовъ отечества (дубль «Максимъ Юрьевичъ Юрьевичъ» въ старыхъ тетрадяхъ) */
+    if (p.name && p.patronym && typeof patClean === 'function') { var _pc14 = patClean(String(p.name)); if (_pc14 !== p.name) p.name = _pc14; }
+    /* эт.14 №82: городъ изъ станціи — графа жительства безъ пустоты (станція не техническая) */
+    if (!p.city && p.station && !/^(?:Компьютер[ъь]?|Телефон[ъь]?|Интернет[ъь]?|Смартфон[ъь]?|Планшет[ъь]?)$/i.test(String(p.station).trim())) { p.city = String(p.station).trim(); p.__cityAuto14 = true; }
     return p;
   } catch (e) { return null; }
 }
@@ -107,6 +111,8 @@ function get() {
   if (!p) p = empty();
   if (!curName()) p.name = '';
   decay(p);
+  /* эт.14 №82: городъ изъ станціи — сохраненіе въ тетради (разъ при въходѣ) */
+  try { if (p.__cityAuto14) { delete p.__cityAuto14; save(k, p); } } catch (eCA14) {}
   return p;
 }
 
@@ -248,10 +254,11 @@ function noteVisitIfNeeded() {
 // Дѣла: уловъ и факты
 function noteCatch(fish, kg) {
   try {
-    var p = get(); p.catches.push({ fish: String(fish || ''), kg: Number(kg) || 0, t: Date.now() });
+    var p = get(); var _kg14 = Math.round((Number(kg) || 0) * 100) / 100; /* эт.14 №82: вѣсъ — два знака */
+    p.catches.push({ fish: String(fish || ''), kg: _kg14, t: Date.now() });
     if (p.catches.length > 30) p.catches = p.catches.slice(-30);
     save(curKey(), p);
-    console.info(TAG + ' уловъ записанъ: ' + (fish || '') + (kg ? ', ' + kg + ' кг.' : '') + ' (всего: ' + p.catches.length + ')');
+    console.info(TAG + ' уловъ записанъ: ' + (fish || '') + (_kg14 ? ', ' + String(_kg14).replace('.', ',') + ' кг.' : '') + ' (всего: ' + p.catches.length + ')');
   } catch (e) {}
 }
 /* эт.12д: городъ гостя — отдельное поле, въ тетради */
@@ -293,7 +300,11 @@ function notePerson(name, patronym, age, gender, station) {
     if (patronym) { p.patronym = String(patronym); ch = true; }
     if (age) { p.age = Number(age) || 0; p.ageTxt = String(age); ch = true; }
     if (gender) { p.gender = String(gender); ch = true; }
-    if (station) { p.station = String(station); ch = true; }
+    if (station) {
+      p.station = String(station); ch = true;
+      /* эт.14 №82: городъ изъ станціи — графа жительства безъ пустоты */
+      if (!p.city && !/^(?:Компьютер[ъь]?|Телефон[ъь]?|Интернет[ъь]?|Смартфон[ъь]?|Планшет[ъь]?)$/i.test(String(station).trim())) p.city = String(station).trim();
+    }
     if (ch) { save(curKey(), p); console.info(TAG + ' профиль пополненъ: ' + JSON.stringify({ имя: p.name, отчество: p.patronym, возрастъ: p.age, полъ: p.gender, станція: p.station })); }
   } catch (e) {}
 }
@@ -773,7 +784,13 @@ var DRUM2_OBS = [
   'и разсуждаю: жизнь какъ телеграфная лента — цѣну каждой строчкѣ узнаешь, когда оборвется.',
   'и вспоминаются слова батюшки: всякое большое дѣло съ малаго начинается, какъ Обь съ ручьевъ.',
   'и глядится мнѣ: звѣзды надъ Барнауломъ тѣ же, что сто лѣтъ назадъ, а люди суетятся.',
-  'и примѣчаю: въ природѣ всякому часу свой чинъ — потому и унывать не годится.'
+  'и примѣчаю: въ природѣ всякому часу свой чинъ — потому и унывать не годится.',
+  /* эт.14 №82: добивка — 5 реплик дословно (утв. Max) */
+  'и думается: въ конторѣ мы только точки да тире видимъ, а за каждой депешей — чья-то судьба.',
+  'и размышляю: книги господина Верна зовутъ за океаны, а мудрость и у родного порога сыщется.',
+  'и примѣчаю: старики въ Барнаулѣ не спешатъ, зато всякое дѣло делаютъ на совесть.',
+  'и приходитъ на умъ: время какъ Обь въ половодье — ни плотиной, ни указомъ его не удержишь.',
+  'и дивлюсь: сколько машинъ умныхъ ни выдумаютъ, а человѣческую смекалку ничемъ не замѣнишь.'
 ];
 var DRUM3_OUTRO = [
   { tag: 'fish', t: 'А я такъ сужу, {N}: на зорькѣ у омута правды больше, чѣмъ въ газетахъ.' },
@@ -787,7 +804,13 @@ var DRUM3_OUTRO = [
   { tag: 'soul', t: 'Оттого я и радъ, {N}, когда на проводе человѣкъ вдумчивый.' },
   { tag: 'skeptic', t: 'Впрочемъ, {N}, всякую мысль надобно на опытъ провѣрять, а не на слово.' },
   { tag: 'uni', t: 'А покуда самоваръ горячъ, {N}, — жить нужно съ ясной головой!' },
-  { tag: 'uni', t: 'Такія вотъ думы на вахтѣ приходятъ, {N} — хоть въ тетрадку заноси.' }
+  { tag: 'uni', t: 'Такія вотъ думы на вахтѣ приходятъ, {N} — хоть въ тетрадку заноси.' },
+  /* эт.14 №82: добивка — 5 реплик дословно (утв. Max) */
+  { tag: 'uni', t: 'Вотъ такъ на дежурствѣ и постигаешь жизнь, {N} — по строчкѣ, по крупицѣ.' },
+  { tag: 'uni', t: 'А по мнѣ, {N}, главное — держать слово и не терять яснаго взгляда на вещи.' },
+  { tag: 'fish', t: 'Посему, {N}, иной разъ лучшій отвѣтъ на всѣ вопросы даетъ тихая заря надъ Обью.' },
+  { tag: 'biz', t: 'Стало быть, {N}, всякій свой постъ держитъ — въ томъ и порядокъ держится.' },
+  { tag: 'soul', t: 'Оттого, {N}, добрый собесѣдникъ на проводе дороже всякой столичной новости.' }
 ];
 /* эт.13 №81: стоп-слова для якорей (служебные и общие) */
 var STOP13 = ['это','этого','этому','этот','эта','эти','этим','этими','тоже','также','только','очень','почти','весьма','такой','такая','такие','который','которая','которые','которых','которым','потом','теперь','затем','сегодня','завтра','вчера','послезавтра','всегда','никогда','почему','потому','отчего','зачем','сколько','весь','вся','всех','всё','все','мой','моя','моего','моей','мое','мои','твой','твоя','твое','твои','его','наш','наша','наше','наши','ваш','ваша','ваше','ваши','тебе','себе','себя','нам','вам','вами','ними','она','они','оно','чем','чтобы','если','хотя','правда','может','можно','нужно','надо','надобно','говорить','говорю','говорит','говорил','сказал','сказала','сказать','спросил','спросить','спрашиваю','спрашивает','спасибо','пожалуйста','извините','простите','прощай','привет','здравствуйте','пока','давно','даже','уже','еще','тут','там','здесь','кстати','между','сразу','тогда','сейчас','нынче','давеча','опосля','опять','снова','поймал','поймать','поймаю','ловил','ловлю','ловить','рыбачил','рыбачу','рыбачить','думаю','думал','думать','делаю','делать','сделал','сделала','быть','будет','буду','будешь','будут','было','была','были','есть','стал','стало','стала','стать','знаю','знаешь','знает','хочу','хотите','хотели','спрашиваешь','нравится','нравиться','захар','максим','кирилл','аннушка','больше','меньше','лучше','хуже','видимо','кажется','наверное','конечно','разумеется','пожалуй','обязательно','непременно','действительно','точно','вправду','честно','серьезно','шутя','весело','грустно','приятно','неприятно','спокойно','здравствуйте','извини','прости','сударь','сударыня','депеша','депеши','депешу','тетрадь','тетрадку','тетрадкѣ','вопрос','вопросы','вопросом','слово','слова','слово','записал','записала','записать','запишу','спасибо','очень','вот','вотъ','таким','такимъ','образом','впрочем','впрочемъ','стало','стало','значит','значитъ','конечно','конечно','наверное','наверняка','примерно','приблизительно','близко','далеко','вместе','вдруг','легко','трудно','сложно','просто','возможно','вероятно','наверняка','обязательно','непременно','точно','вправду','честно','серьезно','шутя','весело','грустно','приятно','спокойно','спокойный','хорошо','хорошо','плохо','плохой','плохая','плохие','прекрасно','отлично','замечательно','прекрасный','отличный','замечательный','также','тоже','только','очень','весьма','весь','вся','всех','всё','все','этого','этому','этот','эта','эти','этим','этими','того','тому','тем','того','таким','такимъ','образом','впрочем','впрочемъ','стало','значит','значитъ','конечно','наверное','наверняка','примерно','приблизительно','близко','далеко','вместе','вдруг','легко','трудно','сложно','просто','возможно','вероятно','обязательно','непременно','точно','вправду','честно','серьезно','шутя','весело','грустно','приятно','спокойно'];
@@ -825,6 +848,20 @@ function ZaharBridgeScore13(q, w) {
     }
     var themeA = ZaharTheme13(wLow), themeQ = ZaharTheme13(qLow);
     if (themeA && themeA === themeQ) return 0.62;
+    /* эт.14 №82: смежные темы — коридорный баллъ (погода↔рыбалка/охота, служба↔чай/город) */
+    try {
+      var _adj14 = { 'погода': ['рыбалка','охота'], 'рыбалка': ['погода'], 'охота': ['погода'], 'служба': ['чай','город'], 'чай': ['служба','город'], 'город': ['служба','чай'] };
+      if (themeA && themeQ && _adj14[themeA] && _adj14[themeA].indexOf(themeQ) >= 0) return 0.62;
+    } catch (eAdj14) {}
+    /* эт.14 №82: embed-сходство 0.50..0.72 — по кэшу послѣдняго ранжированія (контрактно) */
+    try {
+      var _ec14 = window.__zaharEmbedCache13;
+      if (_ec14) {
+        var _ek14 = String(qLow) + '|' + String(wLow);
+        var _ev14 = (Object.prototype.hasOwnProperty.call(_ec14, _ek14) && typeof _ec14[_ek14] === 'number') ? _ec14[_ek14] : null;
+        if (_ev14 !== null && _ev14 >= 0.50 && _ev14 <= 0.72) return 0.62;
+      }
+    } catch (eEmb14) {}
     var ws = ZaharStems13(wLow), qs = ZaharStems13(qLow);
     var cnt = 0;
     for (var i = 0; i < ws.length; i++) if (qs.indexOf(ws[i]) >= 0) cnt++;
@@ -876,8 +913,13 @@ function ZaharDrum2Pick13(q, pool, caps) {
     for (var i2 = 0; i2 < scores.length; i2++) if (scores[i2] > bestScore) bestScore = scores[i2];
     var cands = [];
     for (var i3 = 0; i3 < P.length; i3++) if (scores[i3] === bestScore) cands.push(P[i3]);
-    var rep = ZaharDrumNext13(cands.length ? cands : P, 'd2');
+    /* эт.14 №82: анти-повторъ — послѣднія 4 фразы не повторяются */
+    var _u2 = []; try { _u2 = (window.__zaharUsedD2 = window.__zaharUsedD2 || []).slice(); } catch (eU2) {}
+    var _c2f = cands.filter(function (c) { return _u2.indexOf(String(c)) < 0; });
+    if (!_c2f.length) _c2f = cands;
+    var rep = ZaharDrumNext13(_c2f.length ? _c2f : P, 'd2');
     rep = String(rep);
+    try { var _u2b = (window.__zaharUsedD2 = window.__zaharUsedD2 || []); if (_u2b.indexOf(rep) < 0) _u2b.push(rep); if (_u2b.length > 4) window.__zaharUsedD2 = _u2b.slice(-4); } catch (eU2b) {}
     if (caps) {
       rep = rep.replace(/^\s*и\s+/, '');
       rep = rep.charAt(0).toUpperCase() + rep.slice(1);
@@ -895,16 +937,25 @@ function ZaharDrum3Pick13(psy, p) {
       try {
         var tops13 = (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.tops) ? window.ZAHAR_PROFILE.tops(1) : [];
         var t1 = (tops13 && tops13[0]) ? String(tops13[0]) : '';
-        if (/рыбалк|кл[её]в|улов|щук|налим/.test(t1)) tag = 'fish';
-        else if (/охот|ружь|дроб|тайг/.test(t1)) tag = 'hunt';
-        else if (/город|барнаул/.test(t1)) tag = 'city';
+        /* эт.14 №82: нейтральный психотип — 70% барабанъ по топ-теме тетради */
+        var _tp14 = null;
+        if (/рыбалк|кл[её]в|улов|щук|налим/.test(t1)) _tp14 = 'fish';
+        else if (/охот|ружь|дроб|тайг/.test(t1)) _tp14 = 'hunt';
+        else if (/город|барнаул/.test(t1)) _tp14 = 'city';
+        if (_tp14 && Math.random() < 0.7) tag = _tp14;
       } catch (eTp13) {}
     }
     var cands = [];
     for (var i = 0; i < DRUM3_OUTRO.length; i++) if (DRUM3_OUTRO[i].tag === tag) cands.push(DRUM3_OUTRO[i]);
     if (!cands.length) cands = DRUM3_OUTRO;
-    var _r3 = ZaharDrumNext13(cands, 'd3');
-    return (_r3 && _r3.t) ? _r3.t : String(_r3);
+    /* эт.14 №82: анти-повторъ — послѣднія 4 реплики не повторяются */
+    var _u3 = []; try { _u3 = (window.__zaharUsedD3 = window.__zaharUsedD3 || []).slice(); } catch (eU3) {}
+    var _c3f = cands.filter(function (c) { return c && _u3.indexOf(String(c.t)) < 0; });
+    if (!_c3f.length) _c3f = cands;
+    var _r3 = ZaharDrumNext13(_c3f, 'd3');
+    var _t3 = (_r3 && _r3.t) ? _r3.t : String(_r3);
+    try { var _u3b = (window.__zaharUsedD3 = window.__zaharUsedD3 || []); if (_u3b.indexOf(_t3) < 0) _u3b.push(_t3); if (_u3b.length > 4) window.__zaharUsedD3 = _u3b.slice(-4); } catch (eU3b) {}
+    return _t3;
   } catch (eD3) { return String(DRUM3_OUTRO[0] && DRUM3_OUTRO[0].t || ''); }
 }
 function seedAnchors13(p) {
@@ -1003,7 +1054,7 @@ function ZaharBridgeTry13(s, out, p, now) {
     if (/^\s*(научи|забудь|забыть|проверка|тетрадь|да|нет|ок|ясно|ладно|понятно|спасибо)(?=[\s,.!?;:]|$)/i.test(t)) return null;
     if (/внѣ моей компетенціи|лексиконъ не попало|не встрѣчалось|не освѣдомленъ|Просадка на линіи|Помѣха на линіи/i.test(o)) return null;
     var ot = o.trim();
-    if (ot.length < 25 || ot.length > 280) return null;
+    if (ot.length < 25 || ot.length > 340) return null;
     var _t13 = p.tail13 = p.tail13 || { type: '', lastTurn: -999, lastTurnD: -999, count: 0, dcount: 0, visitId: -1 };
     if (_t13.visitId !== (p.visits || 0)) { _t13.visitId = (p.visits || 0); _t13.count = 0; _t13.dcount = 0; }
     var turn = Number(window.__zaharTurn59e) || 0;
@@ -1056,12 +1107,42 @@ function ZaharDrumTry13(s, out, p, now) {
     return o + ' ' + fillN43(rep13);
   } catch (eDt13) { try { console.warn(TAG + ' эт.13: барабаны не вышли: ' + eDt13.message); } catch (eDt13b) {} return null; }
 }
+/* эт.14 №82: анкетная лесенка — ТОЛЬКО первая недостающая графа, разъ за 3 хода */
+var ASK_CITY190 = [
+  'А по какому городѣ живете, {N}? Въ тетрадку по чину запишу.',
+  'А городъ какой, {N}, по прописи? Въ тетрадку поставлю.',
+  'Не соблаговолите ли, {N}, сказать, где живете? Въ тетрадку запишу.',
+  'А городъ вашій, {N}, каковой? Въ тетрадку по чину.',
+  'Где вы, {N}, городомъ значитесь? Въ тетрадку запишу.'
+];
+function ZaharLadder14(q, out, p, now) {
+  try {
+    var o = String(out || '').trim();
+    if (o.indexOf('?') >= 0) return null;
+    if (o.length < 10) return null;
+    var turn = Number(window.__zaharTurn59e || 0);
+    p.tail13 = p.tail13 || { bridge: 0, drum: 0, asked: 0, askTurn: -999 };
+    if ((turn - (p.tail13.askTurn || -999)) < 3) return null;
+    var t14 = null;
+    if (!p.name) t14 = 'А какъ васъ звать-величать, {N}? Въ тетрадку поставлю.';
+    else if (!p.station) t14 = 'Для депеши нужна станція, {N} — съ какой вы пишете? Въ тетрадку запишу.';
+    else if (!p.age) t14 = 'А позволите ли узнать, {N}: что за лѣта вашія? Въ тетрадку запишу.';
+    else if (p.age > 30 && !p.patronym) t14 = 'А по отчеству, {N}, какъ васъ величать? Въ тетрадку по чину запишу.';
+    else if (!p.city) t14 = pick(ASK_CITY190);
+    else return null;
+    p.tail13.askTurn = turn; save(curKey(), p);
+    try { console.info(TAG + ' эт.14: анкетная лесенка — графа запрошена'); } catch (eL14) {}
+    return o + ' ' + fillN43(t14);
+  } catch (eL14b) { return null; }
+}
+
   function buildSuffix(q, out) {
     try {
       out = String(out || '');
       var s = String(q || '');
       var p = get(), ep = p.eraPlay || {}, ps = p.psyche || {}, tm = p.timing || {};
       var now = Date.now();
+      var _short14 = String(q || '').trim().length < 15; /* эт.14 №82: короткая депеша — добивки молчатъ */
       var flags = ep.flags || {};
       var vf = (window.__zaharVisitFlags43 = window.__zaharVisitFlags43 || {});
       var hasOrth = ORTH_RE.test(s), hasVocab = VOCAB_RE.test(s);
@@ -1107,7 +1188,7 @@ function ZaharDrumTry13(s, out, p, now) {
         }
         if (post) { mark = 'anomaly'; vf.anomaly = now; }
       }
-      if (window.__zaharTail11) post = '';
+      if (window.__zaharTail11 || _short14) post = '';
       if (/^\s*(научи|забудь|забыть|проверка|тетрадь|да|нет|ок|ясно|ладно|понятно|спасибо)(?=[\s,.!?;:]|$)/i.test(s.trim())) post = '';
       if (post) {
         window.__zaharTail11 = true;  /* одна добивка на ходъ — байки и прочее откладываются */
@@ -1116,18 +1197,25 @@ function ZaharDrumTry13(s, out, p, now) {
       }
       /* эт.13 №81: узелъ 1 — ассоціативная мостика */
       try {
-        if (!window.__zaharTail11) {
+        if (!window.__zaharTail11 && !_short14) {
           var _br13 = ZaharBridgeTry13(s, out, p, now);
           if (_br13) return _br13;
         }
       } catch (eBr13) {}
       /* эт.13 №81: узелъ 2 РЕЖИМ Б — комбайн-добивка изъ барабановъ */
       try {
-        if (!window.__zaharTail11) {
+        if (!window.__zaharTail11 && !_short14) {
           var _dr13 = ZaharDrumTry13(s, out, p, now);
           if (_dr13) return _dr13;
         }
       } catch (eDr13) {}
+      /* эт.14 №82: узелъ 3 — анкетная лесенка */
+      try {
+        if (!window.__zaharTail11 && !_short14) {
+          var _ad14 = ZaharLadder14(s, out, p, now);
+          if (_ad14) return _ad14;
+        }
+      } catch (eAd14) {}
       /* токены {RHYTHM}/{PACE}/{PORTRAIT} — если встрѣчаются въ ответѣ */
       if (out.indexOf('{RHYTHM}') >= 0 || out.indexOf('{PACE}') >= 0 || out.indexOf('{PORTRAIT}') >= 0) {
         var tm2 = p.timing || {}, tg2 = p.telegraph || {};
@@ -1152,7 +1240,8 @@ function ZaharDrumTry13(s, out, p, now) {
 function renderNotebook(isFull) {
   try {
     var p = get();
-    var full = p.name ? (p.name + (p.patronym ? ' ' + p.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'безыменный гость');
+    var _nm14 = (typeof patClean === 'function' && p.name) ? patClean(String(p.name)) : String(p.name || '');
+    var full = p.name ? (_nm14 + (p.patronym ? ' ' + p.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'безыменный гость');
     var age = p.ageTxt || (p.age ? p.age : '');
     var pol = p.gender === 'f' ? 'женска пола' : (p.gender === 'm' ? 'мужеска пола' : 'не записалъ');
     var st = p.station || 'Барнаулъ';
@@ -1165,9 +1254,10 @@ function renderNotebook(isFull) {
       arrN.sort(function (a, b) { return b[1] - a[1]; });
       for (var ti = 0; ti < 3; ti++) if (arrN[ti]) tops3[ti] = arrN[ti][0] + ' (' + arrN[ti][1] + ')';
       var cat = 'покуда пусто';
-      if (p.catches && p.catches.length) cat = p.catches[p.catches.length - 1].fish + (p.catches[p.catches.length - 1].kg ? ' — ' + p.catches[p.catches.length - 1].kg + ' кг.' : '');
+      if (p.catches && p.catches.length) { var _k14a = Math.round((Number(p.catches[p.catches.length - 1].kg) || 0) * 100) / 100; cat = p.catches[p.catches.length - 1].fish + (_k14a ? ' — ' + String(_k14a).replace('.', ',') + ' кг.' : ''); } /* эт.14 №82: вѣсъ — два знака, запятая */
       /* эт.12з: полное имя съ отчествомъ, городъ — графа, уловъ безъ двойной точки */
-      full = (p.name ? (p.name + (p.patronym ? ' ' + p.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'безыменный гость'));
+      var _nm14b = (typeof patClean === 'function' && p.name) ? patClean(String(p.name)) : String(p.name || '');
+      full = (p.name ? (_nm14b + (p.patronym ? ' ' + p.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'безыменный гость'));
       return 'Роспись по тетради, {N}: имя ваше — ' + (full || 'не назвали') + (age ? ', возрастъ — ' + age : '') + ', полъ — ' + pol + ', станція — ' + st + ', городъ проживания — ' + (city || 'не указанъ') + ', визитовъ — ' + vis + '. Записалъ: ' + tops3[0] + ', ' + tops3[1] + ', ' + tops3[2] + '. Уловъ послѣдній: ' + (String(cat).replace(/\.$/, '')) + '. Что невѣрно — изволите поправить: перезапишу по чину. Ежели желаете полную выписку — спросите «тетрадь подробную».';
     }
     var L2 = [];
@@ -1183,7 +1273,7 @@ function renderNotebook(isFull) {
       if (subs.length) L2.push('— подтемы: ' + subs.map(function (sk) { var _cntRz = Number(p.subtopics[sk]) || 0; var _rzWord = (_cntRz % 10 >= 2 && _cntRz % 10 <= 4 && (_cntRz % 100 < 10 || _cntRz % 100 >= 20)) ? 'раза' : 'разъ'; return sk + ' — ' + _cntRz + ' ' + _rzWord; }).join('; ') + ';');
     }
     if (p.catches && p.catches.length) {
-      L2.push('— уловы (' + p.catches.length + '): ' + p.catches.slice(-6).reverse().map(function (c) { return c.fish + (c.kg ? ' — ' + c.kg + ' кг.' : '') + ' (' + (new Date(c.t).getDate()) + '-е)'; }).join('; ') + ';');
+      L2.push('— уловы (' + p.catches.length + '): ' + p.catches.slice(-6).reverse().map(function (c) { var _k14 = Math.round((Number(c.kg) || 0) * 100) / 100; return c.fish + (_k14 ? ' — ' + String(_k14).replace('.', ',') + ' кг.' : '') + ' (' + (new Date(c.t).getDate()) + '-е)'; }).join('; ') + ';');
     } else L2.push('— улововъ покуда не записалъ;');
     var taught = 0;
     try { ['zahar_learned_v1', 'zahar_dict_v1'].forEach(function (kk) { var tp = JSON.parse(localStorage.getItem(kk) || 'null'); if (Array.isArray(tp)) taught += tp.length; else if (tp) for (var kk2 in tp) if (tp[kk2]) taught++; }); } catch (eTnb) {}
@@ -1220,6 +1310,7 @@ window.ZAHAR_PROFILE.noteMsg = noteMsg;
 window.ZAHAR_PROFILE.mood = mood;
 window.ZAHAR_PROFILE.buildPrefix = buildPrefix;
 window.ZAHAR_PROFILE.buildSuffix = buildSuffix;
+window.ZAHAR_PROFILE.ladder14 = ZaharLadder14; /* эт.14 №82 */
 window.ZAHAR_PROFILE.setPsy13 = function (o) { try { var p = get(); for (var k in o) p.psyche[k] = o[k]; save(curKey(), p); } catch (eSp13) {} };
 window.ZAHAR_PROFILE.anchors13 = ZaharAnchors13;
 window.ZAHAR_PROFILE.drums13 = { d1: DRUM1_REALITY, d2: DRUM2_OBS, d3: DRUM3_OUTRO, pick1: ZaharDrum1Pick13, pick2: ZaharDrum2Pick13, pick3: ZaharDrum3Pick13 };
