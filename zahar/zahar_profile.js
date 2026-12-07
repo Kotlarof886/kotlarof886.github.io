@@ -57,6 +57,7 @@ function load(k) {
     var s = localStorage.getItem(k); if (!s) return null;
     var p = JSON.parse(s);
     if (!p || typeof p !== 'object') return null;
+    if (p.name && typeof capName15 === 'function') { try { p.name = capName15(p.name); } catch (eL15c) {} } /* №87: регистръ имени при инициализации */
     if (!p.topics || typeof p.topics !== 'object') p.topics = {};
     if (!p.manner || typeof p.manner !== 'object') p.manner = empty().manner;
     if (typeof p.visits !== 'number') p.visits = 0;
@@ -262,6 +263,17 @@ function noteCatch(fish, kg) {
   } catch (e) {}
 }
 /* эт.12д: городъ гостя — отдельное поле, въ тетради */
+/* эт.15 №87: нормализация регистра имени — первая буква заглавная, остальные строчные, ъ на согласномъ концѣ */
+function capName15(s) {
+  try {
+    var _s15 = String(s || '').trim();
+    if (!_s15) return _s15;
+    _s15 = _s15.charAt(0).toUpperCase() + _s15.slice(1).toLowerCase();
+    if (/[бвгджзйклмнпрстфхцчшщ]$/i.test(_s15)) _s15 += 'ъ';
+    return _s15;
+  } catch (e15c) { return String(s || ''); }
+}
+
 function noteCity(c) {
   try { var p = get(); p.city = String(c || ''); save(curKey(), p); } catch (e) {}
 }
@@ -295,9 +307,12 @@ function notePerson(name, patronym, age, gender, station) {
         var _pP = String(patronym).replace(/[ъь]+$/, '');
         if (/[^аеиоуыэюяё]$/i.test(_pP)) patronym = _pP + 'ъ';
       }
+      name = (typeof capName15 === 'function') ? capName15(name) : String(name); /* №87: регистр имени */
       p.name = String(name); ch = true;
     }
     if (patronym) {
+      /* №87: регистръ отчества — первая буква заглавная */
+      try { patronym = String(patronym).trim(); if (patronym) patronym = patronym.charAt(0).toUpperCase() + patronym.slice(1).toLowerCase(); } catch (eCapP15) {}
       /* эт.15 №86: каноническую форму съ ятомъ не перезаписываемъ современной */
       var _pNew86 = String(patronym);
       var _pOld86 = String(p.patronym || '');
@@ -386,7 +401,7 @@ function card() {
   var p = get(), top = tops(p, 3), m = p.manner;
   var avg = m.lens && m.lens.length ? Math.round(m.lens.reduce(function (a, b) { return a + b; }, 0) / m.lens.length) : 0;
   return [
-    'Тетрадь: ' + (p.name || 'безыменный гость'),
+    'Тетрадь: ' + (p.name || 'Незнакомецъ'),
     'Визитовъ: ' + p.visits + (p.lastVisit ? ', послѣдній — ' + new Date(p.lastVisit).toLocaleString() : ''),
     'Топъ темъ: ' + (top.join(', ') || 'покуда пусто'),
     'Манера: ' + (m.polite > m.simple ? 'вежливъ' : 'простоватъ') + (m.ty > m.vy ? ', на «ты»' : ', на «вы»') + ', реплики ' + (avg > 60 ? 'развернутыя' : avg > 0 ? 'короткіе' : '—'),
@@ -1227,7 +1242,8 @@ function ZaharLadder14(q, out, p, now) {
         var tm2 = p.timing || {}, tg2 = p.telegraph || {};
         var hh = tm2.hoursHist || [], sumH = 0; for (var i = 0; i < 24; i++) sumH += hh[i] || 0;
         var nh = 0; for (var j = 22; j <= 23; j++) nh += hh[j] || 0; nh += hh[0] || 0;
-        var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : 'держите связь въ дневную пору'));
+        var _hh15 = new Date().getHours();
+    var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : ((_hh15 >= 0 && _hh15 < 6) ? 'нынчѣ у васъ ночная пора — и въ ночи на линію выходите: сіи депеши я помѣчаю' : ((p.visits || 0) < 3 ? 'на линію выходите какъ выйдетъ — статистики покуда мало, сужу берегусь' : 'держите связь въ дневную пору'))));
         var avg2 = meanArr(tg2.charLens);
         var pace = (avg2 && avg2 < 20 ? 'пишете сжато, бережете казенный тарифъ' : (avg2 > 45 ? 'въ депешахъ не суетитесь, словомъ владеете обстоятельно' : 'пишете въ мѣру, ровно'));
         /* №44: портретъ живой речью 1896 года, не выпиской изъ тетради */
@@ -1242,12 +1258,36 @@ function ZaharLadder14(q, out, p, now) {
     } catch (e) { return String(out || ''); }
   }
 
+/* эт.15 №87: отклик на вкус гостя — «я люблю <еда>» съ белымъ спискомъ съедобного */
+function tasteReply15(q) {
+  try {
+    var _n15 = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
+    var _EATS = ['кофей','кофе','чай','портер','портвейн','сбитень','кисель','мед','сахар','пирог','калач','оладьи','баранки','ватрушк','пряник','щи','каша','гречк','пшено','сало','рыба','икра','огурц','репа','капуст','картофель','квас','морс','молок','сливк','сыр','колбас','ветчин','гриб','яблок','груш','слив','малини','клубни','брусник','клюкв','орех','виноград','арбуз','дын','лимон','варень','конфит','сушк','изюм','хлеб','булк','батон','крендель','пельмен','борщ','окрошк','макарон','крупчатк'];
+    var _found15 = [];
+    var _w15 = _n15.split(/[^а-я]+/).filter(Boolean);
+    for (var i = 0; i < _w15.length; i++) {
+      var _wi = _w15[i];
+      for (var j = 0; j < _EATS.length; j++) if (_wi.indexOf(_EATS[j]) === 0) { _found15.push(_wi); break; }
+    }
+    if (!_found15.length) return null;
+    var _food15 = _found15.slice(0, 3).join(', ');
+    try {
+      var _pp15 = JSON.parse(localStorage.getItem('zahar_prefs101') || 'null') || {};
+      _pp15.pref = _pp15.pref ? (_pp15.pref.indexOf(_found15[0]) < 0 ? (_pp15.pref + ', ' + _found15.slice(0, 3).join(', ')) : _pp15.pref) : _found15.slice(0, 3).join(', ');
+      localStorage.setItem('zahar_prefs101', JSON.stringify(_pp15));
+    } catch (ePp15) {}
+    var _p15 = window.ZAHAR_MEMORY15;
+    var _pick15 = (_p15 && typeof _p15.tasteReply15 === 'function') ? _p15.tasteReply15(_food15) : null;
+    return _pick15 ? String(_pick15).replace(/\{FOOD\}/g, _food15) : null;
+  } catch (eT15) { return null; }
+}
+
 /* эт.12д: единый рендеръ тетради — прехватъ въ pre103, заглушекъ болѣе нѣтъ */
 function renderNotebook(isFull) {
   try {
     var p = get();
     var _nm14 = (typeof patClean === 'function' && p.name) ? patClean(String(p.name)) : String(p.name || '');
-    var full = p.name ? (_nm14 + (p.patronym ? ' ' + p.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'безыменный гость');
+    var full = p.name ? (_nm14 + (p.patronym ? ' ' + p.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'Незнакомецъ');
     var age = p.ageTxt || (p.age ? p.age : '');
     var pol = p.gender === 'f' ? 'женска пола' : (p.gender === 'm' ? 'мужеска пола' : 'не записалъ');
     var st = p.station || 'Барнаулъ';
@@ -1263,12 +1303,12 @@ function renderNotebook(isFull) {
       if (p.catches && p.catches.length) { var _k14a = Math.round((Number(p.catches[p.catches.length - 1].kg) || 0) * 100) / 100; cat = p.catches[p.catches.length - 1].fish + (_k14a ? ' — ' + String(_k14a).replace('.', ',') + ' кг.' : ''); } /* эт.14 №82: вѣсъ — два знака, запятая */
       /* эт.12з: полное имя съ отчествомъ, городъ — графа, уловъ безъ двойной точки */
       var _nm14b = (typeof patClean === 'function' && p.name) ? patClean(String(p.name)) : String(p.name || '');
-      full = (p.name ? (_nm14b + (p.patronym ? ' ' + p.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'безыменный гость'));
-      return 'Роспись по тетради, {N}: имя ваше — ' + (p.name ? _nm14b : 'не назвали') + (p.patronym ? ', отчество — ' + p.patronym : '') + (age ? ', возрастъ — ' + age : '') + ', полъ — ' + pol + ', станція — ' + st + ', городъ проживания — ' + (city || 'не указанъ') + ', визитовъ — ' + vis + '. Записалъ: ' + tops3[0] + ', ' + tops3[1] + ', ' + tops3[2] + '. Уловъ послѣдній: ' + (String(cat).replace(/\.$/, '')) + '. Что невѣрно — изволите поправить: перезапишу по чину. Ежели желаете полную выписку — спросите «тетрадь подробную».';
+      full = (p.name ? (_nm14b + (p.patronym ? ' ' + p.patronym : '')) : ((String(window.ZAHAR_USER_NAME || '') || 'Незнакомецъ')));
+      return 'Роспись по тетради, {N}: имя ваше — ' + (p.name ? _nm14b : 'Незнакомецъ') + (p.patronym ? ', отчество — ' + p.patronym : '') + (age ? ', возрастъ — ' + age : '') + ', полъ — ' + pol + ', станція — ' + st + ', городъ проживания — ' + (city || 'не указанъ') + ', визитовъ — ' + vis + '. Записалъ: ' + tops3[0] + ', ' + tops3[1] + ', ' + tops3[2] + '. Уловъ послѣдній: ' + (String(cat).replace(/\.$/, '')) + '. Что невѣрно — изволите поправить: перезапишу по чину. Ежели желаете полную выписку — спросите «тетрадь подробную».';
     }
     var L2 = [];
     L2.push('Подробная роспись тетради, {N}:');
-    L2.push('— имя ваше: ' + (p.name ? _nm14b : 'не назвали') + '; отчество — ' + (p.patronym || 'не докладывали') + (age ? '; возрастъ — ' + age : '; возрастъ покуда не докладывали') + '; полъ — ' + pol + ';');
+    L2.push('— имя ваше: ' + ((p.name ? _nm14b : (String(window.ZAHAR_USER_NAME || '') || 'Незнакомецъ'))) + '; отчество — ' + (p.patronym || 'не докладывали') + (age ? '; возрастъ — ' + age : '; возрастъ покуда не докладывали') + '; полъ — ' + pol + ';');
     L2.push('— станція — ' + st + '; городъ проживания — ' + (city || 'не указанъ') + '; визитовъ по счёту — ' + vis + ';');
     var arrN2 = [];
     if (p.topics) for (var tk2 in p.topics) { var ob2 = p.topics[tk2]; arrN2.push([tk2, (ob2 && typeof ob2 === 'object') ? (ob2.n || 0) : (ob2 || 0)]); }
@@ -1282,7 +1322,7 @@ function renderNotebook(isFull) {
       L2.push('— уловы (' + p.catches.length + '): ' + p.catches.slice(-6).reverse().map(function (c) { var _k14 = Math.round((Number(c.kg) || 0) * 100) / 100; return c.fish + (_k14 ? ' — ' + String(_k14).replace('.', ',') + ' кг.' : '') + ' (' + (new Date(c.t).getDate()) + '-е)'; }).join('; ') + ';');
     } else L2.push('— улововъ покуда не записалъ;');
     var taught = 0;
-    try { ['zahar_learned_v1', 'zahar_dict_v1'].forEach(function (kk) { var tp = JSON.parse(localStorage.getItem(kk) || 'null'); if (Array.isArray(tp)) taught += tp.length; else if (tp) for (var kk2 in tp) if (tp[kk2]) taught++; }); } catch (eTnb) {}
+    try { ['zahar_learned_v1'].forEach(function (kk) { /* №87: только слова гостя */ var tp = JSON.parse(localStorage.getItem(kk) || 'null'); if (Array.isArray(tp)) taught += tp.length; else if (tp) for (var kk2 in tp) if (tp[kk2]) taught++; }); } catch (eTnb) {}
     L2.push('— словъ въ лексиконѣ станціи: 8590; выучено отъ васъ: ' + (taught || 0) + ';');
     try { var pp = JSON.parse(localStorage.getItem('zahar_prefs101') || 'null');
       if (pp && pp.pref) {
@@ -1294,7 +1334,8 @@ function renderNotebook(isFull) {
     var tm2 = p.timing || {}, tg2 = p.telegraph || {}, ps2 = p.psyche || {};
     var hh = tm2.hoursHist || [], sumH = 0; for (var i = 0; i < 24; i++) sumH += hh[i] || 0;
     var nh = 0; for (var j = 22; j <= 23; j++) nh += hh[j] || 0; nh += hh[0] || 0;
-    var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : 'держите связь въ дневную пору'));
+    var _hh15 = new Date().getHours();
+    var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : ((_hh15 >= 0 && _hh15 < 6) ? 'нынчѣ у васъ ночная пора — и въ ночи на линію выходите: сіи депеши я помѣчаю' : ((p.visits || 0) < 3 ? 'на линію выходите какъ выйдетъ — статистики покуда мало, сужу берегусь' : 'держите связь въ дневную пору'))));
     var avg2 = 0; if (tg2.charLens && tg2.charLens.length) { for (var a2 = 0; a2 < tg2.charLens.length; a2++) avg2 += tg2.charLens[a2]; avg2 = Math.round(avg2 / tg2.charLens.length); }
     var pace = (avg2 && avg2 < 20 ? 'пишете сжато, бережете казенный тарифъ' : (avg2 > 45 ? 'въ депешахъ не суетитесь, словомъ владеете обстоятельно' : 'пишете въ мѣру, ровно'));
     var portrait = 'человѣкъ ' +
@@ -1310,6 +1351,7 @@ function renderNotebook(isFull) {
 window.ZAHAR_PROFILE = {
   version: VERSION,
   renderNotebook: renderNotebook,
+  capName15: capName15, tasteReply15: tasteReply15, /* эт.15 №87 */
     modernReply: function () { try { return fillN43(rotPick(POST_MODERN, 'modern')); } catch (eMR189) { return ''; } },
   setTrust: setTrust,
   get: get, noteTheme: noteTheme, noteManner: noteManner, noteVisitIfNeeded: noteVisitIfNeeded,

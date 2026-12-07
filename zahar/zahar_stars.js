@@ -581,12 +581,12 @@ function starsReply(q) {
           if (_numTop >= 0 && _numTop < _slTop.list.length) {
             entry = _slTop.list[_numTop];
             try { window.__zaharStarsLeft15 = _slTop.list.filter(function (x, i) { return i !== _numTop; }); } catch (eSlL86) {}
-            try { window.__zaharStarsSurveyList = null; } catch (eSl71t) {}
+            try { window.__zaharStarsSurveyList = { list: window.__zaharStarsLeft15, ts: Date.now() }; window.__zaharStarsPick15 = Date.now(); } catch (eSl71t) {} /* №87: 2 невыбранных остаются 2 минуты */
           }
         }
         if (!entry) {
           for (var _siTop = 0; _siTop < _slTop.list.length; _siTop++) {
-            if (String(low || '').indexOf(_slTop.list[_siTop].re) === 0) { entry = _slTop.list[_siTop]; try { window.__zaharStarsSurveyList = null; } catch (eSl71t2) {} break; }
+            if (String(low || '').indexOf(_slTop.list[_siTop].re) === 0) { entry = _slTop.list[_siTop]; try { window.__zaharStarsLeft15 = _slTop.list.filter(function (x, i2) { return i2 !== _siTop; }); window.__zaharStarsSurveyList = { list: window.__zaharStarsLeft15, ts: Date.now() }; window.__zaharStarsPick15 = Date.now(); } catch (eSl71t2) {} break; }
           }
         }
       }
@@ -668,10 +668,10 @@ function starsReply(q) {
         var _dm71 = /^(\d)\s*[.!]?$/.exec(String(low || '').trim());
         if (_dm71) {
           var _di71 = parseInt(_dm71[1], 10) - 1;
-          if (_di71 >= 0 && _di71 < _sl71.list.length) { entry = _sl71.list[_di71]; try { window.__zaharStarsSurveyList = null; } catch (eSl71b) {} }
+          if (_di71 >= 0 && _di71 < _sl71.list.length) { entry = _sl71.list[_di71]; try { window.__zaharStarsLeft15 = _sl71.list.filter(function (x, i3) { return i3 !== _di71; }); window.__zaharStarsSurveyList = { list: window.__zaharStarsLeft15, ts: Date.now() }; window.__zaharStarsPick15 = Date.now(); } catch (eSl71b) {} } /* №87 */
         } else {
           for (var _si71 = 0; _si71 < _sl71.list.length; _si71++) {
-            if (String(low || '').indexOf(_sl71.list[_si71].re) === 0) { entry = _sl71.list[_si71]; try { window.__zaharStarsSurveyList = null; } catch (eSl71c) {} break; }
+            if (String(low || '').indexOf(_sl71.list[_si71].re) === 0) { entry = _sl71.list[_si71]; try { window.__zaharStarsLeft15 = _sl71.list.filter(function (x, i4) { return i4 !== _si71; }); window.__zaharStarsSurveyList = { list: window.__zaharStarsLeft15, ts: Date.now() }; window.__zaharStarsPick15 = Date.now(); } catch (eSl71c) {} break; } /* №87 */
           }
         }
       }
@@ -695,7 +695,9 @@ function starsReply(q) {
     var night = sky ? !!sky.night : (function () { var h = new Date().getHours(); return (h >= 21 || h <= 4); })();
 
     var intro = '';
-    if (introClock() === true) {
+    var _pickFresh87 = false;
+    try { if (window.__zaharStarsPick15 && Date.now() - window.__zaharStarsPick15 < 30000) { _pickFresh87 = true; window.__zaharStarsPick15 = 0; } } catch (ePk87) {}
+    if (introClock() === true && !_pickFresh87) { /* №87: при выборѣ изъ тройки — сразу статья, безъ вводки о погодѣ */
       if (!night) {
         intro = pick(INTRO_DAY, 'day') + ' ';
       } else if (sky && typeof sky.cloud === 'number' && sky.cloud >= 60) {
