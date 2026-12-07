@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: 4dfb2c22cd8f — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: fb330353452b — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -949,7 +949,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 5
+    "n": 7
    },
    {
     "f": "dict",
@@ -3383,6 +3383,36 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "телеграфная": {
+  "word": "телеграфная",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   }
+  ]
+ },
+ "телеграфное": {
+  "word": "телеграфное",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "теплота": {
   "word": "теплота",
   "readers": [
@@ -3806,8 +3836,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "4dfb2c22cd8f",
- "conflicts": 233,
+ "sourceHash": "fb330353452b",
+ "conflicts": 235,
  "files": {
   "custom": {
    "stems": 65,
@@ -3820,7 +3850,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 335,
+   "stems": 338,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
