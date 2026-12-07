@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: fb330353452b — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 6a612b3acf89 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -443,6 +443,26 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "еще": {
+  "word": "еще",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
+    "f": "stars",
+    "label": "звездное дѣло",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "значится": {
   "word": "значится",
   "readers": [
@@ -667,6 +687,11 @@ window.ZAHAR_CONFLICTS = {
   "word": "насадник",
   "readers": [
    {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
     "f": "words",
     "label": "казенныя статьи",
     "n": 1
@@ -674,11 +699,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "custom",
     "label": "изъ тетради",
-    "n": 1
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -687,6 +707,11 @@ window.ZAHAR_CONFLICTS = {
   "word": "насвистыват",
   "readers": [
    {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
     "f": "words",
     "label": "казенныя статьи",
     "n": 1
@@ -694,11 +719,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "custom",
     "label": "изъ тетради",
-    "n": 1
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -707,6 +727,11 @@ window.ZAHAR_CONFLICTS = {
   "word": "наслуд",
   "readers": [
    {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
     "f": "words",
     "label": "казенныя статьи",
     "n": 1
@@ -714,11 +739,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "custom",
     "label": "изъ тетради",
-    "n": 1
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -727,6 +747,11 @@ window.ZAHAR_CONFLICTS = {
   "word": "наст",
   "readers": [
    {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
     "f": "words",
     "label": "казенныя статьи",
     "n": 1
@@ -734,11 +759,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "custom",
     "label": "изъ тетради",
-    "n": 1
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -1613,21 +1633,6 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
- "еще": {
-  "word": "еще",
-  "readers": [
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
-    "n": 3
-   },
-   {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   }
-  ]
- },
  "жалование": {
   "word": "жалование",
   "readers": [
@@ -1797,13 +1802,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "зимник",
   "readers": [
    {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -1934,7 +1939,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 3
    },
    {
     "f": "custom",
@@ -2442,13 +2447,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "морозы",
   "readers": [
    {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -2487,13 +2492,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "нас",
   "readers": [
    {
-    "f": "custom",
-    "label": "изъ тетради",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
+    "f": "custom",
+    "label": "изъ тетради",
     "n": 1
    }
   ]
@@ -2594,7 +2599,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 5
    },
    {
     "f": "custom",
@@ -3119,7 +3124,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 1
+    "n": 2
    },
    {
     "f": "words",
@@ -3417,13 +3422,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "теплота",
   "readers": [
    {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -3432,13 +3437,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "теплящиеся",
   "readers": [
    {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -3836,7 +3841,7 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "fb330353452b",
+ "sourceHash": "6a612b3acf89",
  "conflicts": 235,
  "files": {
   "custom": {
@@ -3850,13 +3855,13 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 338,
+   "stems": 341,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
   },
   "stars": {
-   "stems": 136,
+   "stems": 138,
    "words": 0,
    "file": "zahar/zahar_stars.js",
    "count": null
