@@ -771,11 +771,7 @@ async function ZAHAR_ASK(raw) {
     /* №59.9е: память прежде пулов */
     var grep59e = (typeof zaharFindReplica === 'function') ? zaharFindReplica(low) : null;
     if (grep59e) return zaharFemizeOut(zaharReplicaAnswer(grep59e));
-    return pick('greetings'); /* №59.9и: обратный порядокъ — память не зовется, она огрызалась статьей */
-    /* №59.9е: память прежде пулов */
-    var grep59e = (typeof zaharFindReplica === 'function') ? zaharFindReplica(low) : null;
-    if (grep59e) return zaharFemizeOut(zaharReplicaAnswer(grep59e));
-    return pick('greetings');
+    return pick('greetings'); /* №59.9и: обратный порядокъ — память не зовется, она огрызалась статьей */ /* №92 (9.12.2026): продублированные 4 недостижимые строки после return сняты */
   }
   if (!_neg59e && /(кто ты|ты кто|как тебя зовут|как звать|представься|представьтесь|какое.{0,8}имя|как вас зовут|ваше имя|твое имя)/.test(low)) return pick('identity'); /* №59.9е */
   if (!_neg59e && /(ты бот|ты робот|ты программа|бот ли|ты человек|живой ли ты|ты машина)/.test(low)) return pick('defense'); /* №59.9е */
