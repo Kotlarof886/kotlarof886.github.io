@@ -1,4 +1,9 @@
 /* scripts/zahar_klev.js — сводка клева Оби у Барнаула на 7 дней.
+   Версія 10.7 №139в (8.12.2026): дожимъ аудита до 100% — пересчётъ nSeason послѣ добора
+   истории, waterTempOk въ meta, «луна въ кульминаціи» творительнымъ падежомъ (ночью,
+   утромъ, днемъ, вечеромъ); съ дожимомъ v10.6: контрактъ дня (cloudDay/cloudNight/
+   prevPdelta/kp съ ?? null), кульминація въ верхнемъ ярусь dayWhy да срезъ до 7, kp
+   объектомъ { ok, current, max, storm } въ корнѣ да въ дняхъ, meta { omOk, kpOk, nSeason }.
    Версія 10.5 №139а (8.12.2026): дожимъ по спекѣ v10.1–v10.5 — солунаръ по точнымъ формуламъ
    кульминацій (24/SYN, солнечный полдень 13,415 ч., окна въ минутахъ, полуоткрытыя поры),
    одинъ запросъ къ Open-Meteo съ динамичнымъ past_days (доборъ зимы + облачность 08–17 и
@@ -429,6 +434,10 @@ function dayWhy(d, ctx, iceStage, pHigh, ice) {
   /* №139а v10.2: магнитная буря — въ верхнемъ ярусь, гаситъ «давленіе ровное» */
   const _stormNow = !!(d.kpNow && d.kpNow.max >= 5);
   if (_stormNow) out.push('магнитная буря на линіи (Kp ' + (Math.round(d.kpNow.max * 10) / 10) + ') — рыба въ ямахъ затаилась');
+  if (d.bestMajor) { /* №139б v10.6: выше штрафовъ да среза */
+    const _bmWord = { 'ночь': 'ночью', 'утро': 'утромъ', 'день': 'днемъ', 'вѣчеръ': 'вечеромъ' }[d.bestMajor] || d.bestMajor; /* №139в v10.7 */
+    out.push('луна въ кульминаціи ' + _bmWord + ' — верный выходъ рыбы');
+  }
   if (d.pdelta != null) {
     if (d.pdelta <= -3) out.push('давленіе падаетъ — хищникъ оживетъ, а мирная рыба приумолкнетъ');
     else if (d.pdelta >= 3) out.push('давленіе подымается — рыба ко дну прижалась');
@@ -485,7 +494,6 @@ function dayWhy(d, ctx, iceStage, pHigh, ice) {
   else if (iceStage === 'approach') out.push('Обь подъ берегомъ скоро схватитъ — рыбалка переменится');
   /* №139а v10.2: зимнее солнце да солунаръ на лучшей порѣ */
   if (iceStage != null && d.cloudDay != null && d.cloudDay < 25) out.push('солнце сквозь лёдъ пробиваетъ — окунь да сорога на отмеляхъ ожили');
-  if (d.bestMajor) out.push('луна въ кульминаціи въ ' + d.bestMajor + ' — верный выходъ рыбы');
   if (ctx.delta != null) {
     if (ctx.delta <= -12) out.push('спадъ крутякъ — рыба мѣста смѣнила, хищнику сподручно');
     else if (ctx.delta >= 12) out.push('паводокъ — вода несетъ муть, клѣвъ молчитъ');
@@ -493,7 +501,7 @@ function dayWhy(d, ctx, iceStage, pHigh, ice) {
     else if (ctx.delta > 0) out.push('Обь на прибытіи — вода мутится, рыба растерялась');
   }
   if (d.tmax != null && d.tmax <= -15) out.push('стужа въстала — рыба стоитъ въ ямахъ');
-  return out.slice(0, 5);
+  return out.slice(0, 7); /* №139б v10.6 */
 }
 
 /* — зорьки — */
@@ -844,9 +852,10 @@ function readJson(p) {
   } else {
     console.warn('warn: Open-Meteo не отвѣтилъ — облачность null, лёдъ по накопленнымъ мѣрамъ');
   }
+  let _nSeason = 999; /* №139б v10.6: наружу — для meta */
   try {
     const _start = (typeof seasonStart === 'function') ? seasonStart(todayStr) : null;
-    const _nSeason = _start ? Object.keys(records).filter((k) => k >= _start && k <= todayStr).length : 999;
+    _nSeason = _start ? Object.keys(records).filter((k) => k >= _start && k <= todayStr).length : 999;
     if (OM && OM.daily && Array.isArray(OM.daily.time) && _nSeason < 14 && Date.now() - (iceState.backfillAt || 0) > 6 * 3600000) {
       for (let i2 = 0; i2 < OM.daily.time.length; i2++) {
         const dt = OM.daily.time[i2];
@@ -856,6 +865,7 @@ function readJson(p) {
         const pp = (OM.daily.precipitation_sum && OM.daily.precipitation_sum[i2] != null) ? OM.daily.precipitation_sum[i2] : 0;
         records[dt] = { t, snow: (t <= 0.5) ? Math.round(pp * 0.7 * 10) / 10 : 0 };
       }
+      _nSeason = _start ? Object.keys(records).filter((k) => k >= _start && k <= todayStr).length : 999; /* №139в v10.7: пересчётъ послѣ добора */
       iceState.backfillAt = Date.now(); /* №139а v10.3: при сбое не трогаемъ */
     }
   } catch (eBf89a) {}
@@ -863,6 +873,8 @@ function readJson(p) {
 
   /* №139 v10: геомагнитъ — молчаніе источника не роняетъ запускъ */
   const KP = await fetchKp();
+  /* №139б v10.6: статусъ kp объектомъ — честно о молчаніи NOAA */
+  const kpObj = (KP && KP.current != null) ? { ok: true, current: KP.current, max: KP.max, storm: KP.storm } : { ok: false, current: null, max: null, storm: false };
 
   /* сколько морозныхъ днейъ подрядъ вперёдъ отъ каждого дня — стадія льда */
   const frostFwd = fc.days.map((d, i) => {
@@ -897,7 +909,7 @@ function readJson(p) {
       if (rhs.length >= 4) dd.hum = Math.round(rhs.reduce((a, b) => a + b, 0) / rhs.length);
     }
     /* №139 v10: магнитное поле, барическая память, солунаръ да облачность — въ день */
-    dd.kp = (i <= 1 && KP && KP.current != null) ? KP : null; /* №139а v10.3: буря не прогнозируется далѣше завтра */
+    dd.kp = (i <= 1) ? kpObj : null; /* №139б v10.6: объектъ { ok, … } въ дняхъ */
     dd.kpNow = (dd.kp && d.date === todayStr) ? dd.kp : null;
     const pdPrev = (i > 0 && fc.days[i - 1].pdelta != null) ? fc.days[i - 1].pdelta : null;
     if (pdPrev != null) dd.prevPdelta = pdPrev;
@@ -941,6 +953,8 @@ function readJson(p) {
       wtext: d.wtext || 'н/д', wdirName: d.wdirName || 'н/д',
       wind: d.wind, precip: d.precip, pressure: d.pressure, pdelta: d.pdelta, ptrend: d.ptrend,
       hum: dd.hum ?? null,
+      cloudDay: dd.cloudDay ?? null, cloudNight: dd.cloudNight ?? null, prevPdelta: dd.prevPdelta ?? null, /* №139б v10.6 */
+      kp: dd.kp ?? null, /* №139б v10.6: статусъ kp доходитъ до чат-слоя */
       tmax: d.tmax, tmin: d.tmin, tshift: d.tshift,
       score: day, word,
       verdict: verdictFor(day)[dayHash(d.date)],
@@ -956,9 +970,11 @@ function readJson(p) {
   });
 
   fs.writeFileSync(path.join(__dirname, '..', 'data', 'klev.json'),
-    JSON.stringify({ schemaVersion: 10, scriptVersion: '10.5', ts: Date.now(), date: days[0].date, ice: days[0].iceStage != null,
+    JSON.stringify({ schemaVersion: 10, scriptVersion: '10.7', ts: Date.now(), date: days[0].date, ice: days[0].iceStage != null,
       iceStage: days[0].iceStage || null, zorya: !!(days[0].dayparts && days[0].dayparts.length),
-      iceInfo: days[0].ice || null, waterMemory: WL, level: ctx, source: fc.source, kp: KP || null, days }, null, 2), 'utf8');
+      iceInfo: days[0].ice || null, waterMemory: WL, level: ctx, source: fc.source, kp: kpObj,
+      meta: { omOk: !!OM, kpOk: !!(KP && KP.current != null), nSeason: _nSeason, waterTempOk: ctx.temp != null }, /* №139б v10.6–v10.7 */
+      days }, null, 2), 'utf8');
   const t0 = days[0];
   console.log('OK: клѣвъ на', days.length, 'дней | сегодня', t0.score + '/100 — ' + t0.word,
     '| топъ:', t0.top.map((x) => x.n).join(', '),
