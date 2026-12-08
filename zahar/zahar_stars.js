@@ -626,10 +626,12 @@ function starsReply(q) {
       return fillN(CLARIFY[cw].q);
     }
 
-    /* эт.15 №86: «А еще какие?» — два оставшихся созвездия изъ тройки */
+    /* №89: «А еще какие?» — два оставшихся созвездия изъ тройки, безъ цифръ въ текстѣ */
     if (/еще\s+как|как[ыеи]?\s+еще/i.test(low) && window.__zaharStarsLeft15 && window.__zaharStarsLeft15.length) {
-      var _lt86 = window.__zaharStarsLeft15;
-      return fillN('А еще, {N}, изъ звѣздныхъ статей: ' + _lt86.map(function (sl) { return String(sl.t || sl.re || '').replace(/\|.*$/, '') || 'оно'; }).join(', ') + '.');
+      var _lt86 = window.__zaharStarsLeft15.slice();
+      try { window.__zaharStarsSurveyList = { list: _lt86, ts: Date.now() }; } catch (eSl86b) {} /* №89: выборъ по названію али «первое/второе» откроетъ нужное созвездіе */
+      var _tt86 = _lt86.map(function (sl) { return String(sl.t || sl.re || '').replace(/\|.*$/, '') || 'оно'; });
+      return fillN('А еще, {N}, нынче на небѣ видны ' + listJoin189(_tt86) + ' — про которое изъ нихъ разсказать?');
     }
     /* сначало — «что видно» */
     if (/что( |ъ)?(видно|посмотреть|смотреть)|какие созв|какие зв/.test(low)) {

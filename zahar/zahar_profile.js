@@ -90,7 +90,7 @@ function load(k) {
     /* эт.14 №82: имя безъ хвостовъ отечества (дубль «Максимъ Юрьевичъ Юрьевичъ» въ старыхъ тетрадяхъ) */
     if (p.name && p.patronym && typeof patClean === 'function') { var _pc14 = patClean(String(p.name)); if (_pc14 !== p.name) p.name = _pc14; }
     /* эт.14 №82: городъ изъ станціи — графа жительства безъ пустоты (станція не техническая) */
-    if (!p.city && p.station && !/^(?:Компьютер[ъь]?|Телефон[ъь]?|Интернет[ъь]?|Смартфон[ъь]?|Планшет[ъь]?)$/i.test(String(p.station).trim())) { p.city = String(p.station).trim(); p.__cityAuto14 = true; }
+    if (!p.city && p.station && !/^(?:Комп(?:ью|ю|ь)тер[ъь]?|Телефон[ъь]?|Интернет[ъь]?|Смартфон[ъь]?|Планшет[ъь]?)$/i.test(String(p.station).trim())) { p.city = String(p.station).trim(); p.__cityAuto14 = true; }
     return p;
   } catch (e) { return null; }
 }
@@ -112,6 +112,13 @@ function get() {
   if (!p) p = empty();
   if (!curName()) p.name = '';
   decay(p);
+  /* №89: городъ при старте — подхватъ изъ GeoIP-сценарія, разъ въ тетради пусто */
+  try {
+    if (!p.city && window.__zaharGeo15 && window.__zaharGeo15.ok && window.ZAHAR_MEMORY15 && typeof window.ZAHAR_MEMORY15.geoScenario15 === 'function') {
+      var _sc89g = window.ZAHAR_MEMORY15.geoScenario15(window.__zaharGeo15);
+      if (_sc89g && _sc89g.city) { p.city = String(_sc89g.city); save(k, p); }
+    }
+  } catch (eCity89) {}
   /* эт.14 №82: городъ изъ станціи — сохраненіе въ тетради (разъ при въходѣ) */
   try { if (p.__cityAuto14) { delete p.__cityAuto14; save(k, p); } } catch (eCA14) {}
   return p;
@@ -324,7 +331,7 @@ function notePerson(name, patronym, age, gender, station) {
     if (station) {
       p.station = String(station); ch = true;
       /* эт.14 №82: городъ изъ станціи — графа жительства безъ пустоты */
-      if (!p.city && !/^(?:Компьютер[ъь]?|Телефон[ъь]?|Интернет[ъь]?|Смартфон[ъь]?|Планшет[ъь]?)$/i.test(String(station).trim())) p.city = String(station).trim();
+      if (!p.city && !/^(?:Комп(?:ью|ю|ь)тер[ъь]?|Телефон[ъь]?|Интернет[ъь]?|Смартфон[ъь]?|Планшет[ъь]?)$/i.test(String(station).trim())) p.city = String(station).trim();
     }
     if (ch) { save(curKey(), p); console.info(TAG + ' профиль пополненъ: ' + JSON.stringify({ имя: p.name, отчество: p.patronym, возрастъ: p.age, полъ: p.gender, станція: p.station })); }
   } catch (e) {}
@@ -1136,11 +1143,12 @@ var ASK_CITY190 = [
   'А городъ вашій, {N}, каковой? Въ тетрадку по чину.',
   'Где вы, {N}, городомъ значитесь? Въ тетрадку запишу.'
 ];
-function ZaharLadder14(q, out, p, now) {
+function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
   try {
     var o = String(out || '').trim();
     if (o.indexOf('?') >= 0) return null;
-    if (o.length < 10) return null;
+    if (!nameOnly && o.length < 10) return null; /* №89 */
+    if (nameOnly) { if (p.name) return null; if (o.length < 4) return null; }
     var turn = Number(window.__zaharTurn59e || 0);
     p.tail13 = p.tail13 || { bridge: 0, drum: 0, asked: 0, askTurn: -999 };
     if ((turn - (p.tail13.askTurn || -999)) < 3) return null;
@@ -1232,8 +1240,9 @@ function ZaharLadder14(q, out, p, now) {
       } catch (eDr13) {}
       /* эт.14 №82: узелъ 3 — анкетная лесенка */
       try {
-        if (!window.__zaharTail11 && !_short14) {
-          var _ad14 = ZaharLadder14(s, out, p, now);
+        /* №89: имя спрашиваемъ и на короткой депешѣ (отъ 4 символовъ) */
+        if (!window.__zaharTail11 && (!_short14 || (!p.name && String(s || '').trim().length >= 4))) {
+          var _ad14 = ZaharLadder14(s, out, p, now, !!_short14);
           if (_ad14) return _ad14;
         }
       } catch (eAd14) {}
@@ -1286,11 +1295,12 @@ function tasteReply15(q) {
 function renderNotebook(isFull) {
   try {
     var p = get();
+    if (!p.visits) { try { noteVisitIfNeeded(); p = get(); } catch (eV89) {} } /* №89: первый визитъ — честная единица */
     var _nm14 = (typeof patClean === 'function' && p.name) ? patClean(String(p.name)) : String(p.name || '');
     var full = p.name ? (_nm14 + (p.patronym ? ' ' + p.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'Незнакомецъ');
     var age = p.ageTxt || (p.age ? p.age : '');
     var pol = p.gender === 'f' ? 'женска пола' : (p.gender === 'm' ? 'мужеска пола' : 'не записалъ');
-    var st = p.station || 'Барнаулъ';
+    var st = p.station || 'не указана'; /* №89: до указания станции не подставляем Барнаулъ */
     var city = p.city || '';
     var vis = String(p.visits || 0);
     if (!isFull) {
