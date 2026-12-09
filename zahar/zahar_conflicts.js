@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: 3dddad8e536a — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 57f60209d0ed — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -459,26 +459,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "brain",
     "label": "мозговой пулъ",
-    "n": 1
-   }
-  ]
- },
- "еще": {
-  "word": "еще",
-  "readers": [
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
-    "n": 3
-   },
-   {
-    "f": "stars",
-    "label": "звездное дѣло",
-    "n": 1
-   },
-   {
-    "f": "words",
-    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -1348,21 +1328,6 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
- "видн": {
-  "word": "видн",
-  "readers": [
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
-    "n": 1
-   },
-   {
-    "f": "stars",
-    "label": "звездное дѣло",
-    "n": 1
-   }
-  ]
- },
  "водк": {
   "word": "водк",
   "readers": [
@@ -1659,6 +1624,21 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "brain",
     "label": "мозговой пулъ",
+    "n": 1
+   }
+  ]
+ },
+ "еще": {
+  "word": "еще",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -3047,14 +3027,14 @@ window.ZAHAR_CONFLICTS = {
   "word": "равноденст",
   "readers": [
    {
+    "f": "stars",
+    "label": "звездное дѣло",
+    "n": 3
+   },
+   {
     "f": "chat",
     "label": "разговорный пулъ",
     "n": 2
-   },
-   {
-    "f": "stars",
-    "label": "звездное дѣло",
-    "n": 1
    }
   ]
  },
@@ -3384,7 +3364,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "stars",
     "label": "звездное дѣло",
-    "n": 2
+    "n": 3
    }
   ]
  },
@@ -4006,8 +3986,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "3dddad8e536a",
- "conflicts": 246,
+ "sourceHash": "57f60209d0ed",
+ "conflicts": 245,
  "files": {
   "custom": {
    "stems": 65,
@@ -4020,13 +4000,13 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 377,
+   "stems": 379,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
   },
   "stars": {
-   "stems": 138,
+   "stems": 135,
    "words": 0,
    "file": "zahar/zahar_stars.js",
    "count": null
