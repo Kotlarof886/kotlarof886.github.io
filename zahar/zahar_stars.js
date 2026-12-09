@@ -491,7 +491,9 @@
       }
     }
     try { window.__zaharStarsSurveyList = { list: vis2, ts: Date.now() }; } catch (eSl71) {}
-    return fillN('Нынче надъ Обью, {N}: ' + listJoin189(pick2) + '. Назовите изъ нихъ любое — разскажу по совести.');
+    var _sk93 = null; try { _sk93 = (typeof window.ZAHAR_SKY_INFO === 'function') ? window.ZAHAR_SKY_INFO() : null; } catch (eSk93) {}
+    var _cl93 = (_sk93 && typeof _sk93.cloud === 'number' && _sk93.cloud >= 60) ? ' А нынчѣ небо затянуто, {N}, — звѣзды за тучами сидятъ, но о любомъ изъ нихъ разскажу съ охотой.' : ''; /* №93: оговорка при пасмурѣ */
+    return fillN('Нынче надъ Обью, {N}: ' + listJoin189(pick2) + '.' + _cl93 + ' Назовите изъ нихъ любое — разскажу по совести.');
   }
 
   /* ---------- стражи: не перебивать чужіе слои ---------- */
@@ -605,6 +607,10 @@ function starsReply(q) {
         if (st) {
           var sky0 = null; try { sky0 = (typeof window.ZAHAR_SKY_INFO === 'function') ? window.ZAHAR_SKY_INFO() : null; } catch (eC1) {}
           var m0 = monthNow();
+          if (!inWin(m0, st.months) && st.id === 'cygnus') { /* №93: Лебедь — статья всегда */
+            try { introClock(); } catch (eCy93) {}
+            return fillN('«Лебедь» нынчѣ низко надъ горизонтомъ, {N}, — но статья всегда въ силѣ: ' + (pick(st.core, st.id) || ''));
+          }
           if (!inWin(m0, st.months)) {
             var ic0 = introClock();
             var intr0 = '';
@@ -626,26 +632,49 @@ function starsReply(q) {
       return fillN(CLARIFY[cw].q);
     }
 
-    /* №89: «А еще какие?» — два оставшихся созвездия изъ тройки, безъ цифръ въ текстѣ */
-    if (/еще\s+как|как[ыеи]?\s+еще/i.test(low) && window.__zaharStarsLeft15 && window.__zaharStarsLeft15.length) {
-      var _lt86 = window.__zaharStarsLeft15.slice();
-      try { window.__zaharStarsSurveyList = { list: _lt86, ts: Date.now() }; } catch (eSl86b) {} /* №89: выборъ по названію али «первое/второе» откроетъ нужное созвездіе */
-      var _tt86 = _lt86.map(function (sl) { return String(sl.t || sl.re || '').replace(/\|.*$/, '') || 'оно'; });
-      return fillN('А еще, {N}, нынче на небѣ видны ' + listJoin189(_tt86) + ' — про которое изъ нихъ разсказать?');
+    /* №93: «ДАЛЬШЕ / А ОСТАЛЬНЫЕ / ЕЩЁ / А еще какие?» — статья о следующемъ пункте изъ списка, пока не кончится */
+    var _slFresh93 = false;
+    try { _slFresh93 = !!(window.__zaharStarsSurveyList && window.__zaharStarsSurveyList.ts && (Date.now() - window.__zaharStarsSurveyList.ts < 180000)); } catch (eFr93) {}
+    if (_slFresh93 && window.__zaharStarsLeft15 && window.__zaharStarsLeft15.length && /еще\s+как|как[ыеи]?\s+еще|(^|[ ,.!?])дальш[еы]|остальны[хе]?(?![а-яё])|(^|[ ,.!?])ещ[е](?![а-яё])/i.test(low)) {
+      var _lt93 = window.__zaharStarsLeft15.slice();
+      var _nx93 = _lt93.shift();
+      try { window.__zaharStarsLeft15 = _lt93; window.__zaharStarsSurveyList = { list: _lt93, ts: Date.now() }; } catch (eSl93) {}
+      var _art93 = (pick(_nx93.core, _nx93.id) || '');
+      var _rest93 = _lt93.map(function (sl) { return String(sl.t || sl.re || '').replace(/\|.*$/, '') || 'оно'; });
+      return fillN(_art93 + (_rest93.length ? ' А дале въ списку, {N}, есть ' + listJoin189(_rest93) + ' — по цифре или названію покажу.' : ' Списокъ на сей разъ исчерпанъ, {N}, — а на небѣ звѣздъ болѣе, чѣмъ въ тетради: спрашивайте о комъ иномъ.'));
     }
     /* сначало — «что видно» */
-    if (/что( |ъ)?(видно|посмотреть|смотреть)|какие созв|какие зв/.test(low)) {
+    if (/что[^?]{0,14}(видно|посмотреть|смотреть)|какие созв|какие зв/.test(low)) { /* №93: «что сейчас видно» — с любыми словами между */
       var sv = surveyReply();
       if (sv) { return sv; }
     }
 
     /* эт.12б: солнцестоянія и равноденствія — SOLSTICE71 въ ходъ */
     try {
-      /* эт.12д: голое «солнцестояніе/равноденствіе» безъ сезона — обѣ даты по порядку */
-      if (/(?:солнцестоян|солнцеворот|равноденств)/.test(low) && !SOLSTICE71.spring.re.test(low) && !SOLSTICE71.summer.re.test(low) && !SOLSTICE71.autumn.re.test(low) && !SOLSTICE71.winter.re.test(low)) {
-        var _p189s = SOLSTICE71.spring.list[0] + ' А лѣтнее солнцестояніе, {N}, — 21-го іюня, осеннее равноденствіе — 23-го сентября.';
+      /* №94: голое солнцестояніе/равноденствіе безъ сезона — свои даты, ближайшее къ дню впередъ */
+      if (/(?:солнцестоян|солнцеворот)/.test(low) && !/равноденств/.test(low) && !SOLSTICE71.spring.re.test(low) && !SOLSTICE71.summer.re.test(low) && !SOLSTICE71.autumn.re.test(low) && !SOLSTICE71.winter.re.test(low)) {
+        var _now71s = new Date();
+        var _w71d = new Date(_now71s.getFullYear(), 11, 22);
+        var _s71d = new Date(_now71s.getFullYear(), 5, 21);
+        if (_w71d <= _now71s) _w71d = new Date(_now71s.getFullYear() + 1, 11, 22);
+        if (_s71d <= _now71s) _s71d = new Date(_now71s.getFullYear() + 1, 5, 21);
+        var _p189s = (_w71d - _now71s) <= (_s71d - _now71s)
+          ? (SOLSTICE71.winter.list[0] + ' А лѣтнее солнцестояніе, {N}, — 21-го іюня.')
+          : (SOLSTICE71.summer.list[0] + ' А зимнее солнцестояніе, {N}, — 22-го декабря.');
         window.__zaharStarsLast71 = _p189s;
         return fillN(_p189s);
+      }
+      if (/равноденств/.test(low) && !/(?:солнцестоян|солнцеворот)/.test(low) && !SOLSTICE71.spring.re.test(low) && !SOLSTICE71.summer.re.test(low) && !SOLSTICE71.autumn.re.test(low) && !SOLSTICE71.winter.re.test(low)) {
+        var _now71e = new Date();
+        var _sp71d = new Date(_now71e.getFullYear(), 2, 20);
+        var _au71d = new Date(_now71e.getFullYear(), 8, 23);
+        if (_sp71d <= _now71e) _sp71d = new Date(_now71e.getFullYear() + 1, 2, 20);
+        if (_au71d <= _now71e) _au71d = new Date(_now71e.getFullYear() + 1, 8, 23);
+        var _p189e = (_sp71d - _now71e) <= (_au71d - _now71e)
+          ? (SOLSTICE71.spring.list[0] + ' А осеннее равноденствіе, {N}, — 23-го сентября.')
+          : (SOLSTICE71.autumn.list[0] + ' А вѣсеннее равноденствіе, {N}, — 20-го марта.');
+        window.__zaharStarsLast71 = _p189e;
+        return fillN(_p189e);
       }
       for (var _sk71 in SOLSTICE71) {
         if (SOLSTICE71[_sk71].re.test(low)) {
@@ -711,6 +740,10 @@ function starsReply(q) {
     }
 
     var body;
+    if (!inWin(m, entry.months) && entry.id === 'cygnus') { /* №93: Лебедь — статья всегда, съ помѣткой о низкомъ положеніи */
+      body = '«Лебедь» нынчѣ низко надъ горизонтомъ, {N}, — но статья всегда въ силѣ: ' + (pick(entry.core, entry.id) || '');
+      return fillN(intro + body);
+    }
     if (!inWin(m, entry.months)) {
       body = '«' + (VISIBLE_TITLES[entry.id] || 'Его') + '» нынче не на посту, {N}: ' + seasonWord(m) + ' не выйдешь. Спросите о комъ-нибудь иномъ — покажу.';
       return fillN(intro + body);

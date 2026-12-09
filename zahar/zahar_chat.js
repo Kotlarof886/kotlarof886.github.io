@@ -4877,6 +4877,8 @@ function tryName(raw) {
         window.__z128patT = Date.now();
         return fill(PARENT_ASK189[Math.floor(Math.random() * PARENT_ASK189.length)]);
       } },
+    /* №94-4: «кто твой отецъ» — пулъ о батюшкѣ прежде общаго правила о родителяхъ */
+    { re: /(?:кто\s+(?:твой|ваш)\s+отец|как\s+(?:зовут|величают)\s+(?:твоего|вашего)\s+отца|про\s+(?:твоего|вашего)\s+отца)/i, run: function () { try { awaitingJob = false; } catch (eF94) {} return fill(pick(FATHER)); } },
     { re: /(родител|отц|мам|пап|бабушк|дедушк|сем[яиое]|(^|[^а-я])мат(?:[ьеи]|[^а-я]|$))/i, run: function (qq, nn) {
         if (/(?:мой|моя|моего|моей|мо[её]|ой|у\s+меня)\s*(?:отец|отца|отче(?!ств)|батюшк|матушк|мать|мам|папа?|родител)/i.test(nn || '')) return fill(PARENT_ASK189[Math.floor(Math.random() * PARENT_ASK189.length)]);
         return fill(pick(PARENTS)); } },
@@ -7942,6 +7944,11 @@ function moonFull70() {
     var nq = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е');
     if (!nq.trim()) return null;
     var mq = nq.replace(/[ъь]/g, '');
+    /* №94-4: «кто твой отецъ» — пулъ о батюшкѣ прежде общаго правила о родителяхъ */
+    if (/(?:кто\s+(?:твой|ваш)\s+отец|как\s+(?:зовут|величают)\s+(?:твоего|вашего)\s+отца|про\s+(?:твоего|вашего)\s+отца)/i.test(nq)) {
+      awaitingJob = false;
+      return femizeOut(fill(pick(FATHER)));
+    }
     /* №89: «а завтра» послѣ долготы дня — долгота на будущій день, а не погода */
     if (window.__zaharSunCtx72 && window.__zaharSunCtx72.mode === 'daylen' && Date.now() - window.__zaharSunCtx72.ts < 180000
         && /^(?:а\s+)?(?:после)?завтра\s*[?!.]*$/.test(nq)) {
@@ -8039,7 +8046,7 @@ function moonFull70() {
           for (_mk72 in _MM72) if (_mk72.indexOf('[') < 0 && _dmg72[2].toLowerCase().indexOf(_mk72) === 0) { _mo72 = _MM72[_mk72]; break; }
           var _dd72 = parseInt(_dmg72[1], 10);
           if (_mo72 >= 1 && _dd72 >= 1 && _dd72 <= 31) {
-            var _t0 = new Date(), _tgt72 = new Date(_t0.getFullYear(), _mo72 - 1, _dd72);
+            var _t0r72 = new Date(), _t0 = new Date(_t0r72.getFullYear(), _t0r72.getMonth(), _t0r72.getDate()), _tgt72 = new Date(_t0.getFullYear(), _mo72 - 1, _dd72);
             var _df72 = Math.round((_tgt72 - _t0) / 864e5);
             if (_df72 < 0) { _tgt72 = new Date(_t0.getFullYear() + 1, _mo72 - 1, _dd72); _df72 = Math.round((_tgt72 - _t0) / 864e5); }
             if (_df72 >= 0 && _df72 <= 366) { _off72 = _df72; try { window.__zaharSunDateName72 = _dd72 + '-е ' + (MONTH_GEN72[_mo72 - 1] || ''); } catch (eDN72) {} }
@@ -8076,8 +8083,8 @@ function moonFull70() {
       var _rM72 = parseInt(_st72.rise.slice(0, 2), 10) * 60 + parseInt(_st72.rise.slice(3), 10);
       var _sM72 = parseInt(_st72.set.slice(0, 2), 10) * 60 + parseInt(_st72.set.slice(3), 10);
       var _vR72 = 'встанетъ', _vS72 = 'зайдетъ';
-      if (_off72 === 0 && _cur72 >= _sM72) { _vR72 = 'всталъ'; _vS72 = 'зашелъ'; }
-      else if (_off72 === 0 && _cur72 >= _rM72) { _vR72 = 'всталъ'; _vS72 = 'зайдетъ'; }
+      if (_off72 === 0 && _cur72 >= _sM72) { _vR72 = 'встало'; _vS72 = 'зашло'; }
+      else if (_off72 === 0 && _cur72 >= _rM72) { _vR72 = 'встало'; _vS72 = 'зайдетъ'; }
       var _tail72 = ' — по счету Барнаульской долготы.';
       var _askR72 = /рассвет|восход/.test(nq), _askS72 = /закат/.test(nq);
       if (!_askR72 && !_askS72) { _askR72 = true; _askS72 = true; }
@@ -8623,12 +8630,9 @@ function moonFull70() {
         var lab = z74kshort(Math.round((e.s || 0) / 10));
         var g = e.g || e.gear || '';
         var N = nm.charAt(0).toUpperCase() + nm.slice(1);
-        if (g) {
-          parts.push(N + ' — ' + g);
-        } else {
-          if (!plainRing[lab]) { plainRing[lab] = []; plainOrder.push(lab); }
-          plainRing[lab].push(N);
-        }
+        /* №94-2: въ общей сводкѣ — только группировка по оценкѣ клёва */
+        if (!plainRing[lab]) { plainRing[lab] = []; plainOrder.push(lab); }
+        plainRing[lab].push(N);
       }
       for (var pl = 0; pl < plainOrder.length; pl++) {
         parts.push(plainRing[plainOrder[pl]].join(', ') + ' — клѣвъ ' + plainOrder[pl]);
@@ -9929,7 +9933,7 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
           if (window.__zaharExpectNews && Date.now() - window.__zaharExpectNews < 120000 && String(_n15x || '').length > 12 && !/[?]/.test(String(_n15x)) && !/привет|здравств|до свидан|проща|спасибо/i.test(String(_n15x)) && P15x && typeof P15x.guestNews15 === 'function') { try { window.__zaharExpectNews = 0; } catch (eN93c) {} window.__hook15 = 'pre:guestnews'; _rx15 = P15x.guestNews15(); }
           var _n15l = String(args[0] || '');
           var _gm15 = /(?:у нас|тут|случилось|прочитал|телеграфировали|докладыва|сообщаю|в округ).{0,60}(?:л[еѣ]д|б[уь]ран|пожар|паводк|снегопад|голол[еѣ]д|дорог)/i.test(_n15l);
-          var _gm15b = /украл[аио]?|пропал[аои]?|сгорел|обоз|провалил|случилось|приключилось|у нас тут|на базаре|у купца|на пристани/i.test(_n15l); /* №93-2: житейскія вѣсти безъ вопроса */
+          var _gm15b = /украл[аио]?|пропал[аои]?|сгорел|горел[аои]?|мусорк|обоз|провалил|случилось|приключилось|у нас тут|на базаре|у купца|на пристани/i.test(_n15l); /* №93-2: житейскія вѣсти безъ вопроса */
           var _w15m = /(?:какая|как).{0,16}зима(?:\s+(?:сейчас|нынче|нынчѣ|у вас|в барнауле))?\s*[?!.]*$/i.test(_n15l);
           if (((_gm15 || (_gm15b && _n15l.indexOf('?') < 0)) && typeof P15x.guestNews15 === 'function')) { window.__hook15 = 'pre:guest'; _rx15 = P15x.guestNews15(); }
           else if (_w15m && typeof P15x.winterReply15 === 'function') {
@@ -11258,8 +11262,6 @@ if (fx) return fillN(fx);
   function trustOk103(p) { return !!(p && p.trust >= 4 && (p.visits || 0) >= 2 && (p.manner.rude || 0) === 0); }
   function guardAnswer(raw) {
     var q = low103(raw), hr = new Date().getHours(), r = null;
-    /* №93-6: голые «берет?/клюет?» — кратчайшій путь къ сводкѣ клёва, мимо лекс-стража */
-    try { if (/^а?\s*(?:бер[её]т|клю[её]т)\s*[?!.]*$/i.test(String(raw || ''))) return _orig103('КАКОЙ СЕГОДНЯ КЛЕВ'); } catch (eBe103) {}
     /* эт.12г №191 (инженер): «что такое <заморское>» — чистая POST_MODERN выше lex/custom/brain */
     if (/^(?:что\s+такое|что\s+это\s+такое)\s+(?:интернет|интернетъ|интирнет|бот|компьютер|компутер|телефон|сайт|программа|онлайн|скриншот|эмодзи|мем)(?![а-яё])/i.test(q)) {
       try {
@@ -11507,6 +11509,8 @@ window.FATHER_NOM189 = {
     }
     var Z103 = function (q) {
       _turn103++; _prevQ103 = _curQ103; _curQ103 = low103(q);
+      /* №94-1: голые «берет?/клюет?» — сводка клёва до guardAnswer (без [object Promise]) */
+      if (/^а?\s*(?:бер[её]т|клю[её]т)\s*[?!.]*$/i.test(String(q || ''))) q = 'КАКОЙ СЕГОДНЯ КЛЕВ';
       try { window.__zaharQNorm130 = _curQ103; } catch (eQ130) {}
       /* №190 эт.12а: слот вставки с нуля; телеметрия и ВСТУПЛЕНИЕ — до всяких перехватов */
       window.__zaharTail11 = false; window.__zaharPrefix43 = '';
