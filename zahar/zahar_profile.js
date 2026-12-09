@@ -31,6 +31,34 @@ function normName(n) { var x = String(n || '').replace(/[^а-яёa-z]/gi, ' ').t
 function patClean(n) { return String(n || '').trim().replace(/(?:\s+[а-яё]+(?:вич|ович|евич|ична|инична|евна|овна|вна|ич)[ъь]?)+\s*$/i, '').trim(); }
 function base(n) { return 'zahar_guest_' + normName(n); }
 
+/* №95 эт.2: синхронизація тетради — глобалы и тетрадь чата держатъ одно и то же */
+function syncGuest95(p) {
+  try {
+    if (!p || typeof p !== 'object') return;
+    var _full95 = '';
+    if (p.name) _full95 = String(p.name) + (p.patronym ? ' ' + String(p.patronym) : '');
+    if (_full95) window.ZAHAR_USER_NAME = _full95;
+    if (p.age) window.ZAHAR_USER_AGE = p.age;
+    if (p.gender) window.ZAHAR_USER_GENDER = p.gender;
+    if (p.station) window.ZAHAR_USER_STATION = p.station;
+    var _sig95 = _full95 + '|' + (p.age || 0) + '|' + (p.gender || '') + '|' + (p.station || '');
+    if (window.__syncSig95 === _sig95) return;
+    window.__syncSig95 = _sig95;
+    try {
+      if (typeof window.zaharMemory === 'function') {
+        var _mem95 = window.zaharMemory();
+        if (_mem95 && _mem95.notebook) {
+          if (_full95) _mem95.notebook.name = _full95;
+          if (p.age) _mem95.notebook.age = p.age;
+          if (p.gender) _mem95.notebook.gender = p.gender;
+          if (p.station) _mem95.notebook.station = p.station;
+          if (typeof window.zaharSaveNotebook === 'function') window.zaharSaveNotebook();
+        }
+      }
+    } catch (eSg2) {}
+  } catch (eSg1) {}
+}
+
 function empty() {
   return {
     v: VERSION, name: '', gender: '', patronym: '', age: 0, ageTxt: '', station: '',
@@ -51,6 +79,9 @@ function empty() {
     anchors: [], tail13: { type: '', lastTurn: -999, lastTurnD: -999, count: 0, dcount: 0, visitId: -1 }
   };
 }
+
+/* №95 эт.2: словарь подтемъ вынесенъ на уровень IIFE — виден load(k) и noteTheme(q) */
+var _SUB_NOM93 = { 'щук': 'щука', 'налим': 'налимъ', 'сорог': 'сорога', 'плотв': 'плотва', 'чебак': 'чебакъ', 'карас': 'карась', 'лещ': 'лещъ', 'яз': 'язь', 'елец': 'елецъ', 'судак': 'судакъ', 'окун': 'окунь', 'ерш': 'ершъ', 'сазан': 'сазанъ', 'пеляд': 'пелядь', 'стерля': 'стерлядь', 'осетр': 'осетръ', 'нельм': 'нельма', 'муксун': 'муксунъ', 'хариус': 'хариусъ', 'таймен': 'таймень', 'уклейк': 'уклейка', 'густер': 'густера', 'ружь': 'ружье', 'бердан': 'берданка', 'давлен': 'давленіе', 'влажн': 'влажность', 'мороз': 'морозъ', 'ветер': 'вѣтеръ', 'вѣтер': 'вѣтеръ', 'снег': 'снѣгъ', 'метель': 'метель', 'градус': 'градусы', 'осадк': 'осадки' };
 
 function load(k) {
   try {
@@ -91,6 +122,30 @@ function load(k) {
     if (p.name && p.patronym && typeof patClean === 'function') { var _pc14 = patClean(String(p.name)); if (_pc14 !== p.name) p.name = _pc14; }
     /* эт.14 №82: городъ изъ станціи — графа жительства безъ пустоты (станція не техническая) */
     if (!p.city && p.station && !/^(?:Комп(?:ью|ю|ь)тер[ъь]?|Телефон[ъь]?|Интернет[ъь]?|Смартфон[ъь]?|Планшет[ъь]?)$/i.test(String(p.station).trim())) { p.city = String(p.station).trim(); p.__cityAuto14 = true; }
+    /* №95 эт.2: миграція обрезанныхъ подтемъ — корень изъ словаря въ полное слово, счетчики слаживаются */
+    try {
+      if (p.subtopics && typeof p.subtopics === 'object') {
+        var _mig95 = {}, _moved95 = false;
+        for (var _sk95 in p.subtopics) {
+          if (!Object.prototype.hasOwnProperty.call(p.subtopics, _sk95)) continue;
+          var _cnt95 = Number(p.subtopics[_sk95]) || 0;
+          var _ci95 = _sk95.indexOf(': ');
+          var _pre95 = _ci95 >= 0 ? _sk95.slice(0, _ci95 + 2) : '';
+          var _root95 = _ci95 >= 0 ? _sk95.slice(_ci95 + 2) : _sk95;
+          var _full95 = _root95;
+          if (_SUB_NOM93[_root95]) _full95 = _SUB_NOM93[_root95];
+          else {
+            for (var _rk95 in _SUB_NOM93) {
+              if (Object.prototype.hasOwnProperty.call(_SUB_NOM93, _rk95) && _root95.indexOf(_rk95) === 0) { _full95 = _SUB_NOM93[_rk95]; break; }
+            }
+          }
+          if (_full95 !== _root95) _moved95 = true;
+          var _nk95 = _pre95 + _full95;
+          _mig95[_nk95] = (_mig95[_nk95] || 0) + _cnt95;
+        }
+        if (_moved95) p.subtopics = _mig95;
+      }
+    } catch (eMig95) {}
     return p;
   } catch (e) { return null; }
 }
@@ -121,6 +176,7 @@ function get() {
   } catch (eCity89) {}
   /* эт.14 №82: городъ изъ станціи — сохраненіе въ тетради (разъ при въходѣ) */
   try { if (p.__cityAuto14) { delete p.__cityAuto14; save(k, p); } } catch (eCA14) {}
+  try { if (p.name) syncGuest95(p); } catch (eSync95) {}
   return p;
 }
 
@@ -190,7 +246,7 @@ function noteTheme(q) {
           var m2 = s.match(SUBTHEMES_RE[st2][1]);
           if (m2) {
             /* №93: корень подтемы — въ полное слово именительнаго падежа */
-            var _SUB_NOM93 = { 'щук': 'щука', 'налим': 'налимъ', 'сорог': 'сорога', 'плотв': 'плотва', 'чебак': 'чебакъ', 'карас': 'карась', 'лещ': 'лещъ', 'яз': 'язь', 'елец': 'елецъ', 'судак': 'судакъ', 'окун': 'окунь', 'ерш': 'ершъ', 'сазан': 'сазанъ', 'пеляд': 'пелядь', 'стерля': 'стерлядь', 'осетр': 'осетръ', 'нельм': 'нельма', 'муксун': 'муксунъ', 'хариус': 'хариусъ', 'таймен': 'таймень', 'уклейк': 'уклейка', 'густер': 'густера', 'ружь': 'ружье', 'бердан': 'берданка', 'давлен': 'давленіе', 'влажн': 'влажность', 'мороз': 'морозъ', 'ветер': 'вѣтеръ', 'вѣтер': 'вѣтеръ', 'снег': 'снѣгъ', 'метель': 'метель', 'градус': 'градусы', 'осадк': 'осадки' };
+            /* №95 эт.2: словарь подтемъ вынесенъ на уровень IIFE — виден load(k) и noteTheme(q) */
             var _root93 = m2[0].toLowerCase();
             var _full93 = _root93;
             for (var _sk93 in _SUB_NOM93) if (_root93.indexOf(_sk93) === 0) { _full93 = _SUB_NOM93[_sk93]; break; }
@@ -767,6 +823,13 @@ function setTrust(n) {
         var gp43 = (pr43 && pr43.gender) ? String(pr43.gender).toLowerCase().charAt(0) : '';
         nm43 = (gp43 === 'ж') ? 'сударыня' : 'сударь';
       } else {
+        /* №95 эт.2: полное «Имяъ Отчество» при отчествѣ въ тетради */
+        try {
+          if (nm43.indexOf(' ') < 0) {
+            var _pp43 = get();
+            if (_pp43 && _pp43.patronym) nm43 = nm43 + ' ' + String(_pp43.patronym).trim();
+          }
+        } catch (ePN43) {}
         nm43 = nm43.replace(/\S+/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1); });
       }
       return String(t || '').replace(/\{N\}/g, nm43).replace(/\{A\}/g, nm43);
@@ -1257,9 +1320,9 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
       if (out.indexOf('{RHYTHM}') >= 0 || out.indexOf('{PACE}') >= 0 || out.indexOf('{PORTRAIT}') >= 0) {
         var tm2 = p.timing || {}, tg2 = p.telegraph || {};
         var hh = tm2.hoursHist || [], sumH = 0; for (var i = 0; i < 24; i++) sumH += hh[i] || 0;
-        var nh = 0; for (var j = 22; j <= 23; j++) nh += hh[j] || 0; nh += hh[0] || 0;
+        var nh = 0; for (var j = 0; j < 24; j++) { if (j >= 22 || j <= 4) nh += hh[j] || 0; }
         var _hh15 = new Date().getHours();
-    var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : ((_hh15 >= 0 && _hh15 < 6) ? 'нынчѣ у васъ ночная пора — и въ ночи на линію выходите: сіи депеши я помѣчаю' : ((p.visits || 0) < 3 ? 'на линію выходите какъ выйдетъ — статистики покуда мало, сужу берегусь' : 'держите связь въ дневную пору'))));
+    var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : ((_hh15 >= 0 && _hh15 < 6) ? 'нынчѣ у васъ ночная пора — и въ ночи на линію выходите: сіи депеши я помѣчаю' : ((p.visits || 0) < 3 ? 'на линію выходите какъ выйдетъ — статистики покуда мало, сужу берегусь' : nh > 0 && sumH - nh > 0 ? 'держите связь и днёмъ, и въ ночную смѣну' : 'держите связь въ дневную пору'))));
         var avg2 = meanArr(tg2.charLens);
         var pace = (avg2 && avg2 < 20 ? 'пишете сжато, бережете казенный тарифъ' : (avg2 > 45 ? 'въ депешахъ не суетитесь, словомъ владеете обстоятельно' : 'пишете въ мѣру, ровно'));
         /* №44: портретъ живой речью 1896 года, не выпиской изъ тетради */
@@ -1306,7 +1369,7 @@ function renderNotebook(isFull) {
     var _nm14 = (typeof patClean === 'function' && p.name) ? patClean(String(p.name)) : String(p.name || '');
     var full = p.name ? (_nm14 + (p.patronym ? ' ' + p.patronym : '')) : (String(window.ZAHAR_USER_NAME || '') || 'Незнакомецъ');
     var age = p.ageTxt || (p.age ? p.age : '');
-    var pol = p.gender === 'f' ? 'женска пола' : (p.gender === 'm' ? 'мужеска пола' : 'не записалъ');
+    var pol = p.gender === 'f' ? 'женского пола' : (p.gender === 'm' ? 'мужского пола' : 'не записалъ');
     var st = p.station || 'не указана'; /* №89: до указания станции не подставляем Барнаулъ */
     var city = p.city || '';
     var vis = String(p.visits || 0);
@@ -1351,9 +1414,9 @@ function renderNotebook(isFull) {
     } catch (eLn) {}
     var tm2 = p.timing || {}, tg2 = p.telegraph || {}, ps2 = p.psyche || {};
     var hh = tm2.hoursHist || [], sumH = 0; for (var i = 0; i < 24; i++) sumH += hh[i] || 0;
-    var nh = 0; for (var j = 22; j <= 23; j++) nh += hh[j] || 0; nh += hh[0] || 0;
+    var nh = 0; for (var j = 0; j < 24; j++) { if (j >= 22 || j <= 4) nh += hh[j] || 0; }
     var _hh15 = new Date().getHours();
-    var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : ((_hh15 >= 0 && _hh15 < 6) ? 'нынчѣ у васъ ночная пора — и въ ночи на линію выходите: сіи депеши я помѣчаю' : ((p.visits || 0) < 3 ? 'на линію выходите какъ выйдетъ — статистики покуда мало, сужу берегусь' : 'держите связь въ дневную пору'))));
+    var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : ((_hh15 >= 0 && _hh15 < 6) ? 'нынчѣ у васъ ночная пора — и въ ночи на линію выходите: сіи депеши я помѣчаю' : ((p.visits || 0) < 3 ? 'на линію выходите какъ выйдетъ — статистики покуда мало, сужу берегусь' : nh > 0 && sumH - nh > 0 ? 'держите связь и днёмъ, и въ ночную смѣну' : 'держите связь въ дневную пору'))));
     var avg2 = 0; if (tg2.charLens && tg2.charLens.length) { for (var a2 = 0; a2 < tg2.charLens.length; a2++) avg2 += tg2.charLens[a2]; avg2 = Math.round(avg2 / tg2.charLens.length); }
     var pace = (avg2 && avg2 < 20 ? 'пишете сжато, бережете казенный тарифъ' : (avg2 > 45 ? 'въ депешахъ не суетитесь, словомъ владеете обстоятельно' : 'пишете въ мѣру, ровно'));
     var portrait = 'человѣкъ ' +
@@ -1435,5 +1498,26 @@ var tries = 0;
 (function wait() {
   var a = hookAsk(), b = hookName();
   if ((!a || !b) && ++tries < 40) setTimeout(wait, 500);
+/* №95 эт.2: при загрузкѣ страницы — тетрадь возвращаетъ имя/возрастъ/полъ/станцію */
+try {
+  (function bootSync95() {
+    var _nb95 = null;
+    try {
+      if (typeof window.zaharMemory === 'function' && window.zaharMemory() && window.zaharMemory().notebook) _nb95 = window.zaharMemory().notebook;
+    } catch (eBt1) {}
+    if (!_nb95) {
+      try {
+        var _raw95 = localStorage.getItem('zahar_memory_v1');
+        if (_raw95) { var _j95 = JSON.parse(_raw95); if (_j95 && _j95.notebook) _nb95 = _j95.notebook; }
+      } catch (eBt2) {}
+    }
+    if (_nb95 && _nb95.name && !window.ZAHAR_USER_NAME) {
+      window.ZAHAR_USER_NAME = String(_nb95.name);
+      if (_nb95.age) window.ZAHAR_USER_AGE = _nb95.age;
+      if (_nb95.gender) window.ZAHAR_USER_GENDER = _nb95.gender;
+      if (_nb95.station) window.ZAHAR_USER_STATION = _nb95.station;
+    }
+  })();
+} catch (eBoot95) {}
 })();
 })();
