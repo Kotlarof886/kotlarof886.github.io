@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: f4c436c55f5f — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 3dddad8e536a — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -74,7 +74,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 8
+    "n": 9
    },
    {
     "f": "tales",
@@ -149,7 +149,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 5
    },
    {
     "f": "custom",
@@ -234,6 +234,26 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "tales",
     "label": "сказы и кушанья",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "базар": {
+  "word": "базар",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
     "n": 1
    },
    {
@@ -689,7 +709,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 3
    },
    {
     "f": "words",
@@ -709,7 +729,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 3
    },
    {
     "f": "words",
@@ -729,7 +749,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 3
    },
    {
     "f": "words",
@@ -749,7 +769,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 3
    },
    {
     "f": "words",
@@ -825,26 +845,6 @@ window.ZAHAR_CONFLICTS = {
  },
  "приказчик": {
   "word": "приказчик",
-  "readers": [
-   {
-    "f": "dict",
-    "label": "словарная статья",
-    "n": 1
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
-    "n": 1
-   },
-   {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   }
-  ]
- },
- "пристан": {
-  "word": "пристан",
   "readers": [
    {
     "f": "dict",
@@ -1089,21 +1089,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "dict",
     "label": "словарная статья",
-    "n": 1
-   }
-  ]
- },
- "базар": {
-  "word": "базар",
-  "readers": [
-   {
-    "f": "dict",
-    "label": "словарная статья",
-    "n": 1
-   },
-   {
-    "f": "words",
-    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -2584,7 +2569,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 3
    },
    {
     "f": "custom",
@@ -2724,6 +2709,21 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
+ "обоз": {
+  "word": "обоз",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -2974,11 +2974,26 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 5
    },
    {
     "f": "brain",
     "label": "мозговой пулъ",
+    "n": 1
+   }
+  ]
+ },
+ "пристан": {
+  "word": "пристан",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -3020,6 +3035,21 @@ window.ZAHAR_CONFLICTS = {
     "f": "words",
     "label": "казенныя статьи",
     "n": 1
+   },
+   {
+    "f": "stars",
+    "label": "звездное дѣло",
+    "n": 1
+   }
+  ]
+ },
+ "равноденст": {
+  "word": "равноденст",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
    },
    {
     "f": "stars",
@@ -3124,7 +3154,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 1
+    "n": 3
    },
    {
     "f": "brain",
@@ -3253,6 +3283,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "собак": {
+  "word": "собак",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "brain",
+    "label": "мозговой пулъ",
+    "n": 1
+   }
+  ]
+ },
  "собол": {
   "word": "собол",
   "readers": [
@@ -3328,6 +3373,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "солнцестоян": {
+  "word": "солнцестоян",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 4
+   },
+   {
+    "f": "stars",
+    "label": "звездное дѣло",
+    "n": 2
+   }
+  ]
+ },
  "сорока": {
   "word": "сорока",
   "readers": [
@@ -3349,7 +3409,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 4
    },
    {
     "f": "brain",
@@ -3946,8 +4006,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "f4c436c55f5f",
- "conflicts": 242,
+ "sourceHash": "3dddad8e536a",
+ "conflicts": 246,
  "files": {
   "custom": {
    "stems": 65,
@@ -3960,7 +4020,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 352,
+   "stems": 377,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
