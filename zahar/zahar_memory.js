@@ -808,6 +808,7 @@ const ZAHAR_MEMORY_FILE = [
       if (pr && pr.get && typeof pr.notePerson === 'function' && city) {
         var p = pr.get();
         if (!p.city) pr.noteCity(city); /* правка №88: городъ — в графу городъ проживания, а не в станцію */
+        else if (!p.cityManual && String(p.city).trim() !== String(city).trim()) pr.noteCity(city); /* №95: свежій GeoIP обновляетъ городъ (отъ VPN къ Барнаулу) */
       } else if (city) { /* №89: ZAHAR_PROFILE еще не всталъ — добиваемся до 10 попытокъ */
         var _att89c = 0;
         var _rty89c = function () {
@@ -816,7 +817,7 @@ const ZAHAR_MEMORY_FILE = [
             var pr2 = window.ZAHAR_PROFILE;
             if (pr2 && pr2.get && typeof pr2.noteCity === 'function') {
               var p2 = pr2.get();
-              if (!p2.city) { pr2.noteCity(String(city)); return; }
+              if (!p2.city || (!p2.cityManual && String(p2.city).trim() !== String(city).trim())) { pr2.noteCity(String(city)); return; } /* №95: обновленіе устарѣвшаго города */
             }
           } catch (eR89c) {}
           if (_att89c < 10) setTimeout(_rty89c, 400);
