@@ -33,7 +33,7 @@
     try {
       if (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.get) {
         var p = window.ZAHAR_PROFILE.get();
-        if (p && p.name) nm = (p.patronym ? p.name + ' ' + p.patronym : p.name); /* №95-5 */
+        if (p && p.name) nm = (p.patronym ? p.name + ' ' + (p.patronym.charAt(0).toUpperCase() + p.patronym.slice(1)) : p.name); /* №95-5, №96-4 */
       }
     } catch (e) {}
     if (!nm) nm = window.ZAHAR_USER_NAME || 'сударь';

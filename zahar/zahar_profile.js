@@ -23,6 +23,7 @@ var TAG = '[zahar_profile]';
 console.info(TAG + ' живая тетрадь эт.12 на посту: телеметрія, портретъ, вступленія и добивки готовы');
 
 var VERSION = '№44 v10 (7.12.2026): эт.14 — зачистка по прогону: анкетная лесенка, дисциплина добивокъ, анти-повторъ барабановъ, мостики въ тонкій настройкѣ, городъ въ тетради, дубль отчества и вѣсъ; прежніе правки: №44 v9 (7.12.2026): эт.13 — мостики ассоціативные и барабаны мыслей, якоря въ тетради; прежніе правки: №44 v8 (7.12.2026): эт.12з — тетрадь: краткая роспись — полное имя съ отчествомъ, городъ проживания графа, уловъ безъ двойной точки, концовка по чину; подтемы «раза/разъ»; прежніе правки: №44 v7 — эт.12е: NBHOOK+hookAsk, имена/отчества дореформенные, орфография батюшки; эт.12б — гейтъ командъ въ buildSuffix, слотъ добивки по Tail11 (феминизация «сударь/сударыня» при счетѣ)';
+VERSION = VERSION + ' … №96 Часть1: контрактъ украшеній (стейджингъ → валидация въ attach43 → коммитъ), анти-повторъ 30 въ карточкѣ гостя, кулдаунъ пуловъ 30 минутъ, гейты профиля, заморозка спец-событій, mood, отчество по фиксамъ 1.6';
 var KEY_TMP = 'zahar_guest__temp';
 var DAY = 864e5, COOL = 14 * DAY; // остываніе: за каждыя 14 дней простоя минусъ баллъ
 var VISIT_GAP = 30 * 60 * 1000;   // визитъ: пауза болѣе получаса — новый визитъ
@@ -35,6 +36,7 @@ function base(n) { return 'zahar_guest_' + normName(n); }
 function syncGuest95(p) {
   try {
     if (!p || typeof p !== 'object') return;
+    try { splitPatron96(p); } catch (e96s) {} /* №96 1.6 */
     var _full95 = '';
     if (p.name) _full95 = String(p.name) + (p.patronym ? ' ' + String(p.patronym) : '');
     if (_full95) window.ZAHAR_USER_NAME = _full95;
@@ -76,7 +78,7 @@ function empty() {
     eraPlay: { orthHits: 0, vocabHits: 0, modernHits: 0, streakOrth: 0, flags: {} },
     psyche: { tempo: 0, focus: 0, temper: 0, kinship: 0, lastTone: 'neutral' },
     /* эт.13 №81: якоря мостиковъ и слотъ добивокъ */
-    anchors: [], tail13: { type: '', lastTurn: -999, lastTurnD: -999, count: 0, dcount: 0, visitId: -1 }
+    anchors: [], mood: '', decoHistory: [], poolCooldowns: {}, tail13: { type: '', lastTurn: -999, lastTurnD: -999, count: 0, dcount: 0, visitId: -1 }
   };
 }
 
@@ -93,6 +95,9 @@ function load(k) {
     if (!p.manner || typeof p.manner !== 'object') p.manner = empty().manner;
     if (typeof p.visits !== 'number') p.visits = 0;
     if (!p.visitsLog || !p.visitsLog.push) p.visitsLog = [];
+    if (p.mood !== 'tired' && p.mood !== 'happy' && p.mood !== 'sad') p.mood = ''; /* №96 */
+    if (!p.decoHistory || !p.decoHistory.push) p.decoHistory = []; /* №96 */
+    if (!p.poolCooldowns || typeof p.poolCooldowns !== 'object') p.poolCooldowns = {}; /* №96 */
     /* №43: миграція — старыя тетради получаютъ блоки эт.12 */
     var e12 = empty();
     if (!p.timing || typeof p.timing !== 'object') p.timing = e12.timing;
@@ -312,6 +317,7 @@ function noteVisitIfNeeded() {
     var p = get(), now = Date.now();
     if (p.lastVisit && now - p.lastVisit < VISIT_GAP) return;
     p.visits++; p.lastVisit = now;
+    p.mood = ''; /* №96: настроеніе сбрасывается съ новымъ визитомъ */
     p.visitsLog.push({ t: now, h: new Date(now).getHours() });
     if (p.visitsLog.length > 60) p.visitsLog = p.visitsLog.slice(-60);
     var who = curName() ? curName() : 'безыменный гость';
@@ -599,6 +605,15 @@ function setTrust(n) {
     try {
       var s = String(q || ''); if (!s.trim()) return;
       var p = get(), now = Date.now(), tm = p.timing, tg = p.telegraph, ep = p.eraPlay, ps = p.psyche;
+      /* №96: слотъ украшеній сбрасывается на новомъ ходѣ; mood по явнымъ триггерамъ */
+      try { if (window.__zaharDecoStage96 && !window.__zaharTail11) window.__zaharDecoStage96 = null; } catch (e96slot) {}
+      try {
+        var _mq96 = String(s || '').toLowerCase();
+        var _b96 = '(?:^|[^а-яёіѣ])';
+        if (new RegExp(_b96 + '(устал|устала|вымотался|вымоталась)(?=$|[^а-яёіѣ])').test(_mq96)) p.mood = 'tired';
+        else if (new RegExp(_b96 + '(грустно|тоскливо|тяжело|печально)(?=$|[^а-яёіѣ])').test(_mq96)) p.mood = 'sad';
+        else if (new RegExp(_b96 + '(рад|рада|счастлив|счастлива|повезло)(?=$|[^а-яёіѣ])').test(_mq96)) p.mood = 'happy';
+      } catch (e96mood) {}
       /* timing */
       /* эт.12а: разрыв до перезаписи — остывание и первый ход визита считаются по нему */
       var _gap43 = (tm.lastMsgAt ? now - tm.lastMsgAt : 0);
@@ -778,7 +793,163 @@ function setTrust(n) {
   }
 
   /* ---------- конструкторъ ВСТУПЛЕНІЙ (зовется изъ pre103) ---------- */
+
+  /* ===== №96 Часть1: единый контракт украшений — стейджинг → валидация въ attach43 → коммитъ ===== */
+  /* Одинъ ответъ = максимум одно украшеніе: слотъ черезъ window.__zaharDecoStage96 + window.__zaharTail11 */
+  var REJ_RE96 = /Ключъ слабо стучитъ|внѣ моей компетенціи|не встрѣчалось|не освѣдомленъ|не свѣдомъ|не проходило|не в моей части|не слыхивали/i;
+  function decoSlotFree96() { return !(window.__zaharTail11 || window.__zaharDecoStage96); }
+  function decoMoodBad96() { try { var p = get(); return !!(p && (p.mood === 'tired' || p.mood === 'sad')); } catch (e) { return false; } }
+  function decoTpl96(x, p) {
+    var t = String(x || '');
+    try {
+      if (p && p.name) {
+        if (p.patronym) { var full = p.name + ' ' + p.patronym; if (t.indexOf(full) >= 0) t = t.split(full).join('{N}'); }
+        if (t.indexOf(p.name) >= 0) t = t.split(p.name).join('{N}');
+      } else {
+        t = t.replace(/сударын[яю]|судар[ьяю]/g, '{N}');
+      }
+    } catch (e) {}
+    return t;
+  }
+  function decoStage96(kind, frag, meta) {
+    try {
+      if (!frag) return false;
+      if (!decoSlotFree96()) return false;
+      window.__zaharDecoStage96 = { kind: kind, frag: frag, meta: meta || {} };
+      return true;
+    } catch (e) { return false; }
+  }
+  function decoStageGet96() { return window.__zaharDecoStage96 || null; }
+  function decoFree96() { window.__zaharDecoStage96 = null; }
+  function decoValid96(q, out) {
+    try {
+      var st = window.__zaharDecoStage96;
+      if (!st) return false;
+      if (st.meta && st.meta.spec) return true; /* спец-событіе проходитъ всегда */
+      var base = decoStrip96(String(out || '')).trim();
+      if (base.length < 40) return false;
+      if (REJ_RE96.test(base)) return false;
+      if (window.__zaharDictAns96) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function decoStrip96(out) {
+    try {
+      var st = window.__zaharDecoStage96;
+      out = String(out || '');
+      if (!st || !st.frag) return out;
+      if (st.kind === 'pre') {
+        if (out.indexOf(st.frag) === 0) return out.slice(st.frag.length).replace(/^\s+/, '');
+      } else {
+        if (out.slice(-st.frag.length) === st.frag) return out.slice(0, out.length - st.frag.length).replace(/\s+$/, '');
+      }
+      return out;
+    } catch (e) { return String(out || ''); }
+  }
+  function decoCommit96(ok) {
+    try {
+      var st = window.__zaharDecoStage96;
+      window.__zaharDecoStage96 = null;
+      if (!ok || !st) return;
+      var p = get();
+      if (p) {
+        p.decoHistory = p.decoHistory || [];
+        if (st.meta && st.meta.tpl) {
+          p.decoHistory.push(st.meta.tpl);
+          if (p.decoHistory.length > 30) p.decoHistory = p.decoHistory.slice(-30);
+        }
+        try { save(curKey(), p); } catch (eS96) {}
+      }
+      if (st.frag && st.frag.indexOf('?') >= 0) {
+        window.__zaharPendingTailCtx = { topic: (st.meta && st.meta.topic) || '', ts: Date.now() };
+      }
+      window.__zaharTail11 = true;
+    } catch (e) { window.__zaharDecoStage96 = null; }
+  }
+  function decoFrozen96(ev) { try { return !!(window.__zaharFrozenEvents && window.__zaharFrozenEvents[ev]); } catch (e) { return false; } }
+  function decoFreeze96(ev) { try { window.__zaharFrozenEvents = window.__zaharFrozenEvents || {}; window.__zaharFrozenEvents[ev] = true; } catch (e) {} }
+  function decoEvent96() {
+    try {
+      var e = window.__zaharEvent96;
+      if (e && e.key) e = e.key;
+      if (!e) { var M = window.ZAHAR_MEMORY15; if (M && M.__climEvent96) e = M.__climEvent96; }
+      return e ? String(e) : null;
+    } catch (e2) { return null; }
+  }
+  function decoSpecialReady96(ev) { return !!(ev && !decoFrozen96(ev)); }
+  function decoSpecialPick96(ev) {
+    try {
+      var M = window.ZAHAR_MEMORY15;
+      var pool = null, nm = '';
+      if (ev === 'jump:warm') { pool = M && M.CLIMATE_JUMP_WARM_190; nm = 'CLIMATE_JUMP_WARM_190'; }
+      else if (ev === 'jump:cold') { pool = M && M.CLIMATE_JUMP_COLD_190; nm = 'CLIMATE_JUMP_COLD_190'; }
+      if (!pool || !pool.length) return null; /* пулъ не утвержденъ — спец-событіе честно пропускается */
+      var i = Math.floor(Math.random() * pool.length);
+      return { text: fillN43(pool[i]), meta: { spec: true, ev: ev, pool: nm, idx: i, tpl: pool[i] } };
+    } catch (e) { return null; }
+  }
+  /* анти-повторъ: 30 украшеній въ карточкѣ гостя + кулдаунъ пула 30 минутъ (кромѣ спец-событій) */
+  function decoPick96(pool, name) {
+    try {
+      if (!pool || !pool.length) return rotPick(pool, name);
+      var p = get();
+      var hist = (p && p.decoHistory) || [];
+      var t = Date.now();
+      if (p && p.poolCooldowns && p.poolCooldowns[name]) {
+        if (t - p.poolCooldowns[name] < 30 * 60 * 1000) { decoPick96._last = null; return null; }
+        p.decoHistory = hist.filter(function (h) { return pool.indexOf(h) < 0; });
+        hist = p.decoHistory;
+        delete p.poolCooldowns[name];
+      }
+      var free = [];
+      for (var i = 0; i < pool.length; i++) if (hist.indexOf(pool[i]) < 0) free.push(i);
+      if (!free.length) {
+        if (p) { p.poolCooldowns = p.poolCooldowns || {}; p.poolCooldowns[name] = t; }
+        decoPick96._last = null;
+        return null;
+      }
+      var i2 = free[Math.floor(Math.random() * free.length)];
+      decoPick96._last = { pool: name || '', idx: i2, tpl: pool[i2] };
+      return pool[i2];
+    } catch (e) { try { return rotPick(pool, name); } catch (e2) { return null; } }
+  }
+  function decoThemeOk96(p, thematic) {
+    try {
+      if (!thematic) return true;
+      if (!p || !p.name) return false;
+      var t3 = tops(p, 3) || [];
+      return t3.length > 0;
+    } catch (e) { return false; }
+  }
+  /* №96 1.6: раскладка ZAHAR_USER_NAME изъ двухъ словъ въ имя + отчество */
+  function splitPatron96(p) {
+    try {
+      if (!p || typeof p !== 'object') return;
+      var raw = String(window.ZAHAR_USER_NAME || '').trim();
+      var w = raw.split(/\s+/);
+      if (w.length >= 2 && (!p.patronym || !String(p.patronym).trim())) {
+        if (!p.name) p.name = w[0].charAt(0).toUpperCase() + w[0].slice(1);
+        p.patronym = w[1].charAt(0).toUpperCase() + w[1].slice(1);
+      }
+    } catch (e) {}
+  }
+  /* обертка вступленій: спец-событіе первымъ, mood-гейтъ, стейджингъ */
   function buildPrefix(q) {
+    try {
+      decoPick96._last = null;
+      var _ev = decoEvent96();
+      if (_ev && decoSpecialReady96(_ev)) {
+        var _sp = decoSpecialPick96(_ev);
+        if (_sp && decoStage96('pre', _sp.text, _sp.meta)) { decoFreeze96(_ev); return _sp.text; }
+      }
+      if (decoMoodBad96()) return '';
+      var r = buildPrefixOrig96(q);
+      if (!r || window.__zaharTail11 || window.__zaharDecoStage96) return r || '';
+      decoStage96('pre', r, { tpl: (decoPick96._last && decoPick96._last.tpl) || decoTpl96(r, get()) });
+      return r;
+    } catch (e) { try { return buildPrefixOrig96(q); } catch (e2) { return ''; } }
+  }
+  function buildPrefixOrig96(q) {
     try {
       var s = String(q || ''); if (!s.trim()) return '';
       if (window.__zaharPrefix43) return '';  /* дисциплина: уже есть */
@@ -787,8 +958,8 @@ function setTrust(n) {
       var tone = ps.lastTone;
       /* 1-й приоритетъ: эмоція */
       /* №44: камертонъ ведёт — регуляркѣ веримъ въ усилениѣ; одна похвала не тянется на два хода */
-      if (tone === 'praise') { ps.lastTone = 'neutral'; save(curKey(), p); return fillN43(rotPick(PRE_PRAISE, 'praise')); }
-      if (tone === 'mock') { ps.lastTone = 'neutral'; save(curKey(), p); return fillN43(rotPick(PRE_MOCK, 'mock')); }
+      if (tone === 'praise') { ps.lastTone = 'neutral'; save(curKey(), p); return fillN43(decoPick96(PRE_PRAISE, 'praise')); }
+      if (tone === 'mock') { ps.lastTone = 'neutral'; save(curKey(), p); return fillN43(decoPick96(PRE_MOCK, 'mock')); }
       /* 3-й: правило тишины (болѣе 12 часовъ молчанія отъ ПРЕДЫДУЩЕЙ депеши) */
       if (tm.prevMsgAt && now - tm.prevMsgAt > 12 * 3600000) {
         var key = (season === 'winter' && hour >= 6 && hour <= 10) ? 'winter'
@@ -807,9 +978,9 @@ function setTrust(n) {
       var CMD43 = /^\s*(научи|забудь|проверка|тетрадь)(?=[\s,.!?;:]|$)/i;
       var DATED43 = /(завтра|послезавтра|\b\d{1,2}[.\/ -]\d{1,2}\b|январ|феврал|март|апрел|мая|іюн|июн|іюл|июл|август|сентябр|октябр|ноябр|декабр)/i;
       var WX43 = /погод|кл[еѣ]в|давлен|градус|температур/i;
-      if (ln > 40 && !CMD43.test(s) && !(DATED43.test(s) && WX43.test(s))) return fillN43(rotPick(PRE_LONG, 'long'));
+      if (ln > 40 && !CMD43.test(s) && !(DATED43.test(s) && WX43.test(s))) return fillN43(decoPick96(PRE_LONG, 'long'));
       /* короткая отбивка: торопливый гость */
-      if (ln < 15 && ps.tempo <= -4 && !TECHQ_RE.test(s.trim())) return fillN43(rotPick(PRE_SHORT, 'short'));
+      if (ln < 15 && ps.tempo <= -4 && !TECHQ_RE.test(s.trim())) return fillN43(decoPick96(PRE_SHORT, 'short'));
       return '';
     } catch (e) { return ''; }
   }
@@ -1145,6 +1316,7 @@ function ZaharOrthAnchor13(w) {
 }
 function ZaharBridgeTry13(s, out, p, now) {
   try {
+    if (decoMoodBad96() || !decoThemeOk96(p, true)) return null; /* №96: настроеніе + тематики гейтъ */
     var t = String(s || '').trim(); var o = String(out || '');
     if (!t || !o.trim()) return null;
     if (/^\s*(научи|забудь|забыть|проверка|тетрадь|да|нет|ок|ясно|ладно|понятно|спасибо)(?=[\s,.!?;:]|$)/i.test(t)) return null;
@@ -1176,12 +1348,14 @@ function ZaharBridgeTry13(s, out, p, now) {
     for (var i13 = 0; i13 < (p.anchors || []).length; i13++) if (p.anchors[i13].w === cand.w) p.anchors[i13].usedAt = now2;
     _t13.type = 'bridge'; _t13.lastTurn = turn; _t13.count = (_t13.count || 0) + 1;
     save(curKey(), p);
-    window.__zaharTail11 = true;
-    return ot + ' ' + fillN43(rep13);
+    var _fr96b = ' ' + fillN43(rep13);
+    if (decoStage96('post', _fr96b, { pool: 'bridge', tpl: decoTpl96(rep13, p) })) return ot + _fr96b;
+    return ot;
   } catch (eBt13) { try { console.warn(TAG + ' эт.13: мостика не вышло: ' + eBt13.message); } catch (eBt13b) {} return null; }
 }
 function ZaharDrumTry13(s, out, p, now) {
   try {
+    if (decoMoodBad96()) return null; /* №96: настроеніе */
     var o = String(out || '').trim();
     if (!o) return null;
     if (/внѣ моей компетенціи|лексиконъ не попало|не встрѣчалось|не освѣдомленъ|Просадка на линіи|Пом[еѣ]х[иа] на линіи|не слыхивали|не для праздныхъ|Ключъ слабо стучитъ|Аппаратъ половину слова|Линія дуритъ|не разслышалъ|повторите депешу|не разобралъ/i.test(o)) return null; /* №92 (9.12.2026): гвардъ отказовъ — добивка къ отпискѣ не клеится */
@@ -1199,8 +1373,9 @@ function ZaharDrumTry13(s, out, p, now) {
     var rep13 = (d213 ? d213 + ' ' : '') + d313;
     _t13.type = 'drum'; _t13.lastTurnD = turn; _t13.dcount = (_t13.dcount || 0) + 1;
     save(curKey(), p);
-    window.__zaharTail11 = true;
-    return o + ' ' + fillN43(rep13);
+    var _fr96d = ' ' + fillN43(rep13);
+    if (decoStage96('post', _fr96d, { pool: 'drum', tpl: decoTpl96(rep13, p) })) return o + _fr96d;
+    return o;
   } catch (eDt13) { try { console.warn(TAG + ' эт.13: барабаны не вышли: ' + eDt13.message); } catch (eDt13b) {} return null; }
 }
 /* эт.14 №82: анкетная лесенка — ТОЛЬКО первая недостающая графа, разъ за 3 хода */
@@ -1213,6 +1388,7 @@ var ASK_CITY190 = [
 ];
 function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
   try {
+    if (decoMoodBad96()) return null; /* №96: настроеніе — анкетная лесенка молчитъ */
     var o = String(out || '').trim();
     if (/внѣ моей компетенціи|лексиконъ не попало|не встрѣчалось|не освѣдомленъ|Просадка на линіи|Пом[еѣ]х[иа] на линіи|не слыхивали|не для праздныхъ|Ключъ слабо стучитъ|Аппаратъ половину слова|Линія дуритъ|не разслышалъ|повторите депешу|не разобралъ/i.test(o)) return null; /* №92: лесенкѣ на отказѣ стоять негдѣ */
     if (o.indexOf('?') >= 0) return null;
@@ -1226,7 +1402,7 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
     else if (!p.station) t14 = 'Для депеши нужна станція, {N} — съ какой вы пишете? Въ тетрадку запишу.';
     else if (!p.age) t14 = 'А позволите ли узнать, {N}: что за лѣта вашія? Въ тетрадку запишу.';
     else if (p.age > 30 && !p.patronym) t14 = 'А по отчеству, {N}, какъ васъ величать? Въ тетрадку по чину запишу.';
-    else if (!p.city) t14 = rotPick(ASK_CITY190, 'city'); /* эт.15 №86: pick въ profile нѣтъ — лесенка молчала */
+    else if (!p.city) t14 = decoPick96(ASK_CITY190, 'city'); /* эт.15 №86: pick въ profile нѣтъ — лесенка молчала */
     else return null;
     if (!p.name) { try { window.__zaharExpectName103 = true; } catch (eN93) {} } /* №93: имя ожидаемо — перехватчикъ въ chat запишетъ одиночное слово */
     p.tail13.askTurn = turn; save(curKey(), p);
@@ -1242,6 +1418,15 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
       var p = get(), ep = p.eraPlay || {}, ps = p.psyche || {}, tm = p.timing || {};
       var now = Date.now();
       var _short14 = String(q || '').trim().length < 15; /* эт.14 №82: короткая депеша — добивки молчатъ */
+      /* №96: спец-событіе — приоритетъ надъ всѣмъ (не глушится настроеніемъ) */
+      try {
+        decoPick96._last = null;
+        var _ev96 = decoEvent96();
+        if (_ev96 && decoSpecialReady96(_ev96)) {
+          var _sp96 = decoSpecialPick96(_ev96);
+          if (_sp96 && decoStage96('post', ' ' + _sp96.text, _sp96.meta)) { decoFreeze96(_ev96); return out + ' ' + _sp96.text; }
+        }
+      } catch (e96spev) {}
       var flags = ep.flags || {};
       var vf = (window.__zaharVisitFlags43 = window.__zaharVisitFlags43 || {});
       var hasOrth = ORTH_RE.test(s), hasVocab = VOCAB_RE.test(s);
@@ -1250,13 +1435,13 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
       var season = seasonNow();
       var post = '', mark = '';
       /* 2-й приоритетъ: подыгрываніе эпохѣ (одноразовые пасхалки) */
-      if (hasOrth && !flags.orthSaid) { post = rotPick(POST_ERA_ORTH, 'orth'); mark = 'orthSaid'; }
-      else if (flags.matrixDrop && !flags.dropSaid) { post = rotPick(POST_ERA_DROP, 'drop'); mark = 'dropSaid'; }
-      else if (hasVocab && !flags.vocabSaid) { post = rotPick(POST_ERA_VOCAB, 'vocab'); mark = 'vocabSaid'; }
-      else if (mTw && !flags.teleSaid) { post = rotPick(POST_ERA_TELE, 'tele'); mark = 'teleSaid'; }
+      if (hasOrth && !flags.orthSaid) { post = decoPick96(POST_ERA_ORTH, 'orth'); mark = 'orthSaid'; }
+      else if (flags.matrixDrop && !flags.dropSaid) { post = decoPick96(POST_ERA_DROP, 'drop'); mark = 'dropSaid'; }
+      else if (hasVocab && !flags.vocabSaid) { post = decoPick96(POST_ERA_VOCAB, 'vocab'); mark = 'vocabSaid'; }
+      else if (mTw && !flags.teleSaid) { post = decoPick96(POST_ERA_TELE, 'tele'); mark = 'teleSaid'; }
       /* 3-й: заморския словеса (интернетъ, ботъ, телефонъ...) — первый разъ непременно, далее 35% */
       else if (MODERN_RE.test(s) && (!flags.modernSaid || Math.random() < 0.35)) {
-        post = rotPick(POST_MODERN, 'modern'); mark = 'modernSaid';
+        post = decoPick96(POST_MODERN, 'modern'); mark = 'modernSaid';
       }
       /* 5-й: воскресенье (раз за визитъ) */
       else if (dow === 0 && !vf.sunday) {
@@ -1278,7 +1463,7 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
         var isNight = (hour >= 22 || hour < 5), isMorning = (hour >= 5 && hour < 11);
         var sessLen = tm.sessionStart ? Math.round((now - tm.sessionStart) / 60000) : 0;
         if (sessLen >= 45) post = POST_ANOMALY.overlong;
-        else if (isNight && dayW > nightW * 2) post = rotPick(POST_ANOMALY.dayNight, 'dn');
+        else if (isNight && dayW > nightW * 2) post = decoPick96(POST_ANOMALY.dayNight, 'dn');
         else if (isMorning && nightW > dayW * 2) post = POST_ANOMALY.nightMorning;
         else if (dow === 0 || dow === 6) {
           var bW = 0, wW = 0;
@@ -1290,9 +1475,11 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
       if (window.__zaharTail11 || _short14) post = '';
       if (/^\s*(научи|забудь|забыть|проверка|тетрадь|да|нет|ок|ясно|ладно|понятно|спасибо)(?=[\s,.!?;:]|$)/i.test(s.trim())) post = '';
       if (post) {
-        window.__zaharTail11 = true;  /* одна добивка на ходъ — байки и прочее откладываются */
+        var _fr96p = ' ' + fillN43(post);
+        var _meta96p = (decoPick96._last && decoPick96._last.pool) ? { pool: decoPick96._last.pool, tpl: decoPick96._last.tpl } : { pool: 'suffix', tpl: post };
         if (mark && ep.flags) { ep.flags[mark] = now; p.eraPlay = ep; save(curKey(), p); }
-        return out + ' ' + fillN43(post);
+        if (decoStage96('post', _fr96p, _meta96p)) return out + _fr96p;
+        return out;
       }
       /* эт.13 №81: узелъ 1 — ассоціативная мостика */
       try {
@@ -1433,12 +1620,17 @@ window.ZAHAR_PROFILE = {
   version: VERSION,
   renderNotebook: renderNotebook,
   capName15: capName15, tasteReply15: tasteReply15, /* эт.15 №87 */
-    modernReply: function () { try { return fillN43(rotPick(POST_MODERN, 'modern')); } catch (eMR189) { return ''; } },
+    modernReply: function () { try { return fillN43(decoPick96(POST_MODERN, 'modern')); } catch (eMR189) { return ''; } },
   setTrust: setTrust,
   get: get, noteTheme: noteTheme, noteManner: noteManner, noteVisitIfNeeded: noteVisitIfNeeded,
   noteCatch: noteCatch, noteFact: noteFact, notePerson: notePerson, merge: merge, noteCity: noteCity, rekeyFrom: rekeyFrom,
   tops: function (n) { return tops(get(), n || 3); },
-  dump: dump, erase: erase, card: card
+  dump: dump, erase: erase, card: card,
+  /* №96 Часть1: контрактъ украшеній */
+  decoValid96: decoValid96, decoCommit96: decoCommit96, decoStrip96: decoStrip96,
+  decoFrozen96: decoFrozen96, decoFreeze96: decoFreeze96, decoStageGet96: decoStageGet96,
+  decoFree96: decoFree96, decoPick96: decoPick96, decoEvent96: decoEvent96,
+  decoMoodBad96: decoMoodBad96, decoThemeOk96: decoThemeOk96, splitPatron96: splitPatron96
 };
 /* №43: Единый пульт настроения — публичное API для всѣх слоевъ */
 window.ZAHAR_PROFILE.noteMsg = noteMsg;
@@ -1513,6 +1705,7 @@ try {
     }
     if (_nb95 && _nb95.name && !window.ZAHAR_USER_NAME) {
       window.ZAHAR_USER_NAME = String(_nb95.name);
+      try { var _pg96 = load(curKey()); if (_pg96) { splitPatron96(_pg96); save(curKey(), _pg96); } } catch (e96bs) {} /* №96 1.6 */
       if (_nb95.age) window.ZAHAR_USER_AGE = _nb95.age;
       if (_nb95.gender) window.ZAHAR_USER_GENDER = _nb95.gender;
       if (_nb95.station) window.ZAHAR_USER_STATION = _nb95.station;
