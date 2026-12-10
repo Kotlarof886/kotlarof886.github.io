@@ -55,6 +55,16 @@ function syncGuest95(p) {
     if (_full95) window.ZAHAR_USER_NAME = _full95;
     if (p.age) window.ZAHAR_USER_AGE = p.age;
     if (p.gender) window.ZAHAR_USER_GENDER = p.gender;
+    /* №98 3.3: полъ по имени — сразу въ карточку (чтобы въ тетради не «не записалъ») */
+    try {
+      if (!p.gender && p.name) {
+        var _nm98g = String(p.name).toLowerCase().replace(/ё/g, 'е').replace(/ъ/g, '');
+        var _M98g = ['максим', 'иван', 'сергей', 'дмитрий', 'александр', 'николай', 'петр', 'михаил', 'владимир', 'андрей', 'алексей', 'илья', 'василий', 'григорий', 'константин', 'тихон', 'борис', 'евгений', 'георгий', 'юрий', 'павел', 'роман', 'федор', 'олег', 'виталий', 'валентин', 'валерий', 'степан', 'марк', 'анатолий', 'лев', 'захар'];
+        var _F98g = ['анна', 'мария', 'ольга', 'екатерина', 'ирина', 'елена', 'татьяна', 'людмила', 'наталья', 'вера', 'надежда', 'любовь', 'софия', 'аксинья', 'дарья', 'марья', 'александра', 'варвара', 'клавдия'];
+        if (_M98g.indexOf(_nm98g) >= 0) { p.gender = 'm'; save(curKey(), p); }
+        else if (_F98g.indexOf(_nm98g) >= 0) { p.gender = 'f'; save(curKey(), p); }
+      }
+    } catch (eGnd98) {}
     if (p.station) window.ZAHAR_USER_STATION = p.station;
     var _sig95 = _full95 + '|' + (p.age || 0) + '|' + (p.gender || '') + '|' + (p.station || '');
     if (window.__syncSig95 === _sig95) return;
@@ -91,7 +101,10 @@ function empty() {
     eraPlay: { orthHits: 0, vocabHits: 0, modernHits: 0, streakOrth: 0, flags: {} },
     psyche: { tempo: 0, focus: 0, temper: 0, kinship: 0, lastTone: 'neutral' },
     /* эт.13 №81: якоря мостиковъ и слотъ добивокъ */
-    anchors: [], mood: '', decoHistory: [], poolCooldowns: {}, tail13: { type: '', lastTurn: -999, lastTurnD: -999, count: 0, dcount: 0, visitId: -1 }
+    anchors: [], mood: '', decoHistory: [], poolCooldowns: {}, tail13: { type: '', lastTurn: -999, lastTurnD: -999, count: 0, dcount: 0, visitId: -1 },
+    /* №98 Часть3: полки «Ультимативной Тетради» v1 */
+    schemaVersion: 2, bio: [], interests: [], foodLikes: [], dislikes: [],
+    people: [], plans: [], due: [], speech: { words: {} }, events: []
   };
 }
 
@@ -164,6 +177,20 @@ function load(k) {
         if (_moved95) p.subtopics = _mig95;
       }
     } catch (eMig95) {}
+    /* №98 Часть3: мягкая миграція карточекъ — полки «Ультимативной Тетради» безъ потери данныхъ */
+    try {
+      if (typeof p.schemaVersion !== 'number') p.schemaVersion = 1;
+      if (!p.bio || !p.bio.push) p.bio = [];
+      if (!p.interests || !p.interests.push) p.interests = [];
+      if (!p.foodLikes || !p.foodLikes.push) p.foodLikes = [];
+      if (!p.dislikes || !p.dislikes.push) p.dislikes = [];
+      if (!p.people || !p.people.push) p.people = [];
+      if (!p.plans || !p.plans.push) p.plans = [];
+      if (!p.due || !p.due.push) p.due = [];
+      if (!p.speech || typeof p.speech !== 'object' || !p.speech.words) p.speech = { words: {} };
+      if (!p.events || !p.events.push) p.events = [];
+      if (p.schemaVersion < 2) p.schemaVersion = 2;
+    } catch (eMig98) {}
     return p;
   } catch (e) { return null; }
 }
@@ -684,6 +711,8 @@ function setTrust(n) {
       var firstOfVisit = (!_gap43 || _gap43 > VISIT_GAP);
       recalcPsyche(p, s, tone, firstOfVisit);
       save(curKey(), p);
+      /* №98 Часть3: машина №1 — полки фактовъ */
+      try { if (typeof ultimativeNote98 === 'function') ultimativeNote98(s); } catch (eUlt98c) {}
     } catch (eN43) {}
   }
 
@@ -1427,6 +1456,11 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
   function buildSuffix(q, out) {
     try {
       out = String(out || '');
+      /* №98 1c: словарнымъ статьямъ — добивки не приклеиваются (у Брокгауза своя рамка) */
+      try {
+        if (window.__zaharDictAns96 || window.__zaharTail11 || window.__zaharDecoStage96) return out;
+      } catch (eDict98a) {}
+
       var s = String(q || '');
       var p = get(), ep = p.eraPlay || {}, ps = p.psyche || {}, tm = p.timing || {};
       var now = Date.now();
@@ -1516,6 +1550,25 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
           if (_ad14) return _ad14;
         }
       } catch (eAd14) {}
+      /* №98 Часть3: полки «Ультимативной Тетради» въ подробной росписи */
+      try {
+        if (p.bio && p.bio.length) L2.push('— дѣла и личность: ' + p.bio.map(function (f) { return f.val; }).join(', ') + ';');
+        if (p.interests && p.interests.length) L2.push('— интересы и увлеченія: ' + p.interests.map(function (f) { return f.val; }).join(', ') + ';');
+        if (p.foodLikes && p.foodLikes.length) L2.push('— вкусъ вашъ: ' + p.foodLikes.map(function (f) { return f.val; }).join(', ') + (p.dislikes && p.dislikes.length ? '; не вкушаетъ: ' + p.dislikes.map(function (f) { return f.val; }).join(', ') : '') + ';');
+        if (p.people && p.people.length) L2.push('— окруженіе: ' + p.people.map(function (f) { return f.val; }).join(', ') + ';');
+        if (p.plans && p.plans.length) L2.push('— планы: ' + p.plans.map(function (f) { return f.val; }).join(', ') + ';');
+        if (p.events && p.events.length) L2.push('— посѣщенія: ' + p.events.map(function (f) { return f.val; }).join(', ') + ';');
+        if (p.due && p.due.length) L2.push('— поводы въ тетради: ' + p.due.map(function (f) { return f.val; }).join(', ') + ';');
+        if (p.speech && p.speech.words) {
+          var _sw98 = Object.keys(p.speech.words).sort(function (a, b) { return p.speech.words[b] - p.speech.words[a]; }).slice(0, 15);
+          if (_sw98.length) L2.push('— любимые слова гостя: ' + _sw98.join(', ') + ';');
+        }
+      } catch (eSh98) {}
+      /* №98 Часть3: вплетение факта въ реплику — разъ за визитъ, не раньше 3-го хода, 20% */
+      try {
+        var _fw98 = factWeave98(out, s, p, !!_short14);
+        if (_fw98) return out + ' ' + fillN43(_fw98);
+      } catch (eFw98b) {}
       /* токены {RHYTHM}/{PACE}/{PORTRAIT} — если встрѣчаются въ ответѣ */
       if (out.indexOf('{RHYTHM}') >= 0 || out.indexOf('{PACE}') >= 0 || out.indexOf('{PORTRAIT}') >= 0) {
         var tm2 = p.timing || {}, tg2 = p.telegraph || {};
@@ -1604,7 +1657,7 @@ function renderNotebook(isFull) {
       if (subs.length) L2.push('— подтемы: ' + subs.map(function (sk) { var _cntRz = Number(p.subtopics[sk]) || 0; var _rzWord = (_cntRz % 10 >= 2 && _cntRz % 10 <= 4 && (_cntRz % 100 < 10 || _cntRz % 100 >= 20)) ? 'раза' : 'разъ'; return sk + ' — ' + _cntRz + ' ' + _rzWord; }).join('; ') + ';');
     }
     if (p.catches && p.catches.length) {
-      L2.push('— уловы (' + p.catches.length + '): ' + p.catches.slice(-6).reverse().map(function (c) { var _k14 = Math.round((Number(c.kg) || 0) * 100) / 100; return c.fish + (_k14 ? ' — ' + String(_k14).replace('.', ',') + ' кг.' : '') + ' (' + (new Date(c.t).getDate()) + '-е)'; }).join('; ') + ';');
+      L2.push('— уловы (' + p.catches.length + '): ' + p.catches.slice(-6).reverse().map(function (c) { var _k14 = Math.round((Number(c.kg) || 0) * 100) / 100; var _dt98 = (function (t) { var d = new Date(t); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + String(d.getFullYear()).slice(-2) + 'г.'; })(c.t); return c.fish + (_k14 ? ' — ' + String(_k14).replace('.', ',') + ' кг.' : '') + (c.gear ? ' (на ' + c.gear + ')' : '') + ' (' + _dt98 + ')'; }).join('; ') + ';'); /* №98: дата улова по чину (10.12.26г.) */
     } else L2.push('— улововъ покуда не записалъ;');
     var taught = 0;
     try { ['zahar_learned_v1'].forEach(function (kk) { /* №87: только слова гостя */ var tp = JSON.parse(localStorage.getItem(kk) || 'null'); if (Array.isArray(tp)) taught += tp.length; else if (tp) for (var kk2 in tp) if (tp[kk2]) taught++; }); } catch (eTnb) {}
@@ -1633,6 +1686,215 @@ function renderNotebook(isFull) {
   } catch (eRN) { return 'Веду я тетрадь, {N}: полка моя отставала — покуда по памяти. Извольте спрашивать дѣлом.';
   }
 }
+  /* ================================================================
+     №98 Часть3: машина №1 «Ультимативная Тетрадь» v1 — полки фактовъ
+     ================================================================ */
+  var ULT98_STOP = {};
+  (function () {
+    ['это','этот','этого','мне','меня','мной','мой','моя','моё','мои','моих','что','как','так','тоже','весь','всего','все','был','была','было','быть','есть','если','чтобы','когда','теперь','потом','очень','просто','может','можно','надо','туда','тут','там','нет','ни','они','она','он','у','из','за','по','на','в','о','а','но','или','и','с','к','же','то','бы','уж','еще','ещё','вот','только','да','даже','уже','тебе','тебя','вы','вас','вам','вами','ты','твой','ваш','наш','их','его','ее','нам','нас','себя','сам','сама','сейчас','здесь','где','куда','откуда','почему','зачем','сколько','какой','какая','какое','какие','кто','кого','чем','между','около','через','для','без','под','над','об','от','до','при','про','перед','после','ведь','вроде','либо','говорят','бают','слушаю','прошу','пожалуйста','спасибо','добрый','доброе','здравствуйте','будьте','покорно','разговор','депеша','депешу','телеграф','станция','станцию'].forEach(function (w) { ULT98_STOP[w] = 1; });
+  })();
+  var ULT98_FOOD_RE = /(?:^|[^а-яеіѣ])(?:чай|кофей|коф[ей]|уха|пирог|мед|баранк|варенье|квас|портер|сбитень|калач|ватрушк|пряник|щи|борщ|окрошка|стерляд|судак|нельма|сиг|хариус|щук|окун|налим|карась|лещ|сорог|грог|пунш|коньяк|шампан|икра|сыр|колбас|ветчин|масло|молок|сливк|сметан|творог|яичн|яйц|хлеб|булк|блин|куриц|гус|утк|свин|говядин|баранин|сало|морс|кисель|оладь|каша|гречк|пшено|мясо|рыба|жарен|солен|копч|печен|вобла)/i;
+  var ULT98_INTEREST_RE = /(?:^|[^а-яеіѣ])(?:рыбалк|охот[аеы]|книг|книжк|музыка|гармон|лес|тайга|собак|кот|кошк|лошад|сад|огород|церков|театр|шахмат|лодк|охотничь|шить|рукодел|пчел|улей|урожай|грибы|гриб|ягод|черемух|стрельб|ружь|лыж|коньк|трактир|телеграф)/i;
+  var ULT98_JOBS = 'инженер|врач|учитель|купец|служилый|рабочий|телеграфист|плотник|столяр|кузнец|машинист|кондуктор|бурлак|матрос|солдат|швея|портной|продавец|приказчик|конторщик|бухгалтер|фельдшер|акушер|рыбак|охотник|леснич|егерь|пастух|молочниц|горничн|учительниц|доктор';
+  var ULT98_FAMILY_RE = /(?:жена|муж|сын|дочь|дочк|брат|сестра|мать|отец|батюшк|бабушк|дедушк|дядя|тётя|тетя|друг|товарищ|кум|сват|свояк|зять|невестк|племянник|племянниц)/;
+  var ULT98_PET_RE = /(?:собака|кот|кошк|лошад|корова|бык|куры|куриц|гуси|гусь|утка|свин|овца|козл|кролик)/;
+  var ULT98_MONTH_NUM = { 'январ': 1, 'феврал': 2, 'март': 3, 'апрел': 4, 'ма': 5, 'июн': 6, 'июл': 7, 'август': 8, 'сентябр': 9, 'октябр': 10, 'ноябр': 11, 'декабр': 12 };
+  function ult98cap(a, limit) { try { if (a.length > limit) a.splice(0, a.length - limit); } catch (e) {} }
+  function ult98push(arr, val, limit) {
+    try {
+      val = String(val).replace(/\s+/g, ' ').trim();
+      if (!val) return false;
+      for (var i = 0; i < arr.length; i++) {
+        if (String(arr[i].val || '').toLowerCase() === val.toLowerCase()) { arr[i].ts = Date.now(); ult98cap(arr, limit); return false; }
+      }
+      arr.push({ val: val, src: 'guest', conf: 1, ts: Date.now(), use: 0 });
+      ult98cap(arr, limit);
+      return true;
+    } catch (e) { return false; }
+  }
+  function ult98firstPerson(cl) {
+    try {
+      return /(?:^|[^а-яеіѣ])(?:я|мне|меня|мной|мой|моя|моё|мои|моих|мы|нам|нас|у\s+меня|у\s+нас)(?=$|[^а-яеіѣ])/i.test(cl);
+    } catch (e) { return false; }
+  }
+  function ultimativeNote98(q) {
+    try {
+      if (window.__inNote98) return; /* №98 фикс: жёсткій предохранитель отъ рекурсии */
+      window.__inNote98 = true;
+      try {
+        var s = String(q || '').trim();
+        if (!s || s.length < 4) return;
+        var p = get(); if (!p) return;
+        var now = Date.now();
+        var changed = false;
+        /* Любимые слова гостя (топ-15) — на каждой депеше */
+        try {
+          if (!p.speech || !p.speech.words) p.speech = { words: {} };
+          var low98 = s.toLowerCase().replace(/ё/g, 'е');
+          var ws98 = low98.match(/[а-яе]{4,}/g) || [];
+          for (var wi = 0; wi < ws98.length; wi++) {
+            var w98 = ws98[wi];
+            if (!ULT98_STOP[w98]) p.speech.words[w98] = (p.speech.words[w98] || 0) + 1;
+          }
+          var ks98 = Object.keys(p.speech.words);
+          if (ks98.length > 60) {
+            ks98.sort(function (a, b) { return p.speech.words[b] - p.speech.words[a]; });
+            var _keep98 = Math.min(60, ks98.length);
+            var _nw98 = {}; for (var wi2 = 0; wi2 < _keep98; wi2++) _nw98[ks98[wi2]] = p.speech.words[ks98[wi2]];
+            p.speech.words = _nw98;
+          }
+        } catch (eSp98) {}
+        var clauses98 = s.split(/[.!?;\n]+/);
+        for (var ci = 0; ci < clauses98.length; ci++) {
+          var cl = clauses98[ci];
+          if (!cl || !cl.trim()) continue;
+          if (!ult98firstPerson(cl)) continue; /* только 1-е лицо */
+          var clLow = cl.toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е');
+          /* Отрицание существования — удалять из people/bio */
+          try {
+            var _negObj98 = clLow.match(/нет\s+(?:у\s+меня\s+)?(?:ни\s+)?([а-яе]+)/i);
+            if (_negObj98) {
+              for (var pi = p.people.length - 1; pi >= 0; pi--) {
+                if (String(p.people[pi].val || '').toLowerCase().indexOf(_negObj98[1]) >= 0) { p.people.splice(pi, 1); changed = true; }
+              }
+            }
+            if (/я\s+не\s+женат/i.test(clLow)) {
+              for (var pj = p.people.length - 1; pj >= 0; pj--) { if (/жена/.test(String(p.people[pj].val || ''))) { p.people.splice(pj, 1); changed = true; } }
+            }
+          } catch (eEx98) {}
+          /* Отрицание вкуса — в dislikes */
+          try {
+            var _negT98 = clLow.match(/(?:^|[^а-яеіѣ])не\s+(?:люблю|ем|пью|нравится)\s+([а-яе]+)/i);
+            if (_negT98) {
+              var _tv98 = _negT98[1];
+              for (var fl = p.foodLikes.length - 1; fl >= 0; fl--) { if (String(p.foodLikes[fl].val || '').toLowerCase().indexOf(_tv98) >= 0) { p.foodLikes.splice(fl, 1); changed = true; } }
+              changed = ult98push(p.dislikes, _tv98, 8) || changed;
+            }
+          } catch (eTn98) {}
+          /* Отрицание действия — не в вкусы/увлечения */
+          try {
+            if (/(?:^|[^а-яеіѣ])(?:я|мы)\s+(?:на\s+рыбалку\s+|за\s+рыбой\s+)?не\s+(?:ходил|ездил|собирал|ловил|выбирал)/i.test(clLow)) continue;
+          } catch (eDa98) {}
+          /* Профессия */
+          try {
+            var _job98r = cl.match(new RegExp('(?:^|[^а-яеіѣ])(?:я|мы)\s+(?:[-—]\s*)?(?:[а-яеіѣ]+\s+){0,2}(' + ULT98_JOBS + ')', 'i'));
+            if (_job98r) changed = ult98push(p.bio, 'служба — ' + _job98r[1].toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е'), 6) || changed;
+            if (/на\s+пенсии/i.test(clLow)) changed = ult98push(p.bio, 'на пенсии', 6) || changed;
+          } catch (eJ98) {}
+          /* День рождения — в due */
+          try {
+            var _b98m = clLow.match(/(?:родился|родилась|день\s+рождения)\s+(\d{1,2})\s+(январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр)/i);
+            if (_b98m) {
+              var _bm98n = ULT98_MONTH_NUM[_b98m[2].replace(/[йя]$/, '')];
+              if (_bm98n) {
+                changed = ult98push(p.due, 'день рожденія — ' + parseInt(_b98m[1], 10) + ' ' + _b98m[2].replace(/[йя]$/, '') + 'а', 12) || changed;
+                if (p.due.length) p.due[p.due.length - 1].m = _bm98n;
+              }
+            }
+          } catch (eB98) {}
+          /* Окружение и питомцы — в people */
+          try {
+            var _people98m = cl.match(new RegExp('(?:жена|муж|сын|дочь|дочк|брат|сестра|мать|отец|батюшк|бабушк|дедушк|дядя|тётя|тетя|друг|товарищ|кум|сват|свояк|зять|невестк|племянник|племянниц|собака|кот|кошк|лошад|корова|куры|куриц|гуси|гусь|утка|свин|овца|козл|кролик)\s+([А-ЯЁ][а-яе]+(?:\s+[А-ЯЁ][а-яе]+)?)', 'g'));
+            if (_people98m) {
+              for (var pk = 0; pk < Math.min(_people98m.length, 3); pk++) {
+                var _pv98 = _people98m[pk].replace(/^\s+/, '');
+                if (ULT98_FAMILY_RE.test(_pv98) || ULT98_PET_RE.test(_pv98)) changed = ult98push(p.people, _pv98, 10) || changed;
+              }
+            }
+          } catch (eP98) {}
+          /* Планы и намерения — в plans */
+          try {
+            var _plan98a = /(?:^|[^а-яеіѣ])(?:в\s+субботу|в\s+воскресенье|завтра|на\s+выходн[ыхое]+|скоро|на\s+рождество|на\s+масленицу|к\s+празднику)\s+(?:пойду|съезжу|поеду|схожу|встречу|запишусь)/i.test(clLow);
+            var _plan98b = clLow.match(/(?:^|[^а-яеіѣ])(?:я|мы)\s+(?:собираюсь|хочу|думаю)\s+([а-яе]+[^.,!?;]{0,30})/i);
+            if (_plan98a || _plan98b) changed = ult98push(p.plans, cl.trim().slice(0, 80), 8) || changed;
+          } catch (ePl98) {}
+          /* Маршруты и события — в events */
+          try {
+            var _ev98m = clLow.match(/(?:^|[^а-яеіѣ])(?:ездил|ездила|сходил|сходила|ходил|ходила|был|была|были)\s+в?\s+[а-яе]+/i);
+            if (_ev98m) changed = ult98push(p.events, cl.trim().slice(0, 80), 12) || changed;
+          } catch (eEv98) {}
+          /* Вкусы и интересы */
+          try {
+            var _like98m = clLow.match(/(?:^|[^а-яеіѣ])(?:люблю|нравится|обожаю|ем|пью|заядлый|увлекаюсь)\s+([а-яе]+)/i);
+            if (_like98m) {
+              var _lv98 = _like98m[1];
+              if (ULT98_FOOD_RE.test(_lv98) || ULT98_FOOD_RE.test(clLow)) { changed = ult98push(p.foodLikes, _lv98, 8) || changed; }
+              else if (ULT98_INTEREST_RE.test(_lv98) || ULT98_INTEREST_RE.test(clLow)) { changed = ult98push(p.interests, _lv98, 8) || changed; }
+            }
+          } catch (eL98) {}
+        }
+        if (changed) { try { save(curKey(), p); } catch (eS98) {} }
+      } finally { window.__inNote98 = false; }
+    } catch (eUlt98) {}
+  }
+  /* Вплетение факта в реплику (Часть 3.3) */
+  function factWeave98(out, q, p, short14) {
+    try {
+      if (window.__inNote98) return null; /* №98 фикс: предохранитель отъ рекурсии */
+      if (window.__zaharTail11 || short14) return null;
+      var vf = window.__zaharVisitFlags43;
+      if (vf && vf.said98) return null;
+      var turn98 = (window.__zaharTurn59e || 0);
+      if (turn98 < 3) return null;
+      if (Math.random() >= 0.2) return null;
+      var shelves98 = [];
+      ['bio', 'interests', 'foodLikes', 'people', 'plans', 'events'].forEach(function (k) {
+        (p[k] || []).forEach(function (f) { if (f && !f.use) shelves98.push({ k: k, f: f }); });
+      });
+      if (!shelves98.length) return null;
+      var pick98 = shelves98[Math.floor(Math.random() * shelves98.length)];
+      pick98.f.use = 1;
+      if (vf) vf.said98 = true;
+      var _tpl98 = ({
+        bio: 'Записано у меня въ тетради, {N}: вы упоминали «{VAL}».',
+        interests: 'Кажется, вы упоминали увлеченіе ваше — «{VAL}». Отчего бы не спросить: какъ оно, сходится?',
+        foodLikes: 'Помнится, вы къ «{VAL}» охотници были — а нынчѣ какъ, вкушаете?',
+        people: 'Кланяйтесь «{VAL}» за меня, {N} — записалъ у себя въ тетради.',
+        plans: 'Ну какъ, «{VAL}» — сходили, какъ собирались?',
+        events: 'Говорили вы про «{VAL}» — какъ оно сошлось?'
+      })[pick98.k] || '';
+      if (!_tpl98) return null;
+      return String(_tpl98).replace('{VAL}', pick98.f.val || '');
+    } catch (eFw98) { return null; }
+  }
+  /* Записать снасть к последнему улову (Часть 4) */
+  function noteCatchGear98(gear) {
+    try {
+      var p = get();
+      if (!p || !p.catches || !p.catches.length) return false;
+      p.catches[p.catches.length - 1].gear = String(gear || '').slice(0, 60);
+      save(curKey(), p);
+      return true;
+    } catch (e) { return false; }
+  }
+  /* Машина №2: одноходовый слушатель — ответ на вопрос предыдущего хода (Часть 4) */
+  function pendingAnswer98(q, pq) {
+    try {
+      var s = String(q || '').trim();
+      if (!s || s.length > 80) return null;
+      var low = s.toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/ъ/g, '');
+      var qt = pq && pq.qType ? String(pq.qType) : 'generic';
+      if (/^(?:да|ага|конечно|будем|записали|так\s+точно|сударь|давайте|ладно|хорошо|правильно)/i.test(low)) {
+        if (qt === 'invite') return 'Прекрасно, {N}! Встрѣчаемся — снасть наготовѣ, вѣдерко возьмите да тѣплую рубаху.';
+        if (qt === 'gear') return 'Такъ и запишу, {N}: со снастью договорились — какъ дастъ, такъ и къ дѣлу!';
+        if (qt === 'bio') return 'Записалъ у меня въ тетради, {N}. Приятно имѣть дѣло.';
+        return 'Понялъ васъ, {N}. Ключу вашъ вѣрный сигнал — продолжаемъ.';
+      }
+      if (/^(?:нет|не\s+буду|ни\s+за\s+что|не\s+хочу|не\s+надобно|не\s+стоит)/i.test(low)) {
+        if (qt === 'invite') return 'Какъ угодно, {N} — не въ обиду: пригласите, какъ время выйдетъ!';
+        if (qt === 'gear') return 'Тоже вѣрно, {N} — не записалъ: снасти у всякаго свои.';
+        if (qt === 'bio') return 'Не въ настойчивость, {N} — тетрадь открыта, какъ вспомните — скажете.';
+        return 'Понялъ васъ, {N} — оставляю какъ было.';
+      }
+      var _g98m = low.match(/(?:^|[^а-яе])на\s+(живца|червя|мормышку|воблу|перловку|хлеб|кашу|опарыша|мотыля)/i);
+      if (_g98m && qt === 'gear') {
+        noteCatchGear98(_g98m[1]);
+        return 'Записалъ, {N}: на ' + _g98m[1] + ' — въ тетрадку, къ послѣднему улову.';
+      }
+      if (/(?:не\s+знаю|не\s+ходил|не\s+ездил)/i.test(low) && qt === 'gear') return 'Что жъ, {N}, впредь запишемъ — тетрадь всегда подъ рукой.';
+      return null;
+    } catch (e) { return null; }
+  }
 window.ZAHAR_PROFILE = {
   version: VERSION,
   renderNotebook: renderNotebook,
@@ -1641,6 +1903,8 @@ window.ZAHAR_PROFILE = {
   setTrust: setTrust,
   get: get, noteTheme: noteTheme, noteManner: noteManner, noteVisitIfNeeded: noteVisitIfNeeded,
   noteCatch: noteCatch, noteFact: noteFact, notePerson: notePerson, merge: merge, noteCity: noteCity, rekeyFrom: rekeyFrom,
+  /* №98 Часть3/4: машины тетради и слушателя */
+  noteUltimate98: ultimativeNote98, factWeave98: factWeave98, noteCatchGear98: noteCatchGear98, pendingAnswer98: pendingAnswer98,
   tops: function (n) { return tops(get(), n || 3); },
   dump: dump, erase: erase, card: card,
   /* №96 Часть1: контрактъ украшеній */
