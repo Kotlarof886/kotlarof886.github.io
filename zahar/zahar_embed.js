@@ -121,7 +121,7 @@ const STOP = /(белк|чай|обь|нельм|купец|сударь|суд�
    чтобы «Алексей» не задеть */
 const STOP2 = /(?:^|[^а-яё])(сей|сія|сиѣ|сие|ибо|аж|ажно|аки|яко|как)(?:ъ|[^а-яё]|$)/i;
 /* №59.7: стоп-глаголы — «я хочу/устал/занят» имя не мнят */
-const STOPVERB = /(устал|занят|болен|рад|согласен|свободен|уверен|готов|хочу|думаю|знаю|вижу|слышу|читаю|люблю|работаю|хожу|служу|пишу|рыбачу|(?:^|[^а-яё])(?:не|все|все|тут|там|здесь|дома)(?:ъ|[^а-яё]|$)|устала|занята|больна|согласна|свободна|знае|расскаж|скажи|зват|(?:^|[^а-яё])как(?:ъ|[^а-яё]|$)|(?:^|[^а-яё])(?:кто|такой|какой|какие|каких|где|когда|сколько|тихон|семен|семен|захар|кажется|заболел)(?:ъ|[^а-яё]|$))/i;
+const STOPVERB = /(устал|занят|болен|рад|согласен|свободен|уверен|готов|хочу|думаю|знаю|вижу|слышу|читаю|люблю|работаю|хожу|служу|пишу|рыбачу|живу|живут|жить|пью|пойду|буду|(?:^|[^а-яё])(?:не|все|все|тут|там|здесь|дома)(?:ъ|[^а-яё]|$)|устала|занята|больна|согласна|свободна|знае|расскаж|скажи|зват|(?:^|[^а-яё])как(?:ъ|[^а-яё]|$)|(?:^|[^а-яё])(?:кто|такой|какой|какие|каких|где|когда|сколько|тихон|семен|семен|захар|кажется|заболел)(?:ъ|[^а-яё]|$))/i;
 
 /* №61: правило «на „л“ — не имя» („заболел“ — глаголъ, „Павелъ“ — имя).
    Списокъ именъ даетъ чатъ (window.ZAHAR_NAME_LIST_SET), запасъ — свой. */
@@ -141,12 +141,18 @@ function nameOk(w) {
 
 function grabNameFromUser(text) {
   const t = String(text || '');
+  /* №99: вопросительныя депеши имя не даютъ (гдѣ я живу / куда едем) */
+  if (/\?/.test(t) || /^(?:гдѣ|где|куда|когда|почему|зачем|откуда|как)\b/i.test(t.trim())) return;
+  const g99 = function (raw) { /* №99: стражъ имени изъ тетради (zaharNameGuard98) */
+    try { if (window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.nameGate98 === 'function') return window.ZAHAR_PROFILE.nameGate98(raw, t); } catch (eG99) {}
+    return raw;
+  };
   /* явное представленье — перезаписывает старое имя (на общем компьютере представятся заново) */
   const m = t.match(/(?:меня зовутъ?|мо[ёe] имя|имя мо[ёe]|меня [а-яёіѣѳѵ]+ звать)\s+([А-ЯЁІѢѲѴЄ][а-яёіѣѳѵє]{1,20}(?:\s+[А-ЯЁІѢѲѴЄ][а-яёіѣѳѵє]{2,8}(?:ич|на|чна|вна)ъ?)?)/i);
-  if (m && m[1] && !STOP.test(m[1]) && !STOP2.test(m[1].toLowerCase()) && !STOPVERB.test(m[1].toLowerCase()) && nameOk(m[1])) { zaharSetName(m[1]); return; }
+  if (m && m[1] && !STOP.test(m[1]) && !STOP2.test(m[1].toLowerCase()) && !STOPVERB.test(m[1].toLowerCase()) && nameOk(m[1])) { const _nm99a = g99(m[1]); if (_nm99a) { zaharSetName(_nm99a); return; } }
   /* «привет я Анна», «это Анна» — имя в хвосте депеши */
   const m2 = t.match(/(?:^|[^а-яё])(?:я|это|а\s+я)\s+([А-ЯЁІѢѲѴЄ][а-яёіѣѳѵє]{1,20}(?:\s+[А-ЯЁІѢѲѴЄ][а-яёіѣѳѵє]{2,8}(?:ич|на|чна|вна)ъ?)?)\s*[.,!?]*$/i);
-  if (m2 && !STOP.test(m2[1]) && !STOP2.test(m2[1].toLowerCase()) && !STOPVERB.test(m2[1].toLowerCase()) && nameOk(m2[1])) zaharSetName(m2[1]);
+  if (m2 && !STOP.test(m2[1]) && !STOP2.test(m2[1].toLowerCase()) && !STOPVERB.test(m2[1].toLowerCase()) && nameOk(m2[1])) { const _nm99b = g99(m2[1]); if (_nm99b) zaharSetName(_nm99b); }
 }
 
 window.zaharSetStation = function (st) {
@@ -520,6 +526,8 @@ function zaharNoVoid(r) {
   } catch (eNV) { return 'Внѣ моей компетенціи, сударь. Повторите депешу позже.'; }
 }
 function withEpilog(r) {
+  /* №99: замок хвостов — поверхъ украшеній чата/тетради эпилогъ не клеится (дубль снимается) */
+  try { if (window.__zaharTail11 || window.__zaharDecoStage96) return r; } catch (eLock99) {}
   r = zaharNoVoid(r);
   r = zaharNameAsk(r);
   var ep = zaharEpilog();
@@ -531,6 +539,7 @@ function withEpilog(r) {
     }
   } catch (eNE101) {}
   if (!ep) return r;
+  try { window.__zaharTail11 = true; } catch (eTail99) {}
   if (r && typeof r.then === 'function') return r.then(function (v) { return (typeof v === 'string' && v) ? v + ' ' + ep : v; });
   if (typeof r === 'string' && r) return r + ' ' + ep;
   return r;
