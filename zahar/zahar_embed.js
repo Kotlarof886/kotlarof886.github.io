@@ -493,11 +493,11 @@ function zaharEpilog() {
     if (!sky || typeof sky.temp !== 'number') return '';
     var tp = sky.temp, pool = null;
     if (tp <= -20) pool = _EP100.stuzha;
-    else if (tp <= -5) pool = _EP100.moroz;
+    else if (tp <= -14) pool = _EP100.moroz; /* №100: порогъ мороза для Барнаула −14 — при −9 тулупъ не нуженъ */
     else if (tp <= 5) pool = _EP100.prohl;
     else if (tp <= 18) pool = _EP100.teplo;
     else pool = _EP100.znoy;
-    if (typeof sky.cloud === 'number' && sky.cloud < 60 && Math.random() < 0.4) pool = _EP100.stars;
+    if (typeof sky.cloud === 'number' && sky.cloud < 60 && Math.random() < 0.4 && sky.night === true && !((new Date().getHours() >= 8) && (new Date().getHours() < 18))) pool = _EP100.stars; /* №100: звѣзды только ночью — sky.night строго true и вне дневныхъ часовъ 8–18 */
     mem.epilAt = mem.turns || 0;
     saveMem();
     return pool[(Math.random() * pool.length) | 0];

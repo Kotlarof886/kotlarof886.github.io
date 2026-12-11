@@ -585,6 +585,16 @@ function zaharOuterPre103(q) {
       }
     }
   } catch (e98p) {}
+  /* ===== №100 блокъ 4: общая сводка клёва — прежде рыбьей двери (выше согласія на рыбалку) ===== */
+  try {
+    if (/общ[а-яё]*\s+сводк|сводк[а-яё]*\s+(?:на\s+день|кл[еёѣ]в)/i.test(low)) {
+      var _ks100 = null;
+      try { _ks100 = zaharKlevReply(s); } catch (eK100a) { _ks100 = null; }
+      if (_ks100) { window.__zaharTail11 = true; return fill(_ks100); }
+      var _poolP190 = (window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? fillN11(window.KLEV_PENDING_190[Math.floor(Math.random() * window.KLEV_PENDING_190.length)]) : null;
+      if (_poolP190) { window.__zaharTail11 = true; return _poolP190; }
+    }
+  } catch (eK100b) {}
   /* ===== №98 2.5: похвала и критика — на самом верху (утвержденный регекс) ===== */
   try {
     var _pp98b = window.ZAHAR_PHRASES || {};
@@ -920,8 +930,22 @@ function zaharOuterPre103(q) {
     var _dow189 = /(понедельник|вторник|сред[уа]|четверг|пятниц[уа]|суббот[уа])/.test(low);
     if (_dow189 && /(давай|пойдем|пойдѣм|сходим|пошли|идем|идѣм)/.test(low)) return femizeOut(fillN11(NB_PU_WD189));
     if (/ружь/.test(low) && /посов[еѣ]т/.test(low)) return femizeOut(fillN11(NB_PU_GUN189));
+    /* №100: склоненіе города для «въ ...» — по чину (Барнаулъ → въ Барнаулѣ) */
+    function zaharCityPre100(c) {
+      try {
+        var s = String(c || "").replace(/[^а-яёА-ЯЁіѣѳѵ -]/g, "").trim();
+        if (!s) return String(c || "");
+        s = s.replace(/ё/g, "е");
+        var _lc100 = s.charAt(s.length - 1);
+        if (_lc100 === "ъ") return s.slice(0, -1) + "ѣ";
+        if (_lc100 === "ь") return s.slice(0, -1) + "и";
+        if (_lc100 === "я") return s.slice(0, -1) + "е";
+        if (_lc100 === "а" || _lc100 === "о" || _lc100 === "е") return s.slice(0, -1) + "ѣ";
+        return s + "ѣ";
+      } catch (eCp100) { return String(c || ""); }
+    }
     /* обработка города: ответ на «Изъ какого города будете?» — до всякой вики */
-    if (window.__z128cityT && Date.now() - window.__z128cityT < 180000 && !/погод|который час|зовут|тетрадь|отчеств/.test(low)) {
+    if (window.__z128cityT && Date.now() - window.__z128cityT < 180000 && !/погод|который час|зовут|тетрадь|отчеств/.test(low) && !/[?]/.test(low) && !/(?:^|[^а-яё])(?:какой|какая|какие|какое|как|где|что|кто|когда|почему|зачем|сколько)(?:ъ|[^а-яё]|$)/.test(low)) {
       var _cw189 = String(low || '').trim().split(/\s+/);
       if (_cw189.length <= 2 && _cw189[0] && _cw189[0].replace(/[^а-яё]/g, '').length >= 4) {
         var _cc189 = _cw189[0].replace(/[^а-яё]/g, '');
@@ -934,11 +958,11 @@ function zaharOuterPre103(q) {
   } catch (eCtx189) {}
   try {
     if (/гд[еѣ][^.!?]{0,16}(?:я\s+)?живу|живу[^.!?]{0,14}гд[еѣ]/.test(low) && window.__zaharGeo15 && window.__zaharGeo15.ok && window.ZAHAR_MEMORY15 && typeof window.ZAHAR_MEMORY15.geoReply15 === 'function') {
-      try { var _gr15 = window.ZAHAR_MEMORY15.geoReply15(); if (_gr15) { window.__z128cityT = Date.now(); return fillN11(_gr15); } } catch (eGeoQ15) {}
+      try { var _gr15 = window.ZAHAR_MEMORY15.geoReply15(); if (_gr15) { return fillN11(_gr15); } } catch (eGeoQ15) {}
     }
     if (/гд[еѣ][^.!?]{0,16}(?:я\s+)?живу|живу[^.!?]{0,14}гд[еѣ]/.test(low)) {
       var _gcity189 = pr && pr.get ? pr.get() : null;
-      if (_gcity189 && _gcity189.city) { window.__z128cityT = Date.now(); return fillN11('Живете въ ' + _gcity189.city + ', {N} — въ тетрадкѣ такъ и значится.'); }
+      if (_gcity189 && _gcity189.city) { return fillN11('Живете въ ' + zaharCityPre100(_gcity189.city) + ', {N} — въ тетрадкѣ такъ и значится.'); }
       window.__z128cityT = Date.now();
       return fillN11('Изъ какого города будете, {N}? Запишу въ тетрадку по чину.');
     }
@@ -1602,7 +1626,7 @@ function klevPrefix101(k,txt){try{var _can114=function(x){return String(x||'').t
    №38: numWordsFem — «одна минута», «две минуты», «двадцать одна минута»;
         {N} вместо {A} в SHORTS и прощаниях.
    №39: раскладка (cj,thb → собери); «сколько время / сколько на часах»;
-        имя в обоих порядках (чин  для кириллицы — JS-\b кириллицу не ловит);
+        имя в обоих порядках (чин   для кириллицы — JS-\b кириллицу не ловит);
         «проверка» прежде счетчиков; «где ты учился»; личное «а ты в тайге был»;
    №40: дисциплина счетчика — только ясное да/нет (границы по буквам, не подстрокой:
         «свиданье» больше не «да»); не узнал — тема ждет, реплика идет дальше;
@@ -5281,6 +5305,19 @@ function tryName(raw) {
     try { if (!noAna && lastMention && lastMention.w) return zaharFishOf(norm(lastMention.w)); } catch (eF) {}
     return null;
   }
+    /* №100 блокъ 4: пулы клёва — уточненіе и ожиданіе (реплики дословно изъ статикъ) */
+  window.KLEV_CLARIFY_190 = [
+    'Извольте уточнить, {N}: кого же изволите ловить? Судакъ нынче у омутовъ беретъ, щука на живца — назовите рыбу, я и снасть подскажу.',
+    'Покорнейше переспрошу, {N}: на кого рыбалка-то? Налимъ ночами, щука по зарѣ — безъ имени рыбы и снасть не угадать.',
+    'Вестимо дѣло — на Обь, {N}, да только кого удить-то? Назовите рыбу: по ней и сводку дамъ, и мѣсто укажу.',
+    'Помилуйте, {N}, уточните: какую рыбу изволите ловить? На ершика — одна снасть, на щуку — жерлица, разница велика.',
+    'Экое дѣло безъ имени, {N}: ловить — ловимъ, да кого? Судакъ, окунь, налимъ — всякій по своей порѣ; назовите — скажу, гдѣ клѣвъ держитъ.'
+  ];
+  window.KLEV_PENDING_190 = [
+    'Беретъ нынчѣ, {N}: вялый. Въ {M} вода холодняя — карась въ иле зимовать собрался, лещъ къ ямамъ отошелъ. Налимъ — самая пора: ночами на живца, ершика или пескаря. Щука по перволедью на жерлицы; окунь да ершъ на червя у дна; сорога да елецъ еще берутъ на мормышку да на мякишъ у берега.',
+    'Пока вода не схватилась, {N}, клѣвъ живой: карась беретъ на червя да на тесто у берега, окунь стаями ходитъ, щука на живца по зарѣ. Погода ровная — пробуйте на зорѣ.'
+  ];
+
   function zaharBiteReply(n) {
     var mo = new Date().getMonth();
     var MN = ['январе','феврале','марте','апреле','мае','іюне','іюле','августе','сентябре','октябре','ноябре','декабре'];
@@ -5305,8 +5342,8 @@ function tryName(raw) {
       /* №132: живая сводка №74 прежде статики — съ давленіемъ и уровнемъ Оби; статикъ — запасъ */
       var _k74z = null; try { _k74z = zaharKlevReply(n); } catch (eK74z) { _k74z = null; }
       if (_k74z) return _k74z;
-      if (t <= 0 || mo >= 9 || mo <= 2) txt = 'Беретъ нынчѣ, {N}: вялый. Въ {M} вода холодняя — карась въ иле зимовать собрался, лещъ къ ямамъ отошелъ. Налимъ — самая пора: ночами на живца, ершика или пескаря. Щука по перволедью на жерлицы; окунь да ершъ на червя у дна; сорога да елецъ еще берутъ на мормышку да на мякишъ у берега.';
-      else txt = 'Пока вода не схватилась, {N}, клѣвъ живой: карась беретъ на червя да на тесто у берега, окунь стаями ходитъ, щука на живца по зарѣ. Погода ровная — пробуйте на зорѣ.';
+      /* №100 блокъ 4: заглушка изъята — ожидающая реплика изъ пула */
+      txt = (window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? fillN11(pick(window.KLEV_PENDING_190)) : '';
     }
 
 
@@ -6914,6 +6951,22 @@ var _dC101 = new Date();
           }
           /* ведомости нѣтъ — вопросъ уходитъ ниже, къ обычному градусному ответу */
         } else {
+          /* №100 блокъ 6: день рождения — не весточка: въ полку due (ultimativeNote98) */
+          try {
+            if (/(?:^|[^а-яё])(?:день\s+рождения|родил[аи]сь?)/.test(_s136)) {
+              try { if (window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.noteUltimate98 === 'function') window.ZAHAR_PROFILE.noteUltimate98(q); } catch (eBD136a) {}
+              var _bdm136 = _s136.match(/(\d{1,2})\s*([а-яё]+)/);
+              var _bdTxt136 = 'Въ тетрадку вписалъ, {N} — поздравить не забуду.';
+              if (_bdm136) {
+                var _bdStem136 = (_bdm136[2].match(/^(январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр)/) || [])[1];
+                var _bdGen136 = ({ 'январ':'января','феврал':'февраля','март':'марта','апрел':'апреля','ма':'мая','июн':'июня','июл':'июля','август':'августа','сентябр':'сентября','октябр':'октября','ноябр':'ноября','декабр':'декабря' })[_bdStem136];
+                if (_bdGen136) _bdTxt136 = 'Въ тетрадку вписалъ, {N} — къ ' + parseInt(_bdm136[1], 10) + '-му ' + _bdGen136 + ' не забуду поздравить.';
+              }
+              return femizeOut(fillN11(_bdTxt136));
+            }
+          } catch (eBD136) {}
+          /* №100 блокъ 6: весточка требуетъ погодныхъ словъ — «у меня 2» безъ погоды не пишется */
+          var _wxOk136 = /(?:холодно|мороз|тепло|жарко|градус|стуж|похолод|потепл|жара|температур|снег|дожд)/.test(_s136);
           /* запись весточки: знакъ цифрою или словомъ */
           var _mD136 = _s136.match(/(?:минус|\+|[\u2212\u2013\u2014-])\s*(\d{1,2})/);
           var _signD136 = null, _numD136 = null;
@@ -6936,7 +6989,7 @@ var _dC101 = new Date();
               if (_hitW136) { _numD136 = _vW136; _signD136 = (_mW136[0] === '+') ? 1 : -1; }
             }
           }
-          if (_numD136 !== null && _signD136 !== null && _numD136 <= 60 && _numD136 >= 0) {
+          if (_numD136 !== null && _signD136 !== null && _numD136 <= 60 && _numD136 >= 0 && _wxOk136) {
             var v136 = _signD136 * _numD136;
             if (v136 >= -60 && v136 <= 50) {
               var nm136 = String(window.__zaharGuestName || window.__zaharName || '').trim();
@@ -9474,6 +9527,16 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
     var follow = isWhen && ((Date.now() - (K74.lastAsk || 0)) < 10 * 60 * 1000 || /клѣв|клев/.test(_lr74));
     if (!(isKlev || isFish || isSum74 || follow)) return null; /* №99: сводка допущена къ 4-блочной */
     try { window.__zaharLastTopic97 = 'klev'; } catch (eTk97g) {}
+    /* №100 блокъ 4: режимъ 1 — общий клѣвъ безъ рыбы и безъ словъ сводки → уточненіе (до Promise-блока) */
+    try {
+      var _ana190 = (window.__zaharFishEarly && (Date.now() - window.__zaharFishEarly < 180000));
+      var _swWords190 = /(?:^|[^а-я])(?:общ[а-яё]*|сводк|на\s+день)/i.test(s);
+      if (isKlev && !isFish && !isSum74 && !_swWords190 && !_ana190) {
+        var _poolC190 = (window.KLEV_CLARIFY_190 && window.KLEV_CLARIFY_190.length) ? window.KLEV_CLARIFY_190[Math.floor(Math.random() * window.KLEV_CLARIFY_190.length)] : null;
+        if (!_poolC190) { var _ph190c = window.ZAHAR_PHRASES; _poolC190 = (_ph190c && typeof _ph190c.klevClarify15 === 'function') ? _ph190c.klevClarify15() : null; }
+        if (_poolC190) return fillN11(_poolC190);
+      }
+    } catch (eK190m1) {}
     if (!K74.data) {
       try { zaharKlevPrefetch(); } catch (eKp97) {}
       /* №97: ожиданіе летописи — Promise проходитъ конвейеръ, верхній слой умеетъ .then */
@@ -11900,11 +11963,22 @@ window.FATHER_NOM189 = {
           var _sqCd103 = (window.__zaharSelfQcd103 != null) ? window.__zaharSelfQcd103 : -999;
           if ((_turn103 - _sqCd103) < 15) return out;
           if (topsArr[0][0] === 'погода' && window.__zaharGuestWx59 != null && ((window.__zaharTurn59e || 0) - window.__zaharGuestWx59) < 15) return out;
+          /* №100 блокъ 6: замки самозапроса — отказъ/эмоціи гасятъ, активная депеша гаситъ */
+          try {
+            var _lockMsg103 = String(window.__zaharQNorm130 || '');
+            if (/(?:^|[^а-яё])(?:не\s+(?:хочу|буду|скажу|скажите|отвечу|стану|перестан)|надо[её]л|отстан|отвал|не\s+разговариваю|зл[оию]сь|раздраж|печальн|грустн|тоскливо|обидно|плохо\s+мне|молчите|замолчите|оставьте)/i.test(_lockMsg103)) return out;
+            if (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.rejRe96 && typeof window.ZAHAR_PROFILE.rejRe96.test === 'function' && window.ZAHAR_PROFILE.rejRe96.test(_lockMsg103)) return out;
+            if (window.__zaharPendingQ98 && Date.now() - (window.__zaharPendingQ98.ts || 0) < 300000) return out;
+            var _sqStore103b = {};
+            try { _sqStore103b = JSON.parse(localStorage.getItem('zahar_selfq_ts') || '{}') || {}; } catch (eSq103a) {}
+            if (_sqStore103b['selfq103:' + topsArr[0][0]] && (Date.now() - _sqStore103b['selfq103:' + topsArr[0][0]] < 3 * 3600000)) return out;
+          } catch (eLk103) {}
           _selfVisit103 = vn;
           var _sq97f = fill(SELFQ103[topsArr[0][0]]);
           var _st97d = (window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.decoStage96 === 'function') ? window.ZAHAR_PROFILE.decoStage96('post', ' ' + _sq97f) : true;
           if (_st97d !== false) {
             try { window.__zaharSelfQcd103 = _turn103; window.__zaharTail11 = true; } catch (eSQ103) {}
+            try { var _sqSt103 = {}; try { _sqSt103 = JSON.parse(localStorage.getItem('zahar_selfq_ts') || '{}') || {}; } catch (eSq103c) {} _sqSt103['selfq103:' + topsArr[0][0]] = Date.now(); localStorage.setItem('zahar_selfq_ts', JSON.stringify(_sqSt103)); } catch (eSq103b) {}
             try { if (topsArr[0][0] === 'рыбалка') window.__zaharFishAsked97 = Date.now(); } catch (eFi97) {}
             console.info('[zahar_chat] самозапросъ темы: ' + topsArr[0][0]);
             if (topsArr[0][0] === 'погода') { try { window.__zaharPhenWait = { ts: Date.now() }; } catch (ePhen103) {} }

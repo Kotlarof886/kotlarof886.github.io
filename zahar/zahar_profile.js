@@ -403,7 +403,7 @@ function capName15(s) {
    №99: единый классификаторъ вкусовъ и увлеченій + стражъ имени
    ============================================================ */
 var ULT99_INT_X_RE = /(?:^|[^а-яеіѣ])(?:бан[июя])(?:[^а-яеіѣ]|$)/i;
-var ULT99_FOOD_X_RE = /(?:^|[^а-яеіѣ])(?:ча[йюя]|картошк|картофел|пенк|карас|икр|сушк|ватрушк|пив)(?:[ауыеойиюя])?(?:[^а-яеіѣ]|$)/i;
+var ULT99_FOOD_X_RE = /(?:^|[^а-яеіѣ])(?:ча[йюя]|картошк|картофел|пенк|молочн|карас|икр|сушк|ватрушк|пив)(?:[ауыеойиюя])?(?:[^а-яеіѣ]|$)/i; /* №100: основа «молочн» — «молочную пенку» въ полкѣ целикомъ */
 function ult99mt(R, t) {
   try { R.lastIndex = 0; var m = R.exec(t); if (!m) return false;
     var rest = t.slice(m.index + m[0].length);
@@ -1726,17 +1726,16 @@ function renderNotebook(isFull) {
       (ps2.temper <= -4 ? 'нраву строгаго да пытливаго, всякій фактъ на зубъ пробуете' : (ps2.temper >= 4 ? 'живой да горячій, съ искрой въ глазѣ' : 'уравновѣшеннаго нрава')) +
       (p.eraPlay && p.eraPlay.orthHits > 0 ? '; а еще слогомъ владеете по-старинному, съ ятемъ да еромъ — любо-дорого на лентѣ глядѣть' : '');
 try {
-        if (p.bio && p.bio.length) L2.push('— дѣла и личность: ' + p.bio.map(function (f) { return f.val; }).join(', ') + ';');
-        if ((p.interests && p.interests.length) || (p.foodLikes && p.foodLikes.length)) L2.push('— увлеченія: ' + (p.interests || []).map(function (f) { return f.val; }).concat((p.foodLikes || []).filter(function (f) { return ult98classify98(f.val) === 'interest'; }).map(function (f) { return f.val; })).join(', ') + ';');
-        if (p.foodLikes && p.foodLikes.length) L2.push('— вкусъ вашъ: ' + p.foodLikes.filter(function (f) { return ult98classify98(f.val) !== 'interest'; }).map(function (f) { return f.val; }).join(', ') + (p.dislikes && p.dislikes.length ? '; не вкушаетъ: ' + p.dislikes.map(function (f) { return f.val; }).join(', ') : '') + ';');
-        if (p.people && p.people.length) L2.push('— окруженіе: ' + p.people.map(function (f) { return f.val; }).join(', ') + ';');
-        if (p.plans && p.plans.length) L2.push('— планы: ' + p.plans.map(function (f) { return f.val; }).join(', ') + ';');
-        if (p.events && p.events.length) L2.push('— посѣщенія: ' + p.events.map(function (f) { return f.val; }).join(', ') + ';');
-        if (p.due && p.due.length) L2.push('— поводы въ тетради: ' + p.due.map(function (f) { return f.val; }).join(', ') + ';');
-        if (p.speech && p.speech.words) {
-          var _sw98 = Object.keys(p.speech.words).sort(function (a, b) { return p.speech.words[b] - p.speech.words[a]; }).slice(0, 15);
-          if (_sw98.length) L2.push('— любимые слова гостя: ' + _sw98.join(', ') + ';');
-        }
+        /* №100 (12.12.2026): полки подробной тетради — всѣ всегда на виду, пустыя съ помѣткой «покуда пусто», каждая въ своей обверткѣ */
+        try { L2.push('— дѣла и личность: ' + ((p.bio && p.bio.length) ? p.bio.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100a) {}
+        try { var _int100 = ((p.interests || []).map(function (f) { return f.val; })).concat((p.foodLikes || []).filter(function (f) { return ult98classify98(f.val) === 'interest'; }).map(function (f) { return f.val; })); L2.push('— увлеченія: ' + (_int100.length ? _int100.join(', ') : 'покуда пусто') + ';'); } catch (eP100b) {}
+        try { var _fl100 = (p.foodLikes || []).filter(function (f) { return ult98classify98(f.val) !== 'interest'; }).map(function (f) { return f.val; }); L2.push('— вкусъ вашъ: ' + (_fl100.length ? _fl100.join(', ') : 'покуда пусто') + ';'); } catch (eP100c) {}
+        try { L2.push('— не вкушаетъ: ' + ((p.dislikes && p.dislikes.length) ? p.dislikes.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100d) {}
+        try { L2.push('— окруженіе: ' + ((p.people && p.people.length) ? p.people.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100e) {}
+        try { L2.push('— планы и намѣренія: ' + ((p.plans && p.plans.length) ? p.plans.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100f) {}
+        try { L2.push('— посѣщенія: ' + ((p.events && p.events.length) ? p.events.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100g) {}
+        try { L2.push('— памятные сроки: ' + ((p.due && p.due.length) ? p.due.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100h) {}
+        try { var _sw98 = (p.speech && p.speech.words) ? Object.keys(p.speech.words).sort(function (a, b) { return p.speech.words[b] - p.speech.words[a]; }).slice(0, 15) : []; L2.push('— любимые слова гостя: ' + (_sw98.length ? _sw98.join(', ') : 'покуда пусто') + ';'); } catch (eP100i) {}
       } catch (eSh99b) {} /* №99: полки перенесены изъ buildSuffix */
         L2.push('— характеръ записалъ: ' + rhythm + '; ' + pace + '; ' + portrait + '.');
     return L2.join(' ');
@@ -1821,10 +1820,19 @@ try {
           } catch (eEx98) {}
           /* Отрицание вкуса — в dislikes */
           try {
-            var _negT98 = clLow.match(/(?:^|[^а-яеіѣ])не\s+(?:люблю|ем|пью|нравится)\s+([а-яе]+)/i);
-            if (_negT98) {
-              var _tv98 = _negT98[1];
-              for (var fl = p.foodLikes.length - 1; fl >= 0; fl--) { if (String(p.foodLikes[fl].val || '').toLowerCase().indexOf(_tv98) >= 0) { p.foodLikes.splice(fl, 1); changed = true; } }
+            /* №100: отвращеніе — «терпеть не могу / не переношу / ненавижу», объектъ до и после глагола */
+            var _tv98 = '';
+            var _negA98 = clLow.match(/(?:^|[^а-яеіѣ])(?:терпеть\s+не\s+могу|не\s+могу\s+терпеть|не\s+переношу|ненавижу)(?:ъ|[^а-яеіѣ])?[^а-яеіѣ]{0,12}((?:[а-яе]+\s+){0,2}[а-яе]+)/i);
+            var _negB98 = clLow.match(/((?:[а-яе]+\s+){0,2}[а-яе]+)\s+(?:терпеть\s+не\s+могу|не\s+могу\s+терпеть|не\s+переношу|ненавижу)/i);
+            if (_negA98) _tv98 = _negA98[1]; else if (_negB98) _tv98 = _negB98[1];
+            _tv98 = (_tv98 || '').replace(/^(?:а\s+)?(?:вот|но|да|и|же|я)\s+/i, '').replace(/(?:\s+(?:и|да))$/i, '').trim();
+            if (!_tv98) {
+              var _negC98 = clLow.match(/(?:^|[^а-яеіѣ])не\s+(?:люблю|ем|пью|нравится)\s+([а-яе]+)/i);
+              if (_negC98) _tv98 = _negC98[1];
+            }
+            if (_tv98 && (ult98classify98(_tv98) || ult98classify98(clLow))) {
+              var _tv98w = _tv98.split(/\s+/)[0];
+              for (var fl = (p.foodLikes || []).length - 1; fl >= 0; fl--) { if (String(p.foodLikes[fl].val || '').toLowerCase().indexOf(_tv98w) >= 0) { p.foodLikes.splice(fl, 1); changed = true; } }
               changed = ult98push(p.dislikes, _tv98, 8) || changed;
             }
           } catch (eTn98) {}
@@ -1834,7 +1842,7 @@ try {
           } catch (eDa98) {}
           /* Профессия */
           try {
-            var _job98r = cl.match(new RegExp('(?:^|[^а-яеіѣ])(?:я|мы)\s+(?:[-—]\s*)?(?:[а-яеіѣ]+\s+){0,2}(' + ULT98_JOBS + ')', 'i'));
+            var _job98r = cl.match(new RegExp('(?:^|[^а-яеіѣ])(?:я|мы)\\s+(?:[-—]\\s*)?(?:[а-яеіѣ]+\\s+){0,2}(' + ULT98_JOBS + ')', 'i')); /* №100: экранирование выправлено — одиночный \s въ строкѣ съѣдался JS-эскейпом до буквы s */
             if (_job98r) changed = ult98push(p.bio, 'служба — ' + _job98r[1].toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е'), 6) || changed;
             if (/на\s+пенсии/i.test(clLow)) changed = ult98push(p.bio, 'на пенсии', 6) || changed;
           } catch (eJ98) {}
@@ -1875,12 +1883,19 @@ try {
             /* №99: гейтъ — вопросы и 2-е лицо вкуса не записываютъ */
             var _gate99q = String(window.__zaharLastQuery98 || '');
             var _gate99ok = !/\?/.test(_gate99q) && !/^(?:а\s+)?(?:ты|вы)\s/.test(clLow);
-            var _like98m = _gate99ok ? clLow.match(/(?:^|[^а-яеіѣ])(?:люблю|нравится|обожаю|ем|пью|заядлый|увлекаюсь)\s+([а-яе]+)/i) : null;
+            /* №100: многотоковый разборъ вкуса — до трехъ словъ и перечисленія черезъ «и/да» */
+            /* №100 эт.2: проглядъ на союзы въ каждомъ словѣ — «жареную картошку и» не съѣдаетъ «чай» (JS-\b кириллицу не ловитъ) */
+            var _like98m = _gate99ok ? clLow.match(/(?:^|[^а-яеіѣ])(?:люблю|нравится|обожаю|ем|пью|заядлый|увлекаюсь)\s+((?:(?:(?!и(?![а-яе])|да(?![а-яе]))[а-яе]+)(?:\s+(?:(?!и(?![а-яе])|да(?![а-яе]))[а-яе]+)){0,2})(?:(?:\s+(?:и|да)\s+(?:(?:(?!и(?![а-яе])|да(?![а-яе]))[а-яе]+)(?:\s+(?:(?!и(?![а-яе])|да(?![а-яе]))[а-яе]+)){0,2}))+)*)/i) : null;
             if (_like98m) {
-              var _lv98 = _like98m[1];
-              var _cls98v = ult98classify98(_lv98) || ult98classify98(clLow);
-              if (_cls98v === 'food') { changed = ult98push(p.foodLikes, _lv98, 8) || changed; }
-              else if (_cls98v === 'interest') { changed = ult98push(p.interests, _lv98, 8) || changed; }
+              var _lv98str = _like98m[1].replace(/(?:^|\s)(?:и|да)\s*$/i, '');
+              var _chunks98 = _lv98str.split(/(?:\s+(?:и|да)\s+)/).filter(Boolean);
+              for (var _ci98 = 0; _ci98 < _chunks98.length; _ci98++) {
+                var _cv98 = _chunks98[_ci98].trim();
+                if (!_cv98) continue;
+                var _cls98v = ult98classify98(_cv98) || ult98classify98(clLow);
+                if (_cls98v === 'food') { changed = ult98push(p.foodLikes, _cv98, 8) || changed; }
+                else if (_cls98v === 'interest') { changed = ult98push(p.interests, _cv98, 8) || changed; }
+              }
             }
           } catch (eL98) {}
         }
