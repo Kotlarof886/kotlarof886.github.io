@@ -803,6 +803,25 @@ function zaharOuterPre103(q) {
   __turn11++; window.__zaharTail11 = false;
   /* №107 п.1: данные клёва подтягиваются до всякихъ проверокъ */
   try { zaharKlevDataGrab103(); } catch (ePre107) {}
+  /* №108 п.1: общий ход клёвого ответа — сводка по депеше, PENDING при недоступной */
+  function _klevAns108(qs) {
+    try { zaharKlevDataGrab103(); } catch (eGA108) {}
+    var _r = null; try { _r = zaharKlevReply(qs); } catch (eRA108) { _r = null; }
+    if (_r) { window.__zaharTail11 = true; return fill(_r); }
+    try { zaharKlevPrefetch(); } catch (ePA108) {}
+    var _p = (K74.promise && typeof K74.promise.then === 'function') ? K74.promise : Promise.resolve(K74.data);
+    return _p.then(function (d) {
+      try {
+        if (d && d.days && d.days.length) {
+          K74.data = d; K74.ts = Date.now();
+          try { window.__zaharLastTopic97 = 'klev'; } catch (eTA108) {}
+          try { window.__zaharTail11 = true; } catch (eTB108) {}
+          return zaharKlevReply(qs) || fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
+        }
+      } catch (eTC108) {}
+      return fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
+    });
+  }
 
   /* №102 п.1: уточнение времени/даты при свежей теме — Диспетчер маршрутизирует въ ту же тему */
   try {
@@ -857,27 +876,23 @@ function zaharOuterPre103(q) {
   } catch (e107kq2) {}
   /* ===== №100 блокъ 4: общая сводка клёва — прежде рыбьей двери (выше согласія на рыбалку) ===== */
   try {
-    if (/общ[а-яё]*\s+сводк|сводк[а-яё]*\s+(?:на\s+день|кл[еёѣ]в)/i.test(low)) {
-      /* №107 п.1: сводка — данные подтягиваются при пустой полке */
-      try { zaharKlevDataGrab103(); } catch (eGrab107) {}
-      var _ks107 = null; try { _ks107 = zaharKlevReply(s); } catch (eK107a) { _ks107 = null; }
-      if (_ks107) { window.__zaharTail11 = true; return fill(_ks107); }
-      /* №107 п.1: данных нетъ — живое Promise-ожидание klev.json, сводка строится по приходу депеши */
-      try { zaharKlevPrefetch(); } catch (eKp107) {}
-      var _prK107 = (K74.promise && typeof K74.promise.then === 'function') ? K74.promise : Promise.resolve(K74.data);
-      return _prK107.then(function (d) {
-        try {
-          if (d && d.days && d.days.length) {
-            K74.data = d; K74.ts = Date.now();
-            try { window.__zaharLastTopic97 = 'klev'; } catch (eTk107) {}
-            try { window.__zaharTail11 = true; } catch (eTt107) {}
-            return zaharKlevReply(s) || fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
-          }
-        } catch (eK107b) {}
-        return fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
-      });
+    /* №108 п.1: расширенный перехват — «общую сводку» съ якоремъ */
+    if (/общ[а-яё]*\s+сводк|сводк[а-яё]*\s+(?:на\s+день|кл[еёѣ]в)|^общую\s+сводку\s*[?!.]*$/i.test(low)) {
+      return _klevAns108(s);
     }
   } catch (eK100b) {}
+  /* ===== №108 п.1: короткий ответъ «общий»/«сводка» послѣ вопроса о клѣвѣ ===== */
+  try {
+    if ((/^общ(?:ий|ую|ее|ие)\s*[?!.]*$/i.test(low) || /^сводк[а-яё]*\s*[?!.]*$/i.test(low)) && window.__zaharLastTopic97 === 'klev') {
+      return _klevAns108(s);
+    }
+  } catch (eKO108c) {}
+  /* ===== №108 п.1: клёв со временемъ сутокъ — безъ уточненія, прямо въ сводку ===== */
+  try {
+    if (/(?:какой|каков|что\s+(?:по|с|со)|как)\s+(?:сейчас|нынче|нынчѣ|сегодня|завтра|послезавтра)\s+кл[еёѣ]в/i.test(low) || /кл[еёѣ]в\s+(?:сейчас|нынче|нынчѣ|сегодня|завтра|послезавтра)/i.test(low)) {
+      return _klevAns108(s);
+    }
+  } catch (eKT108c) {}
   /* ===== №98 2.5: похвала и критика — на самом верху (утвержденный регекс) ===== */
   try {
     var _pp98b = window.ZAHAR_PHRASES || {};
@@ -1505,7 +1520,7 @@ function zaharOuterPost103(q, r) {
       var _scX = window.__zaharSunCtx72;
       _subX = (_scX && _scX.mode) ? _scX.mode : 'daylen';
     }
-    window.__zaharTopicCtx102 = { topic: (_t97x || null), sub: _subX, ts: Date.now() };
+    if (_t97x) window.__zaharTopicCtx102 = { topic: _t97x, sub: _subX, ts: Date.now() }; /* №108 п.2: пустую тему не затирать — attach43 уже поставилъ weather */
   } catch (eTC102x) {}
   /* эт.14 №82: короткая депеша (менее 15 знаковъ) — никаки́хъ добивокъ */
   var _sQ14 = String(q == null ? '' : String(q)).trim().length < 15;
@@ -5587,7 +5602,7 @@ function tryName(raw) {
       warm: 'Окунь лѣтомъ стаями ходитъ: червякъ, малекъ да мелкая блесенка — все беретъ; поплавочная удочка у затоновъ.' },
     { k: ['ерш'], cold: 'Ершъ всѣгдашняя рыба, {N}: на червя беретъ и по осени, и со льда, гдѣ глубже да тишѣ.',
       warm: 'Ершъ на червя всѣгдашне беретъ, гдѣ глубже да тишѣ; уха изъ него навариста.' },
-        { k: ['лещ', 'лещь'], cold: 'Лещъ по сезонамъ такъ, {N}: весной — самый жоръ передъ нерестомъ (май), у берега на червя да опарыша; летомъ — ночами да на зоряхъ у бровокъ, на червя и пареную кашу; осенью — къ ямамъ сбивается, донная снасть съ прикормкой; зимой со льда — мормышка съ мотылемъ надъ ямою. Нынчѣ, по ноябрю, время осеннее: къ ямамъ на червя съ закидкою.',
+        { k: ['лещ', 'лещь'], cold: 'Лещъ по сезонамъ такъ, {N}: весной — самый жоръ передъ нерестомъ (май), у берега на червя да опарыша; летомъ — ночами да на зоряхъ у бровокъ, на червя и пареную кашу; осенью — къ ямамъ сбивается, донная снасть съ прикормкой; зимой со льда — мормышка съ мотылемъ надъ ямою. Нынчѣ, въ {M}, время холодное: къ ямамъ на червя съ закидкою, а со льда — мормышка съ мотылемъ.', /* №108 п.3: мѣсяцъ динамический */
       warm: 'Лещъ лѣтомъ беретъ на червя да пареную пшеницу со дна; прикорми кашей да жди на зарѣ, {N}.' },
 
     { k: ['яз'], cold: 'Язь къ зимѣ въ ямы ушелъ, {N}: по большой нуждѣ на червя возьметъ, да лѣтняя пора ему милей — хлѣбъ, горохъ пареный да кузнечикъ поверху.',
@@ -5629,6 +5644,23 @@ function tryName(raw) {
         for (s = 0; s < e.k.length; s++) {
           if (w.indexOf(e.k[s]) === 0) {
             if (e.k[s] === 'яз' && (w.length > 4 || w.indexOf('язы') === 0)) continue;
+            return e;
+          }
+        }
+      }
+    }
+    /* №108 п.3: нечеткій запасной проходъ — опечатки съ Левенштейномъ ≤1 до основъ рыб (слова съ заглавными — отдельный split) */
+    var _words108 = String(n || '').split(/[^а-яёА-ЯЁіѣ]+/);
+    for (i = 0; i < _words108.length; i++) {
+      w = _words108[i]; if (!w || w.length < 4) continue;
+      var _cw = z74canon(w);
+      for (j = 0; j < FISH_BITE.length; j++) {
+        e = FISH_BITE[j];
+        for (s = 0; s < e.k.length; s++) {
+          var _kf = String(e.k[s] || '').toLowerCase();
+          if (_kf.length < 3) continue;
+          if (_kf === 'яз') continue; /* №108: основа «яз» въ запасномъ проходе не участвуетъ — ложныя «языкъ/язва» */
+          if (zaharLev99(_cw, _kf) <= 1 || zaharLev99(_cw.slice(0, _kf.length), _kf) <= 1) {
             return e;
           }
         }
@@ -5679,6 +5711,8 @@ function tryName(raw) {
       var _k74z = null; try { _k74z = zaharKlevReply(n); } catch (eK74z) { _k74z = null; }
       if (_k74z) return _k74z;
       /* №104 п.1: данных ещё нетъ — живое Promise-ожидание klev.json, сводка строится после прихода депеши */
+      /* №108 п.1: данные клёва подтягиваются при пустой полке */
+      try { zaharKlevDataGrab103(); } catch (eGB108) {}
       if (!K74.data) {
         try { zaharKlevPrefetch(); } catch (eKp104p) {}
         var _prK104b = (K74.promise && typeof K74.promise.then === 'function') ? K74.promise : Promise.resolve(K74.data);
