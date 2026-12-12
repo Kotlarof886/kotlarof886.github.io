@@ -2884,9 +2884,8 @@ function klevPrefix101(k,txt){try{var _can114=function(x){return String(x||'').t
     var x = String(w).toLowerCase().replace(/[ъь]/g, '').replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/і/g, 'и');
     var M101 = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
     for (var mi101 = 0; mi101 < M101.length; mi101++) {
-      var b101 = M101[mi101], diff101 = 0;
-      for (var cj101 = 0; cj101 < Math.max(x.length, b101.length); cj101++) if (x[cj101] !== b101[cj101]) diff101++;
-      if (diff101 <= 1) return true;
+      /* №104 п.2: токенъ отъ 4 буквъ — Левенштейн ≤ 1 къ полному родительному («макта»→марта, а не мая); короткій — только точное */
+      if (x.length >= 4 ? zaharLev99(x, M101[mi101]) <= 1 : x === M101[mi101]) return true;
     }
     return false;
   } catch (eMg101) { return false; }
@@ -2895,7 +2894,7 @@ function holidayOnDate57(q) {
     var s = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
     var MON = { 'январ': 1, 'феврал': 2, 'март': 3, 'апрел': 4, 'ма': 5, 'июн': 6, 'июл': 7, 'август': 8, 'сентябр': 9, 'октябр': 10, 'ноябр': 11, 'декабр': 12 };
     var MONNAME = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-    var m = /(?:^|[^а-я])(\d{1,2})\s+(?:числа\s+)?(январ|феврал|март|апрел|ма|июн|июл|август|сентябр|октябр|ноябр|декабр)/.exec(s);
+    var m = /(?:^|[^а-я])(\d{1,2})\s+(?:числа\s+)?(январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр)/.exec(s); /* №104 п.2: голое «ма» сужено до «ма[йя]» — «макта» идёт по Левенштейну къ «марта» */
     if (m) {
       var d = parseInt(m[1], 10), mn2 = MON[m[2]];
       if (d >= 1 && d <= 31 && mn2) {
@@ -5620,6 +5619,21 @@ function tryName(raw) {
       /* №132: живая сводка №74 прежде статики — съ давленіемъ и уровнемъ Оби; статикъ — запасъ */
       var _k74z = null; try { _k74z = zaharKlevReply(n); } catch (eK74z) { _k74z = null; }
       if (_k74z) return _k74z;
+      /* №104 п.1: данных ещё нетъ — живое Promise-ожидание klev.json, сводка строится после прихода депеши */
+      if (!K74.data) {
+        try { zaharKlevPrefetch(); } catch (eKp104p) {}
+        var _prK104b = (K74.promise && typeof K74.promise.then === 'function') ? K74.promise : Promise.resolve(K74.data);
+        return _prK104b.then(function (d) {
+          try {
+            if (d && d.days && d.days.length) {
+              K74.data = d; K74.ts = Date.now();
+              try { window.__zaharLastTopic97 = 'klev'; } catch (eTk104b) {}
+              return zaharKlevReply(n) || fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
+            }
+          } catch (eK104pb) {}
+          return fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
+        });
+      }
       /* №100 блокъ 4: заглушка изъята — ожидающая реплика изъ пула */
       txt = (window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? fillN11(pick(window.KLEV_PENDING_190)) : '';
     }
@@ -6913,7 +6927,7 @@ var _k74t = null; try { _k74t = zaharKlevReply(_shM); } catch (eK74t) { _k74t = 
 
 
     /* №60.0а: «а завтра?» — завтрашній день недели, дата и святцы */
-    if (/((что|какой|какое|какого|какая|какова)\s+завтра|завтра\s+(что|какой|какое|какого|какая|число|день|дата)|(^|[^а-я])завтра\s*\?|(^|[^а-я])(а\s+)?завтра\s*[?!]?$)/.test(_shM) && !/праздник|до завтра|на завтра|пойдем|пойдемъ|сходим|пошли|(?:(?:^|[^а-я])охот)|на лос|на за[йя]|(?:(?:^|[^а-я])(рыбачит|рыбалк|удочк|кл[еѣ]в|клев|совет))|завтрак|давлен|барометр/.test(_shM)
+    if (/((что|какой|какое|какого|какая|какова)\s+завтра|завтра\s+(что|какой|какое|какого|какая|число|день|дата)|(^|[^а-я])завтра\s*\?|(^|[^а-я])(а\s+)?завтра\s*[?!]?$)/.test(_shM) && !/праздник|до завтра|на завтра|пойдем|пойдемъ|сходим|пошли|(?:(?:^|[^а-я])охот)|на лос|на за[йя]|(?:(?:^|[^а-я])(рыбачит|рыбалк|удочк|кл[еѣ]в|клев|совет))|завтрак|давлен|барометр|влажн|сырост/.test(_shM) /* №104 п.3: влажность на завтра — къ zaharGuard75Wx, не къ календарю завтра */
 ) {
       var _tm59 = new Date(); _tm59.setDate(_tm59.getDate() + 1);
       var _dw59c = ['воскресенье','понедельникъ','вторникъ','среда','четвергъ','пятница','суббота'][_tm59.getDay()];
@@ -9182,15 +9196,15 @@ function moonFull70() {
     var now = Date.now();
     if (K74.data && now - K74.ts < 10 * 60 * 1000) return;
     try { if (zaharKlevDataGrab103()) return; } catch (eKg102d) {}
+    /* №104 п.1: активный Promise загрузки хранится въ K74.promise; сначала относительный путь 'data/klev.json' */
+    if (K74.promise && typeof K74.promise.then === 'function') return;
+    var _fk104 = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
     try {
-      fetch('/data/klev.json')
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .catch(function () { return fetch('data/klev.json').then(function (r2) { if (!r2.ok) throw new Error('HTTP ' + r2.status); return r2.json(); }); }) /* №103 п.1: относительный путь запасом */
-        .then(function (d) {
-          if (d && d.days && d.days.length) { K74.data = d; K74.ts = Date.now(); }
-        })
-        .catch(function () {});
-    } catch (eK74p) {}
+      K74.promise = _fk104('data/klev.json')
+        .catch(function () { return _fk104('/data/klev.json'); })
+        .then(function (d) { if (d && d.days && d.days.length) { K74.data = d; K74.ts = Date.now(); } return d; })
+        .catch(function () { K74.promise = null; return null; });
+    } catch (eK74p104) { K74.promise = null; }
   }
 
   function zaharWxPrefetch() {
@@ -9848,16 +9862,17 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
   try { if (!K74.data) zaharKlevPrefetch(); } catch (eK101a) {} /* №101 п.1 */
     if (!K74.data) {
       try { zaharKlevPrefetch(); } catch (eKp97) {}
-      /* №97: ожиданіе летописи — Promise проходитъ конвейеръ, верхній слой умеетъ .then */
-      return new Promise(function (resK74) {
-        var _tries97 = 0;
-        var _iv97 = setInterval(function () {
-          _tries97++;
-          if (K74.data) {
-            clearInterval(_iv97);
-            try { resK74(zaharGuard74Klev(s)); } catch (eK97r) { resK74(null); }
-          } else if (_tries97 > 40) { clearInterval(_iv97); resK74(null); }
-        }, 250);
+      /* №104 п.1: живое Promise-ожидание klev.json — сводка строится сразу после прихода депеши */
+      var _prK104 = (K74.promise && typeof K74.promise.then === 'function') ? K74.promise : Promise.resolve(K74.data);
+      return _prK104.then(function (d) {
+        try {
+          if (d && d.days && d.days.length) {
+            K74.data = d; K74.ts = Date.now(); K74.lastAsk = Date.now();
+            try { window.__zaharLastTopic97 = 'klev'; } catch (eTk104) {}
+            return zaharGuard74Klev(s) || fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
+          }
+        } catch (eK104r) {}
+        return fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
       });
     }
     K74.lastAsk = Date.now();
@@ -12311,6 +12326,31 @@ window.FATHER_NOM189 = {
       try {
         var out = String(r == null ? '' : r);
         try { window.__zaharAttach43Stamp = { q: String(q == null ? '' : q), ts: Date.now() }; } catch (eSt43) {} /* №98 1a: стампъ — финальная обёртка не гоняетъ цепь повторно */
+        /* №104 п.3: фиксация темы ответа прямо въ attach43 — «Какое давление» даётъ { topic: 'weather', sub: 'pr' } для Диспетчера уточнений */
+        try {
+          var _t97a = String(window.__zaharLastTopic97 || '');
+          var _outA = String(out || '');
+          var _qA = String(q == null ? '' : q);
+          var _subA = 'general';
+          if (!_t97a) {
+            if (/(?:^|[^а-я])(?:луна|мѣсяцъ|полнолун|новолун)/i.test(_outA)) _t97a = 'moon';
+            else if (/(?:какое\s+число|какой\s+(?:сегодня\s+)?ден|ден\s+недел)/i.test(_qA)) _t97a = 'date';
+          }
+          if (_t97a === 'weather') {
+            if (/(?:давлен|ртутн|барометр)/i.test(_outA)) _subA = 'pr';
+            else if (/влажн/i.test(_outA)) _subA = 'hum';
+            else if (/(?:градус|термометр|тепл|холод|мороз|жарк)/i.test(_outA)) _subA = 'temp';
+            else if (/(?:^|[^а-я])(?:ветр|вет[её]р)/i.test(_outA)) _subA = 'wind';
+            else if (/(?:осадк|дожд|снѣг|морось|гроза)/i.test(_outA)) _subA = 'prc';
+          } else if (_t97a === 'klev') {
+            var _fishA = (typeof zaharFishOf === 'function') ? zaharFishOf(_qA) : null;
+            _subA = _fishA ? ('fish:' + _fishA) : 'general';
+          } else if (_t97a === 'sun') {
+            var _scA = window.__zaharSunCtx72;
+            _subA = (_scA && _scA.mode) ? _scA.mode : 'daylen';
+          }
+          if (_t97a) window.__zaharTopicCtx102 = { topic: _t97a, sub: _subA, ts: Date.now() };
+        } catch (eTC102a) {}
         var pr = window.ZAHAR_PROFILE;
         var pre = String(window.__zaharPrefix43 || '');
         /* №190: звёздная вводка забрала слот — вступление молчит (окно 2 сек. по аудиту) */

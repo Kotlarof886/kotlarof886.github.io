@@ -962,6 +962,8 @@ const ZAHAR_MEMORY_FILE = [
       if (jump <= -10) { M.__climEvent96 = 'jump:cold'; return M._climPick96(M.CLIMATE_JUMP_COLD_190); }
       var delta = tn - (M.BARNAUL_NORM_TEMP[mo] || 0);
       if (mo === 12 || mo === 1 || mo === 2) {
+        /* №104 п.5: при градусѣ выше -10 °C (напр. -6 °C при нормѣ -14,5) — ветка мягкой/тёплой зимы, реплик со словом «прохладно» зимою не выдаёмъ */
+        if (tn > -10) return M._climPick96(M.CLIMATE_MILD_190);
         if (delta >= 6) return M._climPick96(M.CLIMATE_MILD_190);
         if (delta <= -8) return M._climPick96(M.CLIMATE_HARSH_190);
       } else if (mo === 3 || mo === 4 || mo === 5) {

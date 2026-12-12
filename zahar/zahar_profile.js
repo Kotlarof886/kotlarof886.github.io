@@ -194,7 +194,7 @@ function load(k) {
             var _e103d = p.due[_i103d];
             var _val103d = (_e103d && typeof _e103d === 'object') ? String(_e103d.val || '') : String(_e103d || '');
             if (_val103d.indexOf('сентябр') >= 0) {
-              var _nv103d = _val103d.replace(/сентябр[а]?/g, 'сентября');
+              var _nv103d = _val103d.replace(/сентябр(?:а|я{2,})(?=$|[^а-яё])/g, 'сентября'); /* №104 п.4: «сентябра» исправляемъ и «сентябряяя…» сворачиваемъ въ «сентября», нормальное «сентября» не трогаемъ */
               if (_e103d && typeof _e103d === 'object') _e103d.val = _nv103d; else p.due[_i103d] = _nv103d;
             }
             var _ev103d = (p.due[_i103d] && typeof p.due[_i103d] === 'object') ? String(p.due[_i103d].val || '') : String(p.due[_i103d] || '');
