@@ -621,11 +621,21 @@ function zaharOffDays101(s) { /* №101 п.3: отстояніе даты въ �
       var far = off > 7, back = off < 0;
       var topic = ctx.topic, sub = ctx.sub || 'general';
       function _tKeep102(tp, sb) { try { window.__zaharLastTopic97 = tp; window.__zaharTopicCtx102 = { topic: tp, sub: sb || sub, ts: Date.now() }; } catch (eTK102) {} }
-      function _noArch102() {
+      function _noArch102() { /* №105 п.3: живой ответъ съ показаниемъ текущего прибора — отказъ мозга не отдаётся */
         var _tn = (typeof window.zaharRealTemp === 'function') ? window.zaharRealTemp() : null;
-        var _r = (off === -1 ? 'Вчерашнюю запись въ журнал не заносилъ, {N}' : (off === -2 ? 'Позавчерашнюю запись въ журнал не заносилъ, {N}' : 'Запись за тотъ день въ журнал не заносилъ, {N}'));
-        _r += ': тетрадка за тотъ день пуста.';
-        if (_tn !== null) _r += ' Нынчѣ на термометрѣ ' + ((_tn > 0 ? '+' : '') + Math.round(_tn) + ' °C') + ' — по приборамъ.';
+        var _who105 = (sub === 'pr') ? 'барометра' : ((sub === 'hum') ? 'гигрометра' : 'термометра');
+        var _r = (off === -1 ? 'Вчерашнюю запись ' + _who105 + ' въ метеорный журналъ не занесъ, {N}' : (off === -2 ? 'Позавчерашнюю запись ' + _who105 + ' въ метеорный журналъ не занесъ, {N}' : 'Запись за тотъ день въ метеорный журналъ не занесъ, {N}'));
+        if (sub === 'pr') {
+          var _pc = null;
+          try { var _fcp = JSON.parse(localStorage.getItem('zahar_wx_v2') || 'null'); if (_fcp && _fcp.ts && (Date.now() - _fcp.ts) < 600000 && typeof _fcp.pressure === 'number') _pc = _fcp.pressure; } catch (eNAP105) {}
+          _r += (_pc !== null) ? ', а нынчѣ на приборѣ ' + String(_pc).replace('.', ',') + ' гектопаскалей (' + Math.round(_pc * 0.750062) + ' ммъ ртутнаго столба).' : ' — барометръ нынчѣ молчитъ, заглянете опосля — покажу.';
+        } else if (sub === 'hum') {
+          var _hc = null;
+          try { var _fch = JSON.parse(localStorage.getItem('zahar_wx_v2') || 'null'); if (_fch && _fch.ts && (Date.now() - _fch.ts) < 600000 && typeof _fch.hu === 'number') _hc = Math.round(_fch.hu); } catch (eNAH105) {}
+          _r += (_hc !== null) ? ', а нынчѣ на приборѣ ' + _hc + '%' : ' — гигрометръ нынчѣ молчитъ, заглянете опосля — покажу.';
+        } else {
+          _r += (_tn !== null) ? ', а нынчѣ на приборѣ ' + ((_tn > 0 ? '+' : '') + Math.round(_tn) + ' °C') + '.' : ' — термометръ нынчѣ молчитъ, заглянете опосля — покажу.';
+        }
         _tKeep102('weather');
         return fill(_r);
       }
@@ -6887,7 +6897,7 @@ if (/(пойдем|пойдемъ|пошли|сходим|идем|идемъ|с
         return femizeOut(fill('Осадков на ' + _azL14 + ' не обещаютъ, {N}.'));
       }
       if (/влажн/.test(_sM170) || (_topic170 === 'hum' && !/ветер|ветр|погод/.test(_sM170))) {
-        var _huD156 = (W75.data && W75.data.days && W75.data.days[_azD14] && typeof W75.data.days[_azD14].humidity === 'number') ? W75.data.days[_azD14].humidity : null;
+        var _huD156 = (W75.data && W75.data.days && W75.data.days[_azD14]) ? ((W75.data.days[_azD14].hum != null) ? W75.data.days[_azD14].hum : ((typeof W75.data.days[_azD14].humidity === 'number') ? W75.data.days[_azD14].humidity : null)) : null; /* №106 п.2: въ forecast.json полѣ hum, не humidity */
         if (_huD156 === null) {
           var _huDaily156 = null;
           try { var _hud156 = JSON.parse(localStorage.getItem('zahar_hu_daily') || 'null'); if (_hud156 && _hud156.ts && Date.now() - _hud156.ts < 21600000 && typeof _hud156.v === 'number') _huDaily156 = _hud156.v; } catch (eHD156) {}
@@ -9223,8 +9233,8 @@ function moonFull70() {
   function zaharKlevDayIndex(s) {
     var d = K74.data;
     if (!d || !d.days || !d.days.length) return 0;
-    if (/послезавтра/.test(s)) return (d.days.length > 2) ? 2 : 0;
-    if (/(?:(?:^|[^а-я])завтра)/.test(s)) return (d.days.length > 1) ? 1 : 0;
+    if (/послезавтра/.test(s)) return Math.min(2, d.days.length - 1); /* №105 п.1: days[off], а не отказывающийся ноль — по разницѣ часовыхъ поясовъ days[0].date можетъ быть уже завтра */
+    if (/(?:(?:^|[^а-я])завтра)/.test(s)) return Math.min(1, d.days.length - 1);
     var pats = [['воскресен', 'воскресенье'], ['понедельн', 'понедельник'], ['вторник', 'вторник'], ['сред[ауы]', 'среда'], ['четверг', 'четверг'], ['пятниц', 'пятница'], ['суббот', 'суббота']];
     for (var i = 0; i < pats.length; i++) {
       if (new RegExp(pats[i][0]).test(s)) {
@@ -9290,7 +9300,7 @@ function moonFull70() {
     /* №137: общий вопросъ о клеве (безъ дня и «завтра») — до 13:00 сводка на нынѣ, опосля — на завтра */
     if (di === 0 && d.days.length > 1 && new Date().getHours() >= 13 &&
         !/(?:(?:^|[^а-я])завтра)|послезавтра|воскресен|понедельн|вторник|сред[ауы]|четверг|пятниц|суббот/i.test(String(s || ''))) di = 1;
-    var day = d.days[di] || d.days[0];
+    var day = d.days[Math.min(di, d.days.length - 1)] || d.days[0]; /* №105 п.1: точный день не найденъ — берёмъ days[off], сводка строится всегда */
     var near = (di <= 1);
     var isToday = (day.date === d.date);
     var sc = Math.min(10, Math.max(1, Math.round((day.score || 0) / 10)));
@@ -9848,7 +9858,8 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
     try {
       var _ana190 = (window.__zaharFishEarly && (Date.now() - window.__zaharFishEarly < 180000));
       var _swWords190 = /(?:^|[^а-я])(?:общ[а-яё]*|сводк|на\s+день)/i.test(s);
-      if (isKlev && !isFish && !isSum74 && !_swWords190 && !_ana190) {
+      /* №106 п.1: clarify только на голый общий вопросъ — без рыбы, без слов сводки и без датъ/дней недели */
+      if (isKlev && !isFish && !isSum74 && !_swWords190 && !_ana190 && !/\d{1,2}/.test(s) && !/(?:завтра|послезавтра|сегодня|нынче|сейчас|воскресен|понедельн|вторник|сред[ауы]|четверг|пятниц|суббот)/i.test(s)) {
         var _poolC190 = (window.KLEV_CLARIFY_190 && window.KLEV_CLARIFY_190.length) ? window.KLEV_CLARIFY_190[Math.floor(Math.random() * window.KLEV_CLARIFY_190.length)] : null;
         if (!_poolC190) { var _ph190c = window.ZAHAR_PHRASES; _poolC190 = (_ph190c && typeof _ph190c.klevClarify15 === 'function') ? _ph190c.klevClarify15() : null; }
         if (_poolC190) return fillN11(_poolC190);
@@ -10082,7 +10093,7 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
     if (isHum) {
       /* №140: влажность — по ведомости дня, на «сейчасъ» запасом живой кэшъ Open-Meteo */
       var whenH = (j <= 0) ? 'нынчѣ' : 'на ' + z75whenP(s, day);
-      var hu0 = (day && typeof day.humidity === 'number') ? day.humidity : null;
+      var hu0 = (day && day.hum != null) ? day.hum : ((day && day.hu != null) ? day.hu : ((day && typeof day.humidity === 'number') ? day.humidity : null)); /* №105 п.2: въ forecast.json полѣ hum: 86.7, а не hu; выводъ — Math.round(_hVal) + '%' */
       /* эт.12з: на завтра фолбэкъ изъ суточной сводки (zahar_hu_daily), какъ въ веткѣ №156 */
       if (hu0 === null && j === 1) {
         try { var _hudZ = JSON.parse(localStorage.getItem('zahar_hu_daily') || 'null'); if (_hudZ && _hudZ.ts && Date.now() - _hudZ.ts < 21600000 && typeof _hudZ.v === 'number') hu0 = _hudZ.v; } catch (eHuZ190) {}
@@ -10562,8 +10573,9 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
       /* ===== №98 2.4: общій вопросъ о клѣвѣ безъ уточненія — прежде guard74Klev (переносъ изъ outerPre103) ===== */
       try {
         var _q1c98g = String(args[0] || '').trim();
-        if (/^а?\s*(?:какой|что\s+(?:по|с|со))\s+кл[её]в[ау]?\s*[?!.]*$/i.test(_q1c98g)
-            && !/(?:сегодня|нынче|сейчас|завтра|послезавтра|воскресен|понедельн|вторник|сред[ауы]|четверг|пятниц|суббот|налим|щук|судак|окун|карас|сазан|лещ|сорог|плотв|елец|яз|нельм|хари|таймен|стерляд|пескар|пеляд|ерш|уклейк|густер|чебак|рыб)/i.test(_q1c98g)) {
+        /* №106 п.1: clarify только на голый общий вопросъ — без рыбы, без слов сводка/на день/общий, без датъ и дней недели («Какой клёв?», «Как там клёв?») */
+        if ((/^а?\s*(?:какой|что\s+(?:по|с|со)|как(?:\s+там)?)\s+кл[её]в[ау]?\s*[?!.]*$/i.test(_q1c98g)
+            && !/(?:сегодня|нынче|сейчас|завтра|послезавтра|воскресен|понедельн|вторник|сред[ауы]|четверг|пятниц|суббот|налим|щук|судак|окун|карас|сазан|лещ|сорог|плотв|елец|яз|нельм|хари|таймен|стерляд|пескар|пеляд|ерш|уклейк|густер|чебак|рыб)/i.test(_q1c98g))) {
           try { window.__zaharLastTopic97 = 'klev'; } catch (e98k1) {}
           /* №103 п.1: общий вопрос — уточнение сразу изъ KLEV_CLARIFY_190, безъ ожиданія klev.json */
           var _r1c98g = (window.KLEV_CLARIFY_190 && window.KLEV_CLARIFY_190.length) ? fillN11(prePick11(window.KLEV_CLARIFY_190)) : null;
