@@ -580,10 +580,167 @@ function zaharOffDays101(s) { /* №101 п.3: отстояніе даты въ �
     return Math.round((t - now) / 864e5);
   } catch (eOd101) { return -1; }
 }
+  /* №102 п.1: Единый Диспетчер временных уточнений — уточнение у свежей темы не меняетъ темы */
+  function zaharTimeFollow102(q) {
+    try {
+      var s = String(q || '').trim();
+      if (!s || s.length > 60) return null;
+      var low = s.toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
+      var m = low.match(/^(?:а\s+)?(?:на\s+|в\s+|во\s+)?(?:вчера|позавчера|сегодня|завтра|послезавтра|на\s+следующей\s+недел[еи]|через\s+\d+\s+дн[яей]|в\s+(?:понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)|\d{1,2}\s+[а-яё]{3,12})\s*[?!.,]*$/);
+      if (!m) return null;
+      var ctx = window.__zaharTopicCtx102;
+      if (!ctx || !ctx.topic || (Date.now() - (ctx.ts || 0) >= 180000)) return null;
+      var off = null;
+      if (/послезавтра/.test(low)) off = 2;
+      else if (/завтра/.test(low)) off = 1;
+      else if (/позавчера/.test(low)) off = -2;
+      else if (/вчера/.test(low)) off = -1;
+      else if (/сегодня/.test(low)) off = 0;
+      else if (/на\s+следующей\s+недел/.test(low)) off = 8;
+      else if (/через\s+(\d+)\s+дн/.test(low)) off = parseInt(low.match(/через\s+(\d+)\s+дн/)[1], 10);
+      else if (/(?:^|[^а-я])в\s+(?:понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)/.test(low)) {
+        var _wd102 = { 'понедельник': 1, 'вторник': 2, 'среду': 3, 'четверг': 4, 'пятницу': 5, 'субботу': 6, 'воскресенье': 0 };
+        var _w102 = low.match(/(?:понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)/)[0];
+        off = (_wd102[_w102] - (new Date()).getDay() + 7) % 7;
+      } else {
+        var _dm102 = low.match(/(\d{1,2})\s+([а-яё]{3,12})/);
+        if (!_dm102) return null;
+        var _dn102 = parseInt(_dm102[1], 10), _mn102 = -1;
+        var _GEN102 = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+        var _xs102 = _dm102[2].replace(/[йя]$/, '');
+        for (var _gi102 = 0; _gi102 < _GEN102.length; _gi102++) {
+          if (_xs102 === _GEN102[_gi102].replace(/[я]$/, '') || (typeof zaharLev99 === 'function' && zaharLev99(_xs102, _GEN102[_gi102].replace(/[я]$/, '')) <= 1)) { _mn102 = _gi102; break; }
+        }
+        if (_mn102 < 0) return null;
+        if (_dn102 < 1 || _dn102 > 31) return null;
+        var _now102 = new Date(), _tgt102 = new Date(_now102.getFullYear(), _mn102, _dn102);
+        off = Math.round((_tgt102.getTime() - new Date(_now102.getFullYear(), _now102.getMonth(), _now102.getDate()).getTime()) / 864e5);
+        if (off < 0) { _tgt102.setFullYear(_tgt102.getFullYear() + 1); off = Math.round((_tgt102.getTime() - new Date(_now102.getFullYear(), _now102.getMonth(), _now102.getDate()).getTime()) / 864e5); }
+      }
+      if (off === null) return null;
+      var far = off > 7, back = off < 0;
+      var topic = ctx.topic, sub = ctx.sub || 'general';
+      function _tKeep102(tp, sb) { try { window.__zaharLastTopic97 = tp; window.__zaharTopicCtx102 = { topic: tp, sub: sb || sub, ts: Date.now() }; } catch (eTK102) {} }
+      function _noArch102() {
+        var _tn = (typeof window.zaharRealTemp === 'function') ? window.zaharRealTemp() : null;
+        var _r = (off === -1 ? 'Вчерашнюю запись въ журнал не заносилъ, {N}' : (off === -2 ? 'Позавчерашнюю запись въ журнал не заносилъ, {N}' : 'Запись за тотъ день въ журнал не заносилъ, {N}'));
+        _r += ': тетрадка за тотъ день пуста.';
+        if (_tn !== null) _r += ' Нынчѣ на термометрѣ ' + ((_tn > 0 ? '+' : '') + Math.round(_tn) + ' °C') + ' — по приборамъ.';
+        _tKeep102('weather');
+        return fill(_r);
+      }
+      if (topic === 'weather') {
+        if (back) {
+          if (sub === 'pr' || sub === 'hum') return null; /* №102: штатныя тетрадни столба и влажности сами отве́тят */
+          if (sub === 'temp') {
+            if (off === -1) {
+              var _tH = null;
+              try { var _th = JSON.parse(localStorage.getItem('zahar_t_hist') || 'null'); if (_th && typeof _th.v === 'number' && _th.ts && (Date.now() - _th.ts) < 21600000) _tH = _th.v; } catch (eTh102) {}
+              if (_tH !== null) {
+                var _tnow = (typeof window.zaharRealTemp === 'function') ? window.zaharRealTemp() : null;
+                var _r2 = 'Термометръ вчера показывалъ ' + String(_tH).replace('.', ',') + ' °C, {N} — запись въ журналѣ есть.';
+                if (_tnow !== null) {
+                  var _dif102 = Math.round((_tnow - _tH) * 10) / 10;
+                  if (_dif102 !== 0) _r2 += ' Нынчѣ — ' + ((_tnow > 0 ? '+' : '') + String(_tnow).replace('.', ',')) + ' °C: ' + (_dif102 > 0 ? 'теплѣе' : 'холоднѣе') + ' на ' + String(Math.abs(_dif102)).replace('.', ',') + ' градуса.';
+                  else _r2 += ' Нынчѣ — столько же.';
+                }
+                _tKeep102('weather', 'temp');
+                return fill(_r2);
+              }
+              return _noArch102();
+            }
+            return _noArch102();
+          }
+          return _noArch102();
+        }
+        if (far) {
+          _tKeep102('weather');
+          return fillN11((window.ZAHAR_PHRASES && typeof window.ZAHAR_PHRASES.farDateHumor15 === 'function') ? window.ZAHAR_PHRASES.farDateHumor15() : '');
+        }
+        return null;
+      }
+      if (topic === 'klev') {
+        if (far) {
+          _tKeep102('klev');
+          return fillN11((window.FAR_DATE_KLEV_190 && window.FAR_DATE_KLEV_190.length) ? prePick11(window.FAR_DATE_KLEV_190) : '');
+        }
+        return null; /* до 7 дней — живая сводка штатными ветками guard74 */
+      }
+      if (topic === 'sun') {
+        var _st102 = (typeof window.zaharSunTimes72 === 'function') ? window.zaharSunTimes72(off) : null;
+        if (!_st102) return null;
+        var _rM102 = parseInt(_st102.rise.slice(0, 2), 10) * 60 + parseInt(_st102.rise.slice(3), 10);
+        var _sM102 = parseInt(_st102.set.slice(0, 2), 10) * 60 + parseInt(_st102.set.slice(3), 10);
+        var _whn102 = (off === 0) ? 'нынчѣ' : ((off === 1) ? 'на завтра' : ((off === 2) ? 'на послезавтра' : ((off === -1) ? 'на вчера' : ((off === -2) ? 'на позавчера' : 'на ' + _st102.date))));
+        var _mode102 = (sub === 'rise') ? 'rise' : ((sub === 'set') ? 'set' : 'daylen');
+        var _rep102;
+        if (_mode102 === 'daylen') {
+          var _dl102 = Math.max(0, _sM102 - _rM102);
+          _rep102 = 'Долгота дня ' + _whn102 + ' (' + _st102.date + '), {N}, — ' + Math.floor(_dl102 / 60) + ' часовъ ' + (_dl102 % 60) + ' минутъ: солнце встанетъ въ ' + _st102.rise + ', а зайдетъ въ ' + _st102.set + ' — по счету Барнаульской долготы.';
+        } else if (_mode102 === 'rise') {
+          _rep102 = 'Солнце ' + _whn102 + ' (' + _st102.date + ') встанетъ въ ' + _st102.rise + ' — по счету Барнаульской долготы.';
+        } else {
+          _rep102 = 'Солнце ' + _whn102 + ' (' + _st102.date + ') зайдетъ въ ' + _st102.set + ' — по счету Барнаульской долготы.';
+        }
+        try { window.__zaharSunCtx72 = { off: off, ts: Date.now(), mode: _mode102 }; } catch (eSC102) {}
+        _tKeep102('sun', _mode102);
+        return fill(_rep102);
+      }
+      if (topic === 'moon') {
+        var SYN102 = 29.530588853, _ref102 = Date.UTC(2000, 0, 6, 18, 14);
+        var _ms102 = (Date.now() + off * 864e5 - _ref102) / 86400000;
+        var _frac102 = _ms102 / SYN102 - Math.floor(_ms102 / SYN102);
+        var _ph102;
+        if (_frac102 < 0.03 || _frac102 >= 0.97) _ph102 = 'новолуніе — мѣсяца не видать';
+        else if (_frac102 < 0.22) _ph102 = 'молодой серпъ — мѣсяцъ сталью блеститъ';
+        else if (_frac102 < 0.28) _ph102 = 'первая четверть — мѣсяцъ наполовину налитъ';
+        else if (_frac102 < 0.47) _ph102 = 'луна прибываетъ, идетъ къ полнолунію';
+        else if (_frac102 < 0.53) _ph102 = 'полнолуніе — светлая ночь';
+        else if (_frac102 < 0.72) _ph102 = 'луна на убыли, послѣ полнолунія';
+        else if (_frac102 < 0.78) _ph102 = 'послѣдняя четверть — мѣсяцъ наполовину отбылъ';
+        else _ph102 = 'старый серпъ — луна къ новолунію клонится';
+        var _MG102 = ['января', 'февраля', 'марта', 'апреля', 'мая', 'іюня', 'іюля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+        var _dm = new Date(); _dm.setDate(_dm.getDate() + off);
+        var _lead102 = (off === 0) ? 'Нынчѣ' : ((off === 1) ? 'Завтра' : ((off === -1) ? 'Вчера' : ((off === 2) ? 'Послезавтра' : 'На ' + _dm.getDate() + '-е')));
+        var _repM = _lead102 + ', {N}: ' + _ph102 + '. ' + ((off === 0) ? '' : ('На ' + _dm.getDate() + ' ' + _MG102[_dm.getMonth()] + ' — по счету Барнаульской долготы.'));
+        _tKeep102('moon');
+        return fill(_repM);
+      }
+      if (topic === 'holiday') {
+        var _dh = new Date(); _dh.setDate(_dh.getDate() + off);
+        var _MGH102 = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+        var _rH102 = holidayOnDate57(_dh.getDate() + ' ' + _MGH102[_dh.getMonth()]);
+        if (_rH102) {
+          try { window.__zaharHolCtx99 = { ts: Date.now() }; } catch (eHC102) {}
+          _tKeep102('holiday');
+          return fill(_rH102);
+        }
+        return null;
+      }
+      if (topic === 'date') {
+        if (far) return null;
+        var _dd = new Date(); _dd.setDate(_dd.getDate() + off);
+        var _ORD102 = ['первое', 'второе', 'третье', 'четвертое', 'пятое', 'шестое', 'седьмое', 'восьмое', 'девятое', 'десятое', 'одиннадцатое', 'двенадцатое', 'тринадцатое', 'четырнадцатое', 'пятнадцатое', 'шестнадцатое', 'семнадцатое', 'восемнадцатое', 'девятнадцатое', 'двадцатое', 'двадцать первое', 'двадцать второе', 'двадцать третье', 'двадцать четвертое', 'двадцать пятое', 'двадцать шестое', 'двадцать седьмое', 'двадцать восьмое', 'двадцать девятое', 'тридцатое', 'тридцать первое'];
+        var _MGD102 = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+        var _WD102 = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+        var _lead102d = (off === 0) ? 'Нынчѣ' : ((off === 1) ? 'Завтра' : ((off === -1) ? 'Вчера' : ((off === 2) ? 'Послезавтра' : ((off === -2) ? 'Позавчера' : (off > 0 ? 'Тогда' : 'Тогда')))));
+        var _repD = _lead102d + ', {N}: ' + _WD102[_dd.getDay()] + ', ' + _ORD102[_dd.getDate() - 1] + ' ' + _MGD102[_dd.getMonth()] + ' (по-нынешнему — ' + _dd.getDate() + '-е ' + _MGD102[_dd.getMonth()] + ').';
+        _tKeep102('date');
+        return fill(_repD);
+      }
+      return null;
+    } catch (eTF102) { return null; }
+  }
 function zaharOuterPre103(q) {
   var s = String(q || ''); if (!s.trim()) return null;
   var low = s.toLowerCase().replace(/ъ/g, '').replace(/ё/g, 'е');
   __turn11++; window.__zaharTail11 = false;
+
+  /* №102 п.1: уточнение времени/даты при свежей теме — Диспетчер маршрутизирует въ ту же тему */
+  try {
+    var _tf102r = zaharTimeFollow102(s);
+    if (_tf102r) return fillN11(_tf102r);
+  } catch (eTF102c) {}
 
   /* №101 п.4: тетрадь — прежде всѣх перехватов (имя уже загружено syncGuest95) */
   try {
@@ -596,7 +753,7 @@ function zaharOuterPre103(q) {
   try {
     if (/кл[еѣ]в/.test(low) && zaharOffDays101(s) > 7) {
       try { window.__zaharLastTopic97 = 'klev'; } catch (eT101) {}
-      return fillN11(pick(window.FAR_DATE_KLEV_190) || (typeof farDateKlev15 === 'function' ? farDateKlev15() : ''));
+      return fillN11(prePick11(window.FAR_DATE_KLEV_190) || (typeof farDateKlev15 === 'function' ? farDateKlev15() : ''));
     }
   } catch (eF101) {}
   /* ===== №98 Часть4: одноходовый слушатель — обнуленіе/обработка прежде всѣхъ перехватовъ ===== */
@@ -1235,6 +1392,31 @@ function zaharOuterPre103(q) {
 function zaharOuterPost103(q, r) {
   if (r === undefined || r === null || typeof r !== 'string') return r;
   var out = r;
+  /* №102 п.1: фиксация темы последнего ответа — для Диспетчера временных уточнений */
+  try {
+    var _t97x = String(window.__zaharLastTopic97 || '');
+    var _outX = String(out || '');
+    var _qxX = String(q || '');
+    var _subX = 'general';
+    if (!_t97x) {
+      if (/(?:^|[^а-я])(?:луна|мѣсяцъ|полнолун|новолун)/i.test(_outX)) _t97x = 'moon';
+      else if (/(?:какое\s+число|какой\s+(?:сегодня\s+)?ден|ден\s+недел)/i.test(_qxX)) _t97x = 'date';
+    }
+    if (_t97x === 'weather') {
+      if (/(?:давлен|ртутн|барометр)/i.test(_outX)) _subX = 'pr';
+      else if (/влажн/i.test(_outX)) _subX = 'hum';
+      else if (/(?:градус|термометр|тепл|холод|мороз|жарк)/i.test(_outX)) _subX = 'temp';
+      else if (/(?:^|[^а-я])(?:ветр|вет[её]р)/i.test(_outX)) _subX = 'wind';
+      else if (/(?:осадк|дожд|снѣг|морось|гроза)/i.test(_outX)) _subX = 'prc';
+    } else if (_t97x === 'klev') {
+      var _fishX = (typeof zaharFishOf === 'function') ? zaharFishOf(_qxX) : null;
+      _subX = _fishX ? ('fish:' + _fishX) : 'general';
+    } else if (_t97x === 'sun') {
+      var _scX = window.__zaharSunCtx72;
+      _subX = (_scX && _scX.mode) ? _scX.mode : 'daylen';
+    }
+    window.__zaharTopicCtx102 = { topic: (_t97x || null), sub: _subX, ts: Date.now() };
+  } catch (eTC102x) {}
   /* эт.14 №82: короткая депеша (менее 15 знаковъ) — никаки́хъ добивокъ */
   var _sQ14 = String(q == null ? '' : String(q)).trim().length < 15;
   /* эт.12д: вики-пасхалка — внешнюю статью (лексиконъ сайта) прячемъ подъ Брокгауза и Ефрона (утв. Max) */
@@ -1332,7 +1514,7 @@ function zaharOuterPost103(q, r) {
         var _refGate99 = (window.__zaharLastWasRefusal11 === true) || (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.rejRe96 && typeof window.ZAHAR_PROFILE.rejRe96.test === 'function' && window.ZAHAR_PROFILE.rejRe96.test(q));
         var _depGate99 = !!(window.__zaharPendingQ98 && Date.now() - (window.__zaharPendingQ98.ts || 0) < 300000);
         /* №101 п.5: рыбій вопросъ не задается, ежели депеша гостя сама про клѣвъ или рыбалку */
-        var _isFishQ101 = /кл[еѣ]в|рыбал|улов|ловит/.test(String(window.__zaharQNorm130 || '').toLowerCase().replace(/ё/g, 'е').replace(/ъ/g, ''));
+        var _isFishQ101 = /кл[еѣ]в|рыбал|улов|ловит/.test(String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ъ/g, '')); /* №102 п.3: по аргументу q (post103) */
         var _sqStore99 = {};
         try { _sqStore99 = JSON.parse(localStorage.getItem('zahar_selfq_ts') || '{}') || {}; } catch (eSq99) {}
         var _sqCd99 = _sqStore99[best] && (Date.now() - _sqStore99[best] < 3 * 3600000);
@@ -5265,7 +5447,7 @@ function tryName(raw) {
         return fill(pick(DEEDS)); }, topic: 'deed' },
     { re: /(что умеешь|что можешь|какие навыки)/, run: function () { return fill(pick(CAN_DO)); } },
     /* №59.7: праздники по датѣ — «31 декабря какой праздник» бьетъ въ календарь, а не въ «нынче» */
-    { re: /(?:^|[^а-я])(\d{1,2})\s+(?:числа\s+)?(январ|феврал|март|апрел|ма[йея]|июн|июл|август|сентябр|октябр|ноябр|декабр)|как(ой|ая)\s+(сейчас\s+)?праздник|ближайш[а-я]*\s+праздник/, run: function (qq, nn) { if (/(рассвет|восход|закат|долгот|сколько свету)/.test(String(nn || ''))) return null; if (window.__zaharSunCtx72 && Date.now() - window.__zaharSunCtx72.ts < 180000 && !/праздн|св[еѣ]тк|именин/.test(String(nn || ''))) return null; /* №95-3: дата при живом солнечном контекстѣ — къ астрономіи */ try { window.__zaharLastTopic97 = 'holiday'; } catch (eTh97) {} return holidayOnDate57(qq); } },
+    { re: /(?:^|[^а-я])(\d{1,2})\s+(?:числа\s+)?([а-яё]{3,12})|как(ой|ая)\s+(сейчас\s+)?праздник|ближайш[а-я]*\s+праздник/, run: function (qq, nn) { if (/(рассвет|восход|закат|долгот|сколько свету)/.test(String(nn || ''))) return null; if (window.__zaharSunCtx72 && Date.now() - window.__zaharSunCtx72.ts < 180000 && !/праздн|св[еѣ]тк|именин/.test(String(nn || ''))) return null; /* №95-3: дата при живом солнечном контекстѣ — къ астрономіи */ try { window.__zaharLastTopic97 = 'holiday'; } catch (eTh97) {} return holidayOnDate57(qq); } },
     /* 55: какіе праздники въ мѣсяцѣ */
     { re: /каки[а-я]*\s+(еще\s+)?праздник|праздник[а-я]*\s+(в|во)\s+(январ|феврал|март|апрел|ма[йея]|июн|июл|август|сентябр|октябр|ноябр|декабр)|(?:январ|феврал|март|апрел|ма[йея]|июн|июл|август|сентябр|октябр|ноябр|декабр)[а-я]*\s+[\s\S]{0,24}праздник/, run: holidaysOfMonth55 },
     { re: /(любимая еда|любимое блюдо|что ешь|любимая пища)/, run: function () { return fill(pick(FOOD)); } },
@@ -6272,11 +6454,10 @@ function tryName(raw) {
     } catch (eP15) {}
     /* №190: рыбья нить от стража 74 — тема подхватывается (согласіе со сговоромъ работаетъ) */
     try { if (window.__zaharFishTheme59 && (Date.now() - window.__zaharFishTheme59) < 3 * 60 * 1000) { lastTopic59 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); } } catch (eF59p) {}
-        /* №122: клѣвъ да лѣдъ при пустой сводкѣ — честный ответъ, мостъ не съедаетъ вопросъ */
-      if (/кл[её]в|(?:(?:^|[^а-я])клю)/.test(n) && !(window.ZAHAR_K74 && window.ZAHAR_K74.data)) {
-        var _kfb122 = ['Сводку клѣва сетка не донесла, {N} — линия капризничаетъ. Заглянете черезъ минуту, я сглажу.', 'Депеша съ метеостанціи не дошла, {N}: сводку сглаживаю. Спросите опосля — поднесу.', 'Покуда клѣвовую сводку не поднесли, {N}: телеграфъ теряетъ ленту. Черезъ минуту спрашивайте.', 'Клѣвовую депешу не получилъ, {N} — каналъ шалитъ. Заглянете опосля.', 'Сводка съ поста не дошла, {N} — проводъ дуритъ. Спросите черезъ минуту.'];
-        return femizeOut(fill(_kfb122[Math.floor(Math.random() * _kfb122.length)]));
-      }
+        /* №102 п.3: заглушка №122 снята — данных нетъ, мостъ guard74 дождетъ klev.json */
+      try {
+        if (!K74.data && window.ZAHAR_K74 && window.ZAHAR_K74.data) K74.data = window.ZAHAR_K74.data;
+      } catch (eK74s102) {}
       if ((window.__hook15 || '').indexOf('news15') < 0 && window.ZAHAR_PHRASES && typeof window.ZAHAR_PHRASES.guestNews15 === 'function' && /(?:новости такие|новость такая|у нас тут|случилось|прочитал|телеграфировали|докладыва|сообщаю|провалился)/i.test(n)) {
         var _gnIce15 = window.ZAHAR_PHRASES.guestNews15(n);
         if (_gnIce15) { window.__hook15 = (window.__hook15 ? window.__hook15 + ' | ' : '') + 'news15-ice'; return femizeOut(fill(_gnIce15)); }
@@ -8351,6 +8532,7 @@ function moonFull70() {
     function fmt72(t) { t = ((t % 1440) + 1440) % 1440; var r5 = Math.round(t / 5) * 5 % 1440; var hh = Math.floor(r5 / 60), mm = r5 % 60; return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm; }
     return { rise: fmt72(noon - 4 * H + 420), set: fmt72(noon + 4 * H + 420), date: dd + ' ' + MONTH_GEN72[mo - 1] };
   }
+  try { window.zaharSunTimes72 = sunTimes72; } catch (eST102x) {} /* №102 п.1: для Диспетчера уточнений */
   function zaharGuard71Answer(q) {
     var nq = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е');
     if (!nq.trim()) return null;
@@ -9593,6 +9775,10 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
         if (_poolC190) return fillN11(_poolC190);
       }
     } catch (eK190m1) {}
+  /* №102 п.3: синхронізація K74.data изъ общемирового кэша */
+  try {
+    if (!K74.data && window.ZAHAR_K74 && window.ZAHAR_K74.data) K74.data = window.ZAHAR_K74.data;
+  } catch (eK74s102b) {}
   try { if (!K74.data) zaharKlevPrefetch(); } catch (eK101a) {} /* №101 п.1 */
     if (!K74.data) {
       try { zaharKlevPrefetch(); } catch (eKp97) {}
@@ -12018,7 +12204,7 @@ window.FATHER_NOM189 = {
           if (window.__zaharStarsOut && Date.now() - window.__zaharStarsOut < 3000) return out;
           if (typeof zaharRelev130 === 'function' && zaharRelev130(topsArr[0][0], window.__zaharQNorm130)) return out;
           /* №101 п.5: рыбій вопросъ не задается при рыбьей депешѣ гостя */
-          var _isFishQ101 = /кл[еѣ]в|рыбал|улов|ловит/.test(String(window.__zaharQNorm130 || '').toLowerCase().replace(/ё/g, 'е').replace(/ъ/g, ''));
+          var _isFishQ101 = /кл[еѣ]в|рыбал|улов|ловит/.test(String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ъ/g, '')); /* №102 п.3: по аргументу q (pre103) */
           if (topsArr[0][0] === 'рыбалка' && _isFishQ101) return out;
           var _sqCd103 = (window.__zaharSelfQcd103 != null) ? window.__zaharSelfQcd103 : -999;
           if ((_turn103 - _sqCd103) < 15) return out;

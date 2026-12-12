@@ -1251,7 +1251,18 @@ function ZaharDrum1Pick13(low) {
     if (/мороз|стуж|зам[её]рз/i.test(low)) tags.push('frost');
     if (/вет[её]р|ветр/i.test(low)) tags.push('wind');
     if (/барометр|давлен|ртутн/i.test(low)) tags.push('press');
-    if (mo === 12 || mo <= 2) tags = tags.concat(['frost', 'tea', 'wind', 'press']);
+    if (mo === 12 || mo <= 2) {
+      tags = tags.concat(['frost', 'tea', 'wind', 'press']);
+      /* №102 п.5: при t > -10 морозные добивки не выводятся (разве что гость самъ про мороз) */
+      try {
+        var _t102d = (typeof window.zaharRealTemp === 'function') ? window.zaharRealTemp() : null;
+        if (_t102d !== null && _t102d > -10 && !/мороз|стуж|зам[её]рз/i.test(low)) {
+          var _tags102d = [];
+          for (var _ti102d = 0; _ti102d < tags.length; _ti102d++) if (tags[_ti102d] !== 'frost') _tags102d.push(tags[_ti102d]);
+          tags = _tags102d;
+        }
+      } catch (eD102) {}
+    }
     else if (mo >= 3 && mo <= 5) tags.push('spring');
     else if (mo >= 6 && mo <= 8) tags.push('summer');
     else tags.push('autumn');
@@ -1538,8 +1549,24 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
       var hour = new Date().getHours(), dow = new Date().getDay();
       var season = seasonNow();
       var post = '', mark = '';
+      /* №102 п.5: климатическая сверка зимних добивок — норма Барнаула (zahar_memory.climateNote15) */
+      try {
+        if (season === 'winter' && window.ZAHAR_MEMORY15 && typeof window.ZAHAR_MEMORY15.climateNote15 === 'function') {
+          var _t102p = (typeof window.zaharRealTemp === 'function') ? window.zaharRealTemp() : null;
+          var _ty102p = null;
+          try {
+            var _th102 = JSON.parse(localStorage.getItem('zahar_t_hist') || 'null');
+            if (_th102 && typeof _th102.v === 'number' && _th102.ts && (Date.now() - _th102.ts) < 21600000) _ty102p = _th102.v;
+          } catch (eTh102p) {}
+          var _cn102p = window.ZAHAR_MEMORY15.climateNote15(_t102p, _ty102p, (new Date()).getMonth() + 1);
+          if (_cn102p && _t102p !== null) {
+            _cn102p = String(_cn102p).replace('{T}', (_t102p > 0 ? '+' : '') + Math.round(_t102p) + ' °C');
+            post = _cn102p; mark = 'climate';
+          }
+        }
+      } catch (eCl102p) {}
       /* 2-й приоритетъ: подыгрываніе эпохѣ (одноразовые пасхалки) */
-      if (hasOrth && !flags.orthSaid) { post = decoPick96(POST_ERA_ORTH, 'orth'); mark = 'orthSaid'; }
+      if (!post && hasOrth && !flags.orthSaid) { post = decoPick96(POST_ERA_ORTH, 'orth'); mark = 'orthSaid'; }
       else if (flags.matrixDrop && !flags.dropSaid) { post = decoPick96(POST_ERA_DROP, 'drop'); mark = 'dropSaid'; }
       else if (hasVocab && !flags.vocabSaid) { post = decoPick96(POST_ERA_VOCAB, 'vocab'); mark = 'vocabSaid'; }
       else if (mTw && !flags.teleSaid) { post = decoPick96(POST_ERA_TELE, 'tele'); mark = 'teleSaid'; }
@@ -1852,7 +1879,9 @@ try {
             if (_b98m) {
               var _bm98n = ULT98_MONTH_NUM[_b98m[2].replace(/[йя]$/, '')];
               if (_bm98n) {
-                changed = ult98push(p.due, 'день рожденія — ' + parseInt(_b98m[1], 10) + ' ' + _b98m[2].replace(/[йя]$/, '') + 'а', 12) || changed;
+                /* №102 п.5: месяц дня рождения — из массива родительного падежа (2 сентября, а не «сентябра») */
+                var _MGN102 = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+                changed = ult98push(p.due, 'день рожденія — ' + parseInt(_b98m[1], 10) + ' ' + (_MGN102[_bm98n - 1] || (_b98m[2].replace(/[йя]$/, '') + 'а')), 12) || changed;
                 if (p.due.length) p.due[p.due.length - 1].m = _bm98n;
               }
             }
