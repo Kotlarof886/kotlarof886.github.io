@@ -626,6 +626,11 @@ function zaharOffDays101(s) { /* №101 п.3: отстояніе даты въ �
       function _tKeep102(tp, sb) { try { window.__zaharLastTopic97 = tp; window.__zaharTopicCtx102 = { topic: tp, sub: sb || sub, ts: Date.now() }; } catch (eTK102) {} }
       function _noArch102() { /* №105 п.3: живой ответъ съ показаниемъ текущего прибора — отказъ мозга не отдаётся */
         var _tn = (typeof window.zaharRealTemp === 'function') ? window.zaharRealTemp() : null;
+        /* №111 п.2: осадки — безъ прибора, дословно ТЗ */
+        if (sub === 'prc') {
+          var _rPrc111 = (off === -1 ? 'Вчерашнюю запись объ осадкахъ въ метеорный журналъ не занесъ, {N} — сводку за прошлыя сутки не хранимъ.' : (off === -2 ? 'Позавчерашнюю запись объ осадкахъ въ метеорный журналъ не занесъ, {N} — сводку за прошлыя сутки не хранимъ.' : 'Запись объ осадкахъ въ метеорный журналъ не занесъ, {N} — сводку за прошлыя сутки не хранимъ.'));
+          return fill(_rPrc111);
+        }
         var _who105 = (sub === 'pr') ? 'барометра' : ((sub === 'hum') ? 'гигрометра' : 'термометра');
         var _r = (off === -1 ? 'Вчерашнюю запись ' + _who105 + ' въ метеорный журналъ не занесъ, {N}' : (off === -2 ? 'Позавчерашнюю запись ' + _who105 + ' въ метеорный журналъ не занесъ, {N}' : 'Запись за тотъ день въ метеорный журналъ не занесъ, {N}'));
         if (sub === 'pr') {
@@ -9255,6 +9260,8 @@ function moonFull70() {
      var WXN = { data: null, ts: 0 };
   /* №110 п.1: экспортъ клёвого моста въ окно — pre103 и внешніе слои читаютъ черезъ window (K74 въ этомъ IIFE невидимъ извнѣ) */
   try { window.ZAHAR_K74 = K74; window.zaharKlevDataGrab103 = zaharKlevDataGrab103; window.zaharKlevPrefetch = zaharKlevPrefetch; window.zaharKlevReply = zaharKlevReply; } catch (eExp110k) {}
+  /* №111 п.1: синхронный grab при инициализации — полка наполняется до fetch */
+  try { zaharKlevDataGrab103(); } catch (eBoot111k) {}
   /* №107 п.3: единый суточный архив погоды — последние 14 дней */
   function zaharWxArchPut107(dstr, rec) {
     try {
@@ -9325,6 +9332,14 @@ function moonFull70() {
         if (_d103 && _d103.days && _d103.days.length) { K74.data = _d103; K74.ts = Date.now(); return true; }
       }
     } catch (eKg102c) {}
+    try {
+      var _ls111 = localStorage.getItem('zahar_klev_cache');
+      if (_ls111) {
+        var _d111 = JSON.parse(_ls111);
+        if (Array.isArray(_d111) && _d111.length) _d111 = { days: _d111 };
+        if (_d111 && _d111.days && _d111.days.length) { K74.data = _d111; K74.ts = Date.now(); return true; } /* №111 п.1: синхронный кэшъ */
+      }
+    } catch (eKg111a) {}
     return false;
   }
   function zaharKlevPrefetch() {
@@ -9336,9 +9351,11 @@ function moonFull70() {
     try {
       K74.promise = _fk109('/data/klev.json?t=' + now)
         .catch(function () { return _fk109('data/klev.json?t=' + now); })
-        .then(function (d) { if (d && d.days && d.days.length) { K74.data = d; K74.ts = Date.now(); } return d; })
+        .then(function (d) { if (d && d.days && d.days.length) { K74.data = d; K74.ts = Date.now(); try { localStorage.setItem('zahar_klev_cache', JSON.stringify(d)); } catch (eLS111) {} } return d; }) /* №111 п.1: синхронный кэшъ въ localStorage */
         .catch(function () { K74.promise = null; return null; });
+      return K74.promise; /* №111 п.1: обещаніе отдаётся наружу */
     } catch (eK74p109) { K74.promise = null; }
+    return null;
   }
 
   function zaharWxPrefetch() {
@@ -10626,7 +10643,13 @@ function _humSeason107() {
     if (miss166) txt166 = ph.nodata;
     return femizeOut(fill(txt166));
   }
-  function zaharGuard75Wx(nq) {
+  function zaharGuard75Wx(nq) { /* №111 п.3: обёртка — на приборныхъ справкахъ добивокъ не бываетъ */
+    var _r111 = _guard75Core111(nq);
+    if (_r111 && typeof _r111.then === 'function') return _r111.then(function (o) { try { if (o) window.__zaharTail11 = true; } catch (eT111b) {} return o; });
+    try { if (_r111) window.__zaharTail11 = true; } catch (eT111a) {}
+    return _r111;
+  }
+  function _guard75Core111(nq) {
     var s = z74canon(nq);
     if (!s) return null;
     /* эт.12ж: сказочныя и личныя фразы — не погода */
