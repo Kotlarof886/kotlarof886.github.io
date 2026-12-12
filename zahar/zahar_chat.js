@@ -3804,6 +3804,7 @@ function holidayOnDate57(q) {
     q = q || '';
     var c = fullCacheGet();
     try { window.__zaharWxTopic = { k: 'prc', ts: Date.now() }; } catch (eT170f) {}
+    try { window.__zaharLastTopic97 = 'weather'; } catch (eLT112) {} /* №112 п.2: «Вчера» уйдётъ въ приборную справку */
     var rep = function (d) {
       if (!d) return 'Об осадках, ' + nmOr() + ', приборы не доносят: без сети лента только градус ведет.';
       /* №166-ос (4.12.2026): завтра/послезавтра — по ведомости forecast.json */
@@ -9442,6 +9443,8 @@ function moonFull70() {
   ];
 
   function zaharKlevReply(s) {
+    /* №112 п.1: fillN — местная тень (fillN живёт въ другомъ IIFE, здесь объявлена только fill) */
+    var fillN = fill;
     /* №107 п.1: данные клёва подтягиваются при пустой полке до возврата null */
     try { zaharKlevDataGrab103(); } catch (eKg107r) {}
     var d = K74.data;
