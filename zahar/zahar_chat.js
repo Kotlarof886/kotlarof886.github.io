@@ -631,7 +631,47 @@ function zaharOffDays101(s) { /* №101 п.3: отстояніе даты въ �
       }
       if (topic === 'weather') {
         if (back) {
-          if (sub === 'pr' || sub === 'hum') return null; /* №102: штатныя тетрадни столба и влажности сами отве́тят */
+          if (sub === 'pr') { /* №103 п.3: вчерашнее давленіе изъ тетради столба */
+            if (off === -1) {
+              var _pH = null;
+              try { var _ph102h = JSON.parse(localStorage.getItem('zahar_pr_hist') || 'null'); if (_ph102h && typeof _ph102h.p === 'number' && _ph102h.ts && (Date.now() - _ph102h.ts) < 21600000) _pH = _ph102h.p; } catch (ePh102h) {}
+              if (_pH !== null) {
+                var _pNow = null;
+                try { var _fcx103 = JSON.parse(localStorage.getItem('zahar_wx_v2') || 'null'); if (_fcx103 && _fcx103.ts && (Date.now() - _fcx103.ts) < 600000 && typeof _fcx103.pressure === 'number') _pNow = _fcx103.pressure; } catch (ePf102) {}
+                var _hmY103 = Math.round(_pH * 0.750062);
+                var _rPr = 'Давленіе вчера было ' + String(_pH).replace('.', ',') + ' гектопаскалей (' + _hmY103 + ' ммъ ртутнаго столба)';
+                if (_pNow !== null) {
+                  var _dif103 = Math.round((_pNow - _pH) * 10) / 10;
+                  _rPr += (_dif103 === 0) ? '.' : (' — на ' + String(Math.abs(_dif103)).replace('.', ',') + ' гектопаскалей ' + ((_dif103 > 0) ? 'ниже' : 'выше') + ' сегодняшнего.');
+                } else _rPr += '.';
+                _tKeep102('weather', 'pr');
+                return fill(_rPr);
+              }
+              return _noArch102();
+            }
+            return _noArch102();
+          }
+          if (sub === 'hum') { /* №103 п.3: вчерашняя влажность изъ тетради */
+            if (off === -1) {
+              var _huH = null;
+              try { var _hh102 = JSON.parse(localStorage.getItem('zahar_hu_hist') || 'null'); if (_hh102 && typeof _hh102.v === 'number' && _hh102.ts && (Date.now() - _hh102.ts) < 21600000) _huH = _hh102.v; } catch (eHh102) {}
+              if (_huH !== null) {
+                var _huNow = null;
+                try { var _fcy103 = JSON.parse(localStorage.getItem('zahar_wx_v2') || 'null'); if (_fcy103 && _fcy103.ts && (Date.now() - _fcy103.ts) < 600000 && typeof _fcy103.hu === 'number') _huNow = Math.round(_fcy103.hu); } catch (eHf102) {}
+                var _rHu = 'Влажность вчера была ' + Math.round(_huH) + '%';
+                if (_huNow !== null) {
+                  var _dh103 = _huNow - Math.round(_huH);
+                  var _aw103 = Math.abs(_dh103);
+                  var _pw103 = (_aw103 % 10 === 1 && _aw103 % 100 !== 11) ? 'процентъ' : ((_aw103 % 10 >= 2 && _aw103 % 10 <= 4 && (_aw103 % 100 < 11 || _aw103 % 100 > 14)) ? 'процента' : 'процентовъ');
+                  _rHu += ', нынчѣ — ' + _huNow + '%: на ' + _aw103 + ' ' + _pw103 + (_dh103 >= 0 ? ' выше' : ' ниже') + ' сегодняшней.';
+                } else _rHu += '. Нынчѣ гигрометръ промолчалъ — цифру съ приборовъ не назову.';
+                _tKeep102('weather', 'hum');
+                return fill(_rHu);
+              }
+              return _noArch102();
+            }
+            return _noArch102();
+          }
           if (sub === 'temp') {
             if (off === -1) {
               var _tH = null;
@@ -6772,7 +6812,7 @@ if (/(пойдем|пойдемъ|пошли|сходим|идем|идемъ|с
     }
 
     /* №59.9и: «какой сегодня праздникъ» — по настоящей датѣ, дню недели и фазѣ луны */
-    if (/(какой|что за)\s*(сегодня|сейчас)?\s*праздник|сегодня праздник/.test(_shM) && !/когда пасх|когда крещ|когда купал/.test(_shM)) {
+    if (/(какой|что за)\s*(сегодня|сейчас)?\s*праздник|сегодня праздник/.test(_shM) && !/когда пасх|когда крещ|когда купал/.test(_shM) && !/\d{1,2}\s+[а-яё]{3,12}/.test(_shM)) { /* №103 п.2: дата въ вопросѣ — къ holidayOnDate57 (Левенштейн ≤ 1), а не къ сегодняшнему календарю */
       var _hd59 = new Date();
       var _MN2b = ['января','февраля','марта','апреля','мая','іюня','іюля','августа','сентября','октября','ноября','декабря'];
       var _hol59 = null; try { _hol59 = holBy(_hd59.getMonth() + 1, _hd59.getDate()); } catch (eH59) {}
@@ -9115,16 +9155,41 @@ function moonFull70() {
     return arr.slice(0, -1).join(', ') + ' и ' + arr[arr.length - 1];
   }
 
+  /* №103 п.1: готовые данные клёва изъ всѣхъ источниковъ на страницѣ */
+  function zaharKlevDataGrab103() {
+    if (K74.data && K74.data.days && K74.data.days.length) return true;
+    try {
+      if (window.ZAHAR_K74 && window.ZAHAR_K74.data && window.ZAHAR_K74.data.days && window.ZAHAR_K74.data.days.length) { K74.data = window.ZAHAR_K74.data; K74.ts = Date.now(); return true; }
+    } catch (eKg102a) {}
+    try {
+      var _gk103 = window.ZAHAR_KLEV;
+      if (_gk103) {
+        if (!(_gk103.days && _gk103.days.length) && _gk103.length) _gk103 = { days: _gk103 };
+        if (_gk103.days && _gk103.days.length) { K74.data = _gk103; K74.ts = Date.now(); return true; }
+      }
+    } catch (eKg102b) {}
+    try {
+      var _ls103 = localStorage.getItem('barnaul-klev') || localStorage.getItem('zahar_klev');
+      if (_ls103) {
+        var _d103 = JSON.parse(_ls103);
+        if (Array.isArray(_d103) && _d103.length) _d103 = { days: _d103 };
+        if (_d103 && _d103.days && _d103.days.length) { K74.data = _d103; K74.ts = Date.now(); return true; }
+      }
+    } catch (eKg102c) {}
+    return false;
+  }
   function zaharKlevPrefetch() {
     var now = Date.now();
     if (K74.data && now - K74.ts < 10 * 60 * 1000) return;
+    try { if (zaharKlevDataGrab103()) return; } catch (eKg102d) {}
     try {
-      fetch('/data/klev.json').then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      }).then(function (d) {
-        if (d && d.days && d.days.length) { K74.data = d; K74.ts = Date.now(); }
-      }).catch(function () {});
+      fetch('/data/klev.json')
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .catch(function () { return fetch('data/klev.json').then(function (r2) { if (!r2.ok) throw new Error('HTTP ' + r2.status); return r2.json(); }); }) /* №103 п.1: относительный путь запасом */
+        .then(function (d) {
+          if (d && d.days && d.days.length) { K74.data = d; K74.ts = Date.now(); }
+        })
+        .catch(function () {});
     } catch (eK74p) {}
   }
 
@@ -9779,6 +9844,7 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
   try {
     if (!K74.data && window.ZAHAR_K74 && window.ZAHAR_K74.data) K74.data = window.ZAHAR_K74.data;
   } catch (eK74s102b) {}
+  try { if (!K74.data) zaharKlevDataGrab103(); } catch (eKg74) {} /* №103 п.1: готовые данные изъ всѣхъ источниковъ */
   try { if (!K74.data) zaharKlevPrefetch(); } catch (eK101a) {} /* №101 п.1 */
     if (!K74.data) {
       try { zaharKlevPrefetch(); } catch (eKp97) {}
@@ -10484,8 +10550,8 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
         if (/^а?\s*(?:какой|что\s+(?:по|с|со))\s+кл[её]в[ау]?\s*[?!.]*$/i.test(_q1c98g)
             && !/(?:сегодня|нынче|сейчас|завтра|послезавтра|воскресен|понедельн|вторник|сред[ауы]|четверг|пятниц|суббот|налим|щук|судак|окун|карас|сазан|лещ|сорог|плотв|елец|яз|нельм|хари|таймен|стерляд|пескар|пеляд|ерш|уклейк|густер|чебак|рыб)/i.test(_q1c98g)) {
           try { window.__zaharLastTopic97 = 'klev'; } catch (e98k1) {}
-          var _ph1c98g = window.ZAHAR_PHRASES;
-          var _r1c98g = (_ph1c98g && typeof _ph1c98g.klevClarify15 === 'function') ? _ph1c98g.klevClarify15() : null;
+          /* №103 п.1: общий вопрос — уточнение сразу изъ KLEV_CLARIFY_190, безъ ожиданія klev.json */
+          var _r1c98g = (window.KLEV_CLARIFY_190 && window.KLEV_CLARIFY_190.length) ? fillN11(prePick11(window.KLEV_CLARIFY_190)) : null;
           if (_r1c98g) { window.__zaharTail11 = true; return fillN11(_r1c98g); }
         }
       } catch (e98k2) {}

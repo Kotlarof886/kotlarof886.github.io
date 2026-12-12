@@ -187,6 +187,24 @@ function load(k) {
       if (!p.people || !p.people.push) p.people = [];
       if (!p.plans || !p.plans.push) p.plans = [];
       if (!p.due || !p.due.push) p.due = [];
+      /* №103 п.4: починка старыхъ записей дня рожденія — «сентябра» → «сентября», дублей въ полкѣ не остаётся */
+      try {
+        if (p.due.length) {
+          for (var _i103d = p.due.length - 1; _i103d >= 0; _i103d--) {
+            var _e103d = p.due[_i103d];
+            var _val103d = (_e103d && typeof _e103d === 'object') ? String(_e103d.val || '') : String(_e103d || '');
+            if (_val103d.indexOf('сентябр') >= 0) {
+              var _nv103d = _val103d.replace(/сентябр[а]?/g, 'сентября');
+              if (_e103d && typeof _e103d === 'object') _e103d.val = _nv103d; else p.due[_i103d] = _nv103d;
+            }
+            var _ev103d = (p.due[_i103d] && typeof p.due[_i103d] === 'object') ? String(p.due[_i103d].val || '') : String(p.due[_i103d] || '');
+            for (var _j103d = 0; _j103d < _i103d; _j103d++) {
+              var _ev2 = (p.due[_j103d] && typeof p.due[_j103d] === 'object') ? String(p.due[_j103d].val || '') : String(p.due[_j103d] || '');
+              if (_ev2 && _ev2 === _ev103d) { p.due.splice(_i103d, 1); break; }
+            }
+          }
+        }
+      } catch (eDd103) {}
       if (!p.speech || typeof p.speech !== 'object' || !p.speech.words) p.speech = { words: {} };
       if (!p.events || !p.events.push) p.events = [];
       if (p.schemaVersion < 2) p.schemaVersion = 2;
