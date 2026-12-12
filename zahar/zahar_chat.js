@@ -585,6 +585,9 @@ function zaharOffDays101(s) { /* №101 п.3: отстояніе даты въ �
     try {
       var s = String(q || '').trim();
       if (!s || s.length > 60) return null;
+      /* №110 п.2: локальные fill и holidayOnDate57 — въ этомъ IIFE ихъ нетъ (fill живётъ въ вложенномъ IIFE) */
+      var fill = (typeof fillN11 === 'function') ? fillN11 : function (x) { return String(x || '').replace(/\{N\}/g, String(window.ZAHAR_USER_NAME || 'сударь')); };
+      var holidayOnDate57 = window.holidayOnDate57 || function (q) { return null; };
       var low = s.toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
       var m = low.match(/^(?:а\s+)?(?:на\s+|в\s+|во\s+)?(?:вчера|позавчера|сегодня|завтра|послезавтра|на\s+следующей\s+недел[еи]|через\s+\d+\s+дн[яей]|в\s+(?:понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)|\d{1,2}\s+[а-яё]{3,12})\s*[?!.,]*$/);
       if (!m) return null;
@@ -802,23 +805,26 @@ function zaharOuterPre103(q) {
   var low = s.toLowerCase().replace(/ъ/g, '').replace(/ё/g, 'е');
   __turn11++; window.__zaharTail11 = false;
   /* №107 п.1: данные клёва подтягиваются до всякихъ проверокъ */
-  try { zaharKlevDataGrab103(); } catch (ePre107) {}
+  try { if (window.zaharKlevDataGrab103) window.zaharKlevDataGrab103(); } catch (ePre107) {} /* №110 п.1: строго черезъ окно */
   /* №108 п.1: общий ход клёвого ответа — сводка по депеше, PENDING при недоступной */
   function _klevAns108(qs) {
-    try { zaharKlevDataGrab103(); } catch (eGA108) {}
-    var _r = null; try { _r = zaharKlevReply(qs); } catch (eRA108) { _r = null; }
-    if (_r) { window.__zaharTail11 = true; return fill(_r); }
-    try { zaharKlevPrefetch(); } catch (ePA108) {}
-    var _p = (K74.promise && typeof K74.promise.then === 'function') ? K74.promise : Promise.resolve(K74.data);
+    /* №110 п.1: K74/grab/prefetch/reply — строго черезъ окно; fill въ этомъ IIFE невидимъ — fillN11 */
+    try { if (window.zaharKlevDataGrab103) window.zaharKlevDataGrab103(); } catch (eGA110) {}
+    var _K = window.ZAHAR_K74 || null;
+    var _kr = (typeof window.zaharKlevReply === 'function') ? window.zaharKlevReply : null;
+    var _r = null; try { _r = _kr ? _kr(qs) : null; } catch (eRA110) { _r = null; }
+    if (_r) { window.__zaharTail11 = true; return fillN11(_r); }
+    try { if (window.zaharKlevPrefetch) window.zaharKlevPrefetch(); } catch (ePA110) {}
+    var _p = (_K && _K.promise && typeof _K.promise.then === 'function') ? _K.promise : ((_K && _K.data) ? Promise.resolve(_K.data) : Promise.resolve(null));
     return _p.then(function (d) {
       try {
         if (d && d.days && d.days.length) {
-          K74.data = d; K74.ts = Date.now();
-          try { window.__zaharLastTopic97 = 'klev'; } catch (eTA108) {}
-          try { window.__zaharTail11 = true; } catch (eTB108) {}
-          return zaharKlevReply(qs) || fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
+          if (_K) { _K.data = d; _K.ts = Date.now(); }
+          try { window.__zaharLastTopic97 = 'klev'; } catch (eTA110) {}
+          try { window.__zaharTail11 = true; } catch (eTB110) {}
+          return (_kr ? _kr(qs) : null) || fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
         }
-      } catch (eTC108) {}
+      } catch (eTC110) {}
       return fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
     });
   }
@@ -2993,6 +2999,8 @@ function holidayOnDate57(q) {
     }
     return holidayNearest45();
   }
+  /* №110 п.2: экспортъ праздниковъ въ окно — TimeFollow (первый IIFE) видитъ черезъ window */
+  try { window.holidayOnDate57 = holidayOnDate57; } catch (eExp110h) {}
   /* 55: перечень праздниковъ мѣсяца — «какіе праздники въ ноябрѣ» */
   function holidaysOfMonth55(n) {
     /* №59.6: депеши капсомъ доезжаютъ — мѣсяцъ ищется по нормализованной строкѣ */
@@ -5716,18 +5724,19 @@ function tryName(raw) {
     if (f) { txt = _cs59 ? f.cold : f.warm; }
     else {
       /* №132: живая сводка №74 прежде статики — съ давленіемъ и уровнемъ Оби; статикъ — запасъ */
-      var _k74z = null; try { _k74z = zaharKlevReply(n); } catch (eK74z) { _k74z = null; }
+      var _k74z = null; try { _k74z = (typeof window.zaharKlevReply === 'function') ? window.zaharKlevReply(n) : null; } catch (eK74z) { _k74z = null; } /* №110 п.1: reply черезъ окно */
       if (_k74z) return _k74z;
       /* №104 п.1: данных ещё нетъ — живое Promise-ожидание klev.json, сводка строится после прихода депеши */
       /* №108 п.1: данные клёва подтягиваются при пустой полке */
-      try { zaharKlevDataGrab103(); } catch (eGB108) {}
-      if (!K74.data) {
-        try { zaharKlevPrefetch(); } catch (eKp104p) {}
-        var _prK104b = (K74.promise && typeof K74.promise.then === 'function') ? K74.promise : Promise.resolve(K74.data);
+      try { if (window.zaharKlevDataGrab103) window.zaharKlevDataGrab103(); } catch (eGB110) {} /* №110 п.1 */
+      var _K110 = window.ZAHAR_K74 || null;
+      if (_K110 && !_K110.data) {
+        try { if (window.zaharKlevPrefetch) window.zaharKlevPrefetch(); } catch (eKp104p) {}
+        var _prK104b = (_K110.promise && typeof _K110.promise.then === 'function') ? _K110.promise : Promise.resolve(_K110.data);
         return _prK104b.then(function (d) {
           try {
             if (d && d.days && d.days.length) {
-              K74.data = d; K74.ts = Date.now();
+              _K110.data = d; _K110.ts = Date.now(); /* №110 п.1: запись черезъ окно */
               try { window.__zaharLastTopic97 = 'klev'; } catch (eTk104b) {}
               return zaharKlevReply(n) || fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
             }
@@ -9244,6 +9253,8 @@ function moonFull70() {
   var K74 = { data: null, ts: 0, lastAsk: 0 };
   var W75 = { data: null, ts: 0 };
      var WXN = { data: null, ts: 0 };
+  /* №110 п.1: экспортъ клёвого моста въ окно — pre103 и внешніе слои читаютъ черезъ window (K74 въ этомъ IIFE невидимъ извнѣ) */
+  try { window.ZAHAR_K74 = K74; window.zaharKlevDataGrab103 = zaharKlevDataGrab103; window.zaharKlevPrefetch = zaharKlevPrefetch; window.zaharKlevReply = zaharKlevReply; } catch (eExp110k) {}
   /* №107 п.3: единый суточный архив погоды — последние 14 дней */
   function zaharWxArchPut107(dstr, rec) {
     try {
@@ -11050,6 +11061,8 @@ function _humSeason107() {
   }
   setTimeout(zaharWrap71, 80);
   setInterval(function () { try { zaharWrap71(); } catch (eW71) {} }, 500);
+  /* №110 п.2: финальная обёртка g98 поверхъ embed/lex — накатывается постоянно */
+  setInterval(function () { try { if (window.zaharFinalEnsure98) window.zaharFinalEnsure98(); } catch (eFE110) {} }, 1200);
 
 })();
 
