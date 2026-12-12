@@ -874,6 +874,12 @@ function zaharOuterPre103(q) {
       if (_kq107) { window.__zaharTail11 = true; return fillN11(_kq107); }
     }
   } catch (e107kq2) {}
+  /* ===== №109 п.1: «по всемъ рыбамъ / про всѣхъ рыбъ / все рыбы / общая / сводку» — всегда 4-блочная сводка, безъ оглядки на предыдущую тему ===== */
+  try {
+    if (/(?:по\s+вс[её]мъ?\s+рыб|про\s+вс[её]хъ?\s+рыб|(?:все|вс[её])\s+рыб[иыау])/i.test(low) || /^сводк[уаѣ]?\s*[?!.]*$/i.test(low) || /^общ(?:ая|ий|ую|ее|ие)\s*[?!.]*$/i.test(low)) {
+      return _klevAns108(s);
+    }
+  } catch (eKA109) {}
   /* ===== №100 блокъ 4: общая сводка клёва — прежде рыбьей двери (выше согласія на рыбалку) ===== */
   try {
     /* №108 п.1: расширенный перехват — «общую сводку» съ якоремъ */
@@ -5644,6 +5650,7 @@ function tryName(raw) {
         for (s = 0; s < e.k.length; s++) {
           if (w.indexOf(e.k[s]) === 0) {
             if (e.k[s] === 'яз' && (w.length > 4 || w.indexOf('язы') === 0)) continue;
+            try { lastFish59 = e.k[0]; window.__zaharFishEarly = e.k[0]; window.__zaharFishEarlyTime = Date.now(); window.__zaharFishTalk114 = { fish: e.k[0], ts: Date.now() }; } catch (eZF109) {} /* №109 п.2: память рыбы */
             return e;
           }
         }
@@ -5661,6 +5668,7 @@ function tryName(raw) {
           if (_kf.length < 3) continue;
           if (_kf === 'яз') continue; /* №108: основа «яз» въ запасномъ проходе не участвуетъ — ложныя «языкъ/язва» */
           if (zaharLev99(_cw, _kf) <= 1 || zaharLev99(_cw.slice(0, _kf.length), _kf) <= 1) {
+            try { lastFish59 = e.k[0]; window.__zaharFishEarly = e.k[0]; window.__zaharFishEarlyTime = Date.now(); window.__zaharFishTalk114 = { fish: e.k[0], ts: Date.now() }; } catch (eZF109b) {} /* №109 п.2: память рыбы при опечатке */
             return e;
           }
         }
@@ -9312,15 +9320,14 @@ function moonFull70() {
     var now = Date.now();
     if (K74.data && now - K74.ts < 10 * 60 * 1000) return;
     try { if (zaharKlevDataGrab103()) return; } catch (eKg102d) {}
-    /* №104 п.1: активный Promise загрузки хранится въ K74.promise; сначала относительный путь 'data/klev.json' */
-    if (K74.promise && typeof K74.promise.then === 'function') return;
-    var _fk104 = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+    /* №109 п.1: прошлую неудачу не помнимъ — грузим всегда, съ ангажементомъ кэша (?t=) */
+    var _fk109 = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
     try {
-      K74.promise = _fk104('data/klev.json')
-        .catch(function () { return _fk104('/data/klev.json'); })
+      K74.promise = _fk109('/data/klev.json?t=' + now)
+        .catch(function () { return _fk109('data/klev.json?t=' + now); })
         .then(function (d) { if (d && d.days && d.days.length) { K74.data = d; K74.ts = Date.now(); } return d; })
         .catch(function () { K74.promise = null; return null; });
-    } catch (eK74p104) { K74.promise = null; }
+    } catch (eK74p109) { K74.promise = null; }
   }
 
   function zaharWxPrefetch() {
@@ -9671,8 +9678,24 @@ function moonFull70() {
         return femizeOut(fill(_agR190[Math.floor(Math.random() * _agR190.length)]));
       }
     } catch (eAg190) {}
+    /* №109 п.1: при пустой полке — живое ожиданіе депеши, а не сезонная статья */
+    if (!K74.data) { try { zaharKlevDataGrab103(); } catch (eGF109) {} }
     var d = K74.data;
-    if (!d || !d.days || !d.days.length) return null;
+    if (!d || !d.days || !d.days.length) {
+      try { zaharKlevPrefetch(); } catch (eKP109) {}
+      var _pf109 = (K74.promise && typeof K74.promise.then === 'function') ? K74.promise : null;
+      if (!_pf109) return null;
+      return _pf109.then(function (d2) {
+        try {
+          if (d2 && d2.days && d2.days.length) {
+            K74.data = d2; K74.ts = Date.now();
+            var _fr109 = zaharFishReply(s, _fidx189);
+            if (_fr109) return _fr109;
+          }
+        } catch (eFR109) {}
+        return null;
+      });
+    }
     var fi = null;
     if (typeof _fidx189 === 'number') fi = Z74_FISH[_fidx189] || null;
     else {
@@ -12686,7 +12709,6 @@ window.FATHER_NOM189 = {
         var g98 = function () {
           var _in98 = arguments[0];
           var p98;
-          try { p98 = f98.apply(null, arguments); } catch (e98F0) { return _in98; }
           var _fin98x = function (o98) {
             try {
               o98 = String(o98 == null ? '' : o98);
@@ -12699,6 +12721,9 @@ window.FATHER_NOM189 = {
               return _o98v;
             } catch (e98F3) { return String(o98 == null ? '' : o98); }
           };
+          /* №109 п.3: временныя уточнения «ВЧЕРА/ПОЗАВЧЕРА/ЗАВТРА» — прежде всѣхъ слоёвъ, поверхъ lex */
+          try { var _tf98 = zaharTimeFollow102(_in98); if (_tf98) return _fin98x(_tf98); } catch (e98TF) {}
+          try { p98 = f98.apply(null, arguments); } catch (e98F0) { return _in98; }
           if (p98 && typeof p98.then === 'function') return p98.then(function (o98) { return _fin98x(o98); });
           return _fin98x(p98);
         };
