@@ -559,10 +559,46 @@ var APTEKA190 = [
   'Не мое это ремесло — хвори лѣчить, {N}: въ горнозаводской школѣ морзянкѣ учили, а не рецептамъ. Спросите у госпожи Крюгеръ въ аптекѣ.',
   'По недугамъ лучше къ лекарю обратиться, {N}, а за порошками да каплями — прямикомъ въ аптекарскій магазинъ госпожи Крюгеръ.'
 ];
+window.FAR_DATE_KLEV_190 = [
+  'Экая затѣя, {N}: клѣвъ на такой отдаленный день не гадается — барометръ и тотъ лжетъ на три дня впередъ. Спросите наканунѣ, отмерю по чину.',
+  'Далеко замахнулись, {N}: сводка клѣва живётъ суточно, а до того дня еще далеко — какъ вода встанетъ, такъ и ведомость переменится.',
+  'На такой срокъ, {N}, и старожилы не гадаютъ: станетъ льдина или сойдетъ — кого знать. Пишите ближе къ дню, все разложу по полочкамъ.',
+  'Ох, {N}, не угадать заранее, какая погода будетъ черезъ недѣлю — клѣвъ от нея весь и зависитъ. Спросите тогда.',
+  'Такой дальній день, {N}, и алманахъ не предскажетъ — барометръ скромнѣе. Зайдите наканунѣ, сведу по чину.'
+];
+function zaharOffDays101(s) { /* №101 п.3: отстояніе даты въ депешѣ отъ сегодня (дней) */
+  try {
+    var m = String(s || '').match(/(?:^|[^а-я])(\d{1,2})\s+(?:числа\s+)?([а-яё]{3,})/);
+    if (!m) return -1;
+    var MON101 = { 'янв':0,'фев':1,'феб':1,'мар':2,'апр':3,'мае':4,'мая':4,'июн':5,'июл':6,'авг':7,'сен':8,'окт':9,'ноя':10,'дек':11 };
+    var mi = -1, w = m[2].toLowerCase();
+    for (var k in MON101) if (w.indexOf(k) === 0) { mi = MON101[k]; break; }
+    if (mi < 0) return -1;
+    var d = parseInt(m[1], 10); if (d < 1 || d > 31) return -1;
+    var now = new Date(), t = new Date(now.getFullYear(), mi, d);
+    if (t - now < -15 * 864e5) t = new Date(now.getFullYear() + 1, mi, d);
+    return Math.round((t - now) / 864e5);
+  } catch (eOd101) { return -1; }
+}
 function zaharOuterPre103(q) {
   var s = String(q || ''); if (!s.trim()) return null;
   var low = s.toLowerCase().replace(/ъ/g, '').replace(/ё/g, 'е');
   __turn11++; window.__zaharTail11 = false;
+
+  /* №101 п.4: тетрадь — прежде всѣх перехватов (имя уже загружено syncGuest95) */
+  try {
+    if (window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.noteUltimate98 === 'function' && window.ZAHAR_USER_NAME) {
+      window.ZAHAR_PROFILE.noteUltimate98(s);
+    }
+  } catch (eN101) {}
+
+  /* №101 п.3: дальніе даты клѣва — юмор прежде всѣх перехватов */
+  try {
+    if (/кл[еѣ]в/.test(low) && zaharOffDays101(s) > 7) {
+      try { window.__zaharLastTopic97 = 'klev'; } catch (eT101) {}
+      return fillN11(pick(window.FAR_DATE_KLEV_190) || (typeof farDateKlev15 === 'function' ? farDateKlev15() : ''));
+    }
+  } catch (eF101) {}
   /* ===== №98 Часть4: одноходовый слушатель — обнуленіе/обработка прежде всѣхъ перехватовъ ===== */
   try {
     var _pq98 = window.__zaharPendingQ98;
@@ -654,7 +690,9 @@ function zaharOuterPre103(q) {
     if (_sc96 && _sc96.mode && (Date.now() - (_sc96.ts || 0) < 180000)) {
       var _q96n = String(q || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е');
       if (!/праздн|светк|свѣтк|именин/.test(_q96n)) {
-        var _dm96 = _q96n.match(/^(?:а\s+)?(?:на\s+)?\d{1,2}\s+(?:января|февраля|марта|апреля|мая|іюня|июня|іюля|июля|августа|сентября|октября|ноября|декабря)[!.?]*$/) ||
+  var _src101 = (typeof q !== 'undefined' ? q : (typeof s !== 'undefined' ? s : ''));
+  var _monW101 = (String(_src101 || '').match(/(?:^|[^а-я])\d{1,2}\s+(?:числа\s+)?([а-яё]{3,12})/) || [])[1] || '';
+        var _dm96 = _q96n.match(/(?:^|[^а-я])\d{1,2}\s+(?:числа\s+)?[а-яё]{3,12}|как(?:ой|ая)\s+(?:сейчас\s+)?праздник|ближайш[а-я]*\s+праздник/) ||
                     (/^а\s+завтра[!.?]*$/.test(_q96n) ? true : null) ||
                     _q96n.match(/^а\s+через\s+\d+\s+дн[ейя][!.?]*$/);
         if (_dm96) {
@@ -674,7 +712,7 @@ function zaharOuterPre103(q) {
       if (/^(а\s+)?(на\s+)?\d{1,2}\s+[а-яёъ]+[?!.,\s]*$/.test(_holQ99)) {
         var _holR99 = holidayOnDate57(q);
         if (_holR99) {
-          try { window.__zaharLastTopic97 = 'holiday'; } catch (eHL99a) {}
+  if (_monW101 && zaharMonGuess101(_monW101)) { try { window.__zaharLastTopic97 = 'holiday'; } catch (eH101) {} }
           return femizeOut(fill(_holR99));
         }
       }
@@ -1293,10 +1331,12 @@ function zaharOuterPost103(q, r) {
         }
         var _refGate99 = (window.__zaharLastWasRefusal11 === true) || (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.rejRe96 && typeof window.ZAHAR_PROFILE.rejRe96.test === 'function' && window.ZAHAR_PROFILE.rejRe96.test(q));
         var _depGate99 = !!(window.__zaharPendingQ98 && Date.now() - (window.__zaharPendingQ98.ts || 0) < 300000);
+        /* №101 п.5: рыбій вопросъ не задается, ежели депеша гостя сама про клѣвъ или рыбалку */
+        var _isFishQ101 = /кл[еѣ]в|рыбал|улов|ловит/.test(String(window.__zaharQNorm130 || '').toLowerCase().replace(/ё/g, 'е').replace(/ъ/g, ''));
         var _sqStore99 = {};
         try { _sqStore99 = JSON.parse(localStorage.getItem('zahar_selfq_ts') || '{}') || {}; } catch (eSq99) {}
         var _sqCd99 = _sqStore99[best] && (Date.now() - _sqStore99[best] < 3 * 3600000);
-        if (best && bn >= 3 && SELFQ11[best] && !_refGate99 && !_depGate99 && !_sqCd99 && !window.__zaharSelfqSession99 && !zaharRelev130(best, q) && out.indexOf('?') < 0 && !window.__zaharTail11 && !(window.__zaharStarsOut && Date.now() - window.__zaharStarsOut < 3000) && !/клѣвъ-то|На охоту сходитѣ|Какъ погода у васъ|Сибирскому взвару|Какъ служба ваша/.test(out)) {
+        if (best && bn >= 3 && SELFQ11[best] && !_refGate99 && !_depGate99 && !_sqCd99 && !(best === 'рыбалка' && _isFishQ101) && !window.__zaharSelfqSession99 && !zaharRelev130(best, q) && out.indexOf('?') < 0 && !window.__zaharTail11 && !(window.__zaharStarsOut && Date.now() - window.__zaharStarsOut < 3000) && !/клѣвъ-то|На охоту сходитѣ|Какъ погода у васъ|Сибирскому взвару|Какъ служба ваша/.test(out)) {
           __selfq11 = true;
           try { window.__zaharSelfqSession99 = true; _sqStore99[best] = Date.now(); localStorage.setItem('zahar_selfq_ts', JSON.stringify(_sqStore99)); } catch (eSq99b) {}
           window.__zaharTail11 = true;
@@ -2616,7 +2656,20 @@ function klevPrefix101(k,txt){try{var _can114=function(x){return String(x||'').t
   /* №59.7: праздникъ по конкретной датѣ — парсим «число + мѣсяцъ» изъ депеши */
   /* №99: расстояніе Левенштейна — для нечёткихъ мѣсяцевъ («8 макта» → 8 марта) */
   function zaharLev99(a, b) { if (a === b) return 0; var m = a.length, n = b.length; if (!m) return n; if (!n) return m; var prev = [], i, j; for (j = 0; j <= n; j++) prev[j] = j; for (i = 1; i <= m; i++) { var cur = [i]; for (j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); prev = cur; } return prev[n]; }
-  function holidayOnDate57(q) {
+  function zaharMonGuess101(w) { /* №101 п.2: слово — мѣсяц? Левенштейн <= 1 */
+  try {
+    if (!w) return false;
+    var x = String(w).toLowerCase().replace(/[ъь]/g, '').replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/і/g, 'и');
+    var M101 = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    for (var mi101 = 0; mi101 < M101.length; mi101++) {
+      var b101 = M101[mi101], diff101 = 0;
+      for (var cj101 = 0; cj101 < Math.max(x.length, b101.length); cj101++) if (x[cj101] !== b101[cj101]) diff101++;
+      if (diff101 <= 1) return true;
+    }
+    return false;
+  } catch (eMg101) { return false; }
+}
+function holidayOnDate57(q) {
     var s = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
     var MON = { 'январ': 1, 'феврал': 2, 'март': 3, 'апрел': 4, 'ма': 5, 'июн': 6, 'июл': 7, 'август': 8, 'сентябр': 9, 'октябр': 10, 'ноябр': 11, 'декабр': 12 };
     var MONNAME = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -5314,9 +5367,12 @@ function tryName(raw) {
     'Экое дѣло безъ имени, {N}: ловить — ловимъ, да кого? Судакъ, окунь, налимъ — всякій по своей порѣ; назовите — скажу, гдѣ клѣвъ держитъ.'
   ];
   window.KLEV_PENDING_190 = [
-    'Беретъ нынчѣ, {N}: вялый. Въ {M} вода холодняя — карась въ иле зимовать собрался, лещъ къ ямамъ отошелъ. Налимъ — самая пора: ночами на живца, ершика или пескаря. Щука по перволедью на жерлицы; окунь да ершъ на червя у дна; сорога да елецъ еще берутъ на мормышку да на мякишъ у берега.',
-    'Пока вода не схватилась, {N}, клѣвъ живой: карась беретъ на червя да на тесто у берега, окунь стаями ходитъ, щука на живца по зарѣ. Погода ровная — пробуйте на зорѣ.'
-  ];
+  'Свои прикидки о клѣвѣ еще не свелъ воедино, {N} — депеша съ гидропоста объ уровнѣ Оби задерживается, а безъ нея по одному барометру вѣрно не угадаешь. Спросите черезъ минутку.',
+  'Погодите чутокъ, {N}: я еще съ барометромъ да вѣстями съ гидропоста не управился — какъ сведу воду, ледъ да давленіе въ одно, сразу доложу по чину.',
+  'Не успѣлъ еще прикинуть клѣвъ на нынче, {N} — жду ленту съ гидропоста объ уровнѣ воды на Оби. Загляните черезъ минутку, все разложу по полочкамъ.',
+  'Линія съ гидропоста нынче шалитъ, {N}, а безъ вѣстей объ уровнѣ да температурѣ Оби мои прикидки о клѣвѣ выйдутъ неполными. Повторите запросъ черезъ минуту.',
+  'Свѣжіе замеры съ Оби еще не отбиты на ленту, {N}: по одному станціонному барометру клѣвъ не выведешь. Спросите черезъ минутку — къ тому часу все счислю.'
+];
 
   function zaharBiteReply(n) {
     var mo = new Date().getMonth();
@@ -9537,6 +9593,7 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
         if (_poolC190) return fillN11(_poolC190);
       }
     } catch (eK190m1) {}
+  try { if (!K74.data) zaharKlevPrefetch(); } catch (eK101a) {} /* №101 п.1 */
     if (!K74.data) {
       try { zaharKlevPrefetch(); } catch (eKp97) {}
       /* №97: ожиданіе летописи — Promise проходитъ конвейеръ, верхній слой умеетъ .then */
@@ -11960,6 +12017,9 @@ window.FATHER_NOM189 = {
           if (String(out).indexOf('?') >= 0) return out;
           if (window.__zaharStarsOut && Date.now() - window.__zaharStarsOut < 3000) return out;
           if (typeof zaharRelev130 === 'function' && zaharRelev130(topsArr[0][0], window.__zaharQNorm130)) return out;
+          /* №101 п.5: рыбій вопросъ не задается при рыбьей депешѣ гостя */
+          var _isFishQ101 = /кл[еѣ]в|рыбал|улов|ловит/.test(String(window.__zaharQNorm130 || '').toLowerCase().replace(/ё/g, 'е').replace(/ъ/g, ''));
+          if (topsArr[0][0] === 'рыбалка' && _isFishQ101) return out;
           var _sqCd103 = (window.__zaharSelfQcd103 != null) ? window.__zaharSelfQcd103 : -999;
           if ((_turn103 - _sqCd103) < 15) return out;
           if (topsArr[0][0] === 'погода' && window.__zaharGuestWx59 != null && ((window.__zaharTurn59e || 0) - window.__zaharGuestWx59) < 15) return out;
@@ -11971,14 +12031,14 @@ window.FATHER_NOM189 = {
             if (window.__zaharPendingQ98 && Date.now() - (window.__zaharPendingQ98.ts || 0) < 300000) return out;
             var _sqStore103b = {};
             try { _sqStore103b = JSON.parse(localStorage.getItem('zahar_selfq_ts') || '{}') || {}; } catch (eSq103a) {}
-            if (_sqStore103b['selfq103:' + topsArr[0][0]] && (Date.now() - _sqStore103b['selfq103:' + topsArr[0][0]] < 3 * 3600000)) return out;
+            if (_sqStore103b['' + topsArr[0][0]] && (Date.now() - _sqStore103b['' + topsArr[0][0]] < 3 * 3600000)) return out;
           } catch (eLk103) {}
           _selfVisit103 = vn;
           var _sq97f = fill(SELFQ103[topsArr[0][0]]);
           var _st97d = (window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.decoStage96 === 'function') ? window.ZAHAR_PROFILE.decoStage96('post', ' ' + _sq97f) : true;
           if (_st97d !== false) {
             try { window.__zaharSelfQcd103 = _turn103; window.__zaharTail11 = true; } catch (eSQ103) {}
-            try { var _sqSt103 = {}; try { _sqSt103 = JSON.parse(localStorage.getItem('zahar_selfq_ts') || '{}') || {}; } catch (eSq103c) {} _sqSt103['selfq103:' + topsArr[0][0]] = Date.now(); localStorage.setItem('zahar_selfq_ts', JSON.stringify(_sqSt103)); } catch (eSq103b) {}
+            try { var _sqSt103 = {}; try { _sqSt103 = JSON.parse(localStorage.getItem('zahar_selfq_ts') || '{}') || {}; } catch (eSq103c) {} _sqSt103['' + topsArr[0][0]] = Date.now(); localStorage.setItem('zahar_selfq_ts', JSON.stringify(_sqSt103)); } catch (eSq103b) {}
             try { if (topsArr[0][0] === 'рыбалка') window.__zaharFishAsked97 = Date.now(); } catch (eFi97) {}
             console.info('[zahar_chat] самозапросъ темы: ' + topsArr[0][0]);
             if (topsArr[0][0] === 'погода') { try { window.__zaharPhenWait = { ts: Date.now() }; } catch (ePhen103) {} }
@@ -12149,4 +12209,4 @@ window.FATHER_NOM189 = {
     console.info('[zahar] bootStatus: ' + verdict);
     return rowsB;
   };
-})();
+})()
