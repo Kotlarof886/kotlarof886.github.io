@@ -808,6 +808,24 @@ function zaharOffDays101(s) { /* №101 п.3: отстояніе даты въ �
 function zaharOuterPre103(q) {
   var s = String(q || ''); if (!s.trim()) return null;
   var low = s.toLowerCase().replace(/ъ/g, '').replace(/ё/g, 'е');
+  /* №114-3.4: уточненія по удержанию перенесены на вершину стража (№114-3.9, прежде chat() и словарныхъ поисковъ) */
+  /* №114-3.6: анти-дребезгъ — идентичная депеша въ тѣченіе 1500 мс возвращаетъ прежній отвѣтъ */
+  try {
+    var _dq114 = window.__zaharPreQ114;
+    if (_dq114 && _dq114.q === s && Date.now() - (_dq114.ts || 0) < 1500 && window.__zaharLastOut11) return String(window.__zaharLastOut11);
+    window.__zaharPreQ114 = { q: s, ts: Date.now() };
+  } catch (eDq114) {}
+  /* №114-3.5: хуки журнала — день рожденія и любимая еда Захара */
+  try {
+    if (/(?:когда|какого\s+числа)\s+(?:у\s+тебя\s+|твой\s+)?день\s+рожден|когда\s+ты\s+родился/i.test(low)) {
+      var _bd114 = (window.ZAHAR_PHRASES && typeof window.ZAHAR_PHRASES.zaharBirthday15 === 'function') ? window.ZAHAR_PHRASES.zaharBirthday15() : '';
+      if (_bd114) { window.__zaharTail11 = true; return fillN11(_bd114); }
+    }
+    if (/(?:какой\s+твой\s+любимый\s+(?:овощ|фрукт|блюдо)|какую\s+еду\s+ты\s+любишь|(?:ты\s+)?любиш[ь]?\s+(?:банан|дыни|арбуз|мед|пельмен|овощ|конфет|мармелад|морожен))/i.test(low)) {
+      var _fa114 = (window.ZAHAR_PHRASES && typeof window.ZAHAR_PHRASES.zaharFoodAsk15 === 'function') ? window.ZAHAR_PHRASES.zaharFoodAsk15() : '';
+      if (_fa114) { window.__zaharTail11 = true; return fillN11(_fa114); }
+    }
+  } catch (eHk114) {}
   __turn11++; window.__zaharTail11 = false;
   /* №107 п.1: данные клёва подтягиваются до всякихъ проверокъ */
   try { if (window.zaharKlevDataGrab103) window.zaharKlevDataGrab103(); } catch (ePre107) {} /* №110 п.1: строго черезъ окно */
@@ -1537,7 +1555,11 @@ function zaharOuterPost103(q, r) {
       var _scX = window.__zaharSunCtx72;
       _subX = (_scX && _scX.mode) ? _scX.mode : 'daylen';
     }
-    if (_t97x) window.__zaharTopicCtx102 = { topic: _t97x, sub: _subX, ts: Date.now() }; /* №108 п.2: пустую тему не затирать — attach43 уже поставилъ weather */
+    if (_t97x) {
+      var _pc103 = window.__zaharTopicCtx102;
+      var _keep114 = _pc103 && _pc103.src === '114-3.3' && Date.now() - (_pc103.ts || 0) < 2000;
+      if (!_keep114) window.__zaharTopicCtx102 = { topic: _t97x, sub: _subX, ts: Date.now() }; /* №108 п.2: пустую тему не затирать — attach43 уже поставилъ weather */
+    } /* №114-3.11: свежая тема удержанія (114-3.3) не затирается постобработкой */
   } catch (eTC102x) {}
   /* эт.14 №82: короткая депеша (менее 15 знаковъ) — никаки́хъ добивокъ */
   var _sQ14 = String(q == null ? '' : String(q)).trim().length < 15;
@@ -1640,11 +1662,13 @@ function zaharOuterPost103(q, r) {
         var _sqStore99 = {};
         try { _sqStore99 = JSON.parse(localStorage.getItem('zahar_selfq_ts') || '{}') || {}; } catch (eSq99) {}
         var _sqCd99 = _sqStore99[best] && (Date.now() - _sqStore99[best] < 3 * 3600000);
-        if (best && bn >= 3 && SELFQ11[best] && !_refGate99 && !_depGate99 && !_sqCd99 && !(best === 'рыбалка' && _isFishQ101) && !window.__zaharSelfqSession99 && !zaharRelev130(best, q) && out.indexOf('?') < 0 && !window.__zaharTail11 && !(window.__zaharStarsOut && Date.now() - window.__zaharStarsOut < 3000) && !/клѣвъ-то|На охоту сходитѣ|Какъ погода у васъ|Сибирскому взвару|Какъ служба ваша/.test(out)) {
+        if (best && bn >= 3 && SELFQ11[best] && !_refGate99 && !_depGate99 && !_sqCd99 && !(best === 'рыбалка' && _isFishQ101) && !(best === 'погода' && (window.__zaharGuestTemp114 != null || window.__zaharGuestWxDone114 === true)) && !window.__zaharSelfqSession99 /* №114-3.2б: погодный вопросъ не повторяемъ */ && !zaharRelev130(best, q) && out.indexOf('?') < 0 && !window.__zaharTail11 && !(window.__zaharStarsOut && Date.now() - window.__zaharStarsOut < 3000) && !/клѣвъ-то|На охоту сходитѣ|Какъ погода у васъ|Сибирскому взвару|Какъ служба ваша/.test(out)) {
           __selfq11 = true;
           try { window.__zaharSelfqSession99 = true; _sqStore99[best] = Date.now(); localStorage.setItem('zahar_selfq_ts', JSON.stringify(_sqStore99)); } catch (eSq99b) {}
           window.__zaharTail11 = true;
           out = out + ' ' + SELFQ11[best];
+          /* №114-3.2б: взвод Одноходового Слушателя на рыбалку/погоду */
+          try { if (best === 'рыбалка' || best === 'погода') window.__zaharPendingQ98 = { qType: 'guest_wx', turn: (typeof __turn11 !== 'undefined' ? __turn11 : 0), ts: Date.now() }; } catch (eSq11w) {}
           if (best === 'погода') { try { window.__zaharPhenWait = { ts: Date.now() }; } catch (ePhen11) {} }
         }
       }
@@ -4291,7 +4315,17 @@ function holidayOnDate57(q) {
   function loreReply(n) {
     /* №59.9и: приглашенье къ трактиру сквозь лоръ не проходитъ — стражъ вверху */
     if (/трактир|трактиръ/.test(n) && /(пойдем|пошли|сходим|идем|передумал|не\s+пойдем)/.test(n) && !/иркутской|называ|улиц/.test(n)) return null;
-    if (/(?:(?:^|[^а-я])тихон)/.test(n)) return fill(pick(LORE.tihon));
+    if (/(?:(?:^|[^а-я])тихон)/.test(n)) {
+      /* №114-3.1а: товары/мѣсто Тихона — не общая визитка; къ guard71 (дары тайги, Старый базаръ) */
+      try {
+        if (/(?:продает|продаёт|торгует|снабжает|(?:^|[^а-я])товар)/i.test(n)) {
+          var _gt114 = (typeof zaharGuard71Answer === 'function') ? zaharGuard71Answer(n) : null;
+          if (_gt114) return _gt114;
+        }
+        if (/(?:гд[еѣ]|найти|искать|базар|рынок|ряды)/i.test(n)) return null;
+      } catch (eT114a) {}
+      return fill(pick(LORE.tihon));
+    }
     /* №59.9г: послѣ улицы «какъ онъ называется» — морзе-названіе трактира */
     if (loreReply._street && /называ|назван/.test(n)) { loreReply._street = false; return fill(pick(LORE.traktir)); }
     if (/улиц|адрес/.test(n) && /трактир|шулюм|(?:(?:^|[^а-я])дианы)/.test(n)) { loreReply._street = true; return 'На улицѣ .-.-..-.--...-.-.-.---, {N}, тамъ отдельное здание, мимо не пройдете.'; }
@@ -8447,6 +8481,42 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
         if (_wipe7) { try { if (typeof window.zaharForgetName === 'function') window.zaharForgetName(); } catch (eW7c) {} try { window.ZAHAR_USER_NAME = null; FRAME.done = false; FRAME.greeted = false; FRAME.station = null; FRAME.deny = 0; } catch (eW7d) {} }
         return femizeOut(_gF2);
       }
+      /* №114-3.9: уточненія на вершинѣ стража — прежде chat(), словарныхъ и индексныхъ поисковъ */
+      try {
+        var _ctx114v = window.__zaharTopicCtx102;
+        if (_ctx114v && _ctx114v.ts && (Date.now() - _ctx114v.ts < 120000)) {
+          var _nl114 = String(q || '').toLowerCase().replace(/ъ/g, '').replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/і/g, 'и');
+          var _tp114v = String(_ctx114v.topic || '');
+          if (_tp114v === 'greet_scold' && /(?:как\s+(?:надо|нужно|правильно|сл[еѣ]дует|положено|здороваться)|а\s+как)/i.test(_nl114)) {
+            try { window.__zaharTopicCtx102 = null; } catch (eCt114va) {}
+            var _ph114v = (window.ZAHAR_PHRASES && typeof window.ZAHAR_PHRASES.zaharPoliteHow15 === 'function') ? window.ZAHAR_PHRASES.zaharPoliteHow15() : '';
+            if (_ph114v) { window.__zaharTail11 = true; return fillN11(_ph114v); }
+          }
+          if (_tp114v === 'traktir' && /(?:на\s+какой|какая)\s+(?:он\s+)?улиц|гд[еѣ]\s+(?:он|находится|стоит)/i.test(_nl114)) {
+            try { window.__zaharTopicCtx102 = null; } catch (eCt114vb) {}
+            window.__zaharTail11 = true;
+            return fillN11('На улицѣ .-.-..-.--...-.-.-.---, {N}, тамъ отдельное здание, мимо не пройдете.');
+          }
+          if (_tp114v === 'traktir' && /(?:как\s+(?:он\s+|трактир\s+)?называется|как\s+его\s+зовут|названи[ея]|назван)/i.test(_nl114)) {
+            try { window.__zaharTopicCtx102 = null; } catch (eCt114vc) {}
+            window.__zaharTail11 = true;
+            return fillN11('Зовется трактиръ --.. .- .--. --- .-- . -.. -. -.-- .---, {N}.');
+          }
+          if (_tp114v === 'salary' && /много\s+или\s+мало|хватает/i.test(_nl114)) {
+            var _M114v = window.ZAHAR_MEMORY15;
+            if (_M114v && typeof _M114v.payReply === 'function') {
+              try { window.__zaharTopicCtx102 = null; } catch (eCt114vd) {}
+              var _pay114v = _M114v.payReply(String(q || ''));
+              if (_pay114v) { window.__zaharTail11 = true; return fillN11(String(_pay114v)); }
+            }
+          }
+          if (_tp114v === 'tikhon' && /(?:гд[ее]\s+(?:он|тихон|найти|искать|торгует|стоит)|куда\s+(?:пойти|идти)\s+(?:за|к)\s+тихон)/i.test(_nl114)) {
+            try { window.__zaharTopicCtx102 = null; } catch (eCt114ve) {}
+            window.__zaharTail11 = true;
+            return fillN11('Ежели Тихонъ Дмитріевичъ не на промыслѣ, то найти его можно либо въ трактирѣ, либо на Старомъ базарѣ въ мясномъ ряду — тамъ онъ свои товары продаетъ, {N}.');
+          }
+        }
+      } catch (eCl114v) {}
       var h = null;
       try { h = chat(q); } catch (e) { warn('сбой слоя: ' + e); h = null; }
       if (h === null || h === undefined) {
@@ -8904,7 +8974,7 @@ function moonFull70() {
 
     }
     /* №113 ч.2-1в: товары Тихона — и безъ предварительного упоминанія дяди, на верхнемъ уровне функции */
-    if (/(?:стру[яе]\s*бобра|бобров[уаяо]|желч|мускус|мум[іи]е|кабарг|мясн[оа][йе]\s+ряд)/i.test(nq) && !/самовар|желчнок/.test(nq)) {
+    if ((/(?:стру[яе]\s*бобра|бобров[уаяо]|желч|мускус|мум[іи]е|кабарг|мясн[оа][йе]\s+ряд)/i.test(nq) && !/самовар|желчнок/.test(nq)) || (/(?:^|[^а-я])тихон/i.test(nq) && /(?:продает|продаёт|торгует|снабжает|(?:^|[^а-я])товар)/i.test(nq))) { /* №114-3.1б: Тихонъ «что продаетъ» — къ дарам тайги */
       awaitingJob = false; window.__zaharTikhon72 = (window.__zaharTurn59e || 0);
       return femizeOut(fill('Товары его, {N}, дары тайги: струя бобра — по женскимъ недугамъ почитается, желчь медвѣжья, мускусъ кабарги, муміе алтайское. Кому что надобно — самъ подскажетъ и не втридорога.'));
     }
@@ -9031,12 +9101,7 @@ function moonFull70() {
   ];
   /* №62: глаголы и служебныя словеса — въ буферъ имени не попадаютъ */
   var Z73_STOP_NAME = /^(новост|в[еѣ]ст|слышно|погод|помнишь|помню|помните|работаю|работал|пойдем|пойду|пойдемте|пошли|куплю|купим|купите|покажи|расскажи|разскажи|растолкуй|объясни|придумай|спой|напиши|запиши|забудь|забудьте|скажи|отвечай|проверка|здравствуй|здравствуйте|привет|спасибо|прощай|сегодня|завтра|вчера|сейчас|потом|когда|сколько|куда|зачем|почему|да|нет|ага|ошибка|как|что|какое|какой|какая|имя|знаешь|знаете|меня|зовут|тебя|вас|тебе|вам|скажи|скажите|помнишь)$/i;
-  var Z73_TIH = [ /* №75: перечень выправленъ по дарамъ тайги изъ ветки №72 */
-    'Товары его, {N}, дары тайги: струя бобра — по женскимъ недугамъ почитается, желчь медвѣдья, мускусъ кабарги, муміе алтайское.',
-    'У Тихона нынче, {N}: желчь медвѣдья да струя бобра въ свежихъ запасахъ, мускусъ кабарги — по верстѣ дорого, да дѣло стоитъ.',
-    'Тихонъ привезъ, {N}: муміе алтайское, желчь медвѣдья, струя бобра да мускусъ кабарги. Кому что надобно — самъ подскажетъ и не втридорога.'
-  ];
-  var Z73_TIH_DONE = 'Всѣ товары перечислилъ, {N}. Къ Тихону завѣдемъ опосля — возы приходятъ не каждый день.';
+  /* №114-3.7а: пулы Z73_TIH и Z73_TIH_DONE сняты (мёртвые, ссылокъ нѣтъ) */
   var Z73_EXH = [
     'Всѣ разсказалъ, {N}: пулъ нынче пустъ. Заглянемъ завтра — депеши спятъ.',
     'Больше не ведаю, {N}: что было — все изложилъ. Про другое спросите.',
@@ -9452,18 +9517,7 @@ function moonFull70() {
     return ph;
   }
 
-  var Z74_PRES_FLAT = [
-    'Давленіе ровно, {P} ммъ — на клѣвъ не давитъ: рыба къ погодѣ привыкла.',
-    'Столбъ ртути стоитъ на {P} ммъ — ровно: поклевки каковы есть, безъ скачковъ.'
-  ];
-  var Z74_PRES_FALL = [
-    'Давленіе падаетъ, {P} ммъ: хищникъ оживаетъ — на живца ставьте.',
-    'Давленіе съ горы пошло, {P} ммъ: хищникъ возьмется — пора на живца.'
-  ];
-  var Z74_PRES_RISE = [
-    'Давленіе растетъ, {P} ммъ: рыба ко дну прижимается — кормите глубже.',
-    'Столбъ ртути въ горку, {P} ммъ: клѣвъ скромный — терпѣніе держите.'
-  ];
+  /* №114-3.7б: пулы Z74_PRES_FLAT/FALL/RISE сняты (мёртвые, ссылокъ нѣтъ) */
 
   function zaharKlevReply(s) {
     /* №112 п.1: fillN — местная тень (fillN живёт въ другомъ IIFE, здесь объявлена только fill) */
@@ -9974,13 +10028,7 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
     'Благодарю въ душу, {N}, но отказъ будетъ: на чужомъ ружье и стреляется безъ радости. Своё — наберу.',
     'Помилосердствуйте, {N}: самъ добуду. Какъ соберу — на глухариный токъ съ дядей Тихономъ схожу.'
   ];
-  var REP122_W = [
-    'Повторяю депешу мою: ',
-    'Прочитаю еще разъ, {N}: ',
-    'Записалъ въ ленту дважды, извольте: ',
-    'Вторую передачу делаю, {N}: ',
-    'Извольте слово въ слово: '
-  ];
+  /* №114-3.7в: пулъ REP122_W снятъ (мёртвый, ссылокъ нѣтъ) */
   var ICE122_T = [
     'Лѣдъ на Оби нынчѣ {H}. {SN} {O}',
     'Подо льдомъ — {H}, {N}. {SN} {O}',
@@ -10708,7 +10756,11 @@ function _humSeason107() {
     /* №107 п.3: фиксация темы при любом срабатывании стража 75 */
     function _wxTopic107(sub) {
       try { window.__zaharLastTopic97 = 'weather'; } catch (eWT107) {}
-      try { window.__zaharTopicCtx102 = { topic: 'weather', sub: sub, ts: Date.now() }; } catch (eTC107) {}
+      try {
+        var _pc107 = window.__zaharTopicCtx102;
+        var _keep114 = _pc107 && _pc107.src === '114-3.3' && Date.now() - (_pc107.ts || 0) < 2000;
+        if (!_keep114) window.__zaharTopicCtx102 = { topic: 'weather', sub: sub, ts: Date.now() }; /* №114-3.10: свежая тема удержанія (114-3.3) не затирается погодным стражемъ */
+      } catch (eTC107) {}
     }
     /* эт.13 №81: влажность на завтра/послезавтра — прежде святцовъ (перехват «а завтра?») */
     if (/влажн/.test(s) && /(?:завтра|послезавтра)/.test(s)) { try { window.__zaharLastTheme59 = 'weather'; window.__zaharThemeTick59 = window.__zaharTurn59e; } catch (eT75y) {} /* эт.15 №84 */
@@ -12631,7 +12683,7 @@ window.FATHER_NOM189 = {
           if (topsArr[0][0] === 'рыбалка' && _isFishQ101) return out;
           var _sqCd103 = (window.__zaharSelfQcd103 != null) ? window.__zaharSelfQcd103 : -999;
           if ((_turn103 - _sqCd103) < 15) return out;
-          if (topsArr[0][0] === 'погода' && window.__zaharGuestWx59 != null && ((window.__zaharTurn59e || 0) - window.__zaharGuestWx59) < 15) return out;
+          if (topsArr[0][0] === 'погода' && ((window.__zaharGuestWx59 != null && ((window.__zaharTurn59e || 0) - window.__zaharGuestWx59) < 15) || window.__zaharGuestTemp114 != null || window.__zaharGuestWxDone114 === true)) return out; /* №114-3.2в: гость уже рассказалъ о своей погодѣ */
           /* №100 блокъ 6: замки самозапроса — отказъ/эмоціи гасятъ, активная депеша гаситъ */
           try {
             var _lockMsg103 = String(window.__zaharQNorm130 || '');
@@ -12643,6 +12695,8 @@ window.FATHER_NOM189 = {
             if (_sqStore103b['' + topsArr[0][0]] && (Date.now() - _sqStore103b['' + topsArr[0][0]] < 3 * 3600000)) return out;
           } catch (eLk103) {}
           _selfVisit103 = vn;
+          /* №114-3.2г: взводъ слушателя на рыбалку/погоду */
+          try { if (topsArr[0][0] === 'рыбалка' || topsArr[0][0] === 'погода') window.__zaharPendingQ98 = { qType: 'guest_wx', turn: (typeof __turn11 !== 'undefined' ? __turn11 : 0), ts: Date.now() }; } catch (eSq103w) {}
           var _sq97f = fill(SELFQ103[topsArr[0][0]]);
           var _st97d = (window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.decoStage96 === 'function') ? window.ZAHAR_PROFILE.decoStage96('post', ' ' + _sq97f) : true;
           if (_st97d !== false) {
@@ -12692,6 +12746,14 @@ window.FATHER_NOM189 = {
             _subA = (_scA && _scA.mode) ? _scA.mode : 'daylen';
           }
           if (_t97a) window.__zaharTopicCtx102 = { topic: _t97a, sub: _subA, ts: Date.now() };
+        try { /* №114-3.3: удержаніе утвержденій — тема хода по репликѣ Захара */
+          var _oU114 = String(out || ''), _tU114 = null;
+          if (/трактир/i.test(_oU114) || _oU114.indexOf('--.. .- .--. --- .-- . -.. -. -.-- .---') >= 0 || _oU114.indexOf('.-.-..-.--...-.-.-.---') >= 0) _tU114 = 'traktir';
+          else if (/(?:двадцать пять|двадцати восьми)/i.test(_oU114)) _tU114 = 'salary';
+          else if (/(?:так не приветствуют|Словцо плебейское)/.test(_oU114)) _tU114 = 'greet_scold';
+          else if (/(?:^|[^а-я])[Тт]ихон/.test(_oU114)) _tU114 = 'tikhon';
+          if (_tU114) window.__zaharTopicCtx102 = { topic: _tU114, sub: 'general', ts: Date.now(), src: '114-3.3' };
+        } catch (eTU114) {}
         } catch (eTC102a) {}
         var pr = window.ZAHAR_PROFILE;
         var pre = String(window.__zaharPrefix43 || '');
