@@ -29,17 +29,19 @@ function zfixWxNow() {
     .catch(function () { return null; });
 }
 
-var __zfixFetchFull = (typeof fetchFull === 'function') ? fetchFull : null;
+var __zfixFull119Busy = false;
+var __zfixFetchFull = (window.zaharWxFetchFull119 && typeof window.zaharWxFetchFull119 === 'function') ? window.zaharWxFetchFull119 : null;
 
-function fetchFull() {
+function zfixFetchFull119() {
   return zfixWxNow().then(function (d) {
     if (d) {
       try { fullCacheSet(d); } catch (e) {}
+      if (!__zfixFull119Busy && __zfixFetchFull && __zfixFetchFull !== zfixFetchFull119) { __zfixFull119Busy = true; __zfixFetchFull().catch(function () {}).then(function () { __zfixFull119Busy = false; }); }
       try { warn('погода маршрутъ ответилъ: файлъ-сводка'); }
       catch (e) { if (window.console) console.log('[zahar_fix] погода маршрутъ ответилъ: файлъ-сводка'); }
       return d;
     }
-    return __zfixFetchFull ? __zfixFetchFull() : null;
+    return (!__zfixFull119Busy && __zfixFetchFull && __zfixFetchFull !== zfixFetchFull119) ? __zfixFetchFull() : null;
   });
 }
 
