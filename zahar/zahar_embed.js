@@ -551,6 +551,7 @@ var _EP100 = {
 };
 function zaharEpilog() {
   if (!window.ZAHAR_EPILOG) return '';
+  try { if (((window.__zaharTurn59e || 0) - Number(window.__zaharWxDecoTurn118 || -999)) < 5) return ''; } catch (eEp119) { return ''; }
   try {
     if ((mem.turns || 0) - (mem.epilAt || 0) < 10) return '';
     var sky = null;
@@ -565,6 +566,7 @@ function zaharEpilog() {
     if (typeof sky.cloud === 'number' && sky.cloud < 60 && Math.random() < 0.4) pool = _EP100.stars;
     mem.epilAt = mem.turns || 0;
     saveMem();
+    try { window.__zaharWxDecoTurn118 = window.__zaharTurn59e || 0; } catch (eEp119m) {}
     return pool[(Math.random() * pool.length) | 0];
   } catch (eEp) { return ''; }
 }
@@ -591,6 +593,7 @@ function zaharNoVoid(r) {
   } catch (eNV) { return 'Внѣ моей компетенціи, сударь. Повторите депешу позже.'; }
 }
 function withEpilog(r) {
+  try { if (window.__zaharTail11) return r; if (typeof r === 'string' && /\?\s*$/.test(r)) return r; } catch (eL119a) {}
   r = zaharNoVoid(r);
   r = zaharNameAsk(r);
   var ep = zaharEpilog();
@@ -797,16 +800,222 @@ window.zaharDryCut118 = function (q, candidates, indices) {
     }
   } catch (eR118) {}
 })();
+/* === №119 Ходъ 2 Блокъ 1: конвейеръ Лампъ — 8 линій (ножки 2–9), 17 реле-файловъ,
+   аудитъ въ Лампѣ-1, лесенка отбраковки (Вариантъ Б: запасные реле; Вариантъ А: честный отказъ).
+   Форматъ консоли:
+   [ЛАМПА-1: маршруты съ %] → [РЕЛЕ: имена файловъ] → [ЛАМПА-2: оценка % | обходной проводъ=да/нѣтъ] →
+   [АУДИТ ЛАМПЫ-1: победительъ (conf%)] → [ЛАМПА-2: победительъ |неладъ|] → на ленту >: === */
+/* === №119 Ходъ 2 Блокъ 1: конвейеръ Лампъ — 8 линій (ножки 2–9), 17 реле-файловъ,
+   аудитъ въ Лампѣ-1, лесенка отбраковки (Вариантъ Б: повторный обходъ запасныхъ реле; Вариантъ А: честный отказъ).
+   Форматъ консоли:
+   [ЛАМПА-1: маршруты съ %] → [РЕЛЕ: имена файловъ] → [ЛАМПА-2: оценка % | обходной проводъ=да/нѣтъ] →
+   [АУДИТ ЛАМПЫ-1: победительъ (conf%)] → [ЛАМПА-2: победительъ |неладъ|] → на ленту >: === */
+window.ZAHAR_PINS119 = {
+  2: ['fix','chat','sky'],
+  3: ['klev','river'],
+  4: ['lex','dict','words'],
+  5: ['shelves','conflicts'],
+  6: ['profile'],
+  7: ['custom','memory'],
+  8: ['phrases','stars'],
+  9: ['tales','brain']
+};
+window.ZAHAR_RPIN119 = {
+  profile: [6],
+  weather: [2], weather_eval: [2],
+  klev: [3], fishing_invite: [3],
+  gun: [9], tikhon: [7], traktir: [9],
+  enc: [4, 5],
+  news: [8], opinion: [7], refusal: [8]
+};
+window.zaharRoutePins119 = function (route) {
+  try { return (window.ZAHAR_RPIN119 || {})[route] || []; } catch (eR119) { return []; }
+};
+window.zaharPinsRelays119 = function (pins) {
+  try {
+    var _out119 = [], _m119 = {}, _P119p = window.ZAHAR_PINS119 || {};
+    var _list119 = (pins || []);
+    for (var _i119 = 0; _i119 < _list119.length; _i119++) {
+      var _arr119 = _P119p[_list119[_i119]] || [];
+      for (var _j119 = 0; _j119 < _arr119.length; _j119++) {
+        if (!_m119[_arr119[_j119]]) { _m119[_arr119[_j119]] = true; _out119.push(_arr119[_j119]); }
+      }
+    }
+    return _out119;
+  } catch (ePr119) { return []; }
+};
+/* лексическій щупъ маршрута: сколько ключевыхъ словъ депеши ведутъ къ реле */
+window.zaharLampLexConf119 = function (s, route) {
+  try {
+    var _KEY119 = {
+      weather: ['погод','мороз','тепл','холод','ветер','дожд','снег','температур','давлен','влажн','улец'],
+      weather_eval: ['улец'],
+      klev: ['клев','клюет','рыбач','удоч','рыбалк','оби','чебак','сорога'],
+      fishing_invite: ['пошли','пойдем','сходим','рыбалк','оби','удоч'],
+      gun: ['ружь','рьж','охот','дробь','двустволк'],
+      tikhon: ['тихон','семен'],
+      traktir: ['трактир','чай','пельмен'],
+      enc: ['что такое','что за','растолкуй','объясни','словарь'],
+      news: ['новост','вест','слышно'],
+      opinion: ['как думаешь','по-твоему','мне кажется'],
+      profile: ['как меня зовут','мое имя','тетрадь','приходил'],
+      refusal: []
+    };
+    var _kl119 = _KEY119[route] || [];
+    var _c119 = 0;
+    for (var _k119 = 0; _k119 < _kl119.length; _k119++) {
+      if (s.indexOf(_kl119[_k119]) >= 0) _c119++;
+    }
+    return Math.min(80, 30 + _c119 * 10);
+  } catch (eLc119) { return 0; }
+};
+/* синхронный щупъ Лампы-1: якорные интенты №118 прежде запасныхъ линій, топ-3 съ процентами */
+window.zaharLampSyncProbe119 = function (q) {
+  try {
+    var _s119 = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '');
+    var _top119 = [];
+    if (typeof window.zaharEmbedAnchors118 === 'function') {
+      try {
+        var _a119 = window.zaharEmbedAnchors118(_s119);
+        if (_a119 && _a119.route) _top119.push({ route: _a119.route, conf: _a119.conf || 70 });
+      } catch (eA119) {}
+    }
+    try {
+      var _hits119 = [];
+      var _routes119 = Object.keys(window.ZAHAR_RPIN119 || {});
+      for (var _s2 = 0; _s2 < _routes119.length; _s2++) {
+        var _c119 = window.zaharLampLexConf119(_s119, _routes119[_s2]);
+        if (_c119 > 30) _hits119.push({ route: _routes119[_s2], conf: _c119 });
+      }
+      _hits119.sort(function (x, y) { return y.conf - x.conf; });
+      for (var _h2 = 0; _h2 < _hits119.length && _top119.length < 3; _h2++) {
+        if (_top119[0] && _top119[0].route === _hits119[_h2].route) continue;
+        _top119.push(_hits119[_h2]);
+      }
+    } catch (eS119) {}
+    if (_top119.length < 3) _top119.push({ route: 'fallback', conf: 20 });
+    return { top: _top119 };
+  } catch (eSp119) { return { top: [{ route: 'fallback', conf: 20 }] }; }
+};
+/* провалъ Лампы-2: пустота, отказная плашка или fallback съ низкимъ довѣріемъ */
+window.zaharLampFail119 = function (out) {
+  try {
+    var _o119 = String(out == null ? '' : out);
+    if (!_o119.trim()) return true;
+    if (/внѣ моей компетенціи|сіе слово не встрѣчалось|аппаратъ молчитъ|провода къ метеостаніи молчатъ|сведеній за/i.test(_o119)) return true;
+    return false;
+  } catch (eF119) { return true; }
+};
+/* феминизация {N}/{A} — безъ чужого fill: отъ собственного имени не зависимъ */
+window.zaharFemFill119 = function (t) {
+  try {
+    var _nm119 = (window.ZAHAR_USER_NAME || '').trim();
+    var _ad119 = (window.ZAHAR_USER_GENDER === 'f') ? 'сударыня' : 'сударь';
+    return String(t || '').replace(/\{N\}/g, _nm119 || _ad119).replace(/\{A\}/g, _ad119);
+  } catch (eFf119) { return String(t || ''); }
+};
+/* Вариантъ А: честный отказъ въ образѣ — NOT_FOUND_PERSONA_190 → zaharMissRep132 → текстъ-стражъ */
+window.zaharHonestRefusal119 = function (q) {
+  try {
+    var _P119 = window.ZAHAR_PHRASES;
+    if (_P119 && _P119.NOT_FOUND_PERSONA_190 && _P119.NOT_FOUND_PERSONA_190.length) {
+      var _pool119 = _P119.NOT_FOUND_PERSONA_190;
+      var _ix119 = (typeof window.__zaharNfpIdx119 === 'number') ? window.__zaharNfpIdx119 : -1;
+      window.__zaharNfpIdx119 = (_ix119 + 1) % _pool119.length;
+      return window.zaharFemFill119(_pool119[window.__zaharNfpIdx119]);
+    }
+    if (typeof window.zaharMissRep132 === 'function') {
+      try {
+        var _m119 = window.zaharMissRep132('lex');
+        if (_m119) return window.zaharFemFill119(_m119);
+      } catch (eM119) {}
+    }
+    return window.zaharFemFill119('Внѣ моей компетенціи, {A}: сіе слово до меня не доходило — извольте переспросить инымъ словомъ.');
+  } catch (eH119) { return 'Внѣ моей компетенціи, сударь. Повторите депешу позже.'; }
+};
+/* выводъ полной цѣпочки Лампъ + событие zahar:lamp съ pins/relays/audit/nelad для пасхалки */
 window.zaharLampEmit118 = function (o) {
   try {
     o = o || {};
-    var _l1 = o.lamp1 || window.__zaharLamp1Probe118 || {};
-    var _rel = (o.relays || []).join(', ') || '—';
-    var _conf = (_l1 && typeof _l1.confidence === 'number') ? _l1.confidence : 0;
-    var _bp = o.bypass ? 'да' : 'нет';
-    console.info('[ЛАМПА-1: ' + (_l1.route || '—') + ' (' + _conf + '%)] → [РЕЛЕ: ' + _rel + '] → [ЛАМПА-2: ' + (o.lamp2 || '—') + ' | байпас=' + _bp + ']');
-    window.dispatchEvent(new CustomEvent('zahar:lamp', { detail: { lamp1: _l1, relays: o.relays || [], lamp2: o.lamp2 || '', bypass: !!o.bypass, ts: Date.now() } }));
+    var _top119 = (o.top || []).slice();
+    var _l1s119 = _top119.slice(0, 3).map(function (t) { return t.route + ' (' + (t.conf || 0) + '%)'; }).join(' | ') || '—';
+    var _rel119 = (o.relays || []).join(', ') || '—';
+    var _l2s119 = (typeof o.lamp2 === 'number' ? o.lamp2 : 0) + '% | обходной проводъ=' + (o.bypass ? 'да' : 'нѣтъ');
+    var _aud119 = o.audit || {};
+    var _audS119 = '[АУДИТ ЛАМПЫ-1: ' + (_aud119.winner || '—') + ' (' + (_aud119.conf || 0) + '%)]';
+    var _fin119 = '[ЛАМПА-2: ' + (_aud119.winner || '—') + (o.nelad ? ' |неладъ|' : '') + '] → на ленту >:';
+    console.info('[ЛАМПА-1: ' + _l1s119 + '] → [РЕЛЕ: ' + _rel119 + '] → [ЛАМПА-2: ' + _l2s119 + '] → ' + _audS119 + ' → ' + _fin119);
+    if (o.nelad) console.warn('[zahar_lamp] |неладъ| честный отказъ: депеша не осилена (вопросъ: ' + String(o.q || '—') + ')');
+    window.dispatchEvent(new CustomEvent('zahar:lamp', {
+      detail: {
+        lamp1: { top: _top119, route: _aud119.winner || null, conf: _aud119.conf || 0 },
+        relays: o.relays || [],
+        pins: (o.pins || []).slice(),
+        lamp2: (typeof o.lamp2 === 'number') ? o.lamp2 : 0,
+        bypass: !!o.bypass,
+        nelad: !!o.nelad,
+        audit: { winner: _aud119.winner || null, conf: _aud119.conf || 0, nelad: !!o.nelad },
+        ts: Date.now()
+      }
+    }));
   } catch (eE118) {}
+};
+/* конвейеръ Лампъ на ходѣ: ЛАМПА-1 → РЕЛЕ → ЛАМПА-2 → АУДИТ → отборъ/подмена */
+window.zaharLampProcess119 = function (q, ans) {
+  try {
+    var _out119 = (typeof ans === 'string') ? ans : (ans && ans.text ? ans.text : '');
+    var _pr119 = window.zaharLampSyncProbe119(q) || { top: [{ route: 'fallback', conf: 20 }] };
+    var _win119 = _pr119.top[0] || { route: 'fallback', conf: 20 };
+    var _pins119 = window.zaharRoutePins119(_win119.route);
+    var _rel119 = window.zaharPinsRelays119(_pins119);
+    var _fail119 = window.zaharLampFail119(_out119) || (_win119.route === 'fallback' && _win119.conf < 25);
+    if (!_fail119) {
+      window.zaharLampEmit118({
+        top: _pr119.top, relays: _rel119, pins: _pins119,
+        lamp2: _win119.conf || 0, bypass: false,
+        audit: { winner: _win119.route, conf: _win119.conf || 0 },
+        nelad: false, q: q
+      });
+      return ans; /* успешный ответъ — накопитель молчитъ при fallback-успѣхѣ */
+    }
+    /* Вариантъ Б: повторный обходъ запасныхъ реле — всѣ 12 маршрутовъ, conf ≥ 45 */
+    var _s119b = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '');
+    var _spares119 = [];
+    try {
+      var _keys119 = Object.keys(window.ZAHAR_RPIN119 || {});
+      for (var _s2 = 0; _s2 < _keys119.length; _s2++) {
+        var _rt119 = _keys119[_s2];
+        if (_rt119 === _win119.route) continue;
+        var _c119 = window.zaharLampLexConf119(_s119b, _rt119);
+        if (_c119 >= 45) _spares119.push({ route: _rt119, conf: _c119 });
+      }
+      _spares119.sort(function (x, y) { return y.conf - x.conf; });
+    } catch (eB119) {}
+    if (_spares119.length) {
+      var _sp119 = _spares119[0];
+      _pins119 = window.zaharRoutePins119(_sp119.route);
+      _rel119 = window.zaharPinsRelays119(_pins119);
+      window.zaharLampEmit118({
+        top: _pr119.top, relays: _rel119, pins: _pins119,
+        lamp2: _sp119.conf || 0, bypass: true,
+        audit: { winner: _sp119.route, conf: _sp119.conf || 0 },
+        nelad: false, q: q
+      });
+      return ans; /* реле переключено — ответъ идетъ, накопитель молчитъ */
+    }
+    /* Вариантъ А: всѣ отбракованы — честный отказъ съ |неладъ| */
+    var _rep119 = window.zaharHonestRefusal119(q);
+    window.zaharLampEmit118({
+      top: _pr119.top, relays: _rel119, pins: _pins119,
+      lamp2: 0, bypass: false,
+      audit: { winner: _win119.route, conf: _win119.conf || 0 },
+      nelad: true, q: q
+    });
+    try {
+      if (typeof window.zaharDigestPush118 === 'function') window.zaharDigestPush118(q, _rep119, 'НЕПОНЯТО', _win119.route || 'fallback');
+    } catch (eP119) {}
+    return _rep119;
+  } catch (ePr119x) { return ans; }
 };
 window.zaharDigestKind118 = function (q, out, probe) {
   try {
@@ -817,27 +1026,37 @@ window.zaharDigestKind118 = function (q, out, probe) {
     var _words = _q.trim().split(/\s+/).length;
     var _ctx = !!(window.__zaharTopicCtx102 && window.__zaharTopicCtx102.topic);
     var _dry = /внѣ моей компетенціи|сіе слово не встрѣчалось/i.test(_o);
-    if (_dry && _route !== 'fallback') return 'НЕПОНЯТО';
+    if (_dry) return 'НЕПОНЯТО'; /* №119: отказъ пишется всегда — не только при живомъ маршруте */
     if (_route === 'fallback' && _conf < 25) return 'НЕПОНЯТО';
     if (_route !== 'fallback' && /на эту рыбу|половину слова|сведеній за/.test(_o)) return 'ЗНАЛ_НО_СПОТКНУЛСЯ';
     if (_words <= 4 && _route === 'fallback' && _ctx) return 'ОБРЫВ_НИТИ';
     return null;
   } catch (eK118) { return null; }
 };
-  /* №118 стыковка: zaharLampTurn118 — единый ходъ Лампы и накопителя, зовется изъ zahar_log.js */
-  window.zaharLampTurn118 = function (q, r) {
-    try {
-      var _done = function (ans) {
-        Promise.resolve(window.zaharEmbedProbe(q)).then(function (pr) {
-          var _out = (typeof ans === 'string') ? ans : (ans && ans.text ? ans.text : '');
-          var _rel = (window.__zaharRelays118 && window.__zaharRelays118.length) ? window.__zaharRelays118.slice() : [pr.route || 'fallback'];
-          window.zaharLampEmit118({ lamp1: pr, relays: _rel, lamp2: pr.route || 'чатъ', bypass: !!pr.bypass });
-          var _kind = window.zaharDigestKind118(q, _out, pr);
-          if (_kind && typeof window.zaharDigestPush118 === 'function') window.zaharDigestPush118(q, _out, _kind, pr.route);
-        }).catch(function () {});
-      };
-      if (r && typeof r.then === 'function') r.then(_done, function () {});
-      else _done(r);
-    } catch (eT118) {}
-  };
+/* №119 стыковка: zaharLampTurn118 — единый ходъ Лампы и накопителя, зовется изъ zahar_log.js;
+   при провалѣ возвращаетъ подмену (честный отказъ) — она доходитъ до ленты и гостя */
+window.zaharLampTurn118 = function (q, r) {
+  try {
+    var _done119 = function (ans) {
+      try {
+        var _out119 = (typeof ans === 'string') ? ans : (ans && ans.text ? ans.text : '');
+        if (typeof window.zaharEmbedProbe === 'function') {
+          Promise.resolve(window.zaharEmbedProbe(q)).then(function (pr) {
+            try {
+              var _kind = window.zaharDigestKind118(q, _out119, pr);
+              if (_kind && typeof window.zaharDigestPush118 === 'function') window.zaharDigestPush118(q, _out119, _kind, (pr && pr.route) || 'fallback');
+            } catch (eD119i) {}
+          }).catch(function () {});
+        } else {
+          var _kind119 = window.zaharDigestKind118(q, _out119, null);
+          if (_kind119 && typeof window.zaharDigestPush118 === 'function') window.zaharDigestPush118(q, _out119, _kind119, 'fallback');
+        }
+      } catch (eD119) {}
+      return window.zaharLampProcess119(q, ans);
+    };
+    if (r && typeof r.then === 'function') return r.then(_done119, function () { return null; });
+    return _done119(r);
+  } catch (eT118) { return null; }
+};
+
 })();

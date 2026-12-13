@@ -93,7 +93,9 @@
     try { r = orig.apply(self, callArgs); }
     catch (e) { add('zakhar', '(аппаратъ молчитъ: сбой на линіи)'); throw e; }
     /* №118 Блок1: Лампы и накопитель сбоевъ на каждомъ ходѣ */
-    try { if (typeof window.zaharLampTurn118 === 'function') window.zaharLampTurn118(q, r); } catch (eL118) {}
+    var _r119 = null;
+    try { if (typeof window.zaharLampTurn118 === 'function') _r119 = window.zaharLampTurn118(q, r); } catch (eL118) {}
+    if (_r119 != null) r = _r119;
     try {
       if (r && typeof r.then === 'function') {
         r.then(function (v) { add('zakhar', extract(v)); },
@@ -505,6 +507,14 @@
   window.zaharDigestPush118 = function (q, out, kind, route) {
     try {
       if (!kind) return false;
+      /* №119: дедупъ по (вопрос + ответ) въ окнѣ 3000 мс — накопитель не задваивается */
+      try {
+        var _dq119 = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 60) + '|' + String(out || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+        var _dnow119 = Date.now();
+        var _dd119 = window.__zaharDigestDup119 || null;
+        if (_dd119 && _dd119.k === _dq119 && (_dnow119 - _dd119.ts) < 3000) return false;
+        window.__zaharDigestDup119 = { k: _dq119, ts: _dnow119 };
+      } catch (eDup119) {}
       var _q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 60);
       var _o = String(out || '').replace(/\s+/g, ' ').trim();
       if (_o.length > 70) { var c = _o.slice(0, 70); _o = (c.lastIndexOf(' ') > 0 ? c.slice(0, c.lastIndexOf(' ')) : c) + '…'; }

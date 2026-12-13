@@ -1544,6 +1544,8 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
   function buildSuffix(q, out) {
     try {
       out = String(out || '');
+      /* №119 Блокъ 4: добивки после вопроса (?) запрещены — железный замокъ */
+      try { if (window.__zaharTail11 || /\?\s*$/.test(out)) return out; } catch (eBs119) {}
       /* №98 1c: словарнымъ статьямъ — добивки не приклеиваются (у Брокгауза своя рамка) */
       try {
         if (window.__zaharDictAns96 || window.__zaharTail11 || window.__zaharDecoStage96) return out;
@@ -1579,7 +1581,9 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
             if (_th102 && typeof _th102.v === 'number' && _th102.ts && (Date.now() - _th102.ts) < 21600000) _ty102p = _th102.v;
           } catch (eTh102p) {}
           var _cn102p = window.ZAHAR_MEMORY15.climateNote15(_t102p, _ty102p, (new Date()).getMonth() + 1);
-          if (_cn102p && _t102p !== null) {
+          var _cd119p = false;
+            try { _cd119p = ((window.__zaharTurn59e || 0) - Number(window.__zaharWxDecoTurn118 || -999)) < 5; } catch (eCd119p) { _cd119p = true; }
+            if (_cn102p && _t102p !== null && !_cd119p) {
             _cn102p = String(_cn102p).replace('{T}', (_t102p > 0 ? '+' : '') + Math.round(_t102p) + ' °C');
             post = _cn102p; mark = 'climate';
           }
@@ -1629,7 +1633,9 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
         var _fr96p = ' ' + fillN43(post);
         var _meta96p = (decoPick96._last && decoPick96._last.pool) ? { pool: decoPick96._last.pool, tpl: decoPick96._last.tpl } : { pool: 'suffix', tpl: post };
         if (mark && ep.flags) { ep.flags[mark] = now; p.eraPlay = ep; save(curKey(), p); }
-        if (decoStage96('post', _fr96p, _meta96p)) return out + _fr96p;
+        var _ok119p = decoStage96('post', _fr96p, _meta96p);
+        if (_ok119p && mark === 'climate') { try { window.__zaharWxDecoTurn118 = window.__zaharTurn59e || 0; } catch (eMr119p) {} }
+        if (_ok119p) return out + _fr96p;
         return out;
       }
       /* эт.13 №81: узелъ 1 — ассоціативная мостика */
