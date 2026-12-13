@@ -28,7 +28,7 @@ var KEY_TMP = 'zahar_guest__temp';
 var DAY = 864e5, COOL = 14 * DAY; // остываніе: за каждыя 14 дней простоя минусъ баллъ
 var VISIT_GAP = 30 * 60 * 1000;   // визитъ: пауза болѣе получаса — новый визитъ
 
-function normName(n) { var x = String(n || '').replace(/[^а-яёa-z]/gi, ' ').trim(); x = x.split(/\s+/)[0] || ''; return x.toUpperCase(); }
+function normName(n) { /* №117-2: канон ключа карточки — первое слово, ѣ→е, і→и, безъ ъ/ь, верхний регистъ */ var x = String(n || '').trim().split(/\s+/)[0] || ''; return x.toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/і/g, 'и').replace(/[ъь]/g, '').replace(/[^а-яa-z0-9]/g, '').toUpperCase(); }
 function patClean(n) { return String(n || '').trim().replace(/(?:\s+[а-яё]+(?:вич|ович|евич|ична|инична|евна|овна|вна|ич)[ъь]?)+\s*$/i, '').trim(); }
 function base(n) { return 'zahar_guest_' + normName(n); }
 
@@ -459,7 +459,9 @@ function zaharNameGuard98(n) {
     if (/^(?:где|куда|когда|почему|зачем|откуда|отчего|как|кто|что|сколько|какой|какая|какое|какие)(?:\s|$)/.test(q)) return false;
     if (NAME_OK99.test(q)) return true;
     if (NAME_BAD99.test(q)) return false;
-    if (/(?:у|ю|ем|им|ете|ите|ут|ют|ат|ят|л|ла|ли|лся|лась|ль|те|ешь|ишь|ает|ует|ит)$/.test(q)) return false; /* №99: глагольные хвосты */
+    var q2 = q.replace(/[ъь]/g, ''); /* №117-4c: глаголы 3-го лица — не имена */
+    if (/^(?:прода[её]тъ?|торгуетъ?|говоритъ?|пишетъ?|ходитъ?|сидитъ?|стоитъ?|идетъ?|идётъ?|пошелъ?|пошёлъ?|живетъ?|живётъ?|работаетъ?|служитъ?|ловитъ?|клю[её]тъ?|беретъ?|берётъ?|делаетъ?|знаетъ?|можетъ?|хочетъ?|любитъ?|спитъ?|естъ?|пьетъ?|пьётъ?)$/i.test(q)) return false;
+    if (/(?:у|ю|ем|им|ете|ите|ут|ют|ат|ят|л|ла|ли|лся|лась|ль|те|ешь|ишь|ает|ует|ит)$/.test(q2)) return false; /* №99: глагольные хвосты */
     return true;
   } catch (eNg99) { return false; }
 }
