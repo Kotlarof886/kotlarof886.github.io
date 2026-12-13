@@ -92,6 +92,8 @@
     var r;
     try { r = orig.apply(self, callArgs); }
     catch (e) { add('zakhar', '(аппаратъ молчитъ: сбой на линіи)'); throw e; }
+    /* №118 Блок1: Лампы и накопитель сбоевъ на каждомъ ходѣ */
+    try { if (typeof window.zaharLampTurn118 === 'function') window.zaharLampTurn118(q, r); } catch (eL118) {}
     try {
       if (r && typeof r.then === 'function') {
         r.then(function (v) { add('zakhar', extract(v)); },
@@ -165,7 +167,8 @@
   var PRETTY = {
     'zahar_brain.js': 'мозгъ', 'zahar_chat.js': 'чатъ', 'words.js': 'words',
     'zahar_memory.js': 'память', 'zahar_dict.js': 'словарь', 'zahar_phrases.js': 'фразы',
-    'zahar_custom.js': 'кастомъ', 'zahar_ether.js': 'эфиръ', 'zahar_embed.js': 'эмбедъ'
+    'zahar_custom.js': 'кастомъ', 'zahar_ether.js': 'эфиръ', 'zahar_embed.js': 'эмбедъ',
+    'zahar_shelves.js': 'полки', 'zahar_profile.js': 'тетрадь'
   };
   function labelFromText(txt) {
     var s = String(txt || '').slice(0, 4000), m;
@@ -454,6 +457,105 @@
     return 'Пробная отправка запущена.';
   };
 
+
+
+  /* ---------- №118 Блок2: накопитель сбоевъ Диспетчера (ntfy, одним сообщениемъ 1350–1450) ---------- */
+  var DIGEST_BUF_KEY = 'zahar_digest_buf_118';
+  var DIGEST_SEND = 1350, DIGEST_MAX = 1450;
+  function digestRead118() {
+    try { var a = JSON.parse(localStorage.getItem(DIGEST_BUF_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function digestWrite118(arr) { try { localStorage.setItem(DIGEST_BUF_KEY, JSON.stringify(arr)); } catch (e) {} }
+  function digestBody118(arr) {
+    var lines = ['Сводка сбоевъ Диспетчера (записей: ' + arr.length + ')'];
+    var lim = arr.length > 15 ? 15 : arr.length;
+    for (var i = 0; i < lim; i++) {
+      var e = arr[i];
+      lines.push((i + 1) + '. [' + e.k + '] «' + e.q + '»' + (e.r ? ' (маршрут: ' + e.r + ')' : '') + (e.o ? ' → «' + e.o + '»' : ''));
+    }
+    return lines.join('\n');
+  }
+  function digestTotal118(arr) { return digestBody118(arr).length; }
+  function digestFlushArr118(arr) {
+    if (!arr || !arr.length) return false;
+    var until = getNum('zahar_log_blocked_until');
+    if (until > Date.now()) return false; /* общий учёт 429 */
+    /* порція ≤1450: при накопленіи за время блокировки уходит первыми записями */
+    if (digestBody118(arr).length > DIGEST_MAX) {
+      var k = 1;
+      while (k < arr.length && digestBody118(arr.slice(0, k + 1)).length <= DIGEST_MAX) k++;
+      arr = arr.slice(0, k);
+    }
+    var body = digestBody118(arr);
+    var sentSeq = 0;
+    for (var i = 0; i < arr.length; i++) { var _s = Number(arr[i].seq || 0); if (_s > sentSeq) sentSeq = _s; }
+    return window.zaharLogDigest(body, function (ok) {
+      if (ok) {
+        /* атомарная очистка СТРОГО при 200: вычитаются только отправленные записи (по seq) */
+        try {
+          var cur = digestRead118();
+          var rest = cur.filter(function (e) { return Number(e.seq || 0) > sentSeq; });
+          if (rest.length) digestWrite118(rest);
+          else try { localStorage.removeItem(DIGEST_BUF_KEY); } catch (e) {}
+        } catch (e) {}
+      }
+      /* при ошибке сети или 429 буферъ не чистится */
+    });
+  }
+  window.zaharDigestPush118 = function (q, out, kind, route) {
+    try {
+      if (!kind) return false;
+      var _q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      var _o = String(out || '').replace(/\s+/g, ' ').trim();
+      if (_o.length > 70) { var c = _o.slice(0, 70); _o = (c.lastIndexOf(' ') > 0 ? c.slice(0, c.lastIndexOf(' ')) : c) + '…'; }
+      var _name = window.ZAHAR_USER_NAME || '';
+      if (_name) { _q = _q.split(_name).join('{N}'); _o = _o.split(_name).join('{N}'); }
+      if (!_q) return false;
+      window.__zaharDigestSeq118 = (Number(window.__zaharDigestSeq118 || 0) + 1);
+      var _e = { k: kind, q: _q, o: _o, r: route || '', ts: Date.now(), seq: window.__zaharDigestSeq118 };
+      var arr = digestRead118();
+      var _next = arr.concat([_e]);
+      if (digestTotal118(_next) > DIGEST_MAX && arr.length) {
+        /* переполнение: накопленное (≤1450) — досрочная отправка, новая запись въ очереди */
+        digestWrite118(_next); /* сначала всё на дискъ — не теряется */
+        digestFlushArr118(arr);
+        return true;
+      }
+      digestWrite118(_next);
+      if (digestTotal118(_next) >= DIGEST_SEND) digestFlushArr118(_next);
+      return true;
+    } catch (e) { return false; }
+  };
+  window.zaharLogDigest = function (body, onSuccess) {
+    try {
+      var params = new URLSearchParams({ title: 'Разборъ депешъ Захара (сбои)', priority: '3', tags: 'scroll' });
+      var url = 'https://ntfy.sh/' + NTFY_TOPIC + '?' + params.toString();
+      fetch(url, { method: 'POST', body: String(body || '') })
+        .then(function (r) {
+          if (r && r.ok) { setNum('zahar_log_blocked_until', 0); if (onSuccess) onSuccess(true, r); }
+          else if (r && r.status === 429) { setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs); if (onSuccess) onSuccess(false, r); }
+          else { if (onSuccess) onSuccess(false, r); }
+        })
+        .catch(function () { if (onSuccess) onSuccess(false, null); });
+      return true;
+    } catch (e) { return false; }
+  };
+  window.zaharDigestStatus = function () {
+    try {
+      var arr = digestRead118();
+      var msg = 'Накопитель сбоевъ: ' + arr.length + ' записей, ' + digestTotal118(arr) + ' изъ 1450 символовъ (порогъ отправки 1350).';
+      try { console.info(msg); } catch (e) {}
+      return msg;
+    } catch (e) { return null; }
+  };
+  window.zaharDigestFlush = function () {
+    try {
+      var arr = digestRead118();
+      if (!arr.length) return 'Буферъ пустъ.';
+      digestFlushArr118(arr);
+      return 'Досрочная отправка запущена: ' + arr.length + ' записей.';
+    } catch (e) { return null; }
+  };
   restore();
   startPeriodic();
 })();

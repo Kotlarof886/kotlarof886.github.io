@@ -1464,7 +1464,7 @@ function ZaharBridgeTry13(s, out, p, now) {
     var now2 = now || Date.now();
     var cand = null, sc13 = 0;
     try {
-      var bg13 = window.__zaharBridgeReady;
+      var bg13 = window.zaharBridgeGate118(window.__zaharBridgeReady);
       if (bg13 && bg13.w && bg13.ts && now2 - bg13.ts < 30000 && bg13.score >= 0.55 && bg13.score <= 0.70) { cand = bg13; sc13 = bg13.score; }
       window.__zaharBridgeReady = null;
     } catch (eBg13b) {}
@@ -1473,7 +1473,7 @@ function ZaharBridgeTry13(s, out, p, now) {
       if (!scan13) return null;
       cand = scan13; sc13 = scan13.score;
     }
-    var rep13 = ZaharDrumNext13(BRIDGES190, 'bridge');
+    var rep13 = window.zaharBridgeGate118(ZaharDrumNext13(BRIDGES190, 'bridge'));
     rep13 = String(rep13).replace(/\{ANCHOR\}/g, ZaharOrthAnchor13(cand.w));
     for (var i13 = 0; i13 < (p.anchors || []).length; i13++) if (p.anchors[i13].w === cand.w) p.anchors[i13].usedAt = now2;
     _t13.type = 'bridge'; _t13.lastTurn = turn; _t13.count = (_t13.count || 0) + 1;
@@ -2178,4 +2178,16 @@ try {
   })();
 } catch (eBoot95) {}
 })();
+  /* №118 Блок4.3: мостикъ — не раньше 30 минутъ съ записъ темы въ тетрадь; слово въ предложномъ падежѣ */
+  window.zaharBridgeGate118 = function (cand) {
+    try {
+      if (!cand) return null;
+      var _ts = Number(cand.ts || cand.usedAt || 0);
+      if (_ts && Date.now() - _ts < 1800000) return null;
+      var _m118 = { 'лося': 'лосѣ', 'барсука': 'барсукѣ', 'рыбалку': 'рыбалкѣ', 'ружье': 'ружьѣ' };
+      var _w = String(cand.w || '');
+      if (_m118[_w]) { var _c = Object.assign({}, cand); _c.w = _m118[_w]; return _c; }
+      return cand;
+    } catch (eBG118) { return cand; }
+  };
 })();
