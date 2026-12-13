@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: a928684d4b76 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: fd448d5b2dd9 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -44,7 +44,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 11
+    "n": 13
    },
    {
     "f": "words",
@@ -174,7 +174,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 11
+    "n": 13
    },
    {
     "f": "custom",
@@ -199,7 +199,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 6
+    "n": 7
    },
    {
     "f": "words",
@@ -319,26 +319,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "brain",
     "label": "мозговой пулъ",
-    "n": 1
-   }
-  ]
- },
- "водка": {
-  "word": "водка",
-  "readers": [
-   {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
-    "f": "custom",
-    "label": "изъ тетради",
-    "n": 1
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -989,7 +969,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 6
+    "n": 7
    },
    {
     "f": "custom",
@@ -1343,12 +1323,12 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
- "водк": {
-  "word": "водк",
+ "водка": {
+  "word": "водка",
   "readers": [
    {
-    "f": "custom",
-    "label": "изъ тетради",
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    },
    {
@@ -3098,21 +3078,6 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
- "рыбачи": {
-  "word": "рыбачи",
-  "readers": [
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
-    "n": 20
-   },
-   {
-    "f": "custom",
-    "label": "изъ тетради",
-    "n": 1
-   }
-  ]
- },
  "рыбы": {
   "word": "рыбы",
   "readers": [
@@ -4121,12 +4086,12 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "a928684d4b76",
- "conflicts": 254,
+ "sourceHash": "fd448d5b2dd9",
+ "conflicts": 252,
  "files": {
   "custom": {
-   "stems": 65,
-   "words": 65,
+   "stems": 63,
+   "words": 63,
    "file": "zahar/zahar_custom.js"
   },
   "dict": {
@@ -4135,7 +4100,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 412,
+   "stems": 420,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
