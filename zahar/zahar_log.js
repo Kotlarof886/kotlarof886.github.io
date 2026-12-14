@@ -90,26 +90,25 @@
     var callArgs = [firstArg].concat(args);
     add('guest', q);
     var r;
+    window.__zaharLogInCall119 = true; /* №120: замокъ подъят ДО вызова реле */
     try { r = orig.apply(self, callArgs); }
-    catch (e) { add('zakhar', '(аппаратъ молчитъ: сбой на линіи)'); throw e; }
-    /* №119.1: замокъ отъ многослойного дублірованія — Лампа зовется только на самомъ верхнемъ входѣ ZAHAR_ASK */
+    catch (e) { window.__zaharLogInCall119 = false; add('zakhar', '(аппаратъ молчитъ: сбой на линіи)'); throw e; }
+    /* №118 Блок1: Лампы и накопитель сбоевъ на каждомъ ходѣ */
     var _r119 = null;
-    try {
-      if (!window.__zaharLogInCall119) {
-        window.__zaharLogInCall119 = true;
-        try { if (typeof window.zaharLampTurn118 === 'function') _r119 = window.zaharLampTurn118(q, r); }
-        finally { window.__zaharLogInCall119 = false; }
-      }
-    } catch (eL118) { try { window.__zaharLogInCall119 = false; } catch (eL119b) {} }
+    try { if (typeof window.zaharLampTurn118 === 'function') _r119 = window.zaharLampTurn118(q, r); } catch (eL118) {}
     if (_r119 != null) r = _r119;
     try {
       if (r && typeof r.then === 'function') {
+        var _rel119 = function () { try { window.__zaharLogInCall119 = false; } catch (eR120) {} };
+        if (typeof r.finally === 'function') r.finally(_rel119);
+        else r.then(_rel119, _rel119); /* запасной двойник, если finally не дался */
         r.then(function (v) { add('zakhar', extract(v)); },
                function () { add('zakhar', '(аппаратъ молчитъ)'); });
       } else {
         add('zakhar', extract(r));
+        window.__zaharLogInCall119 = false;
       }
-    } catch (e) {}
+    } catch (e) { try { window.__zaharLogInCall119 = false; } catch (e2) {} }
     return r;
   }
 
@@ -117,6 +116,8 @@
     if (typeof fn !== 'function') return fn;
     if (fn.__zaharLogHook) return fn;
     var f = function () {
+      /* №120: при подъятой замкѣ вложенный вызов идёт мимо Лампъ и накопителя */
+      try { if (window.__zaharLogInCall119 === true) return fn.apply(this, arguments); } catch (eLock120) {}
       return wrappedCall(fn, this, Array.prototype.slice.call(arguments));
     };
     try { Object.defineProperty(f, '__zaharLogHook', { value: true }); }
@@ -485,11 +486,14 @@
   }
   function digestTotal118(arr) { return digestBody118(arr).length; }
   function digestFlushArr118(arr) {
-    if (window.__zaharDigestSending119) return false; /* №119.1: замокъ отправки — не улѣтаетъ 4 порціи за секунду */
     if (!arr || !arr.length) return false;
-    window.__zaharDigestSending119 = true;
     var until = getNum('zahar_log_blocked_until');
     if (until > Date.now()) return false; /* общий учёт 429 */
+    /* №120: замокъ отправки — вторая порція въ полётѣ не запускается */
+    if (window.__zaharDigestSending119 === true) return false;
+    window.__zaharDigestSending119 = true;
+    var _dgTO120 = null;
+    try { _dgTO120 = setTimeout(function () { window.__zaharDigestSending119 = false; }, 15000); } catch (eT120) {}
     /* порція ≤1450: при накопленіи за время блокировки уходит первыми записями */
     if (digestBody118(arr).length > DIGEST_MAX) {
       var k = 1;
@@ -499,11 +503,10 @@
     var body = digestBody118(arr);
     var sentSeq = 0;
     for (var i = 0; i < arr.length; i++) { var _s = Number(arr[i].seq || 0); if (_s > sentSeq) sentSeq = _s; }
-    var _sent119 = false;
     try {
-      _sent119 = window.zaharLogDigest(body, function (ok) {
-      /* №119.1: замокъ отправки снятъ по отвѣту */
-      try { window.__zaharDigestSending119 = false; } catch (eF119) {}
+      return window.zaharLogDigest(body, function (ok) {
+      try { clearTimeout(_dgTO120); } catch (eC120) {}
+      window.__zaharDigestSending119 = false;
       if (ok) {
         /* атомарная очистка СТРОГО при 200: вычитаются только отправленные записи (по seq) */
         try {
@@ -514,16 +517,15 @@
         } catch (e) {}
       }
       /* при ошибке сети или 429 буферъ не чистится */
-      });
-    } catch (eF119x) { try { window.__zaharDigestSending119 = false; } catch (eF119y) {} throw eF119x; }
-    return _sent119;
+    });
+    } catch (eS120) { window.__zaharDigestSending119 = false; return false; }
   }
   window.zaharDigestPush118 = function (q, out, kind, route) {
     try {
       if (!kind) return false;
       /* №119: дедупъ по (вопрос + ответ) въ окнѣ 3000 мс — накопитель не задваивается */
       try {
-        var _dq119 = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 60) + '|' + String(out || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+        var _dq119 = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 60) + '|' + String(out || '').replace(/\s+/g, ' ').trim().slice(0, 60) + '|' + String(kind || '');
         var _dnow119 = Date.now();
         var _dd119 = window.__zaharDigestDup119 || null;
         if (_dd119 && _dd119.k === _dq119 && (_dnow119 - _dd119.ts) < 3000) return false;
@@ -535,9 +537,10 @@
       var _name = window.ZAHAR_USER_NAME || '';
       if (_name) { _q = _q.split(_name).join('{N}'); _o = _o.split(_name).join('{N}'); }
       if (!_q) return false;
-      window.__zaharDigestSeq118 = (Number(window.__zaharDigestSeq118 || 0) + 1);
+      var arr = digestRead118(); /* №120-фиксъ: буферъ читается ДО вычисленія seq, иначе arr неопределенъ и пушъ молча падаетъ */
+      var _maxSeq120 = arr.reduce(function (m, x) { return Math.max(m, Number(x.seq || 0)); }, 0);
+      window.__zaharDigestSeq118 = Math.max(Number(window.__zaharDigestSeq118 || 0), _maxSeq120, Date.now()) + 1;
       var _e = { k: kind, q: _q, o: _o, r: route || '', ts: Date.now(), seq: window.__zaharDigestSeq118 };
-      var arr = digestRead118();
       var _next = arr.concat([_e]);
       if (digestTotal118(_next) > DIGEST_MAX && arr.length) {
         /* переполнение: накопленное (≤1450) — досрочная отправка, новая запись въ очереди */
@@ -581,5 +584,7 @@
     } catch (e) { return null; }
   };
   restore();
+  /* №120: монотонный seq — перезагрузка страницы нумерацию не сбрасываетъ */
+  try { var _arrI120 = digestRead118(); var _maxI120 = _arrI120.reduce(function (mm, x) { return Math.max(mm, Number(x.seq || 0)); }, 0); window.__zaharDigestSeq118 = Math.max(Number(window.__zaharDigestSeq118 || 0), _maxI120, Date.now()) + 1; } catch (eI120) {}
   startPeriodic();
 })();
