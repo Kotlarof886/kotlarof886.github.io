@@ -947,7 +947,7 @@ function setTrust(n) {
       if (st.meta && st.meta.spec) return true; /* спец-событіе проходитъ всегда */
       var base = decoStrip96(String(out || '')).trim();
       if (base.length < 40) return false;
-      if (REJ_RE96.test(base)) return false;
+      if (window.ZAHAR_REFUSAL_RE && window.ZAHAR_REFUSAL_RE.test(base)) return false; /* №122б-3h: единый реестръ отказниковъ */
       if (window.__zaharDictAns96) return false;
       return true;
     } catch (e) { return false; }
@@ -1450,7 +1450,7 @@ function ZaharBridgeTry13(s, out, p, now) {
     var t = String(s || '').trim(); var o = String(out || '');
     if (!t || !o.trim()) return null;
     if (/^\s*(научи|забудь|забыть|проверка|тетрадь|да|нет|ок|ясно|ладно|понятно|спасибо)(?=[\s,.!?;:]|$)/i.test(t)) return null;
-    if (/внѣ моей компетенціи|лексиконъ не попало|не встрѣчалось|не освѣдомленъ|Просадка на линіи|Пом[еѣ]х[иа] на линіи|не слыхивали|не для праздныхъ|Ключъ слабо стучитъ|Аппаратъ половину слова|Линія дуритъ|не разслышалъ|повторите депешу|не разобралъ/i.test(o)) return null; /* №92 (9.12.2026): гвардъ отказовъ — добивка къ отпискѣ не клеится */
+    if (window.ZAHAR_REFUSAL_RE && window.ZAHAR_REFUSAL_RE.test(o)) return null; /* №122б-3i: единый реестръ отказниковъ (№92) */
     var ot = o.trim();
     if (ot.length < 25 || ot.length > 340) return null;
     var _t13 = p.tail13 = p.tail13 || { type: '', lastTurn: -999, lastTurnD: -999, count: 0, dcount: 0, visitId: -1 };
@@ -1488,7 +1488,7 @@ function ZaharDrumTry13(s, out, p, now) {
     if (decoMoodBad96()) return null; /* №96: настроеніе */
     var o = String(out || '').trim();
     if (!o) return null;
-    if (/внѣ моей компетенціи|лексиконъ не попало|не встрѣчалось|не освѣдомленъ|Просадка на линіи|Пом[еѣ]х[иа] на линіи|не слыхивали|не для праздныхъ|Ключъ слабо стучитъ|Аппаратъ половину слова|Линія дуритъ|не разслышалъ|повторите депешу|не разобралъ/i.test(o)) return null; /* №92 (9.12.2026): гвардъ отказовъ — добивка къ отпискѣ не клеится */
+    if (window.ZAHAR_REFUSAL_RE && window.ZAHAR_REFUSAL_RE.test(o)) return null; /* №122б-3i: единый реестръ отказниковъ (№92) */
     var _t13 = p.tail13 = p.tail13 || { type: '', lastTurn: -999, lastTurnD: -999, count: 0, dcount: 0, visitId: -1 };
     if (_t13.visitId !== (p.visits || 0)) { _t13.visitId = (p.visits || 0); _t13.count = 0; _t13.dcount = 0; }
     var turn = Number(window.__zaharTurn59e) || 0;
@@ -1520,7 +1520,7 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
   try {
     if (decoMoodBad96()) return null; /* №96: настроеніе — анкетная лесенка молчитъ */
     var o = String(out || '').trim();
-    if (/внѣ моей компетенціи|лексиконъ не попало|не встрѣчалось|не освѣдомленъ|Просадка на линіи|Пом[еѣ]х[иа] на линіи|не слыхивали|не для праздныхъ|Ключъ слабо стучитъ|Аппаратъ половину слова|Линія дуритъ|не разслышалъ|повторите депешу|не разобралъ/i.test(o)) return null; /* №92: лесенкѣ на отказѣ стоять негдѣ */
+    if (window.ZAHAR_REFUSAL_RE && window.ZAHAR_REFUSAL_RE.test(o)) return null; /* №122б-3j: единый реестръ отказниковъ (№92) */
     if (o.indexOf('?') >= 0) return null;
     if (!nameOnly && o.length < 10) return null; /* №89 */
     if (nameOnly) { if (p.name) return null; if (o.length < 4) return null; }

@@ -781,6 +781,7 @@ async function ZAHAR_ASK(raw) {
   if (/(различ|отлич|разниц|сравни|сравнен)/.test(low)) {
     var two = zaharFindCompareEntries(text);
     if (two) {
+      try { if (typeof window.zaharStamp121 === 'function') window.zaharStamp121('words'); } catch (eSt122c) {} /* №122-3b: сравненіе — тоже казенный словарь */
             return pick('compare') + '\n\n' + zaharHardSign(two[0].w) + ' — ' + zaharCleanDef(two[0].w, two[0].b || '—') + '\n\n' + zaharHardSign(two[1].w) + ' — ' + zaharCleanDef(two[1].w, two[1].b || '—');
 
     }
@@ -798,6 +799,7 @@ async function ZAHAR_ASK(raw) {
             var out = (was45 || pick((e.w||'').length >= 9 ? 'rareIntro' : 'intro')) + '\n\n' + zaharHardSign(e.w) + ' — ' + zaharCleanDef(e.w, def);
       if (zaharEntryDef(e, 'd')) out += '\n\nМогу подробнее разсказать — желаете?';
       else out += '\n\n' + pick('outro');
+      try { if (typeof window.zaharStamp121 === 'function') window.zaharStamp121('words'); } catch (eSt122w) {} /* №122-3: штампъ словаря words.js — «Аверсъ» видитъ words, а не мозгъ */
       return out;
     }
   }
