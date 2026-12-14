@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: 0a4c1a733340 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: b0da1442420c — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -443,6 +443,26 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "зверя": {
+  "word": "зверя",
+  "readers": [
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   },
+   {
+    "f": "custom",
+    "label": "изъ тетради",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
  "значится": {
   "word": "значится",
   "readers": [
@@ -869,7 +889,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 14
+    "n": 15
    },
    {
     "f": "custom",
@@ -1773,17 +1793,17 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
- "зверя": {
-  "word": "зверя",
+ "звер": {
+  "word": "звер",
   "readers": [
-   {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
    {
     "f": "custom",
     "label": "изъ тетради",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -4086,8 +4106,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "0a4c1a733340",
- "conflicts": 252,
+ "sourceHash": "b0da1442420c",
+ "conflicts": 253,
  "files": {
   "custom": {
    "stems": 63,
@@ -4100,7 +4120,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 422,
+   "stems": 423,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
