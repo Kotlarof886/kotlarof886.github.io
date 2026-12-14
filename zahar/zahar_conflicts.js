@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: 4c72b1ac49b1 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 9eeb1fcc4356 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -559,6 +559,26 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "words",
     "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "маралий": {
+  "word": "маралий",
+  "readers": [
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   },
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -1137,13 +1157,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "бурундук",
   "readers": [
    {
-    "f": "dict",
-    "label": "словарная статья",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "dict",
+    "label": "словарная статья",
     "n": 1
    }
   ]
@@ -1429,6 +1449,21 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "words",
     "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "выдра": {
+  "word": "выдра",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -2123,6 +2158,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "колонок": {
+  "word": "колонок",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
  "констатировано": {
   "word": "констатировано",
   "readers": [
@@ -2378,17 +2428,17 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
- "маралий": {
-  "word": "маралий",
+ "марал": {
+  "word": "марал",
   "readers": [
-   {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
    {
     "f": "dict",
     "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -3080,6 +3130,21 @@ window.ZAHAR_CONFLICTS = {
     "f": "chat",
     "label": "разговорный пулъ",
     "n": 2
+   }
+  ]
+ },
+ "росомаха": {
+  "word": "росомаха",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
    }
   ]
  },
@@ -4106,8 +4171,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "4c72b1ac49b1",
- "conflicts": 253,
+ "sourceHash": "9eeb1fcc4356",
+ "conflicts": 257,
  "files": {
   "custom": {
    "stems": 63,
@@ -4120,7 +4185,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 422,
+   "stems": 426,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
