@@ -1018,12 +1018,28 @@ window.zaharHonestRefusal119 = function (q) {
     return window.zaharFemFill119('Внѣ моей компетенціи, {A}: сіе слово до меня не доходило — извольте переспросить инымъ словомъ.');
   } catch (eH119) { return 'Внѣ моей компетенціи, сударь. Повторите депешу позже.'; }
 };
+/* №121: русскія названия маршрутовъ для ленточныхъ шапокъ */
+window.Z121_ROUTE_NAMES121 = {
+  klev: 'клѣвъ', river: 'рѣчная нить', weather: 'погода', weather_eval: 'приговоръ о погодѣ',
+  weather_archive: 'погодный архивъ', gun: 'ружьё', news: 'новости', enc: 'словарь',
+  tikhon: 'тихонъ', traktir: 'трактиръ', fishing_invite: 'вылазка на Обь',
+  fishing_denial: 'отрицаніе рыбалки', klev_ask: 'справка о клѣвѣ', opinion: 'личное мнѣніе',
+  greeting: 'приветствіе', city: 'городъ', wire: 'проводка', letters: 'письма',
+  brain: 'мозгъ', sky: 'высь', stars: 'звёзды', profile: 'тетрадь', memory: 'память',
+  phrases: 'фразы', tales: 'байки', custom: 'особая статья', chat: 'болтовня',
+  fix: 'приборы', lex: 'лексиконъ', garble: 'помехи', idle: 'тишина', 'неизвѣстно': 'неизвѣстно'
+};
+window.zaharRouteName121 = function (r) {
+  try { var k = String(r || ''); return window.Z121_ROUTE_NAMES121[k] || k; } catch (eRN121) { return String(r || ''); }
+};
 /* выводъ полной цѣпочки Лампъ + событие zahar:lamp съ pins/relays/audit/nelad для пасхалки */
 /* №120.1: имя сработавшаго реле по маркерамъ ответа */
 window.zaharRelayGuess119 = function (ans, relays) {
   try {
     var s = String(ans || '').toLowerCase().replace(/ѣ/g, 'е').replace(/ё/g, 'е');
     var list = relays || [];
+    var _st121 = (typeof window.__zaharStamp121 === 'string' && window.__zaharStamp121) ? window.__zaharStamp121 : null;
+    if (_st121) return _st121; /* №121: живой штампъ прежде подбора по маркерамъ */
     var pick = function (prefs) { for (var i = 0; i < prefs.length; i++) { if (list.indexOf(prefs[i]) >= 0) return prefs[i]; } return prefs[0]; };
     if (/(?:погод|градус|давлен|влажн|мороз|улец)/.test(s)) return pick(['chat', 'fix']);
     if (/(?:рыб|клев|улов|оби|удоч)/.test(s)) return pick(['klev', 'river']);
@@ -1067,12 +1083,13 @@ window.zaharLampEmit118 = function (o) {
     var _q120 = (typeof _aud119.quality === 'number') ? _aud119.quality : (typeof o.lamp2 === 'number' ? o.lamp2 : 0);
     var _relName120 = window.zaharRelayGuess119(o.answer, o.relays); /* №120.1: имя сработавшаго реле */
     var _warm120 = o.warm || null; /* №120.1: прогретая дорожка */
-    var _l1s119 = _top119.slice(0, 3).map(function (t) { return t.route + ' (' + (t.conf || 0) + '%)'; }).join(' | ') || '—';
-    if (_warm120) _l1s119 += ' | дорожка=' + (_warm120.route || '—') + ' (ножка ' + (_warm120.pin || 0) + ')';
+    var _l1s119 = _top119.slice(0, 3).map(function (t) { return window.zaharRouteName121(t.route) + ' (' + (t.conf || 0) + '%)'; }).join(' | ') || '—';
+    if (_warm120) _l1s119 += ' | дорожка=' + window.zaharRouteName121(_warm120.route || '—') + ' (ножка ' + (_warm120.pin || 0) + ')';
     var _rel119 = (o.relays || []).join(', ') || '—';
-    var _l2s119 = Math.round(_q120) + '% ' + _relName120 + ' | обходной проводъ=' + (o.bypass ? 'да' : 'нѣтъ');
-    var _audS119 = '[АУДИТ ЛАМПЫ-1: ' + (_aud119.winner || '—') + ' (' + Math.round(_q120) + '%)]';
-    var _fin119 = '[ЛАМПА-2: ' + (_aud119.winner || '—') + (o.nelad ? ' |неладъ|' : '') + '] → на ленту >:';
+    if (_relName120 && _rel119.indexOf(_relName120) < 0) _rel119 = (_rel119 === '—' ? _relName120 : _rel119 + ', ' + _relName120); /* №121: живое реле въ списку */
+    var _l2s119 = Math.round(_q120) + '% ' + window.zaharRouteName121(_relName120) + ' | обходной проводъ=' + (o.bypass ? 'да' : 'нѣтъ');
+    var _audS119 = '[АУДИТ ЛАМПЫ-1: ' + window.zaharRouteName121(_aud119.winner || '—') + ' (' + Math.round(_q120) + '%)]';
+    var _fin119 = '[ЛАМПА-2: ' + window.zaharRouteName121(_aud119.winner || '—') + (o.nelad ? ' |неладъ|' : '') + '] → на ленту >:';
     console.info('[ЛАМПА-1: ' + _l1s119 + '] → [РЕЛЕ: ' + _rel119 + '] → [ЛАМПА-2: ' + _l2s119 + '] → ' + _audS119 + ' → ' + _fin119);
     if (o.nelad) console.warn('[zahar_lamp] |неладъ| честный отказъ: депеша не осилена (вопросъ: ' + String(o.q || '—') + ')');
     window.dispatchEvent(new CustomEvent('zahar:lamp', {
