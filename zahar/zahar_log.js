@@ -92,9 +92,15 @@
     var r;
     try { r = orig.apply(self, callArgs); }
     catch (e) { add('zakhar', '(аппаратъ молчитъ: сбой на линіи)'); throw e; }
-    /* №118 Блок1: Лампы и накопитель сбоевъ на каждомъ ходѣ */
+    /* №119.1: замокъ отъ многослойного дублірованія — Лампа зовется только на самомъ верхнемъ входѣ ZAHAR_ASK */
     var _r119 = null;
-    try { if (typeof window.zaharLampTurn118 === 'function') _r119 = window.zaharLampTurn118(q, r); } catch (eL118) {}
+    try {
+      if (!window.__zaharLogInCall119) {
+        window.__zaharLogInCall119 = true;
+        try { if (typeof window.zaharLampTurn118 === 'function') _r119 = window.zaharLampTurn118(q, r); }
+        finally { window.__zaharLogInCall119 = false; }
+      }
+    } catch (eL118) { try { window.__zaharLogInCall119 = false; } catch (eL119b) {} }
     if (_r119 != null) r = _r119;
     try {
       if (r && typeof r.then === 'function') {
@@ -479,7 +485,9 @@
   }
   function digestTotal118(arr) { return digestBody118(arr).length; }
   function digestFlushArr118(arr) {
+    if (window.__zaharDigestSending119) return false; /* №119.1: замокъ отправки — не улѣтаетъ 4 порціи за секунду */
     if (!arr || !arr.length) return false;
+    window.__zaharDigestSending119 = true;
     var until = getNum('zahar_log_blocked_until');
     if (until > Date.now()) return false; /* общий учёт 429 */
     /* порція ≤1450: при накопленіи за время блокировки уходит первыми записями */
@@ -491,7 +499,11 @@
     var body = digestBody118(arr);
     var sentSeq = 0;
     for (var i = 0; i < arr.length; i++) { var _s = Number(arr[i].seq || 0); if (_s > sentSeq) sentSeq = _s; }
-    return window.zaharLogDigest(body, function (ok) {
+    var _sent119 = false;
+    try {
+      _sent119 = window.zaharLogDigest(body, function (ok) {
+      /* №119.1: замокъ отправки снятъ по отвѣту */
+      try { window.__zaharDigestSending119 = false; } catch (eF119) {}
       if (ok) {
         /* атомарная очистка СТРОГО при 200: вычитаются только отправленные записи (по seq) */
         try {
@@ -502,7 +514,9 @@
         } catch (e) {}
       }
       /* при ошибке сети или 429 буферъ не чистится */
-    });
+      });
+    } catch (eF119x) { try { window.__zaharDigestSending119 = false; } catch (eF119y) {} throw eF119x; }
+    return _sent119;
   }
   window.zaharDigestPush118 = function (q, out, kind, route) {
     try {

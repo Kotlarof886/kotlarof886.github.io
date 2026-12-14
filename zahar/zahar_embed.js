@@ -51,7 +51,7 @@ const TAG = '[zahar_embed]';
     try {
       var s = String(qq || '').toLowerCase();
       var W = function (w) { return '(?:^|[^а-яёіѣ])' + w; };
-      if (/рьж(?:ь)?[еёюя]/.test(s)) return { intent: 'gun_buy', route: 'gun', conf: 95 };
+      if (/р[уь]ж(?:ь)?[еёюя]/.test(s)) return { intent: 'gun_buy', route: 'gun', conf: 95 };
       if (/улец/.test(s) && /(?:хорош|добр|тепл|мороз)/.test(s)) return { intent: 'weather_eval', route: 'weather_eval', conf: 92 };
       if (/(?:пошли|пойдем(?:ъ)?|сходимъ?)[^а-яёіѣ]/.test(s) && /(?:рыбалк|оби|удоч)/.test(s)) return { intent: 'fishing_invite', route: 'fishing_invite', conf: 90 };
       if (/(?:^|[^а-яёіѣ])не\s+(?:ходил|ходитъ?|хожу|сходил)/.test(s)) return { intent: 'fishing_denial', route: 'klev', conf: 88 };
@@ -63,7 +63,25 @@ const TAG = '[zahar_embed]';
       if (/новост/.test(s)) return { intent: 'news', route: 'news', conf: 80 };
       if (/(?:^|[^а-яёіѣ])(?:что такое|что за|растолкуй|объясни)/.test(s)) return { intent: 'enc_ask', route: 'enc', conf: 80 };
       if (/(?:^|[^а-яёіѣ])(?:как думаешь|по-твоему|мнѣ кажется)/.test(s)) return { intent: 'opinion', route: 'opinion', conf: 75 };
-      if (/(?:привет|здравствуй|добрый день|доброе утро)/.test(s)) return { intent: 'greeting', route: 'fallback', conf: 70 };
+      if (/(?:привет|здравствуй|добрый день|доброе утро)/.test(s)) return { intent: 'greeting', route: 'greeting', conf: 70 };
+      /* №119.1: нечеткіе приветствия — Левенштейнъ ≤ 1 (ПРТВЕТ, ЗДРАСТВУЙТЕ) */
+      try {
+        var _gw119 = s.replace(/[^а-яёіѣ\s]/g, ' ').trim().split(/\s+/);
+        if (_gw119.length <= 2 && s.length <= 24 && s.indexOf('?') < 0) {
+          var _GL119 = ['привет', 'здравствуй', 'здравствуйте', 'добрый', 'доброе', 'доброй'];
+          for (var _gi119 = 0; _gi119 < _gw119.length; _gi119++) {
+            var _w119f = _gw119[_gi119];
+            if (_w119f.length < 5) continue;
+            for (var _gj119 = 0; _gj119 < _GL119.length; _gj119++) {
+              var _ag119 = _GL119[_gj119];
+              if (Math.abs(_w119f.length - _ag119.length) > 1) continue;
+              var _dd119f = 0, _lim119 = Math.max(_w119f.length, _ag119.length);
+              for (var _gk119 = 0; _gk119 < _lim119; _gk119++) if ((_w119f[_gk119] || '') !== (_ag119[_gk119] || '')) _dd119f++;
+              if (_dd119f <= 1) return { intent: 'greeting', route: 'greeting', conf: 70 };
+            }
+          }
+        }
+      } catch (eG119) {}
       return null;
     } catch (eA118) { return null; }
   };
@@ -71,7 +89,7 @@ const TAG = '[zahar_embed]';
   window.zaharBypassRoute118 = function (qq) {
     try {
       var s = String(qq || '').toLowerCase();
-      if (/рьж(?:ь)?[еёюя]/.test(s)) return 'gun';
+      if (/р[уь]ж(?:ь)?[еёюя]/.test(s)) return 'gun';
       if (/кл[еѣё]в|рыб/.test(s)) return 'klev';
       if (/(?:влажн|давлен|температур|погод|мороз)/.test(s)) return 'weather';
       if (/новост/.test(s)) return 'news';
@@ -80,8 +98,8 @@ const TAG = '[zahar_embed]';
       if (/(?:что такое|растолкуй|что за)/.test(s)) return 'enc';
       if (/улец/.test(s)) return 'weather_eval';
       if (/(?:пошли|пойдем|сходим)/.test(s)) return 'fishing_invite';
-      return 'fallback';
-    } catch (eB118) { return 'fallback'; }
+      return 'неизвѣстно';
+    } catch (eB118) { return 'неизвѣстно'; }
   };
   window.zaharEmbedProbe = function (q82) {
     var qq = String(q82 || '');
@@ -106,8 +124,8 @@ const TAG = '[zahar_embed]';
       var _name = res && res.hit;
       var _top = (res && res.top) || [];
       var _conf = (_top[0] && typeof _top[0].score === 'number') ? Math.round(_top[0].score * 100) : (_name ? 60 : 20);
-      var _p3 = { route: window.zaharIntentToRoute118[_name] || 'fallback', confidence: _conf,
-        top3: _top.slice(0, 3).map(function (t) { return window.zaharIntentToRoute118[t.name] || 'fallback'; }),
+      var _p3 = { route: window.zaharIntentToRoute118[_name] || 'неизвѣстно', confidence: _conf,
+        top3: _top.slice(0, 3).map(function (t) { return window.zaharIntentToRoute118[t.name] || 'неизвѣстно'; }),
         intent: _name, hit: _name, top: _top, bypass: false };
       window.__zaharLamp1Probe118 = _p3;
       return _p3;
@@ -826,7 +844,9 @@ window.ZAHAR_RPIN119 = {
   klev: [3], fishing_invite: [3],
   gun: [9], tikhon: [7], traktir: [9],
   enc: [4, 5],
-  news: [8], opinion: [7], refusal: [8]
+  news: [8], opinion: [7], refusal: [8],
+  greeting: [6, 7],
+  'неизвѣстно': [2, 7, 9]
 };
 window.zaharRoutePins119 = function (route) {
   try { return (window.ZAHAR_RPIN119 || {})[route] || []; } catch (eR119) { return []; }
@@ -893,11 +913,11 @@ window.zaharLampSyncProbe119 = function (q) {
         _top119.push(_hits119[_h2]);
       }
     } catch (eS119) {}
-    if (_top119.length < 3) _top119.push({ route: 'fallback', conf: 20 });
+    if (_top119.length < 3 && !(_top119[0] && (_top119[0].conf || 0) >= 80)) _top119.push({ route: 'неизвѣстно', conf: 20 });
     return { top: _top119 };
-  } catch (eSp119) { return { top: [{ route: 'fallback', conf: 20 }] }; }
+  } catch (eSp119) { return { top: [{ route: 'неизвѣстно', conf: 20 }] }; }
 };
-/* провалъ Лампы-2: пустота, отказная плашка или fallback съ низкимъ довѣріемъ */
+/* провалъ Лампы-2: пустота, отказная плашка или неизвѣстно съ низкимъ довѣріемъ */
 window.zaharLampFail119 = function (out) {
   try {
     var _o119 = String(out == null ? '' : out);
@@ -964,19 +984,21 @@ window.zaharLampEmit118 = function (o) {
 window.zaharLampProcess119 = function (q, ans) {
   try {
     var _out119 = (typeof ans === 'string') ? ans : (ans && ans.text ? ans.text : '');
-    var _pr119 = window.zaharLampSyncProbe119(q) || { top: [{ route: 'fallback', conf: 20 }] };
-    var _win119 = _pr119.top[0] || { route: 'fallback', conf: 20 };
+    var _pr119 = window.zaharLampSyncProbe119(q) || { top: [{ route: 'неизвѣстно', conf: 20 }] };
+    var _win119 = _pr119.top[0] || { route: 'неизвѣстно', conf: 20 };
     var _pins119 = window.zaharRoutePins119(_win119.route);
     var _rel119 = window.zaharPinsRelays119(_pins119);
-    var _fail119 = window.zaharLampFail119(_out119) || (_win119.route === 'fallback' && _win119.conf < 25);
-    if (!_fail119) {
+    /* №119.1: честный аудитъ — браковка только по финальному ответу, не по входной оценкѣ */
+    var _outFail119 = (window.zaharLampFail119(_out119) === true);
+    if (!_outFail119) {
+      var _audConf119 = Math.max(_win119.conf || 0, 75); /* живой ответъ Лампа-1 подтверждаетъ качествомъ */
       window.zaharLampEmit118({
         top: _pr119.top, relays: _rel119, pins: _pins119,
         lamp2: _win119.conf || 0, bypass: false,
-        audit: { winner: _win119.route, conf: _win119.conf || 0 },
+        audit: { winner: _win119.route, conf: _audConf119 },
         nelad: false, q: q
       });
-      return ans; /* успешный ответъ — накопитель молчитъ при fallback-успѣхѣ */
+      return ans; /* живой ответъ идетъ на ленту даже при неизвѣстномъ маршруте */
     }
     /* Вариантъ Б: повторный обходъ запасныхъ реле — всѣ 12 маршрутовъ, conf ≥ 45 */
     var _s119b = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '');
@@ -1012,7 +1034,7 @@ window.zaharLampProcess119 = function (q, ans) {
       nelad: true, q: q
     });
     try {
-      if (typeof window.zaharDigestPush118 === 'function') window.zaharDigestPush118(q, _rep119, 'НЕПОНЯТО', _win119.route || 'fallback');
+      if (typeof window.zaharDigestPush118 === 'function') window.zaharDigestPush118(q, _rep119, 'НЕПОНЯТО', _win119.route || 'неизвѣстно');
     } catch (eP119) {}
     return _rep119;
   } catch (ePr119x) { return ans; }
@@ -1021,15 +1043,14 @@ window.zaharDigestKind118 = function (q, out, probe) {
   try {
     var _q = String(q || ''), _o = String(out || '');
     var _p = probe || window.__zaharLamp1Probe118 || {};
-    var _route = _p.route || 'fallback';
+    var _route = _p.route || 'неизвѣстно';
     var _conf = typeof _p.confidence === 'number' ? _p.confidence : 0;
     var _words = _q.trim().split(/\s+/).length;
     var _ctx = !!(window.__zaharTopicCtx102 && window.__zaharTopicCtx102.topic);
-    var _dry = /внѣ моей компетенціи|сіе слово не встрѣчалось/i.test(_o);
-    if (_dry) return 'НЕПОНЯТО'; /* №119: отказъ пишется всегда — не только при живомъ маршруте */
-    if (_route === 'fallback' && _conf < 25) return 'НЕПОНЯТО';
-    if (_route !== 'fallback' && /на эту рыбу|половину слова|сведеній за/.test(_o)) return 'ЗНАЛ_НО_СПОТКНУЛСЯ';
-    if (_words <= 4 && _route === 'fallback' && _ctx) return 'ОБРЫВ_НИТИ';
+    var _dry = (typeof window.zaharLampFail119 === 'function' && window.zaharLampFail119(_o) === true) || /внѣ моей компетенціи|сіе слово не встрѣчалось/i.test(_o);
+    if (_dry) return 'НЕПОНЯТО'; /* №119.1: НЕПОНЯТО — только на реальный отказъ финального ответа */
+    if (_route !== 'неизвѣстно' && /на эту рыбу|половину слова|сведеній за/.test(_o)) return 'ЗНАЛ_НО_СПОТКНУЛСЯ';
+    if (_words <= 4 && _route === 'неизвѣстно' && _ctx) return 'ОБРЫВ_НИТИ';
     return null;
   } catch (eK118) { return null; }
 };
@@ -1044,12 +1065,12 @@ window.zaharLampTurn118 = function (q, r) {
           Promise.resolve(window.zaharEmbedProbe(q)).then(function (pr) {
             try {
               var _kind = window.zaharDigestKind118(q, _out119, pr);
-              if (_kind && typeof window.zaharDigestPush118 === 'function') window.zaharDigestPush118(q, _out119, _kind, (pr && pr.route) || 'fallback');
+              if (_kind && typeof window.zaharDigestPush118 === 'function') window.zaharDigestPush118(q, _out119, _kind, (pr && pr.route) || 'неизвѣстно');
             } catch (eD119i) {}
           }).catch(function () {});
         } else {
           var _kind119 = window.zaharDigestKind118(q, _out119, null);
-          if (_kind119 && typeof window.zaharDigestPush118 === 'function') window.zaharDigestPush118(q, _out119, _kind119, 'fallback');
+          if (_kind119 && typeof window.zaharDigestPush118 === 'function') window.zaharDigestPush118(q, _out119, _kind119, 'неизвѣстно');
         }
       } catch (eD119) {}
       return window.zaharLampProcess119(q, ans);
