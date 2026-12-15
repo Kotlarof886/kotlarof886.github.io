@@ -1013,6 +1013,7 @@ window.zaharLampFail119 = function (out) {
   try {
     var _o119 = String(out == null ? '' : out);
     if (!_o119.trim()) return true;
+    if (/въ\s+святцахъ|праздника\s+въ\s+календарѣ/i.test(_o119)) return false; /* №123: святцы и честный календарь браковке не подлежат */
     if (window.ZAHAR_TOKEN_RE && window.ZAHAR_TOKEN_RE.test(_o119)) return true; /* №120: нераскрытые шаблонные токены */
     if (_o119.length < 8 && _o119.indexOf('?') < 0) return true; /* №120: короткій обрубокъ безъ вопроса */
     if (window.ZAHAR_REFUSAL_RE && window.ZAHAR_REFUSAL_RE.test(_o119)) return true;
@@ -1083,24 +1084,39 @@ window.zaharWarmTrack119 = function (q) {
   try {
     var t = String(q || '').trim();
     var words = t.split(/\s+/).filter(Boolean);
-    if (!t || words.length > 4) return null;
+    if (!t || words.length > 5) return null;
     var s = t.toLowerCase().replace(/ѣ/g, 'е').replace(/ё/g, 'е');
-    var clar = /(?:вчера|сегодня|нынче|завтра|рыбалк|оби|не\s+ходил|не\s+был)/.test(s);
-    if (!clar && !/^ещ[её]$/i.test(s)) return null; /* №122в-3e: «еще» — тоже хвостовая нить (ЕЩЕ после новостей) */
+    /* №123: хвосты — даты времени и рыбные приметы, «еще»-нити */
+    var clar = /(?:^|[^а-я])(?:а\s+)?(?:вчера|позавчера|сегодня|нынче|завтра|послезавтра)\b/.test(s) || /(?:рыбалк|оби|не\s+ходил|не\s+был)/.test(s) || /(?:^|\s)ещ[её]/i.test(s) || /^(?:а\s+)?(?:расскажи|подробнее|еще\s+какие|а\s+какие|как\s+на\s+нег[оо]|как\s+на\s+не[её])(?![а-яёіѣ])/i.test(s);
+    /* №123: согласие — дорожка только при живом вопросе Захара */
+    var agree = /^(?:добро|давай|хорошо|ладно|согласен|будет|а\s+давай|а\s+добро|да|желаю)(?![а-яёіѣ])/i.test(s);
     var now = Date.now();
     var pin = null, route = null;
     var ctx = window.__zaharTopicCtx102;
     if (ctx && ctx.ts && (now - (ctx.ts || 0)) < 180000) {
       if (ctx.topic === 'weather' || ctx.topic === 'hum' || ctx.topic === 'temp' || ctx.topic === 'pr') { pin = 2; route = 'weather'; }
       else if (ctx.topic === 'klev') { pin = 3; route = 'klev'; }
-      else if (ctx.topic === 'news') { pin = 2; route = 'news'; } /* №122в-3: «ЕЩЕ» подъ дорожку новостей */
+      else if (ctx.topic === 'news') { pin = 2; route = 'news'; }
+      /* №123: охотничья ветка — ножка 9 («gun») */
+      else if (ctx.topic === 'gun' || (window.__zaharLastAnimal59 && ((window.__zaharTurn59e || 0) - (window.__zaharLastAnimalTick59 || -999)) <= 3)) { pin = 9; route = 'gun'; }
     }
     if (!pin) {
       var pq = window.__zaharPendingQ98;
       if (pq && pq.ts && (now - (pq.ts || 0)) < 300000 && pq.qType) {
         if (/(?:wx|weather|погод)/.test(String(pq.qType))) { pin = 2; route = 'weather'; }
         else if (/(?:klev|рыб|gear)/.test(String(pq.qType))) { pin = 3; route = 'klev'; }
+        else if (/(?:gun|охот|звер)/.test(String(pq.qType))) { pin = 9; route = 'gun'; }
       }
+    }
+    /* №123: согласие безъ живого вопроса — дорожки нетъ */
+    if (!pin && agree) {
+      var pq2 = window.__zaharPendingQ98;
+      if (pq2 && pq2.ts && (now - (pq2.ts || 0)) < 300000 && pq2.qType) {
+        if (/(?:wx|weather|погод)/.test(String(pq2.qType))) { pin = 2; route = 'weather'; }
+        else if (/(?:klev|рыб|gear)/.test(String(pq2.qType))) { pin = 3; route = 'klev'; }
+        else if (/(?:gun|охот|звер)/.test(String(pq2.qType))) { pin = 9; route = 'gun'; }
+      }
+      if (!pin) return null;
     }
     if (!pin) return null;
     return { pin: pin, route: route };
@@ -1161,6 +1177,7 @@ window.zaharLampProcess119 = function (q, ans) {
         else { _winner119 = _warm120.route; _pins119 = window.zaharRoutePins119(_warm120.route); _rel119 = window.zaharPinsRelays119(_pins119); } /* сигналъ только по дорожке */
         _wconf119 = Math.max(_win119.conf || 0, window.zaharAuditConf119(q, _out119));
       }
+      try { window.__zaharLastLampCtx123 = { q: String(q || ''), out: _out119, route: _winner119, ts: Date.now(), kind: 'success' }; } catch (eLc123) {} /* №123: контекстъ Лампы */
       window.zaharLampEmit118({
         top: _pr119.top, relays: _rel119, pins: _pins119,
         lamp2: _win119.conf || 0, bypass: false,
@@ -1209,6 +1226,7 @@ window.zaharLampProcess119 = function (q, ans) {
       }
       _out119 = window.zaharFemFill119(_candSub120); /* №122б-3d: подмена — феминизированная */
       try { window.__zaharBypass122 = { q: String(q || ''), ts: Date.now(), route: _sp119 ? _sp119.route : 'неизвѣстно', out: _out119 }; } catch (eBp122) {} /* №122б-3d: маркеръ байпаса для накопителя */
+      try { window.__zaharLastLampCtx123 = { q: String(q || ''), out: _out119, route: (_sp119 ? _sp119.route : 'неизвѣстно'), ts: Date.now(), kind: 'bypass' }; } catch (eLc123b) {} /* №123: контекстъ Лампы */
       window.zaharLampEmit118({
         top: _pr119.top, relays: _rel119, pins: _pins119,
         lamp2: _sp119 ? (_sp119.conf || 0) : window.zaharAuditConf119(q, _out119), bypass: true,
@@ -1219,6 +1237,7 @@ window.zaharLampProcess119 = function (q, ans) {
     }
     /* Вариантъ А: всѣ отбракованы — честный отказъ съ |неладъ| */
     var _rep119 = window.zaharHonestRefusal119(q);
+    try { window.__zaharLastLampCtx123 = { q: String(q || ''), out: _rep119, route: _win119.route, ts: Date.now(), kind: 'nelad' }; } catch (eLc123c) {} /* №123: контекстъ Лампы */
     window.zaharLampEmit118({
       top: _pr119.top, relays: _rel119, pins: _pins119,
       lamp2: 0, bypass: false,
