@@ -915,7 +915,13 @@ function setTrust(n) {
 
   /* ===== №96 Часть1: единый контракт украшений — стейджинг → валидация въ attach43 → коммитъ ===== */
   /* Одинъ ответъ = максимум одно украшеніе: слотъ черезъ window.__zaharDecoStage96 + window.__zaharTail11 */
-  var REJ_RE96 = /Ключъ слабо стучитъ|внѣ моей компетенціи|не встрѣчалось|не освѣдомленъ|не свѣдомъ|не проходило|не в моей части|не слыхивали/i;
+  /* №122в-1: фасадъ надъ единым реестромъ — реальный реестръ въ window.ZAHAR_REFUSAL_RE (embed); фолбэкъ — старый базовый регексъ */
+  var REJ_RE96 = {
+    test: function (s) {
+      try { if (window.ZAHAR_REFUSAL_RE && typeof window.ZAHAR_REFUSAL_RE.test === 'function') return window.ZAHAR_REFUSAL_RE.test(s); } catch (eR96w) {}
+      return /Ключъ слабо стучитъ|внѣ моей компетенціи|не встрѣчалось|не освѣдомленъ|не свѣдомъ|не проходило|не в моей части|не слыхивали/i.test(s);
+    }
+  };
   function decoSlotFree96() { return !(window.__zaharTail11 || window.__zaharDecoStage96); }
   function decoMoodBad96() { try { var p = get(); return !!(p && (p.mood === 'tired' || p.mood === 'sad')); } catch (e) { return false; } }
   function decoTpl96(x, p) {
@@ -1785,10 +1791,27 @@ try {
         try { var _fl100 = (p.foodLikes || []).filter(function (f) { return ult98classify98(f.val) !== 'interest'; }).map(function (f) { return f.val; }); L2.push('— вкусъ вашъ: ' + (_fl100.length ? _fl100.join(', ') : 'покуда пусто') + ';'); } catch (eP100c) {}
         try { L2.push('— не вкушаетъ: ' + ((p.dislikes && p.dislikes.length) ? p.dislikes.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100d) {}
         try { L2.push('— окруженіе: ' + ((p.people && p.people.length) ? p.people.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100e) {}
-        try { L2.push('— планы и намѣренія: ' + ((p.plans && p.plans.length) ? p.plans.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100f) {}
+        try { var _pl122 = ((p.plans && p.plans.length) ? p.plans.map(function (f) { return String((f && f.val) || f || ''); }).filter(function (v) { return v.indexOf('?') < 0 && v.indexOf('.') < 0; }) : []); /* №122в-5d: битые старыя записи съ «?» и «.» — мимо */ L2.push('— планы и намѣренія: ' + (_pl122.length ? _pl122.join(', ') : 'покуда пусто') + ';'); } catch (eP100f) {}
         try { L2.push('— посѣщенія: ' + ((p.events && p.events.length) ? p.events.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100g) {}
         try { L2.push('— памятные сроки: ' + ((p.due && p.due.length) ? p.due.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100h) {}
-        try { var _sw98 = (p.speech && p.speech.words) ? Object.keys(p.speech.words).sort(function (a, b) { return p.speech.words[b] - p.speech.words[a]; }).slice(0, 15) : []; L2.push('— любимые слова гостя: ' + (_sw98.length ? _sw98.join(', ') : 'покуда пусто') + ';'); } catch (eP100i) {}
+        try {
+          /* №122в-5b: честный топъ-5 — сортировка по n по убыванію, только n≥2, безъ имёнъ и служебныхъ */
+          var _NOBLE122 = { 'максим': 1, 'юрьевич': 1, 'захар': 1, 'кирилл': 1 };
+          var _cand98 = [];
+          if (p.speech && p.speech.words) {
+            var _ks98w = Object.keys(p.speech.words);
+            for (var _ki98 = 0; _ki98 < _ks98w.length; _ki98++) {
+              var _w98v = _ks98w[_ki98];
+              if (_NOBLE122[_w98v] || ULT98_STOP[_w98v]) continue;
+              var _n98v = Number(p.speech.words[_w98v]) || 0;
+              if (_n98v < 2) continue;
+              _cand98.push([_w98v, _n98v]);
+            }
+            _cand98.sort(function (a, b) { return b[1] - a[1]; });
+          }
+          var _sw98 = _cand98.slice(0, 5).map(function (x) { return x[0] + ' (' + x[1] + ')'; });
+          L2.push('— любимые слова гостя: ' + (_sw98.length ? _sw98.join(', ') : 'покуда пусто') + ';');
+        } catch (eP100i) {}
       } catch (eSh99b) {} /* №99: полки перенесены изъ buildSuffix */
         L2.push('— характеръ записалъ: ' + rhythm + '; ' + pace + '; ' + portrait + '.');
     return L2.join(' ');
@@ -1843,7 +1866,11 @@ try {
           var ws98 = low98.match(/[а-яе]{4,}/g) || [];
           for (var wi = 0; wi < ws98.length; wi++) {
             var w98 = ws98[wi];
-            if (!ULT98_STOP[w98]) p.speech.words[w98] = (p.speech.words[w98] || 0) + 1;
+            if (!ULT98_STOP[w98]) {
+              /* №122в-5a: склейка формъ по основѣ (первые 5 буквъ) — счётчикъ n въ ключѣ-основѣ */
+              var _st98 = (w98.length >= 5) ? w98.slice(0, 5) : w98;
+              p.speech.words[_st98] = (p.speech.words[_st98] || 0) + 1;
+            }
           }
           var ks98 = Object.keys(p.speech.words);
           if (ks98.length > 60) {
@@ -1925,8 +1952,12 @@ try {
           /* Планы и намерения — в plans */
           try {
             var _plan98a = /(?:^|[^а-яеіѣ])(?:в\s+субботу|в\s+воскресенье|завтра|на\s+выходн[ыхое]+|скоро|на\s+рождество|на\s+масленицу|к\s+празднику)\s+(?:пойду|съезжу|поеду|схожу|встречу|запишусь)/i.test(clLow);
-            var _plan98b = clLow.match(/(?:^|[^а-яеіѣ])(?:я|мы)\s+(?:собираюсь|хочу|думаю)\s+([а-яе]+[^.,!?;]{0,30})/i);
-            if (_plan98a || _plan98b) changed = ult98push(p.plans, cl.trim().slice(0, 80), 8) || changed;
+            var _plan98b = clLow.match(/(?:^|[^а-яеіѣ])(?:я|мы)\s+(?:собираюсь|хочу|думаю|буду|планирую|пойду|схожу)\s+([а-яе]+[^.,!?;]{0,30})/i); /* №122в-5e: триггеры изъ ТЗ — буду/планирую/пойду/схожу */
+            if (_plan98a || _plan98b) {
+              /* №122в-5c: намереніе — строго до перваго знака препинанія, безъ «?», не длиннѣе 32 символовъ */
+              var _pv122 = String(_plan98b ? _plan98b[1] : cl.trim()).split(/[.,!?;]/)[0].trim();
+              if (_pv122 && _pv122.indexOf('?') < 0 && _pv122.length >= 4) changed = ult98push(p.plans, _pv122.slice(0, 32), 8) || changed;
+            }
           } catch (ePl98) {}
           /* Маршруты и события — в events */
           try {

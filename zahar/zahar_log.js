@@ -91,15 +91,18 @@
     add('guest', q);
     var r;
     window.__zaharLogInCall119 = true; /* №120: замокъ подъят ДО вызова реле */
+    /* №122в-2: страховочный таймаутъ замка — зависший Promise не держитъ шлюзъ вечно (50 сек.) */
+    var _lockTimer122v = null;
+    try { _lockTimer122v = setTimeout(function () { try { window.__zaharLogInCall119 = false; add('zakhar', '(замокъ шлюза сънятъ по таймауту: 50 сек.)'); } catch (eT122v) {} }, 50000); } catch (eT122v2) {}
     try { r = orig.apply(self, callArgs); }
-    catch (e) { window.__zaharLogInCall119 = false; add('zakhar', '(аппаратъ молчитъ: сбой на линіи)'); throw e; }
+    catch (e) { window.__zaharLogInCall119 = false; if (_lockTimer122v) { try { clearTimeout(_lockTimer122v); _lockTimer122v = null; } catch (eT122v3) {} } add('zakhar', '(аппаратъ молчитъ: сбой на линіи)'); throw e; } /* №122в-2: таймеръ снятъ */
     /* №118 Блок1: Лампы и накопитель сбоевъ на каждомъ ходѣ */
     var _r119 = null;
     try { if (typeof window.zaharLampTurn118 === 'function') _r119 = window.zaharLampTurn118(q, r); } catch (eL118) {}
     if (_r119 != null) r = _r119;
     try {
       if (r && typeof r.then === 'function') {
-        var _rel119 = function () { try { window.__zaharLogInCall119 = false; } catch (eR120) {} };
+        var _rel119 = function () { try { window.__zaharLogInCall119 = false; if (_lockTimer122v) { clearTimeout(_lockTimer122v); _lockTimer122v = null; } } catch (eR120) {} }; /* №122в-2: таймеръ снятъ */
         if (typeof r.finally === 'function') r.finally(_rel119);
         else r.then(_rel119, _rel119); /* запасной двойник, если finally не дался */
         r.then(function (v) { add('zakhar', extract(v)); },
