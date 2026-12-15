@@ -1016,5 +1016,6 @@
   window.HOL1896 = HOL1896;
   window.HOL_TOLD = HOL_TOLD;
   window.zaharEasterTxt59 = zaharEasterTxt59;
+  window.zaharOmenDot56 = omenDot56; /* №123: приметная точка вынесена на окно */
   try { console.log('[zahar_shelves] справочники приметъ: OMEN56 ' + Object.keys(OMEN56).length + ', дни года ' + Object.keys(OMEN_DAYS57).length + ', праздниковъ ' + HOL1896.length + ', разсказовъ ' + HOL_TOLD.length); } catch(e117sh){}
 })();
