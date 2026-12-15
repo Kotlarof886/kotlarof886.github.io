@@ -172,7 +172,15 @@
   if (capture()) recaps = 1;
   try { console.log('[zahar_log] v12.0: стабильная версия на линіи'); } catch (e) {}
   setInterval(function () {
-    if (!guardFrozen) installDoor();
+    if (!guardFrozen) { installDoor(); return; }
+    /* №123: заморозка — проверяем, не переписан ли ZAHAR_ASK мимо обёртки, и пересаживаем */
+    try {
+      if (typeof window.ZAHAR_ASK === 'function' && window.ZAHAR_ASK.__zaharLogHook !== true) {
+        window.ZAHAR_ASK = wrap(window.ZAHAR_ASK);
+        guardFrozen = false; recaps++;
+        try { console.log('[zahar_log] периодика: ZAHAR_ASK пересаженъ на обертку после заморозки'); } catch (e) {}
+      }
+    } catch (eR123) {}
   }, 800);
 
   var VER = { map: {}, done: false };
