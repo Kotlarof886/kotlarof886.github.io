@@ -1,7 +1,7 @@
 {
   "schemaVersion": 10,
   "scriptVersion": "10.7",
-  "ts": 1797408775847,
+  "ts": 1797418850729,
   "date": "2026-12-16",
   "ice": true,
   "iceStage": "settled",
@@ -25,7 +25,7 @@
   "source": "open-meteo.com",
   "kp": {
     "ok": true,
-    "current": 2.33,
+    "current": 2,
     "max": 3.67,
     "storm": false
   },
@@ -61,12 +61,12 @@
       "prevPdelta": null,
       "kp": {
         "ok": true,
-        "current": 2.33,
+        "current": 2,
         "max": 3.67,
         "storm": false
       },
       "tmax": -16,
-      "tmin": -18,
+      "tmin": -19,
       "tshift": 0.7,
       "score": 62,
       "word": "серединный",
@@ -363,7 +363,7 @@
       "prevPdelta": 0.6,
       "kp": {
         "ok": true,
-        "current": 2.33,
+        "current": 2,
         "max": 3.67,
         "storm": false
       },
@@ -655,7 +655,7 @@
       "iceStage": "settled",
       "ice": {
         "h": 29,
-        "afdd": 296,
+        "afdd": 297,
         "snow": 1,
         "o2": "ok",
         "since": "2026-11-01"
@@ -672,8 +672,8 @@
       "cloudNight": 82,
       "prevPdelta": 1.3,
       "kp": null,
-      "tmax": -18,
-      "tmin": -23,
+      "tmax": -19,
+      "tmin": -24,
       "tshift": -3,
       "score": 68,
       "word": "серединный",
@@ -976,7 +976,7 @@
       "iceStage": "settled",
       "ice": {
         "h": 30,
-        "afdd": 314,
+        "afdd": 315,
         "snow": 1,
         "o2": "ok",
         "since": "2026-11-01"
@@ -994,7 +994,7 @@
       "prevPdelta": -4.9,
       "kp": null,
       "tmax": -11,
-      "tmin": -21,
+      "tmin": -22,
       "tshift": 2.6,
       "score": 62,
       "word": "серединный",
@@ -1003,20 +1003,20 @@
         {
           "p": "night",
           "name": "ночь",
-          "s": 62,
+          "s": 60,
           "word": "серединный",
           "top": [
             {
               "n": "налимъ",
-              "s": 65
+              "s": 63
             },
             {
               "n": "щука",
-              "s": 57
+              "s": 55
             },
             {
               "n": "окунь",
-              "s": 56
+              "s": 54
             }
           ]
         },
@@ -1297,7 +1297,7 @@
       "iceStage": "settled",
       "ice": {
         "h": 31,
-        "afdd": 323,
+        "afdd": 324,
         "snow": 1,
         "o2": "ok",
         "since": "2026-11-01"
@@ -1314,7 +1314,7 @@
       "cloudNight": 89,
       "prevPdelta": -12.2,
       "kp": null,
-      "tmax": -7,
+      "tmax": -8,
       "tmin": -11,
       "tshift": 9.6,
       "score": 66,
@@ -1614,7 +1614,7 @@
       "iceStage": "settled",
       "ice": {
         "h": 31,
-        "afdd": 332,
+        "afdd": 334,
         "snow": 1,
         "o2": "ok",
         "since": "2026-11-01"
@@ -1907,7 +1907,7 @@
       "iceStage": "settled",
       "ice": {
         "h": 32,
-        "afdd": 345,
+        "afdd": 347,
         "snow": 1,
         "o2": "ok",
         "since": "2026-11-01"
@@ -1924,8 +1924,8 @@
       "cloudNight": 90,
       "prevPdelta": -0.4,
       "kp": null,
-      "tmax": -10,
-      "tmin": -15,
+      "tmax": -11,
+      "tmin": -16,
       "tshift": -3.6,
       "score": 59,
       "word": "серединный",
