@@ -32,6 +32,7 @@
         «не/все» и прочіе стоп-глаголы — по границамъ слова. Временный щупъ №89b изъятъ —
         погода снова отдается слою (живые данные).
    ============================================================ */
+/* №125 (17.12.2026): блокъ 2 — WarmTrack119 на ходахъ (вилка turn-first съ мс-фолбэкомъ; слушатель первенствуетъ надъ контекстомъ; звериная нить <= 1); прямой трактъ въ Process119: уточненіе на прогретой дорожкѣ возвращаетъ отвѣтъ мимо повторного конвейера (РЕЛЕ → ЛАМПА-2 съ обходнымъ проводомъ, безъ строки аудита), перезарядка на текущій ходъ. */
 (function () {
 'use strict';
 
@@ -1109,15 +1110,27 @@ window.zaharWarmTrack119 = function (q) {
     var clar = /(?:^|[^а-яёіѣ])(?:а\s+)?(?:вчера|позавчера|сегодня|нынче|завтра|послезавтра)(?![а-яёіѣ])/.test(s) || /(?:рыбалк|оби|не\s+ходил|не\s+был)/.test(s) || /(?:^|\s)ещ[её]/i.test(s) || /^(?:а\s+)?(?:подробнее|еще\s+какие|а\s+какие|как\s+на\s+нег[оо]|как\s+на\s+не[её])(?![а-яёіѣ])/i.test(s) || (/(?:^|\s)(?:а\s+)?расскажи(?![а-яёіѣ])(?!\s+про(?:[^а-яёіѣ]|$))/i.test(s) && words.length <= 4);
     /* №123: согласие — дорожка только при живом вопросе Захара */
     var agree = /^(?:добро|давай|хорошо|ладно|согласен|будет|а\s+давай|а\s+добро|да|желаю)(?![а-яёіѣ])/i.test(s);
-    var now = Date.now();
+    var _turn125 = (window.__zaharTurn59e || 0);
+    /* №125-блок2: вилка turn-first съ мс-фолбэкомъ — писатели безъ turn живутъ по мс */
+    function _fresh125(obj, ms) {
+      try {
+        if (obj && obj.turn != null) return (_turn125 - Number(obj.turn)) <= 1;
+        return !!(obj && obj.ts && (Date.now() - Number(obj.ts)) < ms);
+      } catch (eF125) { return false; }
+    }
     var pin = null, route = null, _pinFromCtx = false;
+    /* №125-блок2: слушатель первенствует надъ контекстомъ — уточненіе держитъ нить прошлого хода */
+    var _lis125 = window.__zaharListener125;
+    if (_lis125 && _lis125.pin && _lis125.route && (_turn125 - (Number(_lis125.turn) || 0)) <= 1 && (clar || agree || words.length <= 2)) {
+      return { pin: Number(_lis125.pin) || 0, route: String(_lis125.route) };
+    }
     var ctx = window.__zaharTopicCtx102;
-    if (ctx && ctx.ts && (now - (ctx.ts || 0)) < 180000) {
+    if (ctx && _fresh125(ctx, 180000)) {
       if (ctx.topic === 'weather' || ctx.topic === 'hum' || ctx.topic === 'temp' || ctx.topic === 'pr') { pin = 2; route = 'weather'; }
       else if (ctx.topic === 'klev') { pin = 3; route = 'klev'; }
       else if (ctx.topic === 'news') { pin = 2; route = 'news'; }
       /* №123: охотничья ветка — ножка 9 («gun») */
-      else if (ctx.topic === 'gun' || (window.__zaharLastAnimal59 && ((window.__zaharTurn59e || 0) - (window.__zaharLastAnimalTick59 || -999)) <= 3)) { pin = 9; route = 'gun'; }
+      else if (ctx.topic === 'gun' || (window.__zaharLastAnimal59 && ((window.__zaharTurn59e || 0) - (window.__zaharLastAnimalTick59 || -999)) <= 1)) { pin = 9; route = 'gun'; }
       _pinFromCtx = true;
     }
     /* №198-блок1 эт.2: clar — живой гейт: нить прошлого хода дорожат только уточненія
@@ -1125,12 +1138,12 @@ window.zaharWarmTrack119 = function (q) {
        и согласіе дорожку не теряютъ («Расскажи про росомаху» нить не будитъ) */
     if (pin && _pinFromCtx && !(clar || words.length <= 2 || agree)) {
       var _pqGate = window.__zaharPendingQ98;
-      var _pqAliveGate = _pqGate && _pqGate.ts && (now - (_pqGate.ts || 0)) < 300000 && _pqGate.qType;
+      var _pqAliveGate = _pqGate && _fresh125(_pqGate, 300000) && _pqGate.qType;
       if (!_pqAliveGate) { pin = null; route = null; } /* нить мертва — реплика идетъ по-свежему */
     }
     if (!pin) {
       var pq = window.__zaharPendingQ98;
-      if (pq && pq.ts && (now - (pq.ts || 0)) < 300000 && pq.qType) {
+      if (pq && _fresh125(pq, 300000) && pq.qType) {
         if (/(?:wx|weather|погод)/.test(String(pq.qType))) { pin = 2; route = 'weather'; }
         else if (/(?:klev|рыб|gear)/.test(String(pq.qType))) { pin = 3; route = 'klev'; }
         else if (/(?:gun|охот|звер)/.test(String(pq.qType))) { pin = 9; route = 'gun'; }
@@ -1139,7 +1152,7 @@ window.zaharWarmTrack119 = function (q) {
     /* №123: согласие безъ живого вопроса — дорожки нетъ */
     if (!pin && agree) {
       var pq2 = window.__zaharPendingQ98;
-      if (pq2 && pq2.ts && (now - (pq2.ts || 0)) < 300000 && pq2.qType) {
+      if (pq2 && _fresh125(pq2, 300000) && pq2.qType) {
         if (/(?:wx|weather|погод)/.test(String(pq2.qType))) { pin = 2; route = 'weather'; }
         else if (/(?:klev|рыб|gear)/.test(String(pq2.qType))) { pin = 3; route = 'klev'; }
         else if (/(?:gun|охот|звер)/.test(String(pq2.qType))) { pin = 9; route = 'gun'; }
@@ -1191,6 +1204,25 @@ window.zaharLampEmit118 = function (o) {
 window.zaharLampProcess119 = function (q, ans) {
   try {
     var _out119 = (typeof ans === 'string') ? ans : (ans && ans.text ? ans.text : '');
+    /* №125-блок2: прямой трактъ — уточненіе на прогретой дорожкѣ возвращаетъ отвѣтъ мимо повторного конвейера */
+    try {
+      var _wPT125 = window.zaharWarmTrack119(q);
+      var _sPT125 = String(q || '').toLowerCase().replace(/ѣ/g, 'е').replace(/ё/g, 'е').replace(/[ъь]/g, '');
+      var _clarPT125 = /(?:^|[^а-яеіѣ])(?:а\s+)?(?:вчера|позавчера|сегодня|нынче|завтра|послезавтра)(?![а-яеіѣ])/.test(_sPT125) ||
+        /(?:^|\s)(?:через\s+\S+\s+дн|какая\s+дата|какое\s+число)/.test(_sPT125) ||
+        /^(?:а\s+)?(?:подробнее|ещ[её]|а\s+какие|как\s+на\s+нег[оо]|как\s+на\s+не[её])(?![а-яеіѣ])/.test(_sPT125) ||
+        /^(?:да|добро|давай|хорошо|ладно|буде)(?![а-яеіѣ])/.test(_sPT125);
+      if (_wPT125 && _clarPT125 && _out119 && !window.zaharLampFail119(_out119)) {
+        var _pinsPT125 = window.zaharRoutePins119(_wPT125.route);
+        var _relPTList125 = window.zaharPinsRelays119(_pinsPT125) || [];
+        var _relPT125 = _relPTList125.join(', ') || '—';
+        var _qPT125 = Math.round(window.zaharAuditConf119(q, _out119));
+        console.info('[РЕЛЕ: ' + _relPT125 + '] → [ЛАМПА-2: покрытие ' + _qPT125 + '% ' + (_relPTList125[0] || '—') + ' | обходной проводъ=да] → на ленту >:'); /* №125-блок2: безъ строки аудита */
+        try { window.__zaharWarm120 = _wPT125; } catch (eWPT125) {}
+        try { if (window.__zaharListener125) window.__zaharListener125.turn = (window.__zaharTurn59e || 0); } catch (eLPT125) {} /* №125-блок2: перезарядка на текущій ходъ */
+        return ans; /* №125-блок2: отвѣтъ мимо повторного конвейера */
+      }
+    } catch (ePT125) {}
     var _pr119 = window.zaharLampSyncProbe119(q) || { top: [{ route: 'неизвѣстно', conf: window.zaharUnknownConf119(q) }] };
     var _warm120 = (_pr119 && _pr119.warm) || null; /* №120.1: дорожка изъ щупа */
     var _win119 = _pr119.top[0] || { route: 'неизвѣстно', conf: window.zaharUnknownConf119(q) };
