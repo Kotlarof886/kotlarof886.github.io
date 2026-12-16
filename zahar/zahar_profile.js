@@ -120,6 +120,8 @@ function load(k) {
     if (!p.topics || typeof p.topics !== 'object') p.topics = {};
     if (!p.manner || typeof p.manner !== 'object') p.manner = empty().manner;
     if (typeof p.visits !== 'number') p.visits = 0;
+    /* №124: пересевъ словъ — флагъ на карточкѣ, при загрузкѣ обнуляется (было на окнѣ — гасло разъ на сессію для всѣхъ карточекъ) */
+    try { delete p.__wordsSeeded124; } catch (eWs124a) {}
     if (!p.visitsLog || !p.visitsLog.push) p.visitsLog = [];
     if (p.mood !== 'tired' && p.mood !== 'happy' && p.mood !== 'sad') p.mood = ''; /* №96 */
     if (!p.decoHistory || !p.decoHistory.push) p.decoHistory = []; /* №96 */
@@ -227,12 +229,20 @@ function save(k, p) {
     p.v = VERSION; p.lastSeen = Date.now();
     try { /* №123: чистка плановъ — «РЬЖЬЁ» и дубли мимо */
       if (p && p.plans && p.plans.push) {
-        var _seen123p = {}, _keep123p = [];
+        var _seen123p = {}, _keep123p = [], _gunKept123 = false;
         for (var _pi123 = 0; _pi123 < p.plans.length; _pi123++) {
           var _pl123 = String((p.plans[_pi123] && p.plans[_pi123].val) || p.plans[_pi123] || '').trim();
           var _norm123p = _pl123.toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '').replace(/\s+/g, ' ');
           if (!_norm123p) continue;
-          if (_norm123p === 'ружье' || _norm123p === 'ружья' || _norm123p === 'рже' || _norm123p === 'рьжье') continue;
+          if (_norm123p === 'ружье' || _norm123p === 'ружья' || _norm123p === 'ружя' || _norm123p === 'рже' || _norm123p === 'рьжье') {
+            /* №124: первую ружейную запись оставляемъ съ исправленной опечаткой («рьжье/рже», «ружья»/«ружя» после снятя еровъ → «ружье»), дубли — мимо */
+            if (!_gunKept123) {
+              _gunKept123 = true; _seen123p['ружье'] = true;
+              var _src123g = p.plans[_pi123];
+              _keep123p.push((_src123g && typeof _src123g === 'object') ? Object.assign({}, _src123g, { val: 'ружье' }) : 'ружье');
+            }
+            continue;
+          }
           if (_seen123p[_norm123p]) continue;
           _seen123p[_norm123p] = true; _keep123p.push(p.plans[_pi123]);
         }
@@ -1837,7 +1847,10 @@ try {
      ================================================================ */
   var ULT98_STOP = {};
   (function () {
-    ['это','этот','этого','мне','меня','мной','мой','моя','моё','мои','моих','что','как','так','тоже','весь','всего','все','был','была','было','быть','есть','если','чтобы','когда','теперь','потом','очень','просто','может','можно','надо','туда','тут','там','нет','ни','они','она','он','у','из','за','по','на','в','о','а','но','или','и','с','к','же','то','бы','уж','еще','ещё','вот','только','да','даже','уже','тебе','тебя','вы','вас','вам','вами','ты','твой','ваш','наш','их','его','ее','нам','нас','себя','сам','сама','сейчас','здесь','где','куда','откуда','почему','зачем','сколько','какой','какая','какое','какие','кто','кого','чем','между','около','через','для','без','под','над','об','от','до','при','про','перед','после','ведь','вроде','либо','говорят','бают','слушаю','прошу','пожалуйста','спасибо','добрый','доброе','здравствуйте','будьте','покорно','разговор','депеша','депешу','телеграф','станция','станцию','который','такое','вообще','значит','привет','здравствуйте','сегодня','вчера','завтра','расскажи'].forEach(function (w) { ULT98_STOP[w] = 1; });
+    /* №124: стоп-листъ по перечню ТЗ — предлоги/местоимения + имена;
+       вопросительныя слова гостя («какой/как/где/кто/еще/расскажи…») болѣе не глохнутъ — идутъ въ счётъ.
+       «хочу» и «купить» — служебные глаголы (по смоку — изъ счёта изъяты). */
+    ['это','мне','меня','себе','себя','мой','моя','твой','ваш','что','так','уже','тут','там','нет','да','или','для','без','при','про','хочу','купить','максим','юрьевич','захар','кирилл'].forEach(function (w) { ULT98_STOP[w] = 1; });
   })();
   var ULT98_FOOD_RE = /(?:^|[^а-яеіѣ])(?:чай|кофей|коф[ей]|уха|пирог|мед|баранк|варенье|квас|портер|сбитень|калач|ватрушк|пряник|щи|борщ|окрошка|стерляд|судак|нельма|сиг|хариус|щук|окун|налим|карась|лещ|сорог|грог|пунш|коньяк|шампан|икра|сыр|колбас|ветчин|масло|молок|сливк|сметан|творог|яичн|яйц|хлеб|булк|блин|куриц|гус|утк|свин|говядин|баранин|сало|морс|кисель|оладь|каша|гречк|пшено|мясо|рыба|жарен|солен|копч|печен|вобла)/i;
   var ULT98_INTEREST_RE = /(?:^|[^а-яеіѣ])(?:рыбалк|охот[аеы]|книг|книжк|музыка|гармон|лес|тайга|собак|кот|кошк|лошад|сад|огород|церков|театр|шахмат|лодк|охотничь|шить|рукодел|пчел|улей|урожай|грибы|гриб|ягод|черемух|стрельб|ружь|лыж|коньк|трактир|телеграф)/i;
@@ -1877,7 +1890,7 @@ try {
         try {
           if (!p.speech || !p.speech.words) p.speech = { words: {} };
           var low98 = s.toLowerCase().replace(/ё/g, 'е');
-          var ws98 = low98.match(/[а-яе]{3,}/g) || [];
+          var ws98 = low98.match(/[а-яеѣёі]{3,}/g) || [];
           for (var wi = 0; wi < ws98.length; wi++) {
             var w98 = ws98[wi];
             if (!ULT98_STOP[w98]) {
@@ -2241,21 +2254,29 @@ try {
       return cand;
     } catch (eBG118) { return cand; }
   };
-  /* №123: пересевъ словъ изъ двухъ лентъ — разъ на сессію, порогъ «3+ разъ» */
+  /* №124: пересевъ словъ изъ двухъ лентъ — флагъ на карточкѣ (по гостю), порогъ «3+ разъ»;
+     источники: zahar_log_v4 (гость) и zahar_memory_v1.tape (собеседникъ, поле text) */
   try {
-    if (!window.__wordsSeeded123) {
-      window.__wordsSeeded123 = true;
+    var _pSeed = get();
+    if (_pSeed && !_pSeed.__wordsSeeded124) {
       var _tapes123 = [];
-      try { var _l4 = JSON.parse(localStorage.getItem('zahar_log_v4') || 'null'); if (Array.isArray(_l4)) _tapes123.push(_l4); } catch (eS123a) {}
-      try { var _l3 = JSON.parse(localStorage.getItem('zahar_log_v3') || localStorage.getItem('zahar_log_v2') || localStorage.getItem('zahar_log_v1') || 'null'); if (Array.isArray(_l3)) _tapes123.push(_l3); } catch (eS123b) {}
+      try { var _l4 = JSON.parse(localStorage.getItem('zahar_log_v4') || 'null'); if (Array.isArray(_l4)) _tapes123.push({ arr: _l4, who: 'guest' }); } catch (eS123a) {}
+      try {
+        var _mem123 = null;
+        try { if (typeof window.zaharMemory === 'function' && window.zaharMemory()) _mem123 = window.zaharMemory(); } catch (eM123a) {}
+        if (!_mem123 || !Array.isArray(_mem123.tape)) {
+          try { var _mr123 = JSON.parse(localStorage.getItem('zahar_memory_v1') || 'null'); if (_mr123 && Array.isArray(_mr123.tape)) _mem123 = _mr123; } catch (eM123b) {}
+        }
+        if (_mem123 && Array.isArray(_mem123.tape)) _tapes123.push({ arr: _mem123.tape, who: 'собеседник' });
+      } catch (eS123c) {}
       var _cnt123 = {}, _gnw123 = String(window.ZAHAR_USER_NAME || '').trim().split(/\s+/)[0] || '';
       _gnw123 = _gnw123.toLowerCase().replace(/ё/g, 'е').slice(0, 5);
       for (var _ti123 = 0; _ti123 < _tapes123.length; _ti123++) {
-        for (var _ej123 = 0; _ej123 < _tapes123[_ti123].length; _ej123++) {
-          var _en123 = _tapes123[_ti123][_ej123];
-          if (!_en123 || _en123.who !== 'guest') continue;
+        for (var _ej123 = 0; _ej123 < _tapes123[_ti123].arr.length; _ej123++) {
+          var _en123 = _tapes123[_ti123].arr[_ej123];
+          if (!_en123 || _en123.who !== _tapes123[_ti123].who) continue; /* №124: только своя лента */
           var _tx123 = String(_en123.text || '').toLowerCase().replace(/ё/g, 'е');
-          var _tw123 = _tx123.match(/[а-яе]{3,}/g) || [];
+          var _tw123 = _tx123.match(/[а-яеѣёі]{3,}/g) || [];
           for (var _wk123 = 0; _wk123 < _tw123.length; _wk123++) {
             var _wq123 = _tw123[_wk123];
             if (ULT98_STOP[_wq123]) continue;
@@ -2265,12 +2286,13 @@ try {
           }
         }
       }
-      var _pSeed = get();
       if (_pSeed) {
         if (!_pSeed.speech || !_pSeed.speech.words) _pSeed.speech = { words: {} };
+        /* №124: старые слова очищаются — пересчёт по живым источникам */
+        _pSeed.speech.words = {};
         var _seeded123 = false;
         for (var _sk2 in _cnt123) {
-          if (_cnt123[_sk2] >= 3 && !(_pSeed.speech.words[_sk2] > 0)) { _pSeed.speech.words[_sk2] = Math.min(_cnt123[_sk2], 12); _seeded123 = true; }
+          if (_cnt123[_sk2] >= 3) { _pSeed.speech.words[_sk2] = Math.min(_cnt123[_sk2], 12); _seeded123 = true; }
         }
         if (_seeded123) {
           var _ks123 = Object.keys(_pSeed.speech.words);
@@ -2279,8 +2301,8 @@ try {
             var _nw123 = {}; for (var _wi3 = 0; _wi3 < 60; _wi3++) _nw123[_ks123[_wi3]] = _pSeed.speech.words[_ks123[_wi3]];
             _pSeed.speech.words = _nw123;
           }
-          try { save(curKey(), _pSeed); } catch (eSv123) {}
         }
+        try { _pSeed.__wordsSeeded124 = true; save(curKey(), _pSeed); } catch (eSv123) {} /* №124: флагъ на карточкѣ */
       }
     }
   } catch (eSeed123) {}

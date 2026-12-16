@@ -35,6 +35,7 @@
 (function () {
 'use strict';
 
+/* №198 (16.12.2026): блокъ 1 — ножки реле по реестру (zaharPinsForRelay119), полъ аудита снятъ (честная вилка 30–56), щупъ дорожки — только при дежуркѣ наверху и безъ штампа, порогъ словъ 4, якорь «расскажи про X» изъятъ, emitъ: покрытие/входъ */
 const VERSION = 'правка №91 (стражъ имени: биографія не отдается за отвѣт о гостѣ; «как меня зовут» — изъ тетрадки; люби-лексика гаситъ name-интентъ)';
 const TAG = '[zahar_embed]';
   /* №82: щупъ семантики — zaharEmbedProbe('депеша') → топ-3 интента с баллами */
@@ -885,6 +886,21 @@ window.zaharPinsRelays119 = function (pins) {
     return _out119;
   } catch (ePr119) { return []; }
 };
+/* №198-блок1: ножки реле по реестру — имя файла → ножки (штампъ больше не кладетъ себя въ ножки) */
+window.zaharPinsForRelay119 = function (relay) {
+  try {
+    var _r119f = String(relay || ''); if (!_r119f) return [];
+    var _P119f = window.ZAHAR_PINS119 || {}, _out119f = [];
+    for (var _pn119f in _P119f) {
+      if (!Object.prototype.hasOwnProperty.call(_P119f, _pn119f)) continue;
+      var _arr119f = _P119f[_pn119f] || [];
+      for (var _j119f = 0; _j119f < _arr119f.length; _j119f++) {
+        if (_arr119f[_j119f] === _r119f) { _out119f.push(Number(_pn119f)); break; }
+      }
+    }
+    return _out119f;
+  } catch (ePf119) { return []; }
+};
 /* лексическій щупъ маршрута: сколько ключевыхъ словъ депеши ведутъ къ реле */
 window.zaharLampLexConf119 = function (s, route) {
   try {
@@ -922,7 +938,7 @@ window.zaharUnknownConf119 = function (q) {
     return Math.min(37, Math.max(16, base));
   } catch (eU119) { return 20; }
 };
-/* №119.2: живой аудитъ Лампы-1 — реальный балл качества ответа (71–96%): полнота + перекрытіе словъ */
+/* №119.2: живой аудитъ Лампы-1 — реальный балл качества ответа (30–56%): полнота + перекрытіе словъ */
 window.zaharAuditConf119 = function (q, out) {
   try {
     var s = String(out || '');
@@ -935,8 +951,9 @@ window.zaharAuditConf119 = function (q, out) {
     s.toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '').split(/[^а-яёa-z]+/).forEach(function (w) {
       if (w.length >= 4 && wq[w]) _hit119++;
     });
-    return Math.min(96, Math.max(68, 68 + full + Math.min(10, _hit119 * 3)));
-  } catch (eAu119) { return 75; }
+    /* №198-блок1: полъ снятъ — слабый ответъ показываетъ слабый баллъ (честная вилка 30–56) */
+    return Math.min(56, Math.max(30, 30 + full + Math.min(16, _hit119 * 3)));
+  } catch (eAu119) { return 40; }
 };
 /* синхронный щупъ Лампы-1: якорные интенты №118 прежде запасныхъ линій, топ-3 съ процентами */
 window.zaharLampSyncProbe119 = function (q) {
@@ -969,10 +986,11 @@ window.zaharLampSyncProbe119 = function (q) {
       _warm120p = window.zaharWarmTrack119(q);
       if (_warm120p) {
         window.__zaharWarm120 = _warm120p;
-        if (_top119[0] && typeof _top119[0].conf === 'number' && _top119[0].conf >= 80) { /* подъемъ только при дежуркѣ наверху */
+        if (_top119[0] && typeof _top119[0].conf === 'number' && (_top119[0].route === 'неизвѣстно' || _top119[0].conf < 45) && !(typeof window.__zaharStamp121 === 'string' && window.__zaharStamp121)) { /* №198-блок1: подъемъ только при дежуркѣ наверху или низкомъ баллѣ и безъ сработавшего штампа */
           var _widx120 = -1;
           for (var _wi120 = 0; _wi120 < _top119.length; _wi120++) { if (_top119[_wi120].route === _warm120p.route) { _widx120 = _wi120; break; } }
           if (_widx120 > 0) { var _wrow120 = _top119[_widx120]; _top119.splice(_widx120, 1); _top119.unshift(_wrow120); }
+          else if (_widx120 < 0) { _top119.unshift({ route: _warm120p.route, conf: (typeof window.zaharUnknownConf119 === 'function' ? window.zaharUnknownConf119(q) : 25) + 5, warm: true }); } /* дорожка поверхъ дежурки */
         }
       }
     } catch (eWTp120) { _warm120p = null; }
@@ -1084,14 +1102,15 @@ window.zaharWarmTrack119 = function (q) {
   try {
     var t = String(q || '').trim();
     var words = t.split(/\s+/).filter(Boolean);
-    if (!t || words.length > 5) return null;
+    if (!t || words.length > 4) return null; /* №198-блок1: порогъ словъ — 4 */
     var s = t.toLowerCase().replace(/ѣ/g, 'е').replace(/ё/g, 'е');
     /* №123: хвосты — даты времени и рыбные приметы, «еще»-нити */
-    var clar = /(?:^|[^а-я])(?:а\s+)?(?:вчера|позавчера|сегодня|нынче|завтра|послезавтра)\b/.test(s) || /(?:рыбалк|оби|не\s+ходил|не\s+был)/.test(s) || /(?:^|\s)ещ[её]/i.test(s) || /^(?:а\s+)?(?:расскажи|подробнее|еще\s+какие|а\s+какие|как\s+на\s+нег[оо]|как\s+на\s+не[её])(?![а-яёіѣ])/i.test(s);
+    /* №198-блок1: \b после кириллицы изъятъ — уточненія ловятся честно; «расскажи про X» дорожку не будитъ */
+    var clar = /(?:^|[^а-яёіѣ])(?:а\s+)?(?:вчера|позавчера|сегодня|нынче|завтра|послезавтра)(?![а-яёіѣ])/.test(s) || /(?:рыбалк|оби|не\s+ходил|не\s+был)/.test(s) || /(?:^|\s)ещ[её]/i.test(s) || /^(?:а\s+)?(?:подробнее|еще\s+какие|а\s+какие|как\s+на\s+нег[оо]|как\s+на\s+не[её])(?![а-яёіѣ])/i.test(s) || (/(?:^|\s)(?:а\s+)?расскажи(?![а-яёіѣ])(?!\s+про(?:[^а-яёіѣ]|$))/i.test(s) && words.length <= 4);
     /* №123: согласие — дорожка только при живом вопросе Захара */
     var agree = /^(?:добро|давай|хорошо|ладно|согласен|будет|а\s+давай|а\s+добро|да|желаю)(?![а-яёіѣ])/i.test(s);
     var now = Date.now();
-    var pin = null, route = null;
+    var pin = null, route = null, _pinFromCtx = false;
     var ctx = window.__zaharTopicCtx102;
     if (ctx && ctx.ts && (now - (ctx.ts || 0)) < 180000) {
       if (ctx.topic === 'weather' || ctx.topic === 'hum' || ctx.topic === 'temp' || ctx.topic === 'pr') { pin = 2; route = 'weather'; }
@@ -1099,6 +1118,15 @@ window.zaharWarmTrack119 = function (q) {
       else if (ctx.topic === 'news') { pin = 2; route = 'news'; }
       /* №123: охотничья ветка — ножка 9 («gun») */
       else if (ctx.topic === 'gun' || (window.__zaharLastAnimal59 && ((window.__zaharTurn59e || 0) - (window.__zaharLastAnimalTick59 || -999)) <= 3)) { pin = 9; route = 'gun'; }
+      _pinFromCtx = true;
+    }
+    /* №198-блок1 эт.2: clar — живой гейт: нить прошлого хода дорожат только уточненія
+       по бѣлому списку и короткіе (до двухъ словъ) реплики; отвѣтъ на живой вопросъ Захара
+       и согласіе дорожку не теряютъ («Расскажи про росомаху» нить не будитъ) */
+    if (pin && _pinFromCtx && !(clar || words.length <= 2 || agree)) {
+      var _pqGate = window.__zaharPendingQ98;
+      var _pqAliveGate = _pqGate && _pqGate.ts && (now - (_pqGate.ts || 0)) < 300000 && _pqGate.qType;
+      if (!_pqAliveGate) { pin = null; route = null; } /* нить мертва — реплика идетъ по-свежему */
     }
     if (!pin) {
       var pq = window.__zaharPendingQ98;
@@ -1136,8 +1164,9 @@ window.zaharLampEmit118 = function (o) {
     var _rel119 = (o.relays || []).filter(function (x) { return _FILESET122.indexOf(String(x)) >= 0; }).join(', ') || '—'; /* №122в-3: въ РЕЛЕ — только имена файловъ */
     var _stEmit122 = (typeof window.__zaharStamp121 === 'string' && window.__zaharStamp121) ? window.__zaharStamp121 : null;
     if (_relName120 && _rel119.indexOf(_relName120) < 0 && _relName120 === _stEmit122) _rel119 = (_rel119 === '—' ? _relName120 : _rel119 + ', ' + _relName120); /* №122-2e: дописываем только реально сработавшее реле (штампъ) */
-    var _l2s119 = Math.round(_q120) + '% ' + String(_relName120 || '—') + ' | обходной проводъ=' + (o.bypass ? 'да' : 'нѣтъ'); /* №122-2b: после процента — имя файла, не русское название */
-    var _audS119 = '[АУДИТ ЛАМПЫ-1: ' + window.zaharRouteName121(_aud119.winner || '—') + ' (' + Math.round(_q120) + '%)]';
+    var _l2s119 = 'покрытие ' + Math.round(_q120) + '% ' + String(_relName120 || '—') + ' | обходной проводъ=' + (o.bypass ? 'да' : 'нѣтъ'); /* №198-блок1: форматъ «покрытие N% файл» */
+    var _audFile119 = (function () { try { var _rf119 = window.zaharPinsRelays119(window.zaharRoutePins119(_aud119.winner || '')); return _rf119[0] || String(_aud119.winner || '—'); } catch (eAf119) { return String(_aud119.winner || '—'); } })(); /* №198-блок1: имя файла, не русское название маршрута */
+    var _audS119 = '[АУДИТ ЛАМПЫ-1: вход ' + Math.round(_aud119.conf || 0) + '% → реле ' + _audFile119 + ' (покрытие ' + Math.round(_q120) + '%)]';
     var _fin119 = '[ЛАМПА-2: ' + window.zaharRouteName121(_aud119.winner || '—') + (o.nelad ? ' |неладъ|' : '') + '] → на ленту >:';
     console.info('[ЛАМПА-1: ' + _l1s119 + '] → [РЕЛЕ: ' + _rel119 + '] → [ЛАМПА-2: ' + _l2s119 + '] → ' + _audS119 + ' → ' + _fin119);
     if (o.nelad) console.warn('[zahar_lamp] |неладъ| честный отказъ: депеша не осилена (вопросъ: ' + String(o.q || '—') + ')');
@@ -1173,7 +1202,7 @@ window.zaharLampProcess119 = function (q, ans) {
       var _st122 = (typeof window.__zaharStamp121 === 'string' && window.__zaharStamp121) ? window.__zaharStamp121 : null;
       var _winner119 = _win119.route, _wconf119 = _win119.conf || 0;
       if (_win119.route === 'неизвѣстно' && (_st122 || _warm120)) {
-        if (_st122) { _winner119 = _st122; _pins119 = [_st122]; _rel119 = [_st122]; } /* сработало реле — реальный слой */
+        if (_st122) { _winner119 = _st122; _pins119 = window.zaharPinsForRelay119(_st122); _rel119 = window.zaharPinsRelays119(_pins119); if (_rel119.indexOf(_st122) < 0) _rel119.push(_st122); } /* сработало реле — ножки по реестру */
         else { _winner119 = _warm120.route; _pins119 = window.zaharRoutePins119(_warm120.route); _rel119 = window.zaharPinsRelays119(_pins119); } /* сигналъ только по дорожке */
         _wconf119 = Math.max(_win119.conf || 0, window.zaharAuditConf119(q, _out119));
       }
