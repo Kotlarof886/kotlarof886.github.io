@@ -88,6 +88,8 @@
     var firstArg = (args && args.length > 0) ? args.shift() : '';
     var q = String(firstArg == null ? '' : firstArg);
     var callArgs = [firstArg].concat(args);
+    /* №126 Блокъ 1: узлы Шины 2 — новый ходъ, чистый реестръ узловъ */
+    try { window.__zaharBus2Nodes126 = []; } catch (eB2N126) {}
     add('guest', q);
     var r;
     window.__zaharLogInCall119 = true; /* №120: замокъ подъят ДО вызова реле */

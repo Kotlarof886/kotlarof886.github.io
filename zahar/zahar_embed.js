@@ -853,33 +853,41 @@ window.zaharDryCut118 = function (q, candidates, indices) {
    Форматъ консоли:
    [ЛАМПА-1: маршруты съ %] → [РЕЛЕ: имена файловъ] → [ЛАМПА-2: оценка % | обходной проводъ=да/нѣтъ] →
    [АУДИТ ЛАМПЫ-1: победительъ (conf%)] → [ЛАМПА-2: победительъ |неладъ|] → на ленту >: === */
-window.ZAHAR_PINS119 = {
-  2: ['fix','chat','sky'],
-  3: ['klev','river'],
-  4: ['lex','dict','words'],
-  5: ['shelves','conflicts'],
-  6: ['profile'],
-  7: ['custom','memory'],
-  8: ['phrases','stars'],
-  9: ['tales','brain']
+/* №126 Блокъ 2: канонъ платы — ШИНА 1 и ШИНА 10 — обводки аудита/выпуска, въ карте ихъ нѣтъ (никакой шины 0) */
+window.ZAHAR_BUSMAP126 = {
+  2: ['stars','words','fem','tail','tape','audit','note','orth','tales'],
+  3: ['dict','brain'],
+  4: ['profile','phrases'],
+  5: ['shelves','custom'],
+  6: ['sky','lex'],
+  7: ['river','memory'],
+  8: ['chat','conflicts'],
+  9: ['fix','klev']
 };
+/* №126 Блокъ 2: привязка маршрутовъ к шинамъ платы */
 window.ZAHAR_RPIN119 = {
-  profile: [6],
-  weather: [2], weather_eval: [2],
-  klev: [3], fishing_invite: [3],
-  gun: [9], tikhon: [7], traktir: [9],
-  enc: [4, 5],
-  news: [2], opinion: [7], refusal: [8], greeting: [6, 7], diag: [2], tea: [7], 'неизвѣстно': [2, 7, 9] /* №119.1: прочерка болѣше не будетъ; №122в-3: news — ножка 2 (chat), diag — діагностика, tea — чай */
+  weather: [2, 8, 9], weather_eval: [2, 6, 8, 9],
+  klev: [2, 8, 9], fishing_invite: [2, 8, 9],
+  sky: [2, 6], stars: [2, 6], river: [2, 7],
+  enc: [2, 3, 5, 6], profile: [2, 4],
+  custom: [2, 5, 7, 8], traktir: [2, 5, 7, 8], gun: [2, 5, 7, 8], tikhon: [2, 5, 7, 8],
+  name: [2, 4, 8], greeting: [2, 4, 8], chat: [2, 4, 8], news: [2, 4, 8], diag: [2, 4, 8], tea: [2, 4, 8],
+  opinion: [2, 4, 8], refusal: [2, 4, 8],
+  'неизвѣстно': [2, 3, 4, 5, 6, 7, 8, 9] /* №126: вееръ по всѣмъ рабочимъ шинамъ */
 };
 window.zaharRoutePins119 = function (route) {
-  try { return (window.ZAHAR_RPIN119 || {})[route] || []; } catch (eR119) { return []; }
+  try {
+    var r = (window.ZAHAR_RPIN119 || {})[String(route || '')];
+    if (r && r.length) return r.slice();
+    return (window.ZAHAR_RPIN119 || {})['неизвѣстно'].slice();
+  } catch (eR119) { return [2, 3, 4, 5, 6, 7, 8, 9]; }
 };
 window.zaharPinsRelays119 = function (pins) {
   try {
-    var _out119 = [], _m119 = {}, _P119p = window.ZAHAR_PINS119 || {};
+    var _out119 = [], _m119 = {}, _bm126p = window.ZAHAR_BUSMAP126 || {};
     var _list119 = (pins || []);
     for (var _i119 = 0; _i119 < _list119.length; _i119++) {
-      var _arr119 = _P119p[_list119[_i119]] || [];
+      var _arr119 = _bm126p[_list119[_i119]] || [];
       for (var _j119 = 0; _j119 < _arr119.length; _j119++) {
         if (!_m119[_arr119[_j119]]) { _m119[_arr119[_j119]] = true; _out119.push(_arr119[_j119]); }
       }
@@ -888,16 +896,13 @@ window.zaharPinsRelays119 = function (pins) {
   } catch (ePr119) { return []; }
 };
 /* №198-блок1: ножки реле по реестру — имя файла → ножки (штампъ больше не кладетъ себя въ ножки) */
-window.zaharPinsForRelay119 = function (relay) {
+window.zaharPinsForRelay119 = function (relay) { /* №126 Блокъ 2: имя файла → шины платы */
   try {
     var _r119f = String(relay || ''); if (!_r119f) return [];
-    var _P119f = window.ZAHAR_PINS119 || {}, _out119f = [];
-    for (var _pn119f in _P119f) {
-      if (!Object.prototype.hasOwnProperty.call(_P119f, _pn119f)) continue;
-      var _arr119f = _P119f[_pn119f] || [];
-      for (var _j119f = 0; _j119f < _arr119f.length; _j119f++) {
-        if (_arr119f[_j119f] === _r119f) { _out119f.push(Number(_pn119f)); break; }
-      }
+    var _bm126f = window.ZAHAR_BUSMAP126 || {}, _out119f = [];
+    for (var _bn126f in _bm126f) {
+      if (!Object.prototype.hasOwnProperty.call(_bm126f, _bn126f)) continue;
+      if (_bm126f[_bn126f].indexOf(_r119f) >= 0) { var _nb126f = parseInt(_bn126f, 10); if (_out119f.indexOf(_nb126f) < 0) _out119f.push(_nb126f); }
     }
     return _out119f;
   } catch (ePf119) { return []; }
@@ -1073,7 +1078,7 @@ window.Z121_ROUTE_NAMES121 = {
   weather_archive: 'погодный архивъ', gun: 'ружьё', news: 'новости', enc: 'словарь',
   tikhon: 'тихонъ', traktir: 'трактиръ', fishing_invite: 'вылазка на Обь',
   fishing_denial: 'отрицаніе рыбалки', klev_ask: 'справка о клѣвѣ', opinion: 'личное мнѣніе',
-  greeting: 'приветствіе', city: 'городъ', wire: 'проводка', letters: 'письма',
+  greeting: 'приветствіе', city: 'городъ', wire: 'проводка', letters: 'письма', name: 'имя', /* №126: имя */
   brain: 'мозгъ', sky: 'высь', stars: 'звёзды', profile: 'тетрадь', memory: 'память',
   phrases: 'фразы', tales: 'байки', custom: 'особая статья', chat: 'болтовня',
   fix: 'приборы', lex: 'лексиконъ', words: 'словарь', garble: 'помехи', idle: 'тишина', diag: 'діагностика', tea: 'чай', 'неизвѣстно': 'неизвѣстно' /* №122-2: words — казенный словарь тоже */
@@ -1119,9 +1124,11 @@ window.zaharWarmTrack119 = function (q) {
       } catch (eF125) { return false; }
     }
     var pin = null, route = null, _pinFromCtx = false;
+    /* №126: уточненіе имени по прогретой шинѣ — «а меня Максимъ» держитъ слушателя */
+    var _ref126 = /^\s*(?:а\s+)?(?:меня(?:\s+зовут)?|имя)(?![а-яёіѣ])/i.test(s);
     /* №125-блок2: слушатель первенствует надъ контекстомъ — уточненіе держитъ нить прошлого хода */
     var _lis125 = window.__zaharListener125;
-    if (_lis125 && _lis125.pin && _lis125.route && (_turn125 - (Number(_lis125.turn) || 0)) <= 1 && (clar || agree || words.length <= 2)) {
+    if (_lis125 && _lis125.pin && _lis125.route && (_turn125 - (Number(_lis125.turn) || 0)) <= 1 && (clar || agree || words.length <= 2 || _ref126)) {
       return { pin: Number(_lis125.pin) || 0, route: String(_lis125.route) };
     }
     var ctx = window.__zaharTopicCtx102;
@@ -1129,7 +1136,7 @@ window.zaharWarmTrack119 = function (q) {
       if (ctx.topic === 'weather' || ctx.topic === 'hum' || ctx.topic === 'temp' || ctx.topic === 'pr') { pin = 2; route = 'weather'; }
       else if (ctx.topic === 'klev') { pin = 3; route = 'klev'; }
       else if (ctx.topic === 'news') { pin = 2; route = 'news'; }
-      /* №123: охотничья ветка — ножка 9 («gun») */
+      /* №123: охотничья ветка — ШИНА 9 («gun») */
       else if (ctx.topic === 'gun' || (window.__zaharLastAnimal59 && ((window.__zaharTurn59e || 0) - (window.__zaharLastAnimalTick59 || -999)) <= 1)) { pin = 9; route = 'gun'; }
       _pinFromCtx = true;
     }
@@ -1169,32 +1176,63 @@ window.zaharLampEmit118 = function (o) {
     var _top119 = (o.top || []).slice();
     var _aud119 = o.audit || {}; /* №120.1: аудитъ читается первымъ — честные проценты */
     var _q120 = (typeof _aud119.quality === 'number') ? _aud119.quality : (typeof o.lamp2 === 'number' ? o.lamp2 : 0);
-    var _relName120 = window.zaharRelayGuess119(o.answer, o.relays); /* №120.1: имя сработавшаго реле */
+    var _relName120 = window.zaharRelayGuess119(o.answer, o.relays); /* №120.1: имя сработавшаго реле — файлъ */
     var _warm120 = o.warm || null; /* №120.1: прогретая дорожка */
-    var _l1s119 = _top119.slice(0, 3).map(function (t) { return window.zaharRouteName121(t.route) + ' (' + (t.conf || 0) + '%)'; }).join(' | ') || '—';
-    if (_warm120) _l1s119 += ' | дорожка=' + window.zaharRouteName121(_warm120.route || '—') + ' (ножка ' + (_warm120.pin || 0) + ')';
-    var _FILESET122 = ['fix','chat','sky','klev','river','words','dict','shelves','conflicts','profile','memory','custom','phrases','stars','tales','brain','lex'];
-    var _rel119 = (o.relays || []).filter(function (x) { return _FILESET122.indexOf(String(x)) >= 0; }).join(', ') || '—'; /* №122в-3: въ РЕЛЕ — только имена файловъ */
-    var _stEmit122 = (typeof window.__zaharStamp121 === 'string' && window.__zaharStamp121) ? window.__zaharStamp121 : null;
-    if (_relName120 && _rel119.indexOf(_relName120) < 0 && _relName120 === _stEmit122) _rel119 = (_rel119 === '—' ? _relName120 : _rel119 + ', ' + _relName120); /* №122-2e: дописываем только реально сработавшее реле (штампъ) */
-    var _l2s119 = 'покрытие ' + Math.round(_q120) + '% ' + String(_relName120 || '—') + ' | обходной проводъ=' + (o.bypass ? 'да' : 'нѣтъ'); /* №198-блок1: форматъ «покрытие N% файл» */
+    var _route119 = _aud119.winner || (_top119[0] && _top119[0].route) || 'неизвѣстно';
+    var _conf119 = (typeof _aud119.conf === 'number') ? _aud119.conf : ((_top119[0] && _top119[0].conf) || 0);
+    var _pins126 = (o.pins && o.pins.length) ? o.pins.slice() : window.zaharRoutePins119(_route119); /* №126: открытые шины */
     var _audFile119 = (function () { try { var _rf119 = window.zaharPinsRelays119(window.zaharRoutePins119(_aud119.winner || '')); return _rf119[0] || String(_aud119.winner || '—'); } catch (eAf119) { return String(_aud119.winner || '—'); } })(); /* №198-блок1: имя файла, не русское название маршрута */
-    var _audS119 = '[АУДИТ ЛАМПЫ-1: вход ' + Math.round(_aud119.conf || 0) + '% → реле ' + _audFile119 + ' (покрытие ' + Math.round(_q120) + '%)]';
-    var _fin119 = '[ЛАМПА-2: ' + window.zaharRouteName121(_aud119.winner || '—') + (o.nelad ? ' |неладъ|' : '') + '] → на ленту >:';
-    console.info('[ЛАМПА-1: ' + _l1s119 + '] → [РЕЛЕ: ' + _rel119 + '] → [ЛАМПА-2: ' + _l2s119 + '] → ' + _audS119 + ' → ' + _fin119);
-    if (o.nelad) console.warn('[zahar_lamp] |неладъ| честный отказъ: депеша не осилена (вопросъ: ' + String(o.q || '—') + ')');
+    var _outFile126 = _relName120 || _audFile119 || '—'; /* №126: файлъ, выдавшій ответъ */
+    var _bus126 = null; /* №126: шина файла-реле */
+    try {
+      var _bm126 = window.ZAHAR_BUSMAP126 || {};
+      if (_outFile126 && _outFile126 !== '—') { for (var _bk126 in _bm126) { if (Object.prototype.hasOwnProperty.call(_bm126, _bk126) && _bm126[_bk126].indexOf(_outFile126) >= 0) { _bus126 = parseInt(_bk126, 10); break; } } }
+      if (_bus126 === null && _pins126.length) _bus126 = _pins126[0];
+    } catch (eB126) {}
+    /* №126 Блокъ 1: узлы Шины 2 — лента, хвостъ, аудитъ */
+    try {
+      if (typeof window.__zaharBus2Mark126 === 'function') {
+        window.__zaharBus2Mark126('tape');
+        if (window.__zaharTail11 === true) window.__zaharBus2Mark126('tail');
+        if (!o.bypass) window.__zaharBus2Mark126('audit');
+      }
+    } catch (eM126) {}
+    var _nodes126 = ((window.__zaharBus2Nodes126 || []).slice()).join(', ') || 'нѣтъ';
+    /* №126: Одноходовый Слушатель — взведёнъ на этомъ ходѣ? */
+    var _lis126 = null;
+    try {
+      var _lt126 = window.__zaharListener125;
+      if (_lt126 && typeof _lt126.pin === 'number' && _lt126.pin >= 2 && _lt126.pin <= 9 && _lt126.turn126 != null && Number(_lt126.turn126) === Number(window.__zaharTurn103Count || -1)) _lis126 = _lt126;
+    } catch (eL126) {}
+    var _warmPin126 = (_warm120 && _warm120.pin) ? _warm120.pin : (_lis126 ? _lis126.pin : null);
+    var _outStr119 = String(o.answer || '');
+    var _busTxt126 = (_bus126 != null ? String(_bus126) : '—');
+    var _s126 = '';
+    if (o.nelad) {
+      /* №126 Блокъ 2: честный отказъ */
+      _s126 = '[ЛАМПА-1: ' + window.zaharRouteName121(_route119) + ' (' + Math.round(_conf119) + '%)] → [ШИНЫ: ' + (_pins126.join(', ') || '—') + '] → [ЛАМПА-2: отказъ от ' + _outFile126 + ' (ШИНА ' + _busTxt126 + ') + узлы ШИНЫ 2 (' + _nodes126 + ') | обходной проводъ=нѣтъ] → [АУДИТ (ШИНА 10→1): вход ' + Math.round(_conf119) + '% → реле ' + _outFile126 + ' (покрытие 0%) |неладъ|] → [ВЫПУСК (ШИНА 10→1): ' + window.zaharRouteName121(_route119) + ' |неладъ|] → на ленту >:';
+    } else if (o.bypass) {
+      /* №126 Блокъ 2: прямой проходъ по прогретой шинѣ */
+      var _l1b126 = window.zaharRouteName121(_route119) + ' (' + Math.round(_conf119) + '%)';
+      if (_warmPin126 != null) _l1b126 += ' | прогрета ШИНА ' + _warmPin126;
+      _s126 = '[ЛАМПА-1: ' + _l1b126 + '] → [ШИНЫ: ' + (_pins126.join(', ') || '—') + '] → [ЛАМПА-2: ответ от ' + _outFile126 + ' (ШИНА ' + _busTxt126 + ') + узлы ШИНЫ 2 (' + _nodes126 + ') | обходной проводъ=да (ШИНА 10→1): ' + window.zaharRouteName121(_route119) + '] → на ленту >:';
+    } else {
+      /* №126 Блокъ 2: штатный ходъ */
+      var _warmPart126 = _lis126 ? (' | прогрета ШИНА ' + _lis126.pin + ' (' + window.zaharRouteName121(_lis126.route || '—') + ')') : '';
+      _s126 = '[ЛАМПА-1: ' + window.zaharRouteName121(_route119) + ' (' + Math.round(_conf119) + '%)] → [ШИНЫ: ' + (_pins126.join(', ') || '—') + '] → [ЛАМПА-2: ответ от ' + _outFile126 + ' (ШИНА ' + _busTxt126 + ') + узлы ШИНЫ 2 (' + _nodes126 + ')' + _warmPart126 + ' | обходной проводъ=нѣтъ] → [АУДИТ (ШИНА 10→1): вход ' + Math.round(_conf119) + '% → реле ' + _outFile126 + ' (покрытие ' + Math.round(_q120) + '%)] → [ВЫПУСК (ШИНА 10→1): ' + window.zaharRouteName121(_route119) + '] → на ленту >:';
+    }
+    console.info(_s126);
     window.dispatchEvent(new CustomEvent('zahar:lamp', {
       detail: {
-        lamp1: { top: _top119, route: _aud119.winner || null, conf: _aud119.conf || 0 },
-        relays: o.relays || [],
-        pins: (o.pins || []).slice(),
-        lamp2: (typeof o.lamp2 === 'number') ? o.lamp2 : 0,
+        inputText: String(o.q || ''),
+        lamp1: { top: _top119, route: _route119, conf: _conf119 },
+        openedPins: _pins126.slice(),
+        winnerRelay: { name: _relName120 || null, pin: _bus126 },
+        bus2Nodes: (window.__zaharBus2Nodes126 || []).slice(),
+        warmPin: _warmPin126,
         bypass: !!o.bypass,
-        nelad: !!o.nelad,
-        answer: String(o.answer || '').slice(0, 200), /* №120: ответъ въ событии (срезъ 200) */
-        relay: (o && o.nelad) ? null : _relName120, /* №122б-3e: при неладѣ реле нѣтъ */
-        warm: _warm120 ? { pin: _warm120.pin || 0, route: _warm120.route || '—' } : null, /* №120.1: дорожка въ событии */
-        audit: { winner: _aud119.winner || null, conf: _aud119.conf || 0, quality: _aud119.quality, forced: !!_aud119.forced, nelad: !!o.nelad }, /* №120: честный аудитъ */
+        audit: { inputConf: _conf119, coverage: (o.nelad ? 0 : Math.round(_q120)), nelad: !!o.nelad },
+        outputText: _outStr119.slice(0, 200),
         ts: Date.now()
       }
     }));
@@ -1211,13 +1249,24 @@ window.zaharLampProcess119 = function (q, ans) {
       var _clarPT125 = /(?:^|[^а-яеіѣ])(?:а\s+)?(?:вчера|позавчера|сегодня|нынче|завтра|послезавтра)(?![а-яеіѣ])/.test(_sPT125) ||
         /(?:^|\s)(?:через\s+\S+\s+дн|какая\s+дата|какое\s+число)/.test(_sPT125) ||
         /^(?:а\s+)?(?:подробнее|ещ[её]|а\s+какие|как\s+на\s+нег[оо]|как\s+на\s+не[её])(?![а-яеіѣ])/.test(_sPT125) ||
-        /^(?:да|добро|давай|хорошо|ладно|буде)(?![а-яеіѣ])/.test(_sPT125);
+        /^(?:да|добро|давай|хорошо|ладно|буде)(?![а-яеіѣ])/.test(_sPT125) ||
+        /^\s*(?:а\s+)?(?:меня(?:\s+зовут)?|имя)(?![а-яеіѣ])/.test(_sPT125); /* №126: уточненіе имени по прогретой шинѣ */
       if (_wPT125 && _clarPT125 && _out119 && !window.zaharLampFail119(_out119)) {
         var _pinsPT125 = window.zaharRoutePins119(_wPT125.route);
         var _relPTList125 = window.zaharPinsRelays119(_pinsPT125) || [];
         var _relPT125 = _relPTList125.join(', ') || '—';
         var _qPT125 = Math.round(window.zaharAuditConf119(q, _out119));
-        console.info('[РЕЛЕ: ' + _relPT125 + '] → [ЛАМПА-2: покрытие ' + _qPT125 + '% ' + (_relPTList125[0] || '—') + ' | обходной проводъ=да] → на ленту >:'); /* №125-блок2: безъ строки аудита */
+        /* №126 Блокъ 2: прямой проходъ по прогретой шинѣ — канонъ консоли */
+        var _outPT126 = zaharRelayGuess119(_out119, _relPTList125) || _relPTList125[0] || '—';
+        var _busPT126 = null;
+        try {
+          var _bmPT126 = window.ZAHAR_BUSMAP126 || {};
+          if (_outPT126 && _outPT126 !== '—') { for (var _bkPT126 in _bmPT126) { if (Object.prototype.hasOwnProperty.call(_bmPT126, _bkPT126) && _bmPT126[_bkPT126].indexOf(_outPT126) >= 0) { _busPT126 = parseInt(_bkPT126, 10); break; } } }
+          if (_busPT126 === null && _pinsPT125.length) _busPT126 = _pinsPT125[0];
+        } catch (eBPT126) {}
+        try { if (typeof window.__zaharBus2Mark126 === 'function') { window.__zaharBus2Mark126('tape'); if (window.__zaharTail11 === true) window.__zaharBus2Mark126('tail'); } } catch (eMPT126) {} /* №126: узлы Шины 2 */
+        var _nodesPT126 = ((window.__zaharBus2Nodes126 || []).slice()).join(', ') || 'нѣтъ';
+        console.info('[ЛАМПА-1: ' + window.zaharRouteName121(_wPT125.route) + ' (' + _qPT125 + '%) | прогрета ШИНА ' + (_wPT125.pin || 0) + '] → [ШИНЫ: ' + (_pinsPT125.join(', ') || '—') + '] → [ЛАМПА-2: ответ от ' + _outPT126 + ' (ШИНА ' + (_busPT126 != null ? _busPT126 : '—') + ') + узлы ШИНЫ 2 (' + _nodesPT126 + ') | обходной проводъ=да (ШИНА 10→1): ' + window.zaharRouteName121(_wPT125.route) + '] → на ленту >:');
         try { window.__zaharWarm120 = _wPT125; } catch (eWPT125) {}
         try { if (window.__zaharListener125) window.__zaharListener125.turn = (window.__zaharTurn59e || 0); } catch (eLPT125) {} /* №125-блок2: перезарядка на текущій ходъ */
         return ans; /* №125-блок2: отвѣтъ мимо повторного конвейера */
