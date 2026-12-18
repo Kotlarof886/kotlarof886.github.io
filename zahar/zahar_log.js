@@ -1,4 +1,8 @@
 /* ============================================================
+   zahar_log.js v12.1 — СБОРКА №127 (Блокъ 1: таймаутъ замка 8 сек.,
+   снятіе замка сразу послѣ Лампы въ синхронной веткѣ)
+   ============================================================ */
+/* ============================================================
    zahar_log.js v12.0 — СТАБИЛЬНАЯ ВЕРСИЯ
    - Буфер не теряется при ошибках
    - Защита от шторма событий
@@ -93,9 +97,10 @@
     add('guest', q);
     var r;
     window.__zaharLogInCall119 = true; /* №120: замокъ подъят ДО вызова реле */
-    /* №122в-2: страховочный таймаутъ замка — зависший Promise не держитъ шлюзъ вечно (50 сек.) */
+    /* №127 Блокъ 1: страховочный таймаутъ замка — зависший Promise не держитъ шлюзъ вечно (8 сек.) */
     var _lockTimer122v = null;
-    try { _lockTimer122v = setTimeout(function () { try { window.__zaharLogInCall119 = false; add('zakhar', '(замокъ шлюза сънятъ по таймауту: 50 сек.)'); } catch (eT122v) {} }, 50000); } catch (eT122v2) {}
+    /* №127 Блокъ 1: страховочный таймаутъ замка — 8 секундъ (было 50) */
+    try { _lockTimer122v = setTimeout(function () { try { window.__zaharLogInCall119 = false; add('zakhar', '(замокъ шлюза сънятъ по таймауту: 8 сек.)'); } catch (eT122v) {} }, 8000); } catch (eT122v2) {}
     try { r = orig.apply(self, callArgs); }
     catch (e) { window.__zaharLogInCall119 = false; if (_lockTimer122v) { try { clearTimeout(_lockTimer122v); _lockTimer122v = null; } catch (eT122v3) {} } add('zakhar', '(аппаратъ молчитъ: сбой на линіи)'); throw e; } /* №122в-2: таймеръ снятъ */
     /* №118 Блок1: Лампы и накопитель сбоевъ на каждомъ ходѣ */
@@ -110,8 +115,10 @@
         r.then(function (v) { add('zakhar', extract(v)); },
                function () { add('zakhar', '(аппаратъ молчитъ)'); });
       } else {
-        add('zakhar', extract(r));
+        /* №127 Блокъ 1: замокъ снятъ сразу послѣ Лампы — синхронныя строки шлюзъ не держатъ */
         window.__zaharLogInCall119 = false;
+        if (_lockTimer122v) { try { clearTimeout(_lockTimer122v); _lockTimer122v = null; } catch (eS127) {} }
+        add('zakhar', extract(r));
       }
     } catch (e) { try { window.__zaharLogInCall119 = false; } catch (e2) {} }
     return r;
