@@ -1,3 +1,4 @@
+/* === №131 (19.12.2026): топикъ zahar_barnaul_1896_v2 (выходъ изъ-подъ блокировки старого); блокировка 403 въ send() и въ zaharLogDigest съ проверкой до fetch (пауза 1 часъ); троттлингъ разбора сбоевъ 45 сек. (zahar_digest_last_try). === */
 /* === №130-3 эт.2 (19.12.2026): заголовки ленты и разбора — латиницей («Zahar Log», «Zahar Digest») — ntfy.sh не возвращаетъ 403. === */
 /* === №130-3 (19.12.2026): стражъ fetch въ send() съ отпиской и снятіемъ sending; заголовки ленты — латиницей (эт.2); статусы v12.0 → v12.1 (console, versionHeader, zaharLogStatus). === */
 /* ============================================================
@@ -24,7 +25,7 @@
     periodicMs: 5 * 60 * 1000      // Периодическая отправка раз в 5 минут
   };
 
-  var NTFY_TOPIC = 'zahar_log_99f2b_2026';
+  var NTFY_TOPIC = 'zahar_barnaul_1896_v2'; /* №131 Блокъ 4: свежий топикъ — старый подъ блокировкой на публичномъ ntfy.sh */
 
   var BUF = [];
   var idleTimer = null, hideTimer = null, periodicTimer = null;
@@ -380,6 +381,12 @@
           setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs);
           LOG.lastErr = stamp() + ' — 429 (блокировка IP). Буфер сохранён.';
           console.warn('[zahar_log] 429 от ntfy.sh. Ждём час. Буфер сохранён: ' + BUF.length);
+        } else if (r.status === 403) { /* №131 Блокъ 4: пауза часъ, чтобы браузеръ не спамилъ 403 на каждомъ ходѣ */
+          sending = false;
+          allOk = false;
+          setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs);
+          LOG.lastErr = stamp() + ' — 403 (запретъ ntfy.sh). Пауза часъ. Буфер сохранён.';
+          console.warn('[zahar_log] 403 от ntfy.sh. Ждём час. Буфер сохранён: ' + BUF.length);
         } else {
           throw new Error('HTTP ' + r.status);
         }
@@ -519,6 +526,11 @@
     if (!arr || !arr.length) return false;
     var until = getNum('zahar_log_blocked_until');
     if (until > Date.now()) return false; /* общий учёт 429 */
+    /* №131 Блокъ 4: троттлингъ 45 сек. — отсылки разбора не чаще раза въ 45 секундъ */
+    try {
+      var _dgLastTry131 = getNum('zahar_digest_last_try');
+      if (_dgLastTry131 && (Date.now() - _dgLastTry131) < 45000) return false;
+    } catch (eT131a) {}
     /* №120: замокъ отправки — вторая порція въ полётѣ не запускается */
     if (window.__zaharDigestSending119 === true) return false;
     window.__zaharDigestSending119 = true;
@@ -534,6 +546,7 @@
     var sentSeq = 0;
     for (var i = 0; i < arr.length; i++) { var _s = Number(arr[i].seq || 0); if (_s > sentSeq) sentSeq = _s; }
     try {
+      setNum('zahar_digest_last_try', Date.now()); /* №131 Блокъ 4: штампъ попытки — только после всѣхъ стражей */
       return window.zaharLogDigest(body, function (ok) {
       try { clearTimeout(_dgTO120); } catch (eC120) {}
       window.__zaharDigestSending119 = false;
@@ -585,12 +598,15 @@
   };
   window.zaharLogDigest = function (body, onSuccess) {
     try {
+      /* №131 Блокъ 4: блокировка 403/429 проверяется до отсылки — браузеръ не спамитъ запрещенный серверъ */
+      var _bl131d = getNum('zahar_log_blocked_until');
+      if (_bl131d > Date.now()) { if (onSuccess) onSuccess(false, null); return false; }
       var params = new URLSearchParams({ title: 'Zahar Digest', priority: '3', tags: 'scroll' });
       var url = 'https://ntfy.sh/' + NTFY_TOPIC + '?' + params.toString();
       fetch(url, { method: 'POST', body: String(body || '') })
         .then(function (r) {
           if (r && r.ok) { setNum('zahar_log_blocked_until', 0); if (onSuccess) onSuccess(true, r); }
-          else if (r && r.status === 429) { setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs); if (onSuccess) onSuccess(false, r); }
+          else if (r && (r.status === 429 || r.status === 403)) { setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs); if (onSuccess) onSuccess(false, r); }
           else { if (onSuccess) onSuccess(false, r); }
         })
         .catch(function () { if (onSuccess) onSuccess(false, null); });

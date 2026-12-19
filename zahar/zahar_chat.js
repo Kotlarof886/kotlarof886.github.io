@@ -1,3 +1,4 @@
+/* === Сборка №131 (19.12.2026: Блокъ 1 — оба порядка «купить ружье/ружье купить» на советъ гостю (pre103 + дверъ Z103 прежде кастома); Блокъ 2 — тема wind въ answerWind, ветеръ на завтра/послезавтра изъ ведомости безъ полной сводки, wind въ календарномъ исключеніи #60.0а; Блокъ 4 — въ zahar_log.js) === */
 /* === Сборка №130-3 (19.12.2026: общая сводка погоды без архива, баги 1–6 тетради и диалогов, страж fetch) === */
 /* === Сборка №129 (18.12.2026): узоръ праздника ловитъ вчера/завтра/позавчера/послезавтра и был/была/было/были;
    пин слушателя не горитъ на маршруте «неизвѣстно»; полный погодный вопросъ о вчера/завтра ставитъ подтему и
@@ -1605,6 +1606,8 @@ function zaharOuterPre103(q) {
     var _dow189 = /(понедельник|вторник|сред[уа]|четверг|пятниц[уа]|суббот[уа])/.test(low);
     if (_dow189 && /(давай|пойдем|пойдѣм|сходим|пошли|идем|идѣм)/.test(low)) return femizeOut(fillN11(NB_PU_WD189));
     if (/ружь/.test(low) && (/посов[еѣ]т/.test(low) || /(?:^|[^а-я])(?:как[оа][ей]\s+ружь|выбрать[^а-я]{0,6}ружь|купить[^а-я]{0,6}ружь|(?:гд[еѣ])[^а-я]{0,12}(?:купить|приобрест))/.test(low))) return femizeOut(fillN11(NB_PU_GUN189)); /* №113 ч.2-4 */
+    /* №131 Блокъ 1: оба порядка словъ — «купить ружье» и «ружье купить» (включая «я хочу себе ружье купить») — советъ гостю, а не мечта Захара */
+    if (/ружь[а-яё]*[\s\S]{0,16}(?:купить|приобрест|выбрать|посов[еѣ]т)|(?:купить|приобрест|выбрать|посов[еѣ]т)[\s\S]{0,16}ружь[а-яё]*/i.test(low)) return femizeOut(fillN11(NB_PU_GUN189)); /* №131 Блокъ 1 */
     /* №100: склоненіе города для «въ ...» — по чину (Барнаулъ → въ Барнаулѣ) */
     function zaharCityPre100(c) {
       try {
@@ -3336,6 +3339,9 @@ function holidayOnDate57(q) {
     } catch (eA103b) { return Promise.resolve(fill(pick(WX_FAIL))); }
   }
   function answerWind() { window.zaharStamp121('weather');
+    /* №131 Блокъ 2: тема ветра фиксируется на входѣ — «а завтра» бьетъ въ ветеръ на завтра, а не въ полную сводку */
+    try { window.__zaharWxTopic = { k: 'wind', ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eT170w) {}
+    try { window.__zaharLastTheme59 = 'weather'; window.__zaharThemeTick59 = (window.__zaharTurn59e || 0); } catch (eTh59w) {}
     var c = fullCacheGet();
     var rep = function (d) {
       if (!d || d.ws === undefined || d.ws === null)
@@ -6676,6 +6682,20 @@ if (/(пойдем|пойдемъ|пошли|сходим|идем|идемъ|с
         try { window.__zaharWxTopic = { k: 'hum', ts: Date.now(), turn: (window.__zaharTurn59e || 0)}; } catch (eT170c) {}
         return femizeOut(fill('Влажность воздуха на ' + _azL14 + ' — ' + Math.round(_huD156) + '%.' + _huT156));
       }
+      /* №131 Блокъ 2: «а завтра» при живой теме ветра — только ветеръ на нужный день, безъ полной сводки */
+      var _wd131 = (W75.data && W75.data.days && W75.data.days[_azD14]) ? W75.data.days[_azD14] : null;
+      var _wAsk131 = /в[еѣ]т[её]|ветр/.test(_sM170) && !/давлен|барометр|осадк|дожд|сн[еѣ]г|влажн|погод|температур/.test(_sM170);
+      if ((_topic170 === 'wind' && !/давлен|барометр|осадк|дожд|сн[еѣ]г|влажн|погод/.test(_sM170)) || _wAsk131) {
+        awaitingJob = false; lastTopic59 = 'wx';
+        try { window.__zaharWxTopic = { k: 'wind', ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eT170w2) {}
+        try { window.__zaharLastTheme59 = 'weather'; window.__zaharThemeTick59 = (window.__zaharTurn59e || 0); } catch (eTh59w2) {}
+        if (_wd131 && _wd131.wind !== null && _wd131.wind !== undefined) {
+          var _wms131 = Math.round((_wd131.wind / 3.6) * 10) / 10;
+          var _wvr131 = Math.round(_wd131.wind * 0.9374);
+          return femizeOut(fill('Ветеръ на ' + _azL14 + ', {N}: ' + (_wd131.wdirName || 'перѣменный') + ', ' + z75windWord(_wms131) + ': ' + String(_wms131).replace('.', ',') + ' ' + formOf(Math.round(_wms131), 'метръ', 'метра', 'метровъ') + ' въ секунду (' + _wvr131 + ' ' + formOf(_wvr131, 'верста', 'версты', 'вёрстъ') + ' въ часъ).'));
+        }
+        return femizeOut(fill('О вѣтрѣ на ' + _azL14 + ' въ ведомости покаместъ не значится, {N}.'));
+      }
       var _d156 = (W75.data && W75.data.days && W75.data.days[_azD14]) ? W75.data.days[_azD14] : null;
       if (_d156) {
         var _r156 = z75range(_d156);
@@ -6701,7 +6721,7 @@ var _k74t = null; try { _k74t = zaharKlevReply(_shM); } catch (eK74t) { _k74t = 
 
     /* №60.0а: «а завтра?» — завтрашній день недели, дата и святцы */
     if (/((что|какой|какое|какого|какая|какова|какои|какія)\s+завтра|завтра\s+(что|какой|какое|какого|какая|какои|какія|число|день|дата)|(^|[^а-я])завтра\s*\?|(^|[^а-я])(а\s+)?завтра\s*[?!]?$)/.test(_shM) && !/праздник|до завтра|на завтра|пойдем|пойдемъ|сходим|пошли|(?:(?:^|[^а-я])охот)|на лос|на за[йя]|(?:(?:^|[^а-я])(рыбачит|рыбалк|удочк|кл[еѣ]в|клев|совет))|завтрак|давлен|барометр|влажн|сырост/.test(_shM) /* №104 п.3: влажность на завтра — къ zaharGuard75Wx, не къ календарю завтра */
-        && !(window.__zaharWxTopic && window.zaharFresh125(window.__zaharWxTopic, 180000) && /^(?:hum|pr|prc|press|osad)$/.test(String(window.__zaharWxTopic.k || ''))) /* №130-3: свежая погодная тема — не календарёмъ */
+        && !(window.__zaharWxTopic && window.zaharFresh125(window.__zaharWxTopic, 180000) && /^(?:hum|pr|prc|press|osad|wind)$/.test(String(window.__zaharWxTopic.k || ''))) /* №130-3: свежая погодная тема — не календарёмъ */
 ) {
       var _tm59 = new Date(); _tm59.setDate(_tm59.getDate() + 1);
       var _dw59c = ['воскресенье','понедельникъ','вторникъ','среда','четвергъ','пятница','суббота'][_tm59.getDay()];
@@ -12813,6 +12833,16 @@ window.FATHER_NOM189 = {
       try { q = String(q).replace(/(^|[^а-яёіѣ])завтроа(?=$|[^а-яёіѣ])/g, '$1завтра'); } catch (eZav130a) {} /* №130-3 */
       try { q = String(q).replace(/(^|[^а-яёіѣ])завтро(?=$|[^а-яёіѣ])/g, '$1завтра'); } catch (eZav130b) {} /* №130-3 */
       try { q = String(q).replace(/рассомах/g, 'росомах'); } catch (eRos122v) {} /* №122в-4: опечатка росомахи */
+      /* №131 Блокъ 1: покупка/выборъ ружья — дверъ прежде кастома и мечты Захара (оба порядка словъ) */
+      try {
+        var _qGun131 = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е');
+        if (/ружь[а-яё]*[\s\S]{0,16}(?:купить|приобрест|выбрать|посов[еѣ]т)|(?:купить|приобрест|выбрать|посов[еѣ]т)[\s\S]{0,16}ружь[а-яё]*/i.test(_qGun131)) {
+          window.zaharStamp121('chat');
+          var _gOut131 = attach43(q, femizeOut(fillN11(NB_PU_GUN189)));
+          _lastOut103 = _gOut131;
+          return Promise.resolve(_gOut131);
+        }
+      } catch (eGun131) {}
       /* №116-1g: одноходовый резолвер местоимений — на самом входѣ стража, выше анкеты и всѣхъ перехватовъ */
       try { if (typeof window.__zaharEntResolve116 === 'function') q = window.__zaharEntResolve116(q); } catch (eEntR116z) {}
       _turn103++; _prevQ103 = _curQ103; _curQ103 = low103(q);
