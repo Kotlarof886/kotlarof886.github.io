@@ -1,3 +1,7 @@
+/* === Сборка №128/№129 (18.12.2026): хелпер ZaharWarmGate128 — врата добивокъ (мостикъ, барабаны,
+   климатическая заметка): дѣловой/собранный гость (tempo|focus <= -4), дурное настроеніе и прогретая
+   дорожка (__zaharWarm120 свежее 30 сек.) украшеній не получаютъ; врата ставятся по готовому тексту
+   ДО списанія кулдауна — пулы не гаснутъ впустую. === */
 /* ============================================================
    zahar_profile.js — «ЖИВАЯ ТЕТРАДЬ ЗАХАРА» (эт.12, №43)
    №43 (6.12.2026): телеметрія гостя (timing, telegraph, eraPlay),
@@ -1474,6 +1478,21 @@ function ZaharOrthAnchor13(w) {
   try { if (typeof window.zaharOrth189 === 'function') return String(window.zaharOrth189(x)); } catch (eOa13) {}
   try { return x.replace(/([бвгджзклмнпрстфхцчшщ])(?=$|[\s.,!?;:»”)\]-])/g, '$1ъ'); } catch (eOa13b) { return x; }
 }
+/* №128/№129 (18.12.2026): врата добивокъ — дѣловой или собранный гость, дурное настроеніе и прогретая
+   дорожка не получаютъ украшеній; врата ставятся по готовому тексту, ДО списанія кулдауна пула */
+function ZaharWarmGate128(txt128, p128) {
+  try {
+    var psy128 = (p128 && p128.psyche) || {};
+    if (typeof psy128.tempo === 'number' && psy128.tempo <= -4) return false;
+    if (typeof psy128.focus === 'number' && psy128.focus <= -4) return false;
+    try { if (decoMoodBad96()) return false; } catch (eWG128m) {}
+    try {
+      var _warm128 = window.__zaharWarm120;
+      if (_warm128 && typeof _warm128.ts === 'number' && (Date.now() - _warm128.ts) < 30000) return false;
+    } catch (eWG128w) {}
+    return true;
+  } catch (eWG128) { return true; }
+}
 function ZaharBridgeTry13(s, out, p, now) {
   try {
     if (decoMoodBad96() || !decoThemeOk96(p, true)) return null; /* №96: настроеніе + тематики гейтъ */
@@ -1506,6 +1525,7 @@ function ZaharBridgeTry13(s, out, p, now) {
     var rep13 = window.zaharBridgeGate118(ZaharDrumNext13(BRIDGES190, 'bridge'));
     rep13 = String(rep13).replace(/\{ANCHOR\}/g, ZaharOrthAnchor13(cand.w));
     for (var i13 = 0; i13 < (p.anchors || []).length; i13++) if (p.anchors[i13].w === cand.w) p.anchors[i13].usedAt = now2;
+    if (!ZaharWarmGate128(rep13, p)) return null; /* №128: врата — кулдаунъ не списывается */
     _t13.type = 'bridge'; _t13.lastTurn = turn; _t13.count = (_t13.count || 0) + 1;
     save(curKey(), p);
     var _fr96b = ' ' + fillN43(rep13);
@@ -1531,6 +1551,7 @@ function ZaharDrumTry13(s, out, p, now) {
     var d213 = null;
     if (Math.random() < 0.5) d213 = ZaharDrum2Pick13(s, null, true);
     var rep13 = (d213 ? d213 + ' ' : '') + d313;
+    if (!ZaharWarmGate128(rep13, p)) return null; /* №128: врата — кулдаунъ не списывается */
     _t13.type = 'drum'; _t13.lastTurnD = turn; _t13.dcount = (_t13.dcount || 0) + 1;
     save(curKey(), p);
     var _fr96d = ' ' + fillN43(rep13);
@@ -1613,7 +1634,7 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
           var _cn102p = window.ZAHAR_MEMORY15.climateNote15(_t102p, _ty102p, (new Date()).getMonth() + 1);
           var _cd119p = false;
             try { _cd119p = ((window.__zaharTurn59e || 0) - Number(window.__zaharWxDecoTurn118 || -999)) < 5; } catch (eCd119p) { _cd119p = true; }
-            if (_cn102p && _t102p !== null && !_cd119p) {
+            if (_cn102p && _t102p !== null && !_cd119p && ZaharWarmGate128(_cn102p, p)) { /* №128: врата — заметка не ставится дѣловому гостю */
             _cn102p = String(_cn102p).replace('{T}', (_t102p > 0 ? '+' : '') + Math.round(_t102p) + ' °C');
             post = _cn102p; mark = 'climate';
           }
