@@ -1,9 +1,11 @@
+/* === №130-3 эт.2 (19.12.2026): заголовки ленты и разбора — латиницей («Zahar Log», «Zahar Digest») — ntfy.sh не возвращаетъ 403. === */
+/* === №130-3 (19.12.2026): стражъ fetch въ send() съ отпиской и снятіемъ sending; заголовки ленты — латиницей (эт.2); статусы v12.0 → v12.1 (console, versionHeader, zaharLogStatus). === */
 /* ============================================================
    zahar_log.js v12.1 — СБОРКА №127 (Блокъ 1: таймаутъ замка 8 сек.,
    снятіе замка сразу послѣ Лампы въ синхронной веткѣ)
    ============================================================ */
 /* ============================================================
-   zahar_log.js v12.0 — СТАБИЛЬНАЯ ВЕРСИЯ
+   zahar_log.js v12.1 — СТАБИЛЬНАЯ ВЕРСІЯ
    - Буфер не теряется при ошибках
    - Защита от шторма событий
    - XHR + Beacon для мобильных
@@ -179,7 +181,7 @@
     recaps++;
   }
   if (capture()) recaps = 1;
-  try { console.log('[zahar_log] v12.0: стабильная версия на линіи'); } catch (e) {}
+  try { console.log('[zahar_log] v12.1: стабильная версия на линіи'); } catch (e) {}
   setInterval(function () {
     if (!guardFrozen) { installDoor(); return; }
     /* №123: заморозка — проверяем, не переписан ли ZAHAR_ASK мимо обёртки, и пересаживаем */
@@ -237,7 +239,7 @@
     });
   }
   function versionHeader() {
-    var rows = ['лента: v12.0'];
+    var rows = ['лента: v12.1'];
     Object.keys(PRETTY).forEach(function (f) {
       if (f === 'zahar_brain.js') return;
       rows.push(PRETTY[f] + ': ' + (VER.map[f] || '—'));
@@ -322,6 +324,14 @@
       }
     }
 
+    /* №130-3: стражъ отсылки — ежели fetch въ этой средѣ недоступенъ, честная отписка и снятіе замка */
+    if (typeof fetch !== 'function') {
+      sending = false;
+      LOG.lastErr = 'fetch недоступенъ';
+      try { console.warn('[zahar_log] №130-3: отсылка ленты не состоялась — fetch въ этой средѣ недоступенъ; лента хранится въ буферѣ'); } catch (eF130) {}
+      return false;
+    }
+
     sending = true;
     LOG.lastTry = stamp();
     var header = versionHeader();
@@ -351,7 +361,7 @@
         return;
       }
 
-      var titleText = 'Журнал Захара: ' + reason + (totalChunks > 1 ? ' (' + (idx + 1) + '/' + totalChunks + ')' : '');
+      var titleText = 'Zahar Log' + (totalChunks > 1 ? ' (' + (idx + 1) + '/' + totalChunks + ')' : '');
       var params = new URLSearchParams({ title: titleText, priority: '3', tags: 'scroll' });
       var url = 'https://ntfy.sh/' + NTFY_TOPIC + '?' + params.toString();
 
@@ -406,7 +416,7 @@
 
     var allOk = true;
     for (var j = 0; j < chunks.length; j++) {
-      var titleText = 'Журнал Захара: ' + reason + (chunks.length > 1 ? ' (' + (j + 1) + '/' + chunks.length + ')' : '');
+      var titleText = 'Zahar Log' + (chunks.length > 1 ? ' (' + (j + 1) + '/' + chunks.length + ')' : '');
       var params = new URLSearchParams({ title: titleText, priority: '3', tags: 'scroll' });
       var url = 'https://ntfy.sh/' + NTFY_TOPIC + '?' + params.toString();
 
@@ -473,7 +483,7 @@
 
   window.zaharLogStatus = function () {
     return {
-      'версия': 'v12.0',
+      'версия': 'v12.1',
       'канал': NTFY_TOPIC,
       'реплик в буфере': BUF.length,
       'последний успех': LOG.lastOk,
@@ -575,7 +585,7 @@
   };
   window.zaharLogDigest = function (body, onSuccess) {
     try {
-      var params = new URLSearchParams({ title: 'Разборъ депешъ Захара (сбои)', priority: '3', tags: 'scroll' });
+      var params = new URLSearchParams({ title: 'Zahar Digest', priority: '3', tags: 'scroll' });
       var url = 'https://ntfy.sh/' + NTFY_TOPIC + '?' + params.toString();
       fetch(url, { method: 'POST', body: String(body || '') })
         .then(function (r) {
