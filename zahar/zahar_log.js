@@ -25,7 +25,7 @@
     periodicMs: 5 * 60 * 1000      // Периодическая отправка раз в 5 минут
   };
 
-  var NTFY_TOPIC = 'zahar_barnaul_1896_v2'; /* №131 Блокъ 4: свежий топикъ — старый подъ блокировкой на публичномъ ntfy.sh */
+ var LOG_ENDPOINT = 'https://zahar-log-proxy.kotlarof.workers.dev/';; /* №131 Блокъ 4: свежий топикъ — старый подъ блокировкой на публичномъ ntfy.sh */
 
   var BUF = [];
   var idleTimer = null, hideTimer = null, periodicTimer = null;
@@ -364,7 +364,7 @@
 
       var titleText = 'Zahar Log' + (totalChunks > 1 ? ' (' + (idx + 1) + '/' + totalChunks + ')' : '');
       var params = new URLSearchParams({ title: titleText, priority: '3', tags: 'scroll' });
-      var url = 'https://ntfy.sh/' + NTFY_TOPIC + '?' + params.toString();
+      var url = LOG_ENDPOINT + '?' + params.toString();
 
       fetch(url, {
         method: 'POST',
@@ -425,7 +425,7 @@
     for (var j = 0; j < chunks.length; j++) {
       var titleText = 'Zahar Log' + (chunks.length > 1 ? ' (' + (j + 1) + '/' + chunks.length + ')' : '');
       var params = new URLSearchParams({ title: titleText, priority: '3', tags: 'scroll' });
-      var url = 'https://ntfy.sh/' + NTFY_TOPIC + '?' + params.toString();
+      var url = LOG_ENDPOINT + '?' + params.toString();
 
       var sent = false;
       try {
@@ -491,7 +491,7 @@
   window.zaharLogStatus = function () {
     return {
       'версия': 'v12.1',
-      'канал': NTFY_TOPIC,
+      'канал': LOG_ENDPOINT,
       'реплик в буфере': BUF.length,
       'последний успех': LOG.lastOk,
       'последняя ошибка': LOG.lastErr
@@ -602,7 +602,7 @@
       var _bl131d = getNum('zahar_log_blocked_until');
       if (_bl131d > Date.now()) { if (onSuccess) onSuccess(false, null); return false; }
       var params = new URLSearchParams({ title: 'Zahar Digest', priority: '3', tags: 'scroll' });
-      var url = 'https://ntfy.sh/' + NTFY_TOPIC + '?' + params.toString();
+      var url = LOG_ENDPOINT + '?' + params.toString();
       fetch(url, { method: 'POST', body: String(body || '') })
         .then(function (r) {
           if (r && r.ok) { setNum('zahar_log_blocked_until', 0); if (onSuccess) onSuccess(true, r); }
