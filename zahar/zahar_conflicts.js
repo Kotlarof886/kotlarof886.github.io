@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: 9867d4ece3db — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 21888953bf80 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -1269,7 +1269,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 7
+    "n": 8
    },
    {
     "f": "words",
@@ -1284,7 +1284,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 7
+    "n": 8
    },
    {
     "f": "words",
@@ -1299,7 +1299,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 7
+    "n": 8
    },
    {
     "f": "words",
@@ -1314,7 +1314,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 7
+    "n": 8
    },
    {
     "f": "words",
@@ -2748,6 +2748,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "ноч": {
+  "word": "ноч",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   },
+   {
+    "f": "brain",
+    "label": "мозговой пулъ",
+    "n": 1
+   }
+  ]
+ },
  "ноябрский": {
   "word": "ноябрский",
   "readers": [
@@ -3339,7 +3354,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 3
    },
    {
     "f": "words",
@@ -3352,13 +3367,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "снегир",
   "readers": [
    {
-    "f": "dict",
-    "label": "словарная статья",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "dict",
+    "label": "словарная статья",
     "n": 1
    }
   ]
@@ -4161,8 +4176,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "9867d4ece3db",
- "conflicts": 256,
+ "sourceHash": "21888953bf80",
+ "conflicts": 257,
  "files": {
   "custom": {
    "stems": 63,
@@ -4175,7 +4190,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 428,
+   "stems": 431,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
