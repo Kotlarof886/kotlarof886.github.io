@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: 6b53d0badacd — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: f7ae4a80f999 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -505,6 +505,26 @@ window.ZAHAR_CONFLICTS = {
  },
  "контора": {
   "word": "контора",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "конторщик": {
+  "word": "конторщик",
   "readers": [
    {
     "f": "chat",
@@ -2253,6 +2273,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "кондуктор": {
+  "word": "кондуктор",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "констатировано": {
   "word": "констатировано",
   "readers": [
@@ -2579,6 +2614,21 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "words",
     "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "машинист": {
+  "word": "машинист",
+  "readers": [
+   {
+    "f": "custom",
+    "label": "изъ тетради",
+    "n": 1
+   },
+   {
+    "f": "dict",
+    "label": "словарная статья",
     "n": 1
    }
   ]
@@ -3903,6 +3953,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "телеграфист": {
+  "word": "телеграфист",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   }
+  ]
+ },
  "телеграфная": {
   "word": "телеграфная",
   "readers": [
@@ -4120,6 +4185,21 @@ window.ZAHAR_CONFLICTS = {
     "f": "brain",
     "label": "мозговой пулъ",
     "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "фелдшер": {
+  "word": "фелдшер",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
    },
    {
     "f": "words",
@@ -4416,8 +4496,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "6b53d0badacd",
- "conflicts": 273,
+ "sourceHash": "f7ae4a80f999",
+ "conflicts": 278,
  "files": {
   "custom": {
    "stems": 63,
@@ -4426,7 +4506,7 @@ window.ZAHAR_CONFLICTS_META = {
   },
   "dict": {
    "stems": 0,
-   "words": 166,
+   "words": 178,
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
