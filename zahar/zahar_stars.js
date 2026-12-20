@@ -491,6 +491,8 @@
       }
     }
     try { window.__zaharStarsSurveyList = { list: vis2, ts: Date.now() }; } catch (eSl71) {}
+    /* №139А: метка свежей звѣздной нити — повтарный «что видно» не перебиваютъ чужіе стражи */
+    try { window.__zaharStarsThread139 = { turn: (window.__zaharTurn59e || 0), ts: Date.now() }; } catch (eSvT139) {}
     var _sk93 = null; try { _sk93 = (typeof window.ZAHAR_SKY_INFO === 'function') ? window.ZAHAR_SKY_INFO() : null; } catch (eSk93) {}
     var _cl93 = (_sk93 && typeof _sk93.cloud === 'number' && _sk93.cloud >= 60) ? ' А нынчѣ небо затянуто, {N}, — звѣзды за тучами сидятъ, но о любомъ изъ нихъ разскажу съ охотой.' : ''; /* №93: оговорка при пасмурѣ */
     return fillN('Нынче надъ Обью, {N}: ' + listJoin189(pick2) + '.' + _cl93 + ' Назовите изъ нихъ любое — разскажу по совести.');
@@ -643,8 +645,14 @@ function starsReply(q) {
       var _rest93 = _lt93.map(function (sl) { return String(sl.t || sl.re || '').replace(/\|.*$/, '') || 'оно'; });
       return fillN(_art93 + (_rest93.length ? ' А дале въ списку, {N}, есть ' + listJoin189(_rest93) + ' — по цифре или названію покажу.' : ' Списокъ на сей разъ исчерпанъ, {N}, — а на небѣ звѣздъ болѣе, чѣмъ въ тетради: спрашивайте о комъ иномъ.'));
     }
-    /* сначало — «что видно» */
-    if (/что[^?]{0,14}(видно|посмотреть|смотреть)|какие созв|какие зв/.test(low)) { /* №93: «что сейчас видно» — с любыми словами между */
+    /* №139А: «что видно» — расширенный узоръ + слушатель свежей звѣздной нити (полный списокъ на порогѣ) */
+    var _svAsk139 = /(?:что|как[а-яё]+)[^?]{0,24}(?:видно|посмотреть|смотреть)|какие\s+созв|какие\s+зв|что\s+на\s+неб[еѣ]/i.test(low);
+    var _svThread139 = false;
+    try {
+      var _svt139 = window.__zaharStarsThread139;
+      _svThread139 = !!(_svt139 && ((Date.now() - (_svt139.ts || 0)) < 180000) && /(?:что|как[а-яё]+)[^?]{0,24}видно/.test(low));
+    } catch (eSv139) {}
+    if (_svAsk139 || _svThread139) {
       var sv = surveyReply();
       if (sv) { return sv; }
     }
@@ -811,4 +819,5 @@ function starsReply(q) {
     window.__zaharStarsTries++;
     if (install() || window.__zaharStarsTries > 600) clearInterval(iv);
   }, 120);
+  try { window.zaharStarsSurvey139 = surveyReply; } catch (eSvEx139) {}
 })();

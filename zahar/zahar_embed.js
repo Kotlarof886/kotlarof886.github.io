@@ -104,7 +104,10 @@ const TAG = '[zahar_embed]';
       if (/новост/.test(s)) return { intent: 'news', route: 'news', conf: 80 };
       if (/(?:^|[^а-яёіѣ])(?:что такое|что за|растолкуй|объясни)/.test(s)) return { intent: 'enc_ask', route: 'enc', conf: 80 };
       if (/(?:^|[^а-яёіѣ])(?:как думаешь|по-твоему|мнѣ кажется)/.test(s)) return { intent: 'opinion', route: 'opinion', conf: 75 };
-      if (/(?:привет|здравствуй|здравствуйте|добрый день|доброе утро)/.test(s)) return { intent: 'greeting', route: 'greeting', conf: 70 };
+      /* №139А п.2: расширенный рядъ маршрутовъ (conf 78): sky/profile/chat */
+      if (/(?:зв[еѣ]зд|звезд|неб[еоа]|созв[еѣ]зд|лун|м[еѣ]сяц)/.test(s)) return { intent: 'sky_ask', route: 'sky', conf: 78 };
+      if (/(?:как\s+д[её]ла|как\s+жизнь|о\s+себ[еѣ]|расскажи\s+о\s+себ[еѣ]|кто\s+ты\s+так[оа]й)/.test(s)) return { intent: 'profile_ask', route: 'profile', conf: 78 };
+      if (/(?:привет|здравствуй|здравствуйте|добрый день|доброе утро)/.test(s)) return { intent: 'greeting', route: 'chat', conf: 78 };
       if (zaharFuzzyGreet119(s)) return { intent: 'greeting', route: 'greeting', conf: 70 }; /* №119.1: опечатки приветствий */
       return null;
     } catch (eA118) { return null; }
@@ -120,6 +123,10 @@ const TAG = '[zahar_embed]';
       if (/(?:^|[^а-яёіѣ])тихон/.test(s)) return 'tikhon';
       if (/трактиръ?/.test(s)) return 'traktir';
       if (/(?:что такое|растолкуй|что за)/.test(s)) return 'enc';
+      /* №139А п.2: sky/profile/chat въ байпасе (conf 78 по узорамъ) */
+      if (/(?:зв[еѣ]зд|звезд|неб[еоа]|созв[еѣ]зд)/.test(s)) return 'sky';
+      if (/(?:как\s+д[её]ла|как\s+жизнь|о\s+себ[еѣ]|расскажи\s+о\s+себ[еѣ])/.test(s)) return 'profile';
+      if (/(?:привет|здравствуй|здравствуйте|добрый)/.test(s)) return 'chat';
       if (/улец/.test(s)) return 'weather_eval';
       if (/(?:пошли|пойдем|сходим)/.test(s)) return 'fishing_invite';
       return 'неизвѣстно';
@@ -510,6 +517,18 @@ async function wake() {
     state.pipe = await T.pipeline('feature-extraction', CFG.modelName, { dtype: 'q8' });
     await buildIndex();
     state.ready = true; window.__zaharEmbedReady118 = true;
+    /* №139А п.2: сверка записи самообученія ЛАМПА-1 с обвязкой — распознанную снимаемъ */
+    try {
+      var _lamp139 = JSON.parse(localStorage.getItem('zahar_lamp1_learned') || 'null');
+      if (_lamp139 && _lamp139.q) {
+        var _a139 = (typeof window.zaharEmbedAnchors118 === 'function') ? window.zaharEmbedAnchors118(_lamp139.q) : null;
+        var _r139 = (!_a139 && typeof window.zaharBypassRoute118 === 'function') ? window.zaharBypassRoute118(_lamp139.q) : null;
+        if (_a139 || (_r139 && _r139 !== 'неизвѣстно')) {
+          console.log(TAG, 'запись самообученія распознана обвязкой — снимаю:', _lamp139.q);
+          localStorage.removeItem('zahar_lamp1_learned');
+        }
+      }
+    } catch (eLamp139) {}
     console.log(TAG, 'Захаръ проснулсяъ: семантическій роутеръ на мѣстѣ');
     /* прогрев (правка №36): первый счет не должен платить за инициализацию */
     try {

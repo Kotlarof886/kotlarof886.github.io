@@ -475,6 +475,21 @@ function fullSanitize189(name, patronym) {
         var _cqw = String(q || '').toLowerCase().replace(/ё/g, 'е');
         if (/^(забудьте|забудь|забыть)(\s|$|:)/.test(_cqw) || /^научи(ть)?(\s|:|$)/.test(_cqw) || /^(кто ты|ты кто)(\s|\?|$)/.test(_cqw) || /^что такое\s/.test(_cqw) || /^сколько мне\s/.test(_cqw) || /^(а\s+)?(да|еще|еще|ага|угу)[!.?]*$/.test(_cqw)) return _ask.apply(this, arguments);
       } catch (eB61) {}
+      /* №139А: ружье (покупка/марки), датникъ и звѣздная нить — мимо тетради: стражи чата и звѣзды уже на порогѣ */
+      try {
+        if (/ружь|ствол|тулк|берданк|кал[іи]бр/i.test(_cqw)) return _ask.apply(this, arguments); /* skipGun */
+        if (/(?:запиши|впиши|пометь|отмет)/.test(_cqw) || /(?:сколько|какой|какая|когда)[^?]{0,24}\s+до\s/.test(_cqw)) return _ask.apply(this, arguments); /* skipEv */
+      } catch (eSkip139) {}
+      try {
+        var _svtC139 = window.__zaharStarsThread139;
+        if (_svtC139 && ((Date.now() - (_svtC139.ts || 0)) < 180000) && /(?:что|как[а-яё]+)[^?]{0,24}(?:видно|на\s+неб[еѣ])/.test(_cqw)) { /* skipTh: перехватъ звѣздной нити */
+          if (typeof window.zaharStarsSurvey139 === 'function') {
+            var _svOutC139 = window.zaharStarsSurvey139();
+            if (_svOutC139) return _svOutC139;
+          }
+          return _ask.apply(this, arguments);
+        }
+      } catch (eSkipTh139) {}
       /* №188: словотолкователь (zahar_lex.js) выбрал дѣло ниже тетради — тетрадь молчитъ,
          флагъ одноразовый: кастомъ снимаетъ его при первомъ заходѣ и пропускаетъ депешу
          въ нижнюю дверь (чатъ + мозгъ), мимо тетрадныхъ пуловъ */
