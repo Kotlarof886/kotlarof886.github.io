@@ -1,3 +1,9 @@
+/* === Сборка №145 (21.12.2026): «гда» → «когда» прежде слитной разрезки (гдѣ со ятемъ не задѣвается);
+   прямой словарный трактъ прежде звѣринаго гейта (звѣри не задѣваются; штампъ enc, рендеръ какъ у dictAnswer88);
+   тетрадь событийъ въ датникѣ — «когда X» по записямъ zahar_events_139, ограда на «рожден/годовщин»;
+   «опята» къ статьѣ гриба — dictAnswer88, refLookup и словарная дверь; прямой Кп-прогнозъ прежде ветки бурь;
+   «тепръ отъ…» → «температура»; «небо волно» → «небо вольно»; штампъ подтемы pr въ веткѣ №175;
+   гигрометръ — къ влажности въ трёхъ точкахъ (_subFromQ137, _su129, attach43). === */
 /* === Сборка №144 (21.12.2026): возвратъ чистой 2-ламповой схемы безъ таймера-перемотки, аудитъ ответовъ pre103 въ Лампѣ-2, статьи профессій и 3 темы мнѣній === */
 /* === Сборка №143 (21.12.2026): снятъ ошибочный return null въ датникѣ pre103 — разблокированы темы №140, алкоголь, ледъ и магнитная буря === */
 /* === Сборка №140 эт.2 (21.12.2026): слитное «когдапасха» разрезается (pre103 + Z103); ледовая дверь въ Z103 съ живою цифрою ICE122_T прежде заглушки;
@@ -940,7 +946,7 @@ function zaharOffDays101(s) { /* №101 п.3: отстояніе даты въ �
   function _subFromQ137(q) {
     var s = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
     if (/(?:^|[^а-я])(?:в[еѣ]т[её]?ръ?|ветр|флюгер)/.test(s)) return 'wind';
-    if (/(?:^|[^а-я])влажн/.test(s)) return 'hum';
+    if (/(?:^|[^а-я])(?:влажн|гигрометр)/.test(s)) return 'hum'; /* №145: гигрометръ — къ влажности */
     if (/(?:^|[^а-я])(?:давлен|барометр|ртутн)/.test(s)) return 'pr';
     if (/(?:^|[^а-я])(?:осадк|сн[еѣ]г|дожд)/.test(s)) return 'prc';
     if (/(?:^|[^а-я])(?:градус|температур|тепло|холод|мороз)/.test(s)) return 'temp';
@@ -978,7 +984,7 @@ function zaharOffDays101(s) { /* №101 п.3: отстояніе даты въ �
         if (_tp127 === 'weather' && !m) {
           var _sd129 = /(?:^|[^а-я])позавчера/.test(low) ? -2 : (/(?:^|[^а-я])послезавтра/.test(low) ? 2 : (/(?:^|[^а-я])вчера/.test(low) ? -1 : (/(?:^|[^а-я])завтра/.test(low) ? 1 : null)));
           if (_sd129 !== null) {
-            var _su129 = /давлен|ртутн|барометр/.test(low) ? 'pr' : (/влажн/.test(low) ? 'hum' : (/(?:осадк|дожд|сн[еѣ]г)/.test(low) ? 'prc' : (/(?:температур|градус|тепл|холод|мороз|жарк|подморозит|потепл)/.test(low) ? 'temp' : (/(?:в[еѣ]т[её]?ръ?|ветр|вѣтер)/.test(low) ? 'wind' : 'general'))));
+            var _su129 = /давлен|ртутн|барометр/.test(low) ? 'pr' : (/(?:влажн|гигрометр)/.test(low) ? 'hum' : (/(?:осадк|дожд|сн[еѣ]г)/.test(low) ? 'prc' : (/(?:температур|градус|тепл|холод|мороз|жарк|подморозит|потепл)/.test(low) ? 'temp' : (/(?:в[еѣ]т[её]?ръ?|ветр|вѣтер)/.test(low) ? 'wind' : 'general'))));
             window.__zaharTopicCtx102 = { topic: 'weather', sub: _su129, ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
             var _rSyn129 = zaharTimeFollow102((_sd129 === -1) ? 'а вчера?' : ((_sd129 === -2) ? 'а позавчера?' : ((_sd129 === 1) ? 'а завтра?' : 'а послезавтра?')));
             if (_rSyn129 != null) return _rSyn129;
@@ -1340,6 +1346,8 @@ function zaharOuterPre103(q) {
   try { q = String(q).replace(/(^|[^а-яёіѣ])р[уьъ]ж[ьъ]?([еёюя])/gi, '$1ружь$2').replace(/(^|[^а-яёіѣ])рж[ьъ]?([еёюя])/gi, '$1ружь$2'); } catch (eGun138n) {}
   /* №140: слитное «какойлёд» — разделяемъ прежде всѣхъ гейтовъ (далѣе «л[еѣ]д» ловитъ обычный страж) */
   try { q = String(q).replace(/(^|[^а-яёіѣ])какойл[еёѣ]д/gi, '$1какой лёд'); } catch (eKld140) {}
+  /* №145: опечатка «гда» → «когда» — прежде слитной разрезки (гдѣ со ятемъ не задѣвается) */
+  try { q = String(q).replace(/(^|[^а-яёіѣ])гда(?=[а-яёіѣ]|$)/gi, '$1когда'); } catch (eKog145) {}
   /* №140 эт.2: слитное «когда+слово» — разделяемъ (граница хранитъ «некогда/тогда» цѣлыми) */
   try { q = String(q).replace(/(^|[^а-яёіѣ])когда([а-яёіѣ]+)/gi, '$1когда $2'); } catch (eKog140) {}
   var s = String(q || ''); if (!s.trim()) return null;
@@ -1394,6 +1402,21 @@ function zaharOuterPre103(q) {
     for (var _iFz = 0; _iFz < map.length; _iFz++) out = out.split(map[_iFz][0]).join(map[_iFz][1]);
     return out.replace(/ {2,}/g, ' ');
   };
+  /* №145: прямой словарный трактъ — статья изъ ZAHAR_DICT_FILE прежде звѣринаго гейта
+     (звѣри — барсукъ, лось и пр. — не задѣваются, ихъ статья какъ была, такъ и осталась у гейта);
+     рендеръ по чину dictAnswer88: ««Слово» — толкованіе», штампъ enc */
+  try {
+    if (!/(?:^|[^а-я])(?:барсук|ло[сь]|зайц|медвед|медвѣд|волк|лис|собол|рыс|б[ѣе]лк|глухар|тетерев|кабан|косул)/.test(low)) {
+      var _dA145 = (typeof window.zaharDictArticle126 === 'function') ? window.zaharDictArticle126(low) : null;
+      if (_dA145 && _dA145.w && _dA145.d) {
+        var _dD145 = String(_dA145.d).trim();
+        var _dB145 = String(_dA145.b || '').trim();
+        try { window.__zaharDictAns96 = true; } catch (eDA96145) {} /* №96: словарь — безъ обычныхъ добивокъ */
+        try { window.zaharStamp121('enc'); } catch (eS145a) {}
+        return femizeOut(fillN11('«' + _dA145.w + '» — ' + (_dB145 ? _dB145 + (_dD145 ? ' ' + _dD145 : '') : _dD145)));
+      }
+    }
+  } catch (eDA145) {}
   /* №120.1: ранній звѣрій гейтъ въ pre103 — статья прежде словарныхъ поисковъ (барсукъ и пр.) */
   try {
     var _nq120p = low.replace(/ѣ/g, 'е');
@@ -1652,6 +1675,32 @@ function zaharOuterPre103(q) {
             return femizeOut(fillN11(_swd140.replace('{DT}', _dateStr139(_sdt140.d, _sdt140.m, true))));
           }
         }
+        /* №145: тетрадь событийъ — «когда X» по записямъ гостя (zahar_events_139: {n, t, d, m});
+           день рожденія гостя — врата ниже, потому ограда на «рожден/годовщин» */
+        try {
+          if (/(?:когда|какого\s+числа)/.test(_lowD) && !/(?:рожден|годовщин)/.test(_lowD)) {
+            var _evs145 = (window.P139 && typeof window.P139.getEvents === 'function') ? window.P139.getEvents() : [];
+            var _evq145 = String(_lowD || '').replace(/ё/g, 'е').replace(/[ъь]/g, '');
+            var _evHit145 = null, _evLen145 = 0;
+            for (var _ei145 = 0; _ei145 < _evs145.length; _ei145++) {
+              var _evO145 = _evs145[_ei145];
+              if (!_evO145 || !_evO145.n || typeof _evO145.d !== 'number' || typeof _evO145.m !== 'number') continue;
+              var _evn145 = String(_evO145.n).toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '').trim();
+              if (_evn145 && _evq145.indexOf(_evn145) >= 0 && _evn145.length > _evLen145) { _evHit145 = _evO145; _evLen145 = _evn145.length; }
+            }
+            if (_evHit145) {
+              var _evNow145 = new Date();
+              var _evY145 = _evNow145.getFullYear();
+              var _evD145 = new Date(_evY145, _evHit145.m - 1, _evHit145.d);
+              var _evIn145 = Math.round((_evD145 - new Date(_evY145, _evNow145.getMonth(), _evNow145.getDate())) / 864e5);
+              if (_evIn145 < 0) { _evD145 = new Date(_evY145 + 1, _evHit145.m - 1, _evHit145.d); _evIn145 = Math.round((_evD145 - new Date(_evY145, _evNow145.getMonth(), _evNow145.getDate())) / 864e5); }
+              var _evTxt145 = (typeof _dateStr139 === 'function') ? _dateStr139(_evHit145.d, _evHit145.m, true) : (_evHit145.d + '.' + _evHit145.m);
+              var _evDays145 = (_evIn145 === 0) ? 'нынчѣ какъ разъ' : ((_evIn145 === 1) ? 'завтра' : ('черезъ ' + _evIn145 + ' ' + ((_evIn145 % 10 === 1 && _evIn145 % 100 !== 11) ? 'день' : ((Math.floor(_evIn145 / 10) % 10 !== 1 && _evIn145 % 10 >= 2 && _evIn145 % 10 <= 4) ? 'дня' : 'дней'))));
+              window.__zaharTail11 = true;
+              return femizeOut(fillN11('Въ тетради событийъ значится, {N}: «' + _evHit145.n + '» — ' + _evTxt145 + '. ' + _evDays145 + '.'));
+            }
+          }
+        } catch (eEv145) {}
         /* не святцевый вопросъ и не счетный — датникъ молчитъ, дѣло пойдетъ дальшѣ */
         return null;
       }
@@ -2160,6 +2209,25 @@ function zaharOuterPre103(q) {
     /* №142: магнитная буря держится и на резервѣ ZAHAR_FBK_142 — ветка работаетъ и безъ zahar_phrases.js */
     var _magAsk142 = window.ZAHAR_PHRASES && typeof window.ZAHAR_PHRASES.magStormAsk17 === 'function';
     var _magFb142 = window.ZAHAR_FBK_142 && window.ZAHAR_FBK_142.MAG_STORM_SOON_140 && window.ZAHAR_FBK_142.MAG_STORM_SOON_140.length;
+    /* №145: прямой Кп-прогнозъ — «какой кп / геомагнитная обстановка» — живой индексъ съ NOAA
+       (кэшъ на пуске и разъ въ часъ, zaharKpFetch140); «буря» не задѣвается — та ветка ниже держитъ свои пулы */
+    if (!/(?:бур[яию])/.test(low) &&
+        ((/(?:^|[^а-яёіѣ])(?:kp|кп)(?=[^а-яёіѣ]|$)/.test(low)) ||
+         (/(?:индекс|обстановк|активност)/.test(low) && /(?:геомагнитн|магнитн)/.test(low)))) {
+      var _kpS145 = (typeof window.zaharKpSoon140 === 'function') ? window.zaharKpSoon140() : null;
+      if (_kpS145 && typeof _kpS145.kp === 'number') {
+        var _kpV145 = _kpS145.kp;
+        var _kpW145 = (_kpV145 < 2) ? 'тихо — провода спокойны' : ((_kpV145 < 4) ? 'заметно колышется' : ((_kpV145 < 5.5) ? 'шумитъ порядочно' : 'гремитъ въ полную силу'));
+        var _kpLine145 = 'Геомагнитный индексъ Кп нынчѣ ' + String(_kpV145).replace('.', ',') + ' изъ девяти, {N}: по нашимъ мѣркамъ ' + _kpW145 + '. Лента при такой возмущенности капризная — чужую депешу затираетъ.';
+        if (typeof _kpS145.soon === 'number' && _kpS145.soon >= 4) {
+          _kpLine145 += ' А по вѣдомости въ ближніе сутки обещаютъ до ' + String(_kpS145.soon).replace('.', ',') + ' — держи ухо востро.';
+        }
+        try { window.zaharStamp121('enc'); } catch (eS145k) {}
+        return fillN11(_kpLine145);
+      } else {
+        try { window.zaharKpFetch140(); } catch (eKpF145) {} /* данныхъ пока нетъ — заказываемъ вѣдомость, дѣло пойдетъ дальшѣ */
+      }
+    }
     if (/магнитн.{0,18}(?:бур|возмущ|пол[ея]|активн|обстанов|шторм)|геомагнит|возмущен[а-яё]*\s+магнит|шторм[а-яё]*\s+магнит|бур[яы][а-яё]*\s+магнит|ес[тт]?ь?\s*ли.{0,14}бур/i.test(low) &&
         (_magAsk142 || _magFb142)) {
       /* №140: буря въ подступѣ — нынешній Kp тихъ, а въ 12–24 часа NOAA обещаетъ 4.5 и выше */
@@ -5721,6 +5789,8 @@ function tryName(raw) {
       _word88 = _word88.replace(/аго$/, 'ого').replace(/яго$/, 'его');
       /* №144: еръ и ять — «егерь», «конъ» ищутся по чистой основѣ */
       _word88 = _word88.replace(/[ъь]/g, '');
+      /* №145: «опята» — къ статьѣ гриба (въ словарѣ запись въ единственномъ числѣ; «опять»-нарѣчіе не задѣвается) */
+      if (/^опят[аы]$/.test(_word88)) _word88 = 'опенок';
       if (_word88.length < 3) return null;
       /* №127 Блокъ 2: стоп-словарь — «был/была/было/были» въ словарь не идутъ */
       if (/^(?:был|была|было|были)$/.test(_word88)) return null;
@@ -6493,7 +6563,7 @@ function tryName(raw) {
     if (!MENTION_IDX) buildMention();
     /* №144: дореформенные родительныя — «горнаго» → «горного», «синяго» → «синего» */
     var toks = m[1].split(' ').filter(Boolean)
-      .map(function (t144) { return String(t144).replace(/аго$/, 'ого').replace(/яго$/, 'его'); })
+      .map(function (t144) { var _t145 = String(t144).replace(/аго$/, 'ого').replace(/яго$/, 'его'); if (/^опят[аы]$/.test(_t145)) _t145 = 'опенок'; return _t145; }) /* №145: «опята» къ статьѣ гриба */
       .sort(function (a, b) { return b.length - a.length; });
     var e = null;
     var phrase = m[1].replace(/\s+/g, ' ').replace(/аго(\s|$)/g, 'ого$1').replace(/яго(\s|$)/g, 'его$1');
@@ -10698,6 +10768,8 @@ try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
       var _m126 = String(_nq126 || '').match(/(?:кто так[а-яё]+|что так(?:о[еи]|имъ)?|что это(?: так[а-яё]+)?|растолкуй|объясни)\s+([а-яёъь]+)/);
       var _r126 = _m126 ? _m126[1].toLowerCase().replace(/ё/g, 'е') : '';
       var _w126 = _r126.replace(/[ъь]/g, '');
+      /* №145: «опята» — къ статьѣ гриба */
+      if (_r126 === 'опята' || _w126 === 'опята') { _r126 = 'опенок'; _w126 = 'опенок'; }
       if (!_w126 || (_w126.length < 3 && _r126.length < 3)) return null;
       /* №127: рыбы — сводкѣ клёва, не словарной статѣ */
       try { if (typeof FISH_P101 !== 'undefined' && FISH_P101 && (FISH_P101[_r126] || FISH_P101[_w126])) return null; } catch (eF126) {}
@@ -11142,7 +11214,7 @@ function _humSeason107() {
       var rng = z75range(day);
       if (!rng) return femizeOut(fill(z75pick(Z75_NOTEMP)));
       var p = [];
-      p.push(femizeOut(fill('Погода на ' + when + ', {N}: тепръ ' + rng + '.')));
+      p.push(femizeOut(fill('Погода на ' + when + ', {N}: ' + (/^от[ъ ]/.test(rng) ? 'температура ' : 'тепръ ') + rng + '.'))); /* №145: вилка «отъ … до …» — говорим «температура», не «тепръ отъ» */
       if (day.wind !== null && day.wind !== undefined) {
         var ms = Math.round((day.wind / 3.6) * 10) / 10;
         var vr = Math.round(day.wind * 0.9374);
@@ -11157,7 +11229,7 @@ function _humSeason107() {
             try {
         var _pike = JSON.parse(localStorage.getItem('zahar_pike_idx') || '0') || 0;
         var Z75_PIKE189 = [
-          'Впрочемъ, {N}, я читаю завтрашній прогнозъ, а не видѣніе имѣю — небо волно переменить сію вѣдомость.',
+          'Впрочемъ, {N}, я читаю завтрашній прогнозъ, а не видѣніе имѣю — небо вольно переменить сію вѣдомость.', /* №145: «вольно», не «волно» */
           'Но не ставьте на сій прогнозъ рубля, {N}: станція не пророкъ — до утра и ртуть въ трубкѣ передумать можетъ.',
           'Ежели завтрашняя вѣдомость съ уторомъ разойдется — вѣрить утру, {N}: живой приборъ честнѣе вчерашней бумаги.',
           'Шлю сію вѣдомость съ помѣткой «на благо», {N}: погода — барыня своенравная, чужихъ депешъ не читаетъ.',
@@ -11429,6 +11501,7 @@ function _humSeason107() {
     }
     if (/вчерашн|было вчера|накануне|вчера/.test(s) && (s.indexOf('давлен') >= 0 || s.indexOf('барометр') >= 0) && s.indexOf('завтра') < 0) { try { window.__zaharLastTheme59 = 'weather'; window.__zaharThemeTick59 = window.__zaharTurn59e; } catch (eT75y) {} /* эт.15 №84 */
       try { _wxTopic107('pr'); } catch (eTP175) {} /* №107 п.3 */
+      try { window.__zaharTopicCtx102 = { topic: 'weather', sub: 'pr', ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eTP145) {} /* №145: штампъ подтемы — уточненіе «а нынчѣ?» держитъ давленіе */
       var _h175 = null; try { _h175 = JSON.parse(localStorage.getItem('zahar_pr_hist') || 'null'); } catch (eH175) {}
       try { if (!(_h175 && _h175.ts && Date.now() - _h175.ts < 21600000 && typeof _h175.p === 'number')) { var _ad117p = new Date(Date.now() - 864e5), _ap117p = function (x) { return ('0' + x).slice(-2); }; var _ar117p = zaharWxArchGet107(_ad117p.getFullYear() + '-' + _ap117p(_ad117p.getMonth() + 1) + '-' + _ap117p(_ad117p.getDate())); if (_ar117p && typeof _ar117p.pressure === 'number') _h175 = { p: _ar117p.pressure, ts: Date.now(), turn: (window.__zaharTurn59e || 0)}; } } catch (eA117p) {} /* №117-3c: суточный архив прежде тетради */
       if (_h175 && _h175.ts && Date.now() - _h175.ts < 21600000 && typeof _h175.p === 'number') {
@@ -13690,7 +13763,7 @@ window.FATHER_NOM189 = {
             /* №124: шапка общей сводки — подтема general безусловно; «Давленіе» внутри сводки болѣе не перезаписываетъ */
             if (/^Метеорная станція доноситъ:/i.test(_outA)) _subA = 'general';
             else if (/(?:давлен|ртутн|барометр)/i.test(_outA)) _subA = 'pr';
-            else if (/влажн/i.test(_outA)) _subA = 'hum';
+            else if (/(?:влажн|гигрометр)/i.test(_outA)) _subA = 'hum'; /* №145: гигрометръ — къ влажности */
             else if (/(?:градус|термометр|тепл|теп[еѣ]?ръ|холод|мороз|жарк)/i.test(_outA)) _subA = 'temp';
             else if (/(?:^|[^а-я])(?:в[еѣ]т[её]?ръ?|ветр)/i.test(_outA)) _subA = 'wind';
             else if (/(?:осадк|дожд|сн[еѣ]г|сн[еѣ]ж|морось|гроза)/i.test(_outA)) _subA = 'prc';
