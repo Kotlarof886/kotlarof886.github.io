@@ -1,14 +1,13 @@
+/* === №132 (20.12.2026): Telegram вместо ntfy — CHUNK_SIZE 3900 (лимит Telegram 4096),
+   после отправки ленты автоматически уходит дайджест отдельным сообщением (через zaharLogDigest),
+   в sendOnUnload дайджест уходит beacon'ом. Триггеры (idle/periodic/переполнение/уход) сохранены. === */
 /* === №131 (19.12.2026): топикъ zahar_barnaul_1896_v2 (выходъ изъ-подъ блокировки старого); блокировка 403 въ send() и въ zaharLogDigest съ проверкой до fetch (пауза 1 часъ); троттлингъ разбора сбоевъ 45 сек. (zahar_digest_last_try). === */
 /* === №130-3 эт.2 (19.12.2026): заголовки ленты и разбора — латиницей («Zahar Log», «Zahar Digest») — ntfy.sh не возвращаетъ 403. === */
 /* === №130-3 (19.12.2026): стражъ fetch въ send() съ отпиской и снятіемъ sending; заголовки ленты — латиницей (эт.2); статусы v12.0 → v12.1 (console, versionHeader, zaharLogStatus). === */
 /* ============================================================
-   zahar_log.js v12.1 — СБОРКА №127 (Блокъ 1: таймаутъ замка 8 сек.,
-   снятіе замка сразу послѣ Лампы въ синхронной веткѣ)
-   ============================================================ */
-/* ============================================================
-   zahar_log.js v12.1 — СТАБИЛЬНАЯ ВЕРСІЯ
-   - Буфер не теряется при ошибках
-   - Защита от шторма событий
+   zahar_log.js v13 — СТАБИЛЬНАЯ ВЕРСІЯ (Telegram-каналъ)
+   - Лента уходитъ однимъ сообщеніемъ до 3900 знаковъ (лимитъ Telegram 4096)
+   - Дайджестъ сбоевъ уходитъ отдельнымъ сообщеніемъ сразу после ленты
    - XHR + Beacon для мобильных
    ============================================================ */
 (function () {
@@ -18,14 +17,15 @@
   var CFG = {
     idleMs: 60 * 60 * 1000,        // Отправка через час тишины
     minIntervalMs: 60 * 60 * 1000, // Не чаще раза в час
-    rateLimitMs: 60 * 60 * 1000,   // Пауза при 429 ошибке
+    rateLimitMs: 60 * 60 * 1000,   // Пауза при 429/403 ошибке
     retryNetMs: 2 * 60 * 1000,
     hideMs: 60 * 1000,
     maxBuf: 500,
-    periodicMs: 5 * 60 * 1000      // Периодическая отправка раз в 5 минут
+    periodicMs: 5 * 60 * 1000,     // Периодическая отправка раз в 5 минут
+    chunkSize: 3900                // №132: лимит Telegram 4096, оставлено ~200 знаков на заголовок
   };
 
- var LOG_ENDPOINT = 'https://zahar-log-proxy.kotlarof.workers.dev/';; /* №131 Блокъ 4: свежий топикъ — старый подъ блокировкой на публичномъ ntfy.sh */
+  var LOG_ENDPOINT = 'https://zahar-log-proxy.kotlarof.workers.dev/'; /* №131 Блокъ 4: посредникъ Cloudflare → Telegram */
 
   var BUF = [];
   var idleTimer = null, hideTimer = null, periodicTimer = null;
@@ -100,25 +100,23 @@
     add('guest', q);
     var r;
     window.__zaharLogInCall119 = true; /* №120: замокъ подъят ДО вызова реле */
-    /* №127 Блокъ 1: страховочный таймаутъ замка — зависший Promise не держитъ шлюзъ вечно (8 сек.) */
+    /* №127 Блокъ 1: страховочный таймаутъ замка — 8 сек. */
     var _lockTimer122v = null;
-    /* №127 Блокъ 1: страховочный таймаутъ замка — 8 секундъ (было 50) */
     try { _lockTimer122v = setTimeout(function () { try { window.__zaharLogInCall119 = false; add('zakhar', '(замокъ шлюза сънятъ по таймауту: 8 сек.)'); } catch (eT122v) {} }, 8000); } catch (eT122v2) {}
     try { r = orig.apply(self, callArgs); }
-    catch (e) { window.__zaharLogInCall119 = false; if (_lockTimer122v) { try { clearTimeout(_lockTimer122v); _lockTimer122v = null; } catch (eT122v3) {} } add('zakhar', '(аппаратъ молчитъ: сбой на линіи)'); throw e; } /* №122в-2: таймеръ снятъ */
+    catch (e) { window.__zaharLogInCall119 = false; if (_lockTimer122v) { try { clearTimeout(_lockTimer122v); _lockTimer122v = null; } catch (eT122v3) {} } add('zakhar', '(аппаратъ молчитъ: сбой на линіи)'); throw e; }
     /* №118 Блок1: Лампы и накопитель сбоевъ на каждомъ ходѣ */
     var _r119 = null;
     try { if (typeof window.zaharLampTurn118 === 'function') _r119 = window.zaharLampTurn118(q, r); } catch (eL118) {}
     if (_r119 != null) r = _r119;
     try {
       if (r && typeof r.then === 'function') {
-        var _rel119 = function () { try { window.__zaharLogInCall119 = false; if (_lockTimer122v) { clearTimeout(_lockTimer122v); _lockTimer122v = null; } } catch (eR120) {} }; /* №122в-2: таймеръ снятъ */
+        var _rel119 = function () { try { window.__zaharLogInCall119 = false; if (_lockTimer122v) { clearTimeout(_lockTimer122v); _lockTimer122v = null; } } catch (eR120) {} };
         if (typeof r.finally === 'function') r.finally(_rel119);
-        else r.then(_rel119, _rel119); /* запасной двойник, если finally не дался */
+        else r.then(_rel119, _rel119);
         r.then(function (v) { add('zakhar', extract(v)); },
                function () { add('zakhar', '(аппаратъ молчитъ)'); });
       } else {
-        /* №127 Блокъ 1: замокъ снятъ сразу послѣ Лампы — синхронныя строки шлюзъ не держатъ */
         window.__zaharLogInCall119 = false;
         if (_lockTimer122v) { try { clearTimeout(_lockTimer122v); _lockTimer122v = null; } catch (eS127) {} }
         add('zakhar', extract(r));
@@ -131,7 +129,6 @@
     if (typeof fn !== 'function') return fn;
     if (fn.__zaharLogHook) return fn;
     var f = function () {
-      /* №120: при подъятой замкѣ вложенный вызов идёт мимо Лампъ и накопителя */
       try { if (window.__zaharLogInCall119 === true) return fn.apply(this, arguments); } catch (eLock120) {}
       return wrappedCall(fn, this, Array.prototype.slice.call(arguments));
     };
@@ -182,15 +179,14 @@
     recaps++;
   }
   if (capture()) recaps = 1;
-  try { console.log('[zahar_log] v12.1: стабильная версия на линіи'); } catch (e) {}
+  try { console.log('[zahar_log] v13: Telegram-каналъ на линіи'); } catch (e) {}
   setInterval(function () {
     if (!guardFrozen) { installDoor(); return; }
-    /* №123: заморозка — проверяем, не переписан ли ZAHAR_ASK мимо обёртки, и пересаживаем */
     try {
       if (typeof window.ZAHAR_ASK === 'function' && window.ZAHAR_ASK.__zaharLogHook !== true) {
         window.ZAHAR_ASK = wrap(window.ZAHAR_ASK);
         guardFrozen = false; recaps++;
-        try { console.log('[zahar_log] периодика: ZAHAR_ASK пересаженъ на обертку после заморозки'); } catch (e) {}
+        try { console.log('[zahar_log] периодика: ZAHAR_ASK пересаженъ на обертку'); } catch (e) {}
       }
     } catch (eR123) {}
   }, 800);
@@ -240,7 +236,7 @@
     });
   }
   function versionHeader() {
-    var rows = ['лента: v12.1'];
+    var rows = ['лента: v13'];
     Object.keys(PRETTY).forEach(function (f) {
       if (f === 'zahar_brain.js') return;
       rows.push(PRETTY[f] + ': ' + (VER.map[f] || '—'));
@@ -287,7 +283,8 @@
   }
 
   function sliceChunks(fullBody) {
-    var CHUNK_SIZE = 1500;
+    /* №132: 3900 знаковъ на сообщеніе (лимитъ Telegram 4096, оставленъ запасъ) */
+    var CHUNK_SIZE = CFG.chunkSize;
     var chunks = [];
     if (fullBody.length > CHUNK_SIZE) {
       var total = Math.ceil(fullBody.length / CHUNK_SIZE);
@@ -325,19 +322,17 @@
       }
     }
 
-    /* №130-3: стражъ отсылки — ежели fetch въ этой средѣ недоступенъ, честная отписка и снятіе замка */
     if (typeof fetch !== 'function') {
       sending = false;
       LOG.lastErr = 'fetch недоступенъ';
-      try { console.warn('[zahar_log] №130-3: отсылка ленты не состоялась — fetch въ этой средѣ недоступенъ; лента хранится въ буферѣ'); } catch (eF130) {}
+      try { console.warn('[zahar_log] отсылка ленты не состоялась — fetch недоступенъ; лента хранится въ буферѣ'); } catch (eF130) {}
       return false;
     }
 
     sending = true;
     LOG.lastTry = stamp();
     var header = versionHeader();
-    
-    // Снимок буфера
+
     var snapshot = BUF.slice();
     var fullBody = buildFullText(reason, header, snapshot);
     var chunks = sliceChunks(fullBody);
@@ -350,7 +345,6 @@
       if (idx >= totalChunks) {
         sending = false;
         if (allOk) {
-          // Успех: удаляем только отправленные сообщения
           BUF = BUF.slice(snapshot.length);
           persist();
           setNum('zahar_log_last_sent', Date.now());
@@ -358,6 +352,14 @@
           LOG.lastOk = stamp();
           LOG.lastErr = null;
           console.log('[zahar_log] отправлено реплик: ' + snapshot.length);
+          /* №132: сразу после ленты — дайджестъ сбоевъ отдельнымъ сообщеніемъ, если онъ не пустъ */
+          try {
+            var _arrD132 = digestRead118();
+            if (_arrD132 && _arrD132.length) {
+              setNum('zahar_digest_last_try', 0); /* сбрасываемъ 45-секундный троттлингъ — сводка идётъ въ связкѣ съ лентой */
+              digestFlushArr118(_arrD132);
+            }
+          } catch (eD132) {}
         }
         return;
       }
@@ -380,13 +382,13 @@
           allOk = false;
           setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs);
           LOG.lastErr = stamp() + ' — 429 (блокировка IP). Буфер сохранён.';
-          console.warn('[zahar_log] 429 от ntfy.sh. Ждём час. Буфер сохранён: ' + BUF.length);
-        } else if (r.status === 403) { /* №131 Блокъ 4: пауза часъ, чтобы браузеръ не спамилъ 403 на каждомъ ходѣ */
+          console.warn('[zahar_log] 429. Ждём час. Буфер сохранён: ' + BUF.length);
+        } else if (r.status === 403) {
           sending = false;
           allOk = false;
           setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs);
-          LOG.lastErr = stamp() + ' — 403 (запретъ ntfy.sh). Пауза часъ. Буфер сохранён.';
-          console.warn('[zahar_log] 403 от ntfy.sh. Ждём час. Буфер сохранён: ' + BUF.length);
+          LOG.lastErr = stamp() + ' — 403. Пауза час. Буфер сохранён.';
+          console.warn('[zahar_log] 403. Ждём час. Буфер сохранён: ' + BUF.length);
         } else {
           throw new Error('HTTP ' + r.status);
         }
@@ -435,10 +437,10 @@
       if (!sent) {
         try {
           var xhr = new XMLHttpRequest();
-          xhr.open('POST', url, false); // Синхронный
+          xhr.open('POST', url, false);
           xhr.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
           xhr.send(chunks[j]);
-          
+
           if (xhr.status === 429) {
             setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs);
             allOk = false;
@@ -457,6 +459,34 @@
       setNum('zahar_log_last_sent', Date.now());
       LOG.lastOk = stamp();
       console.log('[zahar_log] при уходе отправлено реплик: ' + snapshot.length);
+      /* №132: сразу после ленты — дайджестъ сбоевъ черезъ beacon, если онъ не пустъ */
+      try {
+        var _arrD132u = digestRead118();
+        if (_arrD132u && _arrD132u.length) {
+          var _bodyD132u = digestBody118(_arrD132u);
+          var _paramsD132u = new URLSearchParams({ title: 'Zahar Digest', priority: '3', tags: 'scroll' });
+          var _urlD132u = LOG_ENDPOINT + '?' + _paramsD132u.toString();
+          var _sentD132u = false;
+          try { _sentD132u = navigator.sendBeacon(_urlD132u, _bodyD132u); } catch (eSB) {}
+          if (_sentD132u) {
+            try { localStorage.removeItem(DIGEST_BUF_KEY); } catch (eRMD) {}
+            /* seq — сдвигаемъ, чтобы новые записи не задвоились */
+            try { window.__zaharDigestSeq118 = Math.max(Number(window.__zaharDigestSeq118 || 0), Date.now()) + 1; } catch (eSq) {}
+          } else {
+            /* beacon не сработал — попробуем синхронный XHR */
+            try {
+              var _xD = new XMLHttpRequest();
+              _xD.open('POST', _urlD132u, false);
+              _xD.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+              _xD.send(_bodyD132u);
+              if (_xD.status >= 200 && _xD.status < 300) {
+                try { localStorage.removeItem(DIGEST_BUF_KEY); } catch (eRMD2) {}
+                try { window.__zaharDigestSeq118 = Math.max(Number(window.__zaharDigestSeq118 || 0), Date.now()) + 1; } catch (eSq2) {}
+              }
+            } catch (eXD) {}
+          }
+        }
+      } catch (eD132u) {}
     } else {
       LOG.lastErr = stamp() + ' — сбой при уходе, буфер сохранён';
     }
@@ -490,8 +520,9 @@
 
   window.zaharLogStatus = function () {
     return {
-      'версия': 'v12.1',
+      'версия': 'v13',
       'канал': LOG_ENDPOINT,
+      'размер порціи': CFG.chunkSize,
       'реплик в буфере': BUF.length,
       'последний успех': LOG.lastOk,
       'последняя ошибка': LOG.lastErr
@@ -503,9 +534,7 @@
     return 'Пробная отправка запущена.';
   };
 
-
-
-  /* ---------- №118 Блок2: накопитель сбоевъ Диспетчера (ntfy, одним сообщениемъ 1350–1450) ---------- */
+  /* ---------- №118 Блок2: накопитель сбоевъ Диспетчера ---------- */
   var DIGEST_BUF_KEY = 'zahar_digest_buf_118';
   var DIGEST_SEND = 1350, DIGEST_MAX = 1450;
   function digestRead118() {
@@ -525,18 +554,15 @@
   function digestFlushArr118(arr) {
     if (!arr || !arr.length) return false;
     var until = getNum('zahar_log_blocked_until');
-    if (until > Date.now()) return false; /* общий учёт 429 */
-    /* №131 Блокъ 4: троттлингъ 45 сек. — отсылки разбора не чаще раза въ 45 секундъ */
+    if (until > Date.now()) return false;
     try {
       var _dgLastTry131 = getNum('zahar_digest_last_try');
       if (_dgLastTry131 && (Date.now() - _dgLastTry131) < 45000) return false;
     } catch (eT131a) {}
-    /* №120: замокъ отправки — вторая порція въ полётѣ не запускается */
     if (window.__zaharDigestSending119 === true) return false;
     window.__zaharDigestSending119 = true;
     var _dgTO120 = null;
     try { _dgTO120 = setTimeout(function () { window.__zaharDigestSending119 = false; }, 15000); } catch (eT120) {}
-    /* порція ≤1450: при накопленіи за время блокировки уходит первыми записями */
     if (digestBody118(arr).length > DIGEST_MAX) {
       var k = 1;
       while (k < arr.length && digestBody118(arr.slice(0, k + 1)).length <= DIGEST_MAX) k++;
@@ -546,27 +572,24 @@
     var sentSeq = 0;
     for (var i = 0; i < arr.length; i++) { var _s = Number(arr[i].seq || 0); if (_s > sentSeq) sentSeq = _s; }
     try {
-      setNum('zahar_digest_last_try', Date.now()); /* №131 Блокъ 4: штампъ попытки — только после всѣхъ стражей */
+      setNum('zahar_digest_last_try', Date.now());
       return window.zaharLogDigest(body, function (ok) {
-      try { clearTimeout(_dgTO120); } catch (eC120) {}
-      window.__zaharDigestSending119 = false;
-      if (ok) {
-        /* атомарная очистка СТРОГО при 200: вычитаются только отправленные записи (по seq) */
-        try {
-          var cur = digestRead118();
-          var rest = cur.filter(function (e) { return Number(e.seq || 0) > sentSeq; });
-          if (rest.length) digestWrite118(rest);
-          else try { localStorage.removeItem(DIGEST_BUF_KEY); } catch (e) {}
-        } catch (e) {}
-      }
-      /* при ошибке сети или 429 буферъ не чистится */
-    });
+        try { clearTimeout(_dgTO120); } catch (eC120) {}
+        window.__zaharDigestSending119 = false;
+        if (ok) {
+          try {
+            var cur = digestRead118();
+            var rest = cur.filter(function (e) { return Number(e.seq || 0) > sentSeq; });
+            if (rest.length) digestWrite118(rest);
+            else try { localStorage.removeItem(DIGEST_BUF_KEY); } catch (e) {}
+          } catch (e) {}
+        }
+      });
     } catch (eS120) { window.__zaharDigestSending119 = false; return false; }
   }
   window.zaharDigestPush118 = function (q, out, kind, route) {
     try {
       if (!kind) return false;
-      /* №119: дедупъ по (вопрос + ответ) въ окнѣ 3000 мс — накопитель не задваивается */
       try {
         var _dq119 = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 60) + '|' + String(out || '').replace(/\s+/g, ' ').trim().slice(0, 60) + '|' + String(kind || '');
         var _dnow119 = Date.now();
@@ -580,14 +603,13 @@
       var _name = window.ZAHAR_USER_NAME || '';
       if (_name) { _q = _q.split(_name).join('{N}'); _o = _o.split(_name).join('{N}'); }
       if (!_q) return false;
-      var arr = digestRead118(); /* №120-фиксъ: буферъ читается ДО вычисленія seq, иначе arr неопределенъ и пушъ молча падаетъ */
+      var arr = digestRead118();
       var _maxSeq120 = arr.reduce(function (m, x) { return Math.max(m, Number(x.seq || 0)); }, 0);
       window.__zaharDigestSeq118 = Math.max(Number(window.__zaharDigestSeq118 || 0), _maxSeq120, Date.now()) + 1;
       var _e = { k: kind, q: _q, o: _o, r: route || '', ts: Date.now(), seq: window.__zaharDigestSeq118 };
       var _next = arr.concat([_e]);
       if (digestTotal118(_next) > DIGEST_MAX && arr.length) {
-        /* переполнение: накопленное (≤1450) — досрочная отправка, новая запись въ очереди */
-        digestWrite118(_next); /* сначала всё на дискъ — не теряется */
+        digestWrite118(_next);
         digestFlushArr118(arr);
         return true;
       }
@@ -598,7 +620,6 @@
   };
   window.zaharLogDigest = function (body, onSuccess) {
     try {
-      /* №131 Блокъ 4: блокировка 403/429 проверяется до отсылки — браузеръ не спамитъ запрещенный серверъ */
       var _bl131d = getNum('zahar_log_blocked_until');
       if (_bl131d > Date.now()) { if (onSuccess) onSuccess(false, null); return false; }
       var params = new URLSearchParams({ title: 'Zahar Digest', priority: '3', tags: 'scroll' });
@@ -630,7 +651,6 @@
     } catch (e) { return null; }
   };
   restore();
-  /* №120: монотонный seq — перезагрузка страницы нумерацию не сбрасываетъ */
   try { var _arrI120 = digestRead118(); var _maxI120 = _arrI120.reduce(function (mm, x) { return Math.max(mm, Number(x.seq || 0)); }, 0); window.__zaharDigestSeq118 = Math.max(Number(window.__zaharDigestSeq118 || 0), _maxI120, Date.now()) + 1; } catch (eI120) {}
   startPeriodic();
 })();
