@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ob-level
+  group: main-writers
   cancel-in-progress: false
 jobs:
   update:

@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: pogoda
+  group: main-writers
   cancel-in-progress: false
 jobs:
   now:

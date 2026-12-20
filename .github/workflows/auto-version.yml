@@ -5,6 +5,13 @@ on:
     branches: [ main ]
     paths:
       - '**.js'
+  schedule:
+    - cron: '45 * * * *'   # в :45 каждого часа — страховка, если push-trigger был отменён
+  workflow_dispatch:
+
+concurrency:
+  group: main-writers
+  cancel-in-progress: false
 
 jobs:
   bump-version:
@@ -13,10 +20,14 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # нужно для git log -1 -- '*.js'
 
       - name: Update ?v= in index.html
         run: |
-          VER=${GITHUB_SHA::7}
+          # SHA последнего коммита, который трогал .js (работает и при push, и при schedule, и при workflow_dispatch)
+          VER=$(git log -1 --format=%h -- '*.js')
+          echo "SHA последнего .js-коммита: $VER"
           sed -i -E "s/(\.js\?v=)[a-zA-Z0-9._-]+/\1${VER}/g" index.html
 
       - name: Commit updated index.html
@@ -24,5 +35,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "chore: автообновление версий скриптов (${GITHUB_SHA::7})"
+          if ! git diff --staged --quiet; then
+            VER=$(git log -1 --format=%h -- '*.js')
+            git commit -m "chore: автообновление версий скриптов (${VER}) [skip ci]"
+          fi
+          git pull --rebase origin main
           git push

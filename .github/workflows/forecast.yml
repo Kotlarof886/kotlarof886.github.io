@@ -1,12 +1,12 @@
 name: forecast
 on:
   schedule:
-    - cron: '0 */6 * * *'   # Независимо от ob-level, каждые 6 часов
+    - cron: '15 */6 * * *'   # сдвинуто на :15 — чтобы не сталкиваться с pogoda (:00)
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: forecast
+  group: main-writers
   cancel-in-progress: false
 jobs:
   update:
