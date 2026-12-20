@@ -109,6 +109,10 @@ const TAG = '[zahar_embed]';
       if (/(?:как\s+д[её]ла|как\s+жизнь|о\s+себ[еѣ]|расскажи\s+о\s+себ[еѣ]|кто\s+ты\s+так[оа]й)/.test(s)) return { intent: 'profile_ask', route: 'profile', conf: 78 };
       if (/(?:привет|здравствуй|здравствуйте|добрый день|доброе утро)/.test(s)) return { intent: 'greeting', route: 'chat', conf: 78 };
       if (zaharFuzzyGreet119(s)) return { intent: 'greeting', route: 'greeting', conf: 70 }; /* №119.1: опечатки приветствий */
+      /* №142: темы №140 — Лампа-1 направляетъ на шины 4, 5, 8, 9 (пулы фразъ, полки, болтовня, клѣвъ) */
+      if (/морожен|библи|священн[а-я]*\s+писан|евангел|псалтир|проруб|іордан|иордан|учит[ьъ]?ся|продолжить\s+учеб|высш[а-я]*\s+образован|гриб|профес|ремесл/.test(s)) return { intent: 'topic140', route: 'topic140', conf: 78 };
+      if (/магнитн|геомагнит/.test(s)) return { intent: 'mag_storm_140', route: 'topic140', conf: 80 };
+      if (/(?:дн[яе]\s+рожден|годовщин)/.test(s)) return { intent: 'memo_date_140', route: 'topic140', conf: 78 };
       return null;
     } catch (eA118) { return null; }
   };
@@ -129,6 +133,10 @@ const TAG = '[zahar_embed]';
       if (/(?:привет|здравствуй|здравствуйте|добрый)/.test(s)) return 'chat';
       if (/улец/.test(s)) return 'weather_eval';
       if (/(?:пошли|пойдем|сходим)/.test(s)) return 'fishing_invite';
+      /* №142: темы №140 → шины 4, 5, 8, 9 */
+      if (/морожен|библи|проруб|іордан|иордан|учит[ьъ]?ся|продолжить\s+учеб|высш[а-я]*\s+образован|гриб|профес|ремесл/.test(s)) return 'topic140';
+      if (/магнитн|геомагнит/.test(s)) return 'topic140';
+      if (/(?:дн[яе]\s+рожден|годовщин)/.test(s)) return 'topic140';
       return 'неизвѣстно';
     } catch (eB118) { return 'неизвѣстно'; }
   };
@@ -566,7 +574,14 @@ window.zaharEmbedRank = function (q, candidates) {
             var _ord120 = scored.map(function (x) { return x.i; });
             /* №120: живые кандидаты (не отказники) — на окно для Варианта Б */
             try {
-              var _live120 = _ord120.filter(function (_i120) { return !(typeof window.zaharLampFail119 === 'function' && window.zaharLampFail119(cands[_i120]) === true); });
+              /* №142: камертонъ TONE_REFS на окно не выходитъ — Вариантъ Б (обходной проводъ Лампы-2)
+                 никогда не подставитъ тренировочныя фразы оценки тона въ отвѣтъ Захара */
+              var _toneRef142 = /скажите\s+немедленно|скучно\s+и\s+грустно|ну\s+и\s+чушь|быстрее\s+скажите\s+погоду|как\s+устал\s+я\s+нынче|какой\s+ты\s+умный\s+и\s+толковый|не\s+верю\s+ни\s+слову|спасибо\s+большое.{0,15}очень\s+помогли/i;
+              var _live120 = _ord120.filter(function (_i120) {
+                var _c120t = cands[_i120];
+                if (_toneRef142.test(String(_c120t || ''))) return false; /* №142: утечка камертона — отсечь */
+                return !(typeof window.zaharLampFail119 === 'function' && window.zaharLampFail119(_c120t) === true);
+              });
               window.__zaharCandidates119 = { q: String(q || ''), live: _live120.map(function (_i120) { return cands[_i120]; }), ts: Date.now() };
             } catch (eCand120) {}
             resolve(_ord120);
@@ -897,6 +912,7 @@ window.ZAHAR_RPIN119 = {
   custom: [2, 5, 7, 8], traktir: [2, 5, 7, 8], gun: [2, 5, 7, 8], tikhon: [2, 5, 7, 8],
   name: [2, 4, 8], greeting: [2, 4, 8], chat: [2, 4, 8], news: [2, 4, 8], diag: [2, 4, 8], tea: [2, 4, 8],
   opinion: [2, 4, 8], refusal: [2, 4, 8],
+  topic140: [2, 4, 5, 8, 9], /* №142: темы №140 — шины 4, 5, 8, 9 съ дежурной 2 */
   'неизвѣстно': [2, 3, 4, 5, 6, 7, 8, 9] /* №126: вееръ по всѣмъ рабочимъ шинамъ */
 };
 window.zaharRoutePins119 = function (route) {
@@ -1105,6 +1121,7 @@ window.Z121_ROUTE_NAMES121 = {
   greeting: 'приветствіе', city: 'городъ', wire: 'проводка', letters: 'письма', name: 'имя', /* №126: имя */
   brain: 'мозгъ', sky: 'высь', stars: 'звёзды', profile: 'тетрадь', memory: 'память',
   phrases: 'фразы', tales: 'байки', custom: 'особая статья', chat: 'болтовня',
+  topic140: 'темы-140',
   fix: 'приборы', lex: 'лексиконъ', words: 'словарь', garble: 'помехи', idle: 'тишина', diag: 'діагностика', tea: 'чай', 'неизвѣстно': 'неизвѣстно' /* №122-2: words — казенный словарь тоже */
 };
 window.zaharRouteName121 = function (r) {
