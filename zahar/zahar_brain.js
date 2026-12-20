@@ -1,3 +1,4 @@
+/* === Сборка №140 (20.12.2026): страж утечки камертона — ZaharToneBanned140 на четырехъ дверяхъ (чистка полки zahar_learned_v1 на загрузкѣ, запретъ на ученье, фильтръ на выходѣ двери ZAHAR_ASK). === */
 /* === №132 (4.12.2026): followUp — «еще/давай» безъ слова идутъ въ notFoundGarble (ветка помѣхъ, phrases v40). === */
 /* №103 эт.8 (1.12.2026): узоръ согласія расширенъ — «согласенъ/согласна/добро/буде» открываютъ записку вторую. */
 /* №82 (22.11.2026): мозгъ молчитъ на отказѣ (семантика добираетъ); свежесть статьей — дефолтъ «старое»; стражъ null. */
@@ -236,6 +237,14 @@ function zaharMemoryLoad() {
     var s = JSON.parse(localStorage.getItem('zahar_learned_v1') || 'null');
     if (!Array.isArray(s)) s = JSON.parse(localStorage.getItem('zahar_memory_v1') || 'null');
     if (Array.isArray(s)) {
+      /* №140: утечка камертона вычищается на въходѣ — полка перезаписывается чистой */
+      try {
+        var _sBan140 = s.filter(function (m) {
+          return !((m && (m.a || []).some(zaharToneBanned140)) || (m && (m.q || []).some(zaharToneBanned140)));
+        });
+        if (_sBan140.length !== s.length) s = _sBan140;
+        try { localStorage.setItem('zahar_learned_v1', JSON.stringify(_sBan140)); } catch (eBanL140) {}
+      } catch (eBanS140) {}
       var seen = {};
       ZAHAR_MEMORY.forEach(function (m) { seen[m.key] = 1; });
       s.forEach(function (m) {
@@ -248,6 +257,24 @@ function zaharMemoryLoad() {
   } catch (e) {}
 }
 function zaharMemoryPersist() { try { localStorage.setItem('zahar_learned_v1', JSON.stringify(ZAHAR_MEMORY)); } catch (e) {} }
+
+/* === №140: страж утечки камертона — тренировочныя строки TONE_REFS не учатся и не выходятъ === */
+var ZAHAR_TONE_BAN_140 = [ /* №140: строки хранятся уже нормализованными — сравнение с zaharNorm(t) точное */
+  'какой ты умный и толковый молодец славная работа',
+  'ну и чушь ты говоришь вряд ли это правда',
+  'быстрее скажите погоду я спешу срочно надо',
+  'скажите немедленно у меня мало времени некогда'
+].map(zaharNorm);
+function zaharToneBanned140(t) {
+  try {
+    var x = zaharNorm(t);
+    if (!x) return false;
+    for (var i = 0; i < ZAHAR_TONE_BAN_140.length; i++) {
+      if (x.indexOf(ZAHAR_TONE_BAN_140[i]) >= 0) return true;
+    }
+    return false;
+  } catch (eBan140) { return false; }
+}
 
 /* ---------- обучение ---------- */
 function zaharSaveWord(w, b, d) {
@@ -274,6 +301,8 @@ function zaharTeachWordText(line) {
 }
 
 function zaharTeachReplicaText(line) {
+  /* №140: тренировочныя строки камертона въ память не идутъ */
+  try { if (zaharToneBanned140(line)) return 'Эту депешу въ тетрадку не пишу, сударь — камертонъ тренировочный. Извольте другое.'; } catch (eBanT140) {}
   var parts = zaharParseLine(line);
   if (parts.length < 2) return 'Мало данныхъ, сударь: нужно «Вопросъ-Отвѣтъ-Отвѣтъ…» черезъ дефисъ.';
   var qs = parts[0].split('|').map(function (s) { return s.trim(); }).filter(Boolean);
@@ -866,8 +895,9 @@ if (typeof window.ZAHAR_ASK === 'function' && window.ZAHAR_ASK.__zaharBrainDoor)
   var _zaharInner = ZAHAR_ASK;
   var _zaharDoor = function (raw) {
     var r = _zaharInner(raw);
-    if (r && typeof r.then === 'function') return r.then(zaharFemizeOut);
-    return zaharFemizeOut(r);
+    var _flt140 = function (x) { return (x && zaharToneBanned140(x)) ? null : x; }; /* №140: утечка камертона не выходитъ */
+    if (r && typeof r.then === 'function') return r.then(function (x) { return zaharFemizeOut(_flt140(x)); });
+    return zaharFemizeOut(_flt140(r));
   };
   try { Object.defineProperty(_zaharDoor, '__zaharBrainDoor', { value: true }); } catch (e) { _zaharDoor.__zaharBrainDoor = true; }
   window.ZAHAR_ASK = _zaharDoor;

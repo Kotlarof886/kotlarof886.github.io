@@ -35,6 +35,19 @@ var VISIT_GAP = 30 * 60 * 1000;   // визитъ: пауза болѣе пол�
 
 function normName(n) { /* №117-2: канон ключа карточки — первое слово, ѣ→е, і→и, безъ ъ/ь, верхний регистъ */ var x = String(n || '').trim().split(/\s+/)[0] || ''; return x.toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/і/g, 'и').replace(/[ъь]/g, '').replace(/[^а-яa-z0-9]/g, '').toUpperCase(); }
 function patClean(n) { return String(n || '').trim().replace(/(?:\s+[а-яё]+(?:вич|ович|евич|ична|инична|евна|овна|вна|ич)[ъь]?)+\s*$/i, '').trim(); }
+/* №140: прочистка мусорныхъ плановъ (фразы со словом «хочу»/«себе») — остаются только очищенныя намѣренія */
+function zaharPlanClean140(raw) {
+  try {
+    var v = String(raw || '').trim(); if (!v) return '';
+    var low = v.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+    if (!/(?:^|\s)(?:хочу|хотелъ?|хотѣлъ?)(?:\s|$)/.test(low) && !/(?:^|\s)себ[ея](?:\s|$)/.test(low)) return v;
+    var c = v.replace(/ё/g, 'е').replace(/^я\s+/i, '').replace(/^(?:хочу|хотелъ?|хотѣлъ?)\s+(?:себ[ея]\s+)?/i, '').replace(/^(?:хочу|хотелъ?|хотѣлъ?)\s+/i, '').replace(/\s+/g, ' ').trim();
+    c = c.replace(/рьжь[ея]/i, 'рожь').replace(/ржье/i, 'рожь');
+    var _kb = c.match(/^(.+?)\s+(?:купить|куплю)$/i); if (_kb) c = 'купить ' + _kb[1];
+    if (/^(?:купить|куплю)\s+ружь[ея]$/i.test(c)) c = 'ружье';
+    return (c && c.length >= 4 && /(?:^|\s)(?:купить|куплю|приобр|заказат|сходить|съездить|пойт[иѣ])/i.test(c.toLowerCase())) ? c : '';
+  } catch (ePc140) { return ''; }
+}
 function base(n) { return 'zahar_guest_' + normName(n); }
 
 /* №95 эт.2: синхронизація тетради — глобалы и тетрадь чата держатъ одно и то же */
@@ -201,6 +214,16 @@ function load(k) {
       if (!p.people || !p.people.push) p.people = [];
       if (!p.plans || !p.plans.push) p.plans = [];
       if (!p.due || !p.due.push) p.due = [];
+      try { /* №140: чистка мусорныхъ плановъ при загрузкѣ */
+        if (p.plans && p.plans.push) {
+          var _lp140 = [];
+          for (var _li140 = 0; _li140 < p.plans.length; _li140++) {
+            var _lv140 = zaharPlanClean140((p.plans[_li140] && p.plans[_li140].val) || p.plans[_li140] || '');
+            if (_lv140) _lp140.push((p.plans[_li140] && typeof p.plans[_li140] === 'object') ? Object.assign({}, p.plans[_li140], { val: _lv140 }) : _lv140);
+          }
+          p.plans = _lp140;
+        }
+      } catch (eLp140) {}
       /* №103 п.4: починка старыхъ записей дня рожденія — «сентябра» → «сентября», дублей въ полкѣ не остаётся */
       try {
         if (p.due.length) {
@@ -245,6 +268,12 @@ function save(k, p) {
         for (var _pi123 = 0; _pi123 < p.plans.length; _pi123++) {
           var _pl123 = String((p.plans[_pi123] && p.plans[_pi123].val) || p.plans[_pi123] || '').trim();
           var _norm123p = _pl123.toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '').replace(/\s+/g, ' ');
+          var _plClean140 = zaharPlanClean140(_pl123);
+          if (!_plClean140) continue; /* №140: мусоръ мимо */
+          if (_plClean140 !== _pl123) {
+            _pl123 = _plClean140;
+            _norm123p = _pl123.toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '').replace(/\s+/g, ' ');
+          }
           if (!_norm123p) continue;
           if (_norm123p === 'ружье' || _norm123p === 'ружья' || _norm123p === 'ружя' || _norm123p === 'рже' || _norm123p === 'рьжье') {
             /* №124: первую ружейную запись оставляемъ съ исправленной опечаткой («рьжье/рже», «ружья»/«ружя» после снятя еровъ → «ружье»), дубли — мимо */
@@ -1602,6 +1631,10 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
     p.tail13 = p.tail13 || { bridge: 0, drum: 0, asked: 0, askTurn: -999 };
     if ((turn - (p.tail13.askTurn || -999)) < 3) return null;
     var t14 = null;
+    /* №140: станція уже известна (тетрадь али глобал ZAHAR_USER_STATION) — въ карточку и безъ переспроса */
+    if (!(p.station && String(p.station).trim()) && window.ZAHAR_USER_STATION && String(window.ZAHAR_USER_STATION).trim()) {
+      p.station = String(window.ZAHAR_USER_STATION).trim(); try { save(curKey(), p); } catch (eSt140) {}
+    }
     if (!p.name) t14 = 'А какъ васъ звать-величать, {N}? Въ тетрадку поставлю.';
     else if (!p.station) t14 = 'Для депеши нужна станція, {N} — съ какой вы пишете? Въ тетрадку запишу.';
     else if (!p.age) t14 = 'А позволите ли узнать, {N}: что за лѣта вашія? Въ тетрадку запишу.';
@@ -1861,7 +1894,22 @@ try {
         try { L2.push('— окруженіе: ' + ((p.people && p.people.length) ? p.people.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100e) {}
         try { var _pl122 = ((p.plans && p.plans.length) ? p.plans.map(function (f) { return String((f && f.val) || f || ''); }).filter(function (v) { return v.indexOf('?') < 0 && v.indexOf('.') < 0; }) : []); /* №122в-5d: битые старыя записи съ «?» и «.» — мимо */ L2.push('— планы и намѣренія: ' + (_pl122.length ? _pl122.join(', ') : 'покуда пусто') + ';'); } catch (eP100f) {}
         try { L2.push('— посѣщенія: ' + ((p.events && p.events.length) ? p.events.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100g) {}
-        try { L2.push('— памятные сроки: ' + ((p.due && p.due.length) ? p.due.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100h) {}
+        try { var _gun140 = (p.facts && p.facts.gun) ? String(p.facts.gun).trim() : (p.gun ? String(p.gun).trim() : ''); L2.push('— ружье: ' + (_gun140 ? _gun140 : 'покуда не записалъ') + ';'); } catch (eGun140) {} /* №140: графа ружья въ подробной росписи */
+        try { /* №140: памятные сроки — тетрадь p.due + записей слой P139 (zahar_events_139) */
+          var _MON140 = ['января','февраля','марта','апрѣля','мая','іюня','іюля','августа','сентября','октября','ноября','декабря'];
+          var _due140 = [];
+          if (p.due && p.due.length) p.due.forEach(function (f) { var _v = String((f && f.val) || f || '').trim(); if (_v) _due140.push(_v); });
+          try {
+            var _ev140 = JSON.parse(localStorage.getItem('zahar_events_139') || '[]');
+            if (Array.isArray(_ev140)) _ev140.forEach(function (ev) {
+              if (!ev) return;
+              var _t = String(ev.t || ev.n || '').trim(); if (!_t) return;
+              var _d = Number(ev.d) || 0, _m = Number(ev.m) || 0;
+              _due140.push(_t + (_d && _m >= 1 && _m <= 12 ? ' — ' + _d + '-го ' + _MON140[_m - 1] : ''));
+            });
+          } catch (eEv140) {}
+          L2.push('— памятные сроки: ' + (_due140.length ? _due140.join(', ') : 'покуда пусто') + ';');
+        } catch (eDue140) {}
         try {
           /* №122в-5b: честный топъ-5 — сортировка по n по убыванію, только n≥2, безъ имёнъ и служебныхъ */
           var _NOBLE122 = { 'максим': 1, 'макси': 1, 'юрьевич': 1, 'юрьев': 1, 'захар': 1, 'кирилл': 1, 'кирил': 1 }; try { var _gn98 = String(window.ZAHAR_USER_NAME || '').trim().split(/\s+/)[0] || ''; _gn98 = _gn98.toLowerCase().replace(/ё/g, 'е'); if (_gn98.length >= 4) _NOBLE122[_gn98] = 1; if (_gn98.length >= 5) _NOBLE122[_gn98.slice(0, 5)] = 1; } catch (eN123) {} /* №123: динамичный гейт имени гостя в топе слов */
@@ -2092,6 +2140,7 @@ try {
       try {
         if (pick98.k === 'plans' && /(?:^|[^а-яеіѣ])(?:купить|куплю|купимъ?|куплен|покупить|приобр|заказать|закажу)/i.test(String(pick98.f.val || ''))) {
           _tpl98 = 'Ну какъ, «{VAL}» — купили ли, какъ собирались?';
+          try { window.__zaharBuyRemindCtx140 = { turn: window.__zaharTurn59e || 0, item: pick98.f.val, ts: Date.now() }; } catch (eRem140) {} /* №140: крючокъ одноходоваго слушателя напоминанья о покупке */
         }
       } catch (eP138) {}
       return String(_tpl98).replace('{VAL}', pick98.f.val || '');
