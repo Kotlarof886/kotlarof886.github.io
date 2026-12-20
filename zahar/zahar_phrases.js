@@ -566,4 +566,17 @@ P.winterSport15 = function () { try { return pick15(P.WINTER_SPORT_190); } catch
     try { window.EVENT_DATE_SAVED_139 = P.EVENT_DATE_SAVED_139; } catch (eEd139) {}
     try { window.METEO_DEP_190 = P.METEO_DEP_190; } catch (eMd117) {}
     try { window.ZAHAR_PHRASES = P; } catch (ePh15) {}
-  })();
+  
+  /* === Сборка №140.1 (20.12.2026): страховка пулов №140 — привязка к window.ZAHAR_PHRASES
+     независимо от порядка экспорта (иначе в zahar_chat.js читаются как undefined). === */
+  Object.assign(window.ZAHAR_PHRASES, {
+    ICE_CREAM_WINTER_140: P.ICE_CREAM_WINTER_140,
+    ICE_CREAM_WARM_140: P.ICE_CREAM_WARM_140,
+    BIBLE_140: P.BIBLE_140,
+    ICE_HOLE_140: P.ICE_HOLE_140,
+    MAG_STORM_SOON_140: P.MAG_STORM_SOON_140,
+    STUDY_FURTHER_140: P.STUDY_FURTHER_140,
+    MUSHROOMS_LIST_140: P.MUSHROOMS_LIST_140,
+    PROFESSIONS_LIST_140: P.PROFESSIONS_LIST_140
+  });
+})();
