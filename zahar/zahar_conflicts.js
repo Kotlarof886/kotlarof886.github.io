@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: bd59a7996947 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: f0b2d79d60d2 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -1113,6 +1113,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "библиотека": {
+  "word": "библиотека",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
  "богоявленская": {
   "word": "богоявленская",
   "readers": [
@@ -1514,6 +1529,21 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "custom",
     "label": "изъ тетради",
+    "n": 1
+   }
+  ]
+ },
+ "гриб": {
+  "word": "гриб",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "tales",
+    "label": "сказы и кушанья",
     "n": 1
    }
   ]
@@ -1998,6 +2028,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "иордан": {
+  "word": "иордан",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "казенная": {
   "word": "казенная",
   "readers": [
@@ -2272,13 +2317,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "крещенские",
   "readers": [
    {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -2362,13 +2407,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "любимы",
   "readers": [
    {
-    "f": "custom",
-    "label": "изъ тетради",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "custom",
+    "label": "изъ тетради",
     "n": 1
    }
   ]
@@ -2377,13 +2422,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "любит",
   "readers": [
    {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -2469,6 +2514,21 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "dict",
     "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
+ "масленица": {
+  "word": "масленица",
+  "readers": [
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    },
    {
@@ -3333,6 +3393,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "священный": {
+  "word": "священный",
+  "readers": [
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
  "сей": {
   "word": "сей",
   "readers": [
@@ -3749,6 +3824,21 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
+ "сут": {
+  "word": "сут",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -4326,8 +4416,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "bd59a7996947",
- "conflicts": 267,
+ "sourceHash": "f0b2d79d60d2",
+ "conflicts": 273,
  "files": {
   "custom": {
    "stems": 63,
@@ -4340,7 +4430,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 456,
+   "stems": 476,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
