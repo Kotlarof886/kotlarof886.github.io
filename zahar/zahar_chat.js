@@ -1,4 +1,4 @@
-/* === Сборка №142 (21.12.2026): блокировка №135 въ zaharOuterEnsure11 снята — wr11 ставится поверхъ всѣхъ слоевъ при любомъ порядкѣ загрузки; резервные пулы ZAHAR_FBK_142 для всѣхъ восьми темъ №140 (работаютъ при отстающей выгрузкѣ zahar_phrases.js); перехватъ «Алкоголь любишь» (ALCOHOL_142): отказъ отъ горькой да портеръ «Братьевъ Ворсиныхъ» въ трактирѣ «Заповедный». === */
+/* === Сборка №143 (21.12.2026): снятъ ошибочный return null въ датникѣ pre103 — разблокированы темы №140, алкоголь, ледъ и магнитная буря === */
 /* === Сборка №140 эт.2 (21.12.2026): слитное «когдапасха» разрезается (pre103 + Z103); ледовая дверь въ Z103 съ живою цифрою ICE122_T прежде заглушки;
    слушатель праздниковъ __zaharHolidayCtx140 — «сколько до него дней» по свежему следу святцевъ (ходъ ≤ 1, мс-страховка 180 сек.);
    запись памятной даты (№139Б) перенесена выше подсчета — повествовательная запись прежде вратъ дня рожденія; гейтъ _bd139 — только при «сколько/через сколько»;
@@ -1343,6 +1343,13 @@ function zaharOuterPre103(q) {
   try { q = String(q).replace(/(^|[^а-яёіѣ])когда([а-яёіѣ]+)/gi, '$1когда $2'); } catch (eKog140) {}
   var s = String(q || ''); if (!s.trim()) return null;
   var low = s.toLowerCase().replace(/ъ/g, '').replace(/ё/g, 'е');
+  /* №143: прямой вызовъ ведомости льда — «какой лѣдъ / сколько льда» отвѣчаетъ живой цифрою на верхнемъ ярусе, прежде всѣхъ гейтовъ */
+  try {
+    if (/(?:^|[^а-я])л[еёѣ]д|льд/i.test(low) && /(?:какой|сколько|толщин|мер)/i.test(low) && typeof window.zaharService122 === 'function') {
+      var _ice143 = window.zaharService122(s);
+      if (_ice143) { window.__zaharTail11 = true; return _ice143; }
+    }
+  } catch (eIce143) {}
 
   /* === Сборка №139А: полифиллы тетради ружей и памятныхъ датъ (P139) === */
   try {
@@ -1690,6 +1697,21 @@ function zaharOuterPre103(q) {
               if (Array.isArray(window.EVENT_DATE_SAVED_139)) _pEvRep139 = rot139(window.EVENT_DATE_SAVED_139);
               var _pOutSave139 = femizeOut(fillN11(_pEvRep139).replace(/\{EVENT\}/g, _pTitle139).replace(/\{DATE_STR\}/g, _pDateTxt139));
               if (_pOutSave139) return _pOutSave139;
+            } else {
+              /* №143: дубль въ тетрадкѣ — событие съ такимъ названіемъ уже вписано; подтверждаемъ по чину, въ подсчетъ дня рожденія гостя не проваливаемся */
+              var _dupE143 = null;
+              try {
+                if (window.P139 && typeof window.P139.getEvents === 'function') {
+                  var _evs143 = window.P139.getEvents() || [];
+                  for (var _evi143 = 0; _evi143 < _evs143.length; _evi143++) {
+                    if (String(_evs143[_evi143].n) === _pTitle139) { _dupE143 = _evs143[_evi143]; break; }
+                  }
+                }
+              } catch (eDup143) {}
+              if (_dupE143) {
+                window.__zaharTail11 = true;
+                return femizeOut(fillN11('Эта дата уже вписана въ мою тетрадку, {N}: ' + _pTitle139 + ' — ' + _pDateTxt139 + '. Помню по чину!'));
+              }
             }
           }
         }
@@ -1809,7 +1831,6 @@ function zaharOuterPre103(q) {
           .replace(/\{DAYS_WORD\}/g, _dword139(_dday139)));
         if (_outDays139) { window.__zaharTail11 = true; return _outDays139; }
       }
-      return null;
   } catch (eD139) {}
   /* === Сборка №142: перехватъ «Алкоголь любишь» — отказъ отъ горькой да кружка портера «Братьевъ Ворсиныхъ» въ трактирѣ «Заповедный» === */
   try {
@@ -11968,6 +11989,8 @@ function _humSeason107() {
   setInterval(function () { try { zaharWrap71(); } catch (eW71) {} }, 500);
   /* №110 п.2: финальная обёртка g98 поверхъ embed/lex — накатывается постоянно */
   setInterval(function () { try { if (window.zaharFinalEnsure98) window.zaharFinalEnsure98(); } catch (eFE110) {} }, 1200);
+  /* №143: стражъ оболочки на тикѣ — zaharOuterEnsure11 каждые 500 мс: какъ только ZAHAR_ASK перезаписана слоем безъ метки __zaharOuter11Fn, wr11 встаетъ поверхъ */
+  setInterval(function () { try { if (window.zaharOuterEnsure11) window.zaharOuterEnsure11(); } catch (eOE143) {} }, 500);
 
 })();
 
