@@ -1,3 +1,4 @@
+/* === Сборка №146 (21.12.2026): ежели ружье ужѣ въ тетради — планы покупки («купить РЬЖЬЁ») гасятся въ load/factWeave98/renderNotebook/zaharPlanClean140; орфографія безъ «ё» въ рѣчи; имена «женой/мужем» въ стопѣ капитализаціи памятныхъ сроковъ. === */
 /* === Хотфиксъ №140.1 (20.12.2026): «Телеграфъ Барнаулъ 1896» — чистка плановъ «рожь» → «ружье» (load/save/zaharPlanClean140), графа ружья съ фолбэкомъ на zahar_gun_139, дедупъ дня рожденія и имена съ заглавной въ памятныхъ срокахъ. === */
 /* === Сборка №138 (20.12.2026): планы съ глаголомъ покупки (купить/приобрести/заказать) — напоминанье «купили ли, какъ собирались?» въ factWeave98 (полка plans), а не «сходили». === */
 /* === Сборка №128/№129 (18.12.2026): хелпер ZaharWarmGate128 — врата добивокъ (мостикъ, барабаны,
@@ -46,9 +47,32 @@ function zaharPlanClean140(raw) {
     c = c.replace(/(^|[^а-яёіѣ])р[уьъ]ж[ьъ]?[еёюя]/gi, '$1ружье').replace(/(^|[^а-яёіѣ])рж[ьъ]?[еёюя]/gi, '$1ружье'); /* №140.1: опечатки «рьжье/ржье/ружья» — только въ «ружье», «рожь» въ чисткѣ болѣе не заводится */
     var _kb = c.match(/^(.+?)\s+(?:купить|куплю)$/i); if (_kb) c = 'купить ' + _kb[1];
     var _ok140 = (c && c.length >= 4 && /(?:^|\s)(?:купить|куплю|приобр|заказат|сходить|съездить|пойт[иѣ])/i.test(c.toLowerCase())); /* №140.1: врата прежде схлопыванія — «купить ружье» не гаснетъ */
+    if (_ok140 && zaharGunRecorded146() && /(?:рьж|ржь|ружь|бердан|тулк)/i.test(c)) return ''; /* №146: ружье ужѣ въ тетради — старый план покупки мимо */
     if (/^(?:купить|куплю)\s+ружь[ея]$/i.test(c)) c = 'ружье';
     return _ok140 ? c : '';
   } catch (ePc140) { return ''; }
+}
+/* №146: ружье ужѣ записано въ тетрадь? — графа карточки (facts.gun / p.gun), карточки гостейъ или журналъ zahar_gun_139 */
+function zaharGunRecorded146(p) {
+  try {
+    if (p && ((p.facts && p.facts.gun) || p.gun)) return true;
+    try {
+      var _ki146, _keys146 = [];
+      for (_ki146 = 0; _ki146 < localStorage.length; _ki146++) {
+        var _kn146 = localStorage.key(_ki146);
+        if (_kn146 && /^zahar_guest_/.test(_kn146)) _keys146.push(_kn146);
+      }
+      for (var _kj146 = 0; _kj146 < _keys146.length; _kj146++) {
+        var _c146 = JSON.parse(localStorage.getItem(_keys146[_kj146]) || 'null');
+        if (_c146 && typeof _c146 === 'object' && ((_c146.facts && _c146.facts.gun) || _c146.gun)) return true;
+      }
+    } catch (eG146a) {}
+    try {
+      var _g146 = JSON.parse(localStorage.getItem('zahar_gun_139') || '[]');
+      if (Array.isArray(_g146) && _g146.length) return true; /* №146: записи журнала — ружье въ тетради */
+    } catch (eG146b) {}
+    return false;
+  } catch (eG146c) { return false; }
 }
 function base(n) { return 'zahar_guest_' + normName(n); }
 
@@ -228,6 +252,12 @@ function load(k) {
           p.plans = _lp140;
         }
       } catch (eLp140) {}
+      try { /* №146: ежели ружье ужѣ въ тетради — планы покупки прочь */
+        if (p.plans && p.plans.push && zaharGunRecorded146(p)) {
+          var _pl146l = p.plans.filter(function (f) { var v = String((f && f.val) || f || ''); return !/(?:рьж|ржь|ружь|бердан|тулк)/i.test(v); });
+          if (_pl146l.length !== p.plans.length) { p.plans = _pl146l; try { save(k, p); } catch (eSv146a) {} }
+        }
+      } catch (eGp146) {}
       /* №103 п.4: починка старыхъ записей дня рожденія — «сентябра» → «сентября», дублей въ полкѣ не остаётся */
       try {
         if (p.due.length) {
@@ -1250,9 +1280,9 @@ var DRUM1_REALITY = [
   { tag: 'autumn', t: 'Дождь по крышѣ стучитъ, какъ ключъ —' }
 ];
 var DRUM2_OBS = [
-  'и думается: провода черезъ всю Сибирь тянемъ, а люди всё равно спѣшатъ.',
+  'и думается: провода черезъ всю Сибирь тянемъ, а люди все равно спѣшатъ.',
   'и размышляю: аппаратъ Юза скоръ, но безъ живой руки это лишь груда латуни.',
-  'и вспоминается „Ясная Стезя“: электричество міръ покроетъ, а душа всё одно участія проситъ.',
+  'и вспоминается „Ясная Стезя“: электричество міръ покроетъ, а душа все одно участія проситъ.',
   'и приходитъ на умъ: депеша летитъ быстрее вѣтра, но сказанное слово назадъ не воротишь.',
   'и дивлюсь: скоро знаки безъ проводовъ полетятъ, а понять другъ друга людямъ не легче.',
   'и вспоминается Жюль Вернъ: до луны долететь мечтаемъ, а родной тайги не извѣдали.',
@@ -1785,7 +1815,7 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
         var hh = tm2.hoursHist || [], sumH = 0; for (var i = 0; i < 24; i++) sumH += hh[i] || 0;
         var nh = 0; for (var j = 0; j < 24; j++) { if (j >= 22 || j <= 4) nh += hh[j] || 0; }
         var _hh15 = new Date().getHours();
-    var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : ((_hh15 >= 0 && _hh15 < 6) ? 'нынчѣ у васъ ночная пора — и въ ночи на линію выходите: сіи депеши я помѣчаю' : ((p.visits || 0) < 3 ? 'на линію выходите какъ выйдетъ — статистики покуда мало, сужу берегусь' : nh > 0 && sumH - nh > 0 ? 'держите связь и днёмъ, и въ ночную смѣну' : 'держите связь въ дневную пору'))));
+    var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : ((_hh15 >= 0 && _hh15 < 6) ? 'нынчѣ у васъ ночная пора — и въ ночи на линію выходите: сіи депеши я помѣчаю' : ((p.visits || 0) < 3 ? 'на линію выходите какъ выйдетъ — статистики покуда мало, сужу берегусь' : nh > 0 && sumH - nh > 0 ? 'держите связь и днемъ, и въ ночную смѣну' : 'держите связь въ дневную пору'))));
         var avg2 = meanArr(tg2.charLens);
         var pace = (avg2 && avg2 < 20 ? 'пишете сжато, бережете казенный тарифъ' : (avg2 > 45 ? 'въ депешахъ не суетитесь, словомъ владеете обстоятельно' : 'пишете въ мѣру, ровно'));
         /* №44: портретъ живой речью 1896 года, не выпиской изъ тетради */
@@ -1862,7 +1892,7 @@ function renderNotebook(isFull) {
     var L2 = [];
     L2.push('Подробная роспись тетради, {N}:');
     L2.push('— имя ваше: ' + ((p.name ? _nm14b : (String(window.ZAHAR_USER_NAME || '') || 'Незнакомецъ'))) + '; отчество — ' + (p.patronym || 'не докладывали') + (age ? '; возрастъ — ' + age : '; возрастъ покуда не докладывали') + '; полъ — ' + pol + ';');
-    L2.push('— станція — ' + st + '; городъ проживания — ' + (city || 'не указанъ') + '; визитовъ по счёту — ' + vis + ';');
+    L2.push('— станція — ' + st + '; городъ проживания — ' + (city || 'не указанъ') + '; визитовъ по счету — ' + vis + ';');
     var arrN2 = [];
     if (p.topics) for (var tk2 in p.topics) { var ob2 = p.topics[tk2]; arrN2.push([tk2, (ob2 && typeof ob2 === 'object') ? (ob2.n || 0) : (ob2 || 0)]); }
     arrN2.sort(function (a, b) { return b[1] - a[1]; });
@@ -1882,7 +1912,7 @@ function renderNotebook(isFull) {
     var hh = tm2.hoursHist || [], sumH = 0; for (var i = 0; i < 24; i++) sumH += hh[i] || 0;
     var nh = 0; for (var j = 0; j < 24; j++) { if (j >= 22 || j <= 4) nh += hh[j] || 0; }
     var _hh15 = new Date().getHours();
-    var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : ((_hh15 >= 0 && _hh15 < 6) ? 'нынчѣ у васъ ночная пора — и въ ночи на линію выходите: сіи депеши я помѣчаю' : ((p.visits || 0) < 3 ? 'на линію выходите какъ выйдетъ — статистики покуда мало, сужу берегусь' : nh > 0 && sumH - nh > 0 ? 'держите связь и днёмъ, и въ ночную смѣну' : 'держите связь въ дневную пору'))));
+    var rhythm = (tm2.streakDays >= 3 ? 'ходите исправно, который день кряду' : (nh * 2 > sumH ? 'на линію выходите чаще въ ночную смѣну' : ((_hh15 >= 0 && _hh15 < 6) ? 'нынчѣ у васъ ночная пора — и въ ночи на линію выходите: сіи депеши я помѣчаю' : ((p.visits || 0) < 3 ? 'на линію выходите какъ выйдетъ — статистики покуда мало, сужу берегусь' : nh > 0 && sumH - nh > 0 ? 'держите связь и днемъ, и въ ночную смѣну' : 'держите связь въ дневную пору'))));
     var avg2 = 0; if (tg2.charLens && tg2.charLens.length) { for (var a2 = 0; a2 < tg2.charLens.length; a2++) avg2 += tg2.charLens[a2]; avg2 = Math.round(avg2 / tg2.charLens.length); }
     var pace = (avg2 && avg2 < 20 ? 'пишете сжато, бережете казенный тарифъ' : (avg2 > 45 ? 'въ депешахъ не суетитесь, словомъ владеете обстоятельно' : 'пишете въ мѣру, ровно'));
     var portrait = 'человѣкъ ' +
@@ -1897,7 +1927,8 @@ try {
         try { var _fl100 = (p.foodLikes || []).filter(function (f) { return ult98classify98(f.val) !== 'interest'; }).map(function (f) { return f.val; }); L2.push('— вкусъ вашъ: ' + (_fl100.length ? _fl100.join(', ') : 'покуда пусто') + ';'); } catch (eP100c) {}
         try { L2.push('— не вкушаетъ: ' + ((p.dislikes && p.dislikes.length) ? p.dislikes.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100d) {}
         try { L2.push('— окруженіе: ' + ((p.people && p.people.length) ? p.people.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100e) {}
-        try { var _pl122 = ((p.plans && p.plans.length) ? p.plans.map(function (f) { return String((f && f.val) || f || ''); }).filter(function (v) { return v.indexOf('?') < 0 && v.indexOf('.') < 0; }) : []); /* №122в-5d: битые старыя записи съ «?» и «.» — мимо */ L2.push('— планы и намѣренія: ' + (_pl122.length ? _pl122.join(', ') : 'покуда пусто') + ';'); } catch (eP100f) {}
+        try { if (zaharGunRecorded146(p) && p.plans && p.plans.length) { var _pl146n = p.plans.filter(function (f) { var v = String((f && f.val) || f || ''); return !/(?:рьж|ржь|ружь|бердан|тулк)/i.test(v); }); if (_pl146n.length !== p.plans.length) p.plans = _pl146n; } /* №146: ружье ужѣ въ тетради — планы покупки мимо */
+        var _pl122 = ((p.plans && p.plans.length) ? p.plans.map(function (f) { return String((f && f.val) || f || ''); }).filter(function (v) { return v.indexOf('?') < 0 && v.indexOf('.') < 0; }) : []); /* №122в-5d: битые старыя записи съ «?» и «.» — мимо */ L2.push('— планы и намѣренія: ' + (_pl122.length ? _pl122.join(', ') : 'покуда пусто') + ';'); } catch (eP100f) {}
         try { L2.push('— посѣщенія: ' + ((p.events && p.events.length) ? p.events.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100g) {}
         try { var _gun140 = (p.facts && p.facts.gun) ? String(p.facts.gun).trim() : (p.gun ? String(p.gun).trim() : ''); /* №140: графа ружья въ подробной росписи */
           if (!_gun140) { /* №140.1: фолбэкъ — послѣдняя ружейная запись тетради чата (zahar_gun_139) */
@@ -1918,7 +1949,7 @@ try {
           if (p.due && p.due.length) p.due.forEach(function (f) { var _v = String((f && f.val) || f || '').trim(); if (_v) _due140.push(_v); });
           var _hasBd140 = _due140.some(function (v) { return /(?:^|[^а-я])день\s+рожден[іиья]я(?:[^а-я]|$)/i.test(String(v).toLowerCase()); }); /* №140.1: день рожденія уже въ тетради? */
           var _nmStop140 = {}; /* №140.1: имена собственные съ заглавной — служебные слова въ стопѣ */
-          'жена жены муж мужа мужу сын сына сыну дочь дочери дочк брат брата сестра сестры мать матери отец отца батюшк матушк бабушк дедушк дядя тетя тётя годовщина годовщины свадьба свадьбы день рождения рожденья у и на до при после объ об мой моя моей моего наш наша именины именин ангела памяти по для'.split(' ').forEach(function (w) { _nmStop140[String(w).toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/і/g, 'и').replace(/[ъь]/g, '')] = 1; });
+          'жена жены женой муж мужа мужем мужу сын сына сыну дочь дочери дочк брат брата сестра сестры мать матери отец отца батюшк матушк бабушк дедушк дядя тетя тётя годовщина годовщины свадьба свадьбы день рождения рожденья у и на до при после объ об мой моя моей моего наш наша именины именин ангела памяти по для'.split(' ').forEach(function (w) { _nmStop140[String(w).toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/і/g, 'и').replace(/[ъь]/g, '')] = 1; });
           _MON140.forEach(function (w) { _nmStop140[String(w).toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/і/g, 'и').replace(/[ъь]/g, '')] = 1; });
           var _capName140 = function (w) {
             var _core = String(w || '').replace(/[^а-яеіѣёъь]/gi, '');
@@ -2147,6 +2178,12 @@ try {
       var turn98 = (window.__zaharTurn59e || 0);
       if (turn98 < 3) return null;
       if (Math.random() >= 0.2) return null;
+      try { /* №146: ежели ружье ужѣ въ тетради — планы покупки не переспрашиваются */
+        if (zaharGunRecorded146(p) && p.plans && p.plans.length) {
+          var _pl146f = p.plans.filter(function (f) { var v = String((f && f.val) || f || ''); return !/(?:рьж|ржь|ружь|бердан|тулк)/i.test(v); });
+          if (_pl146f.length !== p.plans.length) { p.plans = _pl146f; try { save(curKey(), p); } catch (eSv146b) {} }
+        }
+      } catch (eFw146) {}
       var shelves98 = [];
       ['bio', 'interests', 'foodLikes', 'people', 'plans', 'events'].forEach(function (k) {
         (p[k] || []).forEach(function (f) { if (f && !f.use) shelves98.push({ k: k, f: f }); });

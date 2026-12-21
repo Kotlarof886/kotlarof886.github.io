@@ -1,21 +1,22 @@
-/* Двигатель Захара во вкладке «Изысканіе въ эфирѣ», правка №6.
-   Переходы — точная копія телеграфныхъ, съ тем же порядком фазъ:
-   входъ — статейки падаютъ внизъ (видимыя), мѣсто ихъ держится до конца
-   (виньетка внизу не мигнётъ), затемъ пустая колонка выезжаетъ снизу;
-   выходъ — плашки уезжаютъ внизъ и стираются, только потом статейки
-   выезжаютъ снизу. Клавиша «Телеграфъ» изъ эфира сначала проводитъ
-   полный выходъ изъ эфира, потомъ открываетъ телеграфъ. */
+/* Двигатель Захара во вкладке «Изысканіе въ эфирѣ», правка №11.
+   №11: заглавная буква — мигает shift + буква (shift дрожит в момент нажатия);
+        морзянка (. и -) — мигает ϕ (спецклавиша);
+        пробел в морзянке не мигает (это «пауза», а не «символ»).
+        Остальное — как в №10. */
 (function () {
   window.__zaharBusy = false;
   window.__zaharNavSeq = 0;
 
-  /* ---- стили: приборы задавлены, отступъ плашекъ — какъ въ телеграфѣ ---- */
+  /* ---- стили: приборы + shift-поворот ---- */
   (function () {
     var st = document.createElement('style');
+    st.id = 'zahar-ether-css';
     st.textContent =
       'body.zahar-ether:not(.telegraph-on) .tab .tab-meter { opacity: 0 !important; transition: none !important; }' +
       'body.zahar-ether:not(.telegraph-on) .tab .tab-label { display: block !important; visibility: visible !important; opacity: 1 !important; }' +
-      'body.zahar-ether:not(.telegraph-on) #tg-plates { margin-top: -8px; padding-top: 12px; }';
+      'body.zahar-ether:not(.telegraph-on) #tg-plates { margin-top: -8px; padding-top: 12px; }' +
+      '#alphabet-bar .letter.key-shift .well svg { transition: transform .22s ease; }' +
+      '#alphabet-bar .letter.key-shift.zahar-shift-up .well svg { transform: rotate(-90deg); }';
     document.head.appendChild(st);
   })();
 
@@ -25,12 +26,13 @@
       return typeof currentTab !== 'undefined' && currentTab === 'online';
     } catch (e) { return false; }
   }
-  /* классы кнопокъ — ровно какъ въ родномъ switchTab */
+
   function tabActive(tab) {
     document.querySelectorAll('.tab').forEach(function (b) {
       b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("'" + tab + "'") >= 0);
     });
   }
+
   function markEther() {
     document.body.classList.toggle('zahar-ether', etherOn());
     var ph = document.getElementById('s-ph');
@@ -40,7 +42,6 @@
     else ph.style.visibility = '';
   }
 
-  /* ---- копія tgSlideCardsOut безъ телеграфного стража ---- */
   function cardsOut(col, done) {
     if (!col) { if (done) done(); return; }
     tgTransEpoch++; var ep = tgTransEpoch;
@@ -61,7 +62,7 @@
     }, total);
   }
 
-  /* ================= установка: только когда весь телеграфный кодъ на мѣстѣ ================= */
+  /* ================= установка ================= */
   function install() {
     if (window.__zaharInstalled) return true;
     if (typeof window.switchTab !== 'function') return false;
@@ -73,9 +74,8 @@
     window.__zaharInstalled = true;
     var _sw = window.switchTab;
 
-    /* ---- переходы по вкладкамъ ---- */
     window.switchTab = function (tab) {
-      if (window.__zaharBusy) return;   /* Захаръ печатаетъ — вкладку не трогаемъ */
+      if (window.__zaharBusy) return;
       if (document.body.classList.contains('telegraph-on')) return _sw.apply(this, arguments);
       var wasEther = etherOn();
       var toEther = (tab === 'online');
@@ -83,41 +83,39 @@
       var cn = document.getElementById('count-note');
 
       if (!wasEther && toEther) {
-        /* ВХОДЪ ВЪ ЭФИРЪ = входъ въ телеграфъ */
         window.__zaharNavSeq++;
         var seq = window.__zaharNavSeq;
         tabActive('online');
         cardsOut(res, function () {
-          if (seq !== window.__zaharNavSeq) return;   /* переходъ успѣлъ обернуться */
+          if (seq !== window.__zaharNavSeq) return;
           var h0 = res.offsetHeight;
-          res.style.visibility = 'hidden';            /* мѣсто словаря держимъ — виньетка не мигнётъ */
+          res.style.visibility = 'hidden';
           try { currentTab = 'online'; } catch (e) {}
           tabActive('online');
           markEther();
-          if (typeof render === 'function') render(); /* приветствіе Захара въ гаснутую колонку */
-          res.style.minHeight = h0 + 'px';            /* высота страницы стоитъ коломъ до въезда плашекъ */
+          if (typeof render === 'function') render();
+          res.style.minHeight = h0 + 'px';
           var tgc = tgCol();
-          if (typeof tgNum !== 'undefined') tgNum = 1 + Math.floor(Math.random() * 100);   /* новая сессія */
+          if (typeof tgNum !== 'undefined') tgNum = 1 + Math.floor(Math.random() * 100);
           tgClear();
           if (tgc) tgc.style.minHeight = '640px';
           if (cn) cn.style.display = 'none';
           var sb = document.getElementById('search-box');
           if (sb) sb.value = '';
           if (typeof window._kbSyncPrev === 'function') window._kbSyncPrev();
-          window.__zaharAsked = false;                /* надпись ленты является въ началѣ входа */
+          window.__zaharAsked = false;
           tgColSlideIn();
           setTimeout(function () {
             if (!etherOn()) return;
             res.style.display = 'none';
             res.style.minHeight = '';
             res.style.visibility = '';
-          }, 720);   /* колонка въѣхала — теперь словарь можно спрятать совсемъ */
+          }, 720);
         });
         return;
       }
 
       if (wasEther && !toEther) {
-        /* ВЫХОДЪ ИЗЪ ЭФИРА = выходъ изъ телеграфа (копія teleEndReverse) */
         window.__zaharNavSeq++;
         try { currentTab = tab; } catch (e) {}
         tabActive(tab);
@@ -127,7 +125,7 @@
           if (etherOn()) return;
           if (res) res.style.display = '';
           if (typeof render === 'function') render();
-          tgSlideCardsIn(res);   /* статейки выскальзываютъ снизу каскадомъ */
+          tgSlideCardsIn(res);
         });
         return;
       }
@@ -136,7 +134,6 @@
     };
     markEther();
 
-    /* ---- страховка рендера: въ эфирѣ никакого словаря ---- */
     var _render = window.render;
     window.render = function () {
       var r = _render.apply(this, arguments);
@@ -151,7 +148,6 @@
       return r;
     };
 
-    /* ---- «Телеграфъ» изъ эфира: полный выходъ изъ эфира, потомъ родной входъ въ телеграфъ ---- */
     var _tgg = window.toggleTelegraph;
     window.toggleTelegraph = function () {
       if (document.body.classList.contains('telegraph-on') || (typeof teleRev !== 'undefined' && teleRev))
@@ -161,18 +157,17 @@
         tgColSlideOut(function () {
           if (!etherOn()) return;
           try { currentTab = 'local'; } catch (e) {}
-          tabActive('local');          /* кнопки становятся честными — «Мои слова» */
+          tabActive('local');
           var cn = document.getElementById('count-note');
           if (cn) cn.style.display = '';
           markEther();
-          _tgg();   /* родной входъ въ телеграфъ: статейки падаютъ, колонка выезжаетъ */
+          _tgg();
         });
         return;
       }
       return _tgg.apply(this, arguments);
     };
 
-    /* ---- выходъ изъ телеграфа: классы эфира освѣжаются по стыкѣ ---- */
     var _ter = window.teleEndReverse;
     window.teleEndReverse = function () {
       var r = _ter.apply(this, arguments);
@@ -180,7 +175,6 @@
       return r;
     };
 
-    /* ---- сторожъ: класс телеграфа меняется — эфирное состояніе пересчитывается ---- */
     if (window.MutationObserver) {
       try {
         new MutationObserver(function () { markEther(); })
@@ -199,7 +193,87 @@
   else boot();
   try { markEther(); } catch (e) {}
 
-  /* ====================== печать Захара (безъ измѣненій) ====================== */
+  /* ====================== shift-стрелка вверх ====================== */
+  function zaharShiftUp(on) {
+    try {
+      var el = document.querySelector('#alphabet-bar .key-shift');
+      if (!el) return;
+      el.classList.toggle('zahar-shift-up', !!on);
+    } catch (e) {}
+  }
+
+  /* ====================== №11: подсветка клавиш ====================== */
+  function zaharKbFlash(ch) {
+    try {
+      if (!ch) return;
+      var chS = String(ch);
+      var chLow = chS.toLowerCase();
+      var chUp = chS.toUpperCase();
+
+      /* ----- 1. Морзянка: . и - → ϕ (спецклавиша) ----- */
+      if (chS === '.' || chS === '-') {
+        var specEl = document.querySelector('#alphabet-bar .key-spec');
+        if (specEl && typeof window.telePressKey === 'function') {
+          window.telePressKey(specEl, true, true);
+        }
+        return;
+      }
+
+      /* ----- 2. Буквы: нормализация для отсутствующих на клавиатуре ----- */
+      var norm = chLow.replace(/ё/g, 'е').replace(/ѳ/g, 'ф').replace(/ѵ/g, 'и');
+      var normUp = norm.toUpperCase();
+
+      var keyEl = null;
+      var skm = (typeof strikeKeyMap !== 'undefined') ? strikeKeyMap : null;
+
+      if (skm) {
+        keyEl = skm[chUp] || skm[chS] || skm[chLow] || skm[normUp] || skm[norm] || null;
+      }
+      if (!keyEl) {
+        try { keyEl = document.querySelector('#alphabet-bar .letter[data-letter="' + chUp + '"]'); } catch (e) {}
+      }
+      if (!keyEl && normUp !== chUp) {
+        try { keyEl = document.querySelector('#alphabet-bar .letter[data-letter="' + normUp + '"]'); } catch (e) {}
+      }
+      if (!keyEl && ch === ' ') {
+        try { keyEl = document.querySelector('#alphabet-bar .key-space'); } catch (e) {}
+      }
+
+      /* ----- 3. Заглавная буква: мигнуть shift + буква ----- */
+      var isUpper = /[А-ЯЁѢІ]/.test(chUp) && chS !== chLow;
+
+      if (keyEl && isUpper) {
+        var shiftEl = document.querySelector('#alphabet-bar .key-shift');
+        if (shiftEl && typeof window.telePressKey === 'function') {
+          window.telePressKey(shiftEl, true);   /* shift «дрогнет» */
+        }
+        if (typeof window.telePressKey === 'function') {
+          window.telePressKey(keyEl, true, true);   /* буква с силой shift */
+        }
+        return;
+      }
+
+      /* ----- 4. Обычная буква / пробел ----- */
+      if (keyEl && typeof window.telePressKey === 'function') {
+        window.telePressKey(keyEl, true);
+      }
+
+      /* ----- 5. Отладка (один раз) ----- */
+      if (!window.__zaharKbDebug11) window.__zaharKbDebug11 = { done: false };
+      if (!window.__zaharKbDebug11.done) {
+        window.__zaharKbDebug11.done = true;
+        try {
+          console.log('[zahar_ether №11] kbFlash: ch=' + JSON.stringify(chS)
+            + ' | up=' + JSON.stringify(chUp)
+            + ' | найден=' + (!!keyEl)
+            + ' | isUpper=' + isUpper
+            + ' | strikeKeyMap=' + (skm ? Object.keys(skm).length + ' ключей' : 'нет'));
+        } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  /* ====================== печать Захара ====================== */
   window.zaharSend = function () {
     if (window.__zaharBusy || document.body.classList.contains('telegraph-on')) return;
     var box = document.getElementById('search-box');
@@ -208,15 +282,19 @@
     if (!q) return;
     markEther();
     window.__zaharBusy = true;
+    zaharShiftUp(true);   /* shift → стрелка вверх на время печати */
 
     var MORSE = '.--. . .-. . -.. .- ---. .-';
     var MIN = 16;
     var m = MORSE.split(''), mi = 0, emitted = 0, mTimer = null, morseOn = true;
     var pending = null;
+
     function morseStep() {
       if (!morseOn) return;
       var ch = m[mi++];
       window.sTapePush(ch);
+      /* №11: точка и тире → ϕ; пробел в морзянке не мигаем */
+      if (ch === '.' || ch === '-') zaharKbFlash(ch);
       emitted++;
       var d = (ch === ' ') ? 280 : 105;
       if (mi >= m.length) { mi = 0; d = 950; }
@@ -243,6 +321,7 @@
         if (idx >= chars.length) { finish(); return; }
         var ch = chars[idx++];
         window.sTapePush(ch);
+        zaharKbFlash(ch);
         var d = 60;
         if (ch === ' ') d = 140;
         else if ('.,!?:;—-'.indexOf(ch) >= 0) d = 220;
@@ -256,6 +335,7 @@
           var ph = document.getElementById('s-ph'); if (ph) ph.style.visibility = 'hidden';
           window.__zaharAsked = true;
           window.__zaharBusy = false;
+          zaharShiftUp(false);   /* shift → стрелка вправо, печать окончена */
         });
       }
       setTimeout(tick, 320);
@@ -263,8 +343,8 @@
   };
 
   function flat(s) { return String(s || '').replace(/\r?\n+/g, ' ').replace(/ {2,}/g, ' ').trim(); }
-
   function escPlain(t) { return (t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
   function zaharDepesha(q, ans) {
     var ch = (typeof teleCharsHTML === 'function') ? teleCharsHTML : null;
     var depot = document.createElement('span');
