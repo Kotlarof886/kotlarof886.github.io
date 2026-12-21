@@ -1,26 +1,23 @@
-/* Двигатель Захара во вкладке «Изысканіе въ эфирѣ», правка №13.
-   №13: любой не-буквенный символ — мигает ϕ + буква-носитель из SYM_TO_LETTER
-        (одновременно, как shift+буква). Если символ не в таблице — только ϕ.
-        Буквы: строчная → буква; заглавная → shift + буква.
-        Пробел: в тексте → .key-space; в морзянке → пауза, не мигаем.
-        В морзянке . и - → ϕ + Д / ϕ + Ь (через SYM_TO_LETTER). */
+/* Двигатель Захара во вкладке «Изысканіе въ эфирѣ», правка №15.
+   №15: мягкий уход ленты после печати (свой цикл, без sTapeTeleOut).
+   №14: расширение ϕ-таблицы (29 → 33 ключа).
+   №13: подсветка клавиш: буква / shift+буква / пробел / ϕ+буква. */
 (function () {
   window.__zaharBusy = false;
   window.__zaharNavSeq = 0;
-    /* №14: расширение ϕ-таблицы — ждём, пока buildAlphabet создаст SYM_TO_LETTER,
-     потом дополняем (порядок загрузки скриптов не важен).
-     Л → °, Ц → − (U+2212), Б → …, Ю → – (en-dash). */
+
+  /* №14: расширение ϕ-таблицы — ждём, пока buildAlphabet создаст SYM_TO_LETTER */
   (function zaharExtendSpec14() {
     if (typeof SYM_TO_LETTER === 'undefined' || !SYM_TO_LETTER) {
-      setTimeout(zaharExtendSpec14, 150);   /* ещё не создана — проверим через 150 мс */
+      setTimeout(zaharExtendSpec14, 150);
       return;
     }
     try {
       if (!SYM_TO_LETTER['\u00B0']) {
-        SYM_TO_LETTER['\u00B0'] = 'Л';   /* ° — градус */
-        SYM_TO_LETTER['\u2212'] = 'Ц';   /* − — типографский минус */
-        SYM_TO_LETTER['\u2026'] = 'Б';   /* … — многоточие */
-        SYM_TO_LETTER['\u2013'] = 'Ю';   /* – — en-dash */
+        SYM_TO_LETTER['\u00B0'] = 'Л';
+        SYM_TO_LETTER['\u2212'] = 'Ц';
+        SYM_TO_LETTER['\u2026'] = 'Б';
+        SYM_TO_LETTER['\u2013'] = 'Ю';
         if (typeof LETTER_TO_SYM !== 'undefined' && LETTER_TO_SYM) {
           LETTER_TO_SYM['Л'] = '\u00B0';
           LETTER_TO_SYM['Ц'] = '\u2212';
@@ -235,12 +232,10 @@
       var chLow = chS.toLowerCase();
       var chUp = chS.toUpperCase();
 
-      /* ----- 1. Буква? (кириллица, включая ѣ/і/ѳ/ѵ) ----- */
       var isCyrLetter = /^[а-яёѣіѳѵ]$/.test(chLow);
       var isUpper = isCyrLetter && (chS !== chLow);
 
       if (isCyrLetter) {
-        /* нормализация для букв, которых нет на клавиатуре: ё→е, ѳ→ф, ѵ→и */
         var norm = chLow.replace(/ё/g, 'е').replace(/ѳ/g, 'ф').replace(/ѵ/g, 'и');
         var normUp = norm.toUpperCase();
 
@@ -259,7 +254,6 @@
 
         if (keyEl && typeof window.telePressKey === 'function') {
           if (isUpper) {
-            /* заглавная: shift + буква (одновременно) */
             var shiftEl = document.querySelector('#alphabet-bar .key-shift');
             if (shiftEl) window.telePressKey(shiftEl, true);
             window.telePressKey(keyEl, true, true);
@@ -270,7 +264,6 @@
         return;
       }
 
-      /* ----- 2. Пробел → .key-space ----- */
       if (chS === ' ') {
         var spEl = document.querySelector('#alphabet-bar .key-space');
         if (spEl && typeof window.telePressKey === 'function') {
@@ -279,11 +272,9 @@
         return;
       }
 
-      /* ----- 3. Любой иной символ → ϕ + буква-носитель из SYM_TO_LETTER ----- */
       var specEl = document.querySelector('#alphabet-bar .key-spec');
       if (!specEl || typeof window.telePressKey !== 'function') return;
 
-      /* ищем букву-носитель символа */
       var letterCh = null;
       try {
         if (typeof SYM_TO_LETTER !== 'undefined' && SYM_TO_LETTER) {
@@ -292,22 +283,19 @@
       } catch (e) {}
 
       if (letterCh) {
-        /* нашли букву — мигаем ϕ + буква (одновременно, как shift+буква) */
         var letterEl = null;
         var skm2 = (typeof strikeKeyMap !== 'undefined') ? strikeKeyMap : null;
         if (skm2) letterEl = skm2[letterCh] || null;
         if (!letterEl) {
           try { letterEl = document.querySelector('#alphabet-bar .letter[data-letter="' + letterCh + '"]'); } catch (e) {}
         }
-        window.telePressKey(specEl, true, true);   /* ϕ */
-        if (letterEl) window.telePressKey(letterEl, true);   /* буква-носитель */
+        window.telePressKey(specEl, true, true);
+        if (letterEl) window.telePressKey(letterEl, true);
         return;
       }
 
-      /* символ не в таблице (например, °, …, − U+2212) — только ϕ */
       window.telePressKey(specEl, true, true);
 
-      /* отладка — один раз на символ */
       if (!window.__zaharKbDebug13) window.__zaharKbDebug13 = {};
       if (!window.__zaharKbDebug13[chS]) {
         window.__zaharKbDebug13[chS] = true;
@@ -325,7 +313,7 @@
     if (!q) return;
     markEther();
     window.__zaharBusy = true;
-    zaharShiftUp(true);   /* shift → стрелка вверх на время печати */
+    zaharShiftUp(true);
 
     var MORSE = '.--. . .-. . -.. .- ---. .-';
     var MIN = 16;
@@ -336,7 +324,6 @@
       if (!morseOn) return;
       var ch = m[mi++];
       window.sTapePush(ch);
-      /* . и - → ϕ + Д / ϕ + Ь (через SYM_TO_LETTER). Пробел — пауза, не мигаем */
       if (ch === '.' || ch === '-') zaharKbFlash(ch);
       emitted++;
       var d = (ch === ' ') ? 280 : 105;
@@ -370,16 +357,54 @@
         else if ('.,!?:;—-'.indexOf(ch) >= 0) d = 220;
         setTimeout(tick, d);
       }
-      function finish() {
-        window.sTapeTeleOut(function () {
+           function finish() {
+        /* №15 (правка): убираем ожидание стабилизации sTape — микро-лаг.
+           Теперь каждый кадр читаем текущее значение transform (может быть от sTape),
+           вычитаем SPEED*dt и пишем обратно. sTape пишет свой transform в этом же
+           кадре раньше нас (RAF-порядок регистрации), наш пишется позже — побеждает.
+           Уход ленты плавный, без паузы перед движением. */
+        var eng = document.getElementById('s-tape-inner');
+        var msg = document.getElementById('s-msg');
+
+        function doFinish() {
+          try { window.sTapeHideInstant && window.sTapeHideInstant(); } catch (e) {}
           zaharCard(q, ans);
-          window.sTapeWake();
+          try { window.sTapeWake && window.sTapeWake(); } catch (e) {}
           var b = document.getElementById('search-box'); if (b) b.value = '';
           var ph = document.getElementById('s-ph'); if (ph) ph.style.visibility = 'hidden';
           window.__zaharAsked = true;
           window.__zaharBusy = false;
-          zaharShiftUp(false);   /* shift → стрелка вправо, печать окончена */
-        });
+          zaharShiftUp(false);
+        }
+
+        if (!eng || !msg) { doFinish(); return; }
+
+        var SPEED = 500;
+        var lastT = 0;
+        var myX = null;   /* наше независимое значение — стартует из текущего transform */
+
+        function step(now) {
+          var dt = lastT ? Math.min((now - lastT) / 1000, 0.05) : 0.016;
+          lastT = now;
+
+          var curTransform = eng.style.transform || '';
+          var xCur = parseFloat((curTransform.match(/-?\d+\.?\d*/) || [0])[0]);
+          var xEnd = msg.offsetLeft + msg.offsetWidth;
+
+          if (myX === null) myX = xCur;   /* первое чтение из transform (может быть от sTape) */
+
+          if (xEnd <= 0 || myX + xEnd <= -20) {
+            doFinish();
+            return;
+          }
+
+          myX -= SPEED * dt;
+          eng.style.transform = 'translateX(' + myX.toFixed(2) + 'px)';
+
+          requestAnimationFrame(step);
+        }
+
+        requestAnimationFrame(step);
       }
       setTimeout(tick, 320);
     }
