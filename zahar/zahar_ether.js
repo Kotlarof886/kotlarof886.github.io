@@ -1,5 +1,8 @@
-/* Двигатель Захара во вкладке «Изысканіе въ эфирѣ», правка №15.
-   №15: мягкий уход ленты после печати (свой цикл, без sTapeTeleOut).
+/* Двигатель Захара во вкладке «Изысканіе въ эфирѣ», правка №17.
+   №17: hidePh16 сдвигает msg влево (ph перед msg в потоке) — компенсируем
+        transform на ту же величину, чтобы msg не дёргался.
+   №16: hidePh16 (display:none для ph на время скролла — без разрыва ленты).
+   №15: мягкий уход ленты (свой цикл, без sTapeTeleOut, без микро-лага).
    №14: расширение ϕ-таблицы (29 → 33 ключа).
    №13: подсветка клавиш: буква / shift+буква / пробел / ϕ+буква. */
 (function () {
@@ -357,16 +360,16 @@
         else if ('.,!?:;—-'.indexOf(ch) >= 0) d = 220;
         setTimeout(tick, d);
       }
-           function finish() {
-        /* №15 (правка): убираем ожидание стабилизации sTape — микро-лаг.
-           Теперь каждый кадр читаем текущее значение transform (может быть от sTape),
-           вычитаем SPEED*dt и пишем обратно. sTape пишет свой transform в этом же
-           кадре раньше нас (RAF-порядок регистрации), наш пишется позже — побеждает.
-           Уход ленты плавный, без паузы перед движением. */
+      function finish() {
+        /* №17: hidePh16 сдвигает msg влево (ph перед msg в потоке), компенсируем
+           transform на ту же величину — msg остаётся на месте, бумага
+           (run) заполняет разрыв, текст не дёргается. */
         var eng = document.getElementById('s-tape-inner');
         var msg = document.getElementById('s-msg');
+        var phEl = document.getElementById('s-ph');
 
         function doFinish() {
+          try { if (phEl) phEl.style.display = ''; } catch (e) {}
           try { window.sTapeHideInstant && window.sTapeHideInstant(); } catch (e) {}
           zaharCard(q, ans);
           try { window.sTapeWake && window.sTapeWake(); } catch (e) {}
@@ -379,19 +382,28 @@
 
         if (!eng || !msg) { doFinish(); return; }
 
-        var SPEED = 400;
+        /* текущий transform (может быть от sTape) */
+        var x0 = parseFloat(((eng.style.transform || '').match(/-?\d+\.?\d*/) || [0])[0]);
+        var myX = x0;
+
+        /* hidePh16 + компенсация сдвига msg */
+        if (phEl) {
+          var msgL0 = msg.offsetLeft;
+          phEl.style.display = 'none';
+          var msgL1 = msg.offsetLeft;
+          var shift = msgL0 - msgL1;
+          myX = x0 + shift;
+          eng.style.transform = 'translateX(' + myX.toFixed(2) + 'px)';
+        }
+
+        var SPEED = 350;
         var lastT = 0;
-        var myX = null;   /* наше независимое значение — стартует из текущего transform */
 
         function step(now) {
           var dt = lastT ? Math.min((now - lastT) / 1000, 0.05) : 0.016;
           lastT = now;
 
-          var curTransform = eng.style.transform || '';
-          var xCur = parseFloat((curTransform.match(/-?\d+\.?\d*/) || [0])[0]);
           var xEnd = msg.offsetLeft + msg.offsetWidth;
-
-          if (myX === null) myX = xCur;   /* первое чтение из transform (может быть от sTape) */
 
           if (xEnd <= 0 || myX + xEnd <= -20) {
             doFinish();
