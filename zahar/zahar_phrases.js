@@ -1,3 +1,5 @@
+/* === Сборка №147 (21.12.2026): пулъ SALARY_MODEST_147 — пять репликъ о скромномъ жалованьи (добивки слушателя «маловато/хватает»);
+   экспортъ и привязка къ окну добавлены. Пулы №146 и прочіе не тронуты. === */
 /* === Сборка №146 (21.12.2026): два утвержденных пула — BOSS_WHO_146 (кто твой начальникъ) и MAG_FORECAST_QUIET_146 (магнитная буря на будущее время, тихая). Пулы №140 и экспорты не тронуты. === */
 /* === Сборка №140 (20.12.2026): восемь пулов новых тем (мороженое зима/тепло, Библия, прорубь, магнитная буря в подступе, учеба, грибы, профессии) — {KP} готов к подстановке из NOAA Kp-прогноза. === */
 // №97 2.2 (10.12.2026): пулъ FAR_DATE_HUMOR_190 (6 репликъ) да P.farDateHumor15() — юморъ на дальніе прогнозы.
@@ -574,6 +576,14 @@ P.winterSport15 = function () { try { return pick15(P.WINTER_SPORT_190); } catch
       'По моимъ наблюденіямъ, {N}, въ ближайшіе три дня линія будетъ чистая — ни солнечнаго вѣтра, ни скачковъ на амперметрѣ не ожидается.',
       'Покуда приборы на три дня впередъ сулятъ тишину, {N}: ни треску, ни сбоевъ литеръ не предвидится — магнитная буря стороной обойдетъ.'
     ];
+
+    P.SALARY_MODEST_147 = [
+      'Невеликъ окладъ, {N} — двадцать пять рублевъ въ мѣсяцъ: живу, да не тужу.',
+      'Двадцать пять рублевъ, {N}, и на томъ дай Богъ: и хлебъ, и чай, и покой.',
+      'Маловато, признаться, {N}: двадцать пять рублевъ, да съ ночными около двадцати восьми — и те до получки не всегда доживаютъ.',
+      'Скромненько, {N}: двадцать пять рублевъ жалованья, зато служба честная.',
+      'Хватаетъ ли, {N}? Едва: двадцать пять рублевъ въ мѣсяцъ — считай, нищета по-барски.'
+    ];
     try { window.GUN_BOUGHT_138 = P.GUN_BOUGHT_138; } catch (eGb139) {}
     try { window.GUN_KNOWN_138 = P.GUN_KNOWN_138; } catch (eGk139) {}
     try { window.GUN_UNKNOWN_138 = P.GUN_UNKNOWN_138; } catch (eGu139) {}
@@ -584,6 +594,7 @@ P.winterSport15 = function () { try { return pick15(P.WINTER_SPORT_190); } catch
     try { window.EVENT_DATE_SAVED_139 = P.EVENT_DATE_SAVED_139; } catch (eEd139) {}
     try { window.BOSS_WHO_146 = P.BOSS_WHO_146; } catch (eBw146) {}
     try { window.MAG_FORECAST_QUIET_146 = P.MAG_FORECAST_QUIET_146; } catch (eMfq146) {}
+    try { window.SALARY_MODEST_147 = P.SALARY_MODEST_147; } catch (eSm147) {}
     try { window.METEO_DEP_190 = P.METEO_DEP_190; } catch (eMd117) {}
     try { window.ZAHAR_PHRASES = P; } catch (ePh15) {}
   
@@ -599,6 +610,7 @@ P.winterSport15 = function () { try { return pick15(P.WINTER_SPORT_190); } catch
     MUSHROOMS_LIST_140: P.MUSHROOMS_LIST_140,
     PROFESSIONS_LIST_140: P.PROFESSIONS_LIST_140,
     BOSS_WHO_146: P.BOSS_WHO_146,
-    MAG_FORECAST_QUIET_146: P.MAG_FORECAST_QUIET_146
+    MAG_FORECAST_QUIET_146: P.MAG_FORECAST_QUIET_146,
+    SALARY_MODEST_147: P.SALARY_MODEST_147
   });
 })();

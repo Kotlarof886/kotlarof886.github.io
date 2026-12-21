@@ -1,3 +1,5 @@
+/* === Сборка №147 (21.12.2026): обертка M.payReply — доборъ пула SALARY_MODEST_147 безъ дублей,
+   взводъ __zaharSalaryCtx147 (turn + мс) и штампъ chat при живомъ ответѣ. Прочая память не тронута. === */
 // №145 (21.12.2026): пулъ yuz — въ регулѣ «работ|служб|должност» (вопросъ «тебѣ нравится твоя работа»
 // не проскакиваетъ мимо); въ reps двѣ новые реплики — «Работа мнѣ по сердцу…» и «…вдоль и поперекъ
 // Россійской Империей…» (черезъ «И», «Імперіей» въ файлѣ не встречается, портить нечего).
@@ -762,6 +764,30 @@ const ZAHAR_MEMORY_FILE = [
   M.yuz1Reply = function (nn) { try { window.__zaharYuzOpen15 = Date.now(); } catch (eYz15) {} return pick15(M.YUZ1_190); };
   M.yuz2Reply = rep15(M.YUZ2_190);
   M.morzeReply = rep15(M.MORZE190); M.payReply = rep15(M.PAY190);
+  /* №147: обертка payReply — доборъ пула изъ SALARY_MODEST_147 (безъ дублей), взводъ контекста и штампъ chat при живомъ ответѣ */
+  (function () {
+    var _oldPay147 = M.payReply;
+    if (typeof _oldPay147 !== 'function') return;
+    M.payReply = function () {
+      var _r147 = _oldPay147.apply(this, arguments);
+      if (_r147) {
+        try {
+          if (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.SALARY_MODEST_147 && window.ZAHAR_PHRASES.SALARY_MODEST_147.length && Array.isArray(M.PAY190)) {
+            var _p147 = window.ZAHAR_PHRASES.SALARY_MODEST_147;
+            for (var _k147 = 0; _k147 < _p147.length; _k147++) if (M.PAY190.indexOf(_p147[_k147]) < 0) M.PAY190.push(_p147[_k147]);
+          }
+        } catch (eP147a) {}
+        try {
+          window.__zaharSalaryCtx147 = {
+            turn: (typeof window.__zaharTurn59e === 'number') ? window.__zaharTurn59e : null,
+            ts: Date.now()
+          };
+        } catch (eP147b) {}
+        try { if (typeof window.zaharStamp121 === 'function') window.zaharStamp121('chat'); } catch (eP147c) {}
+      }
+      return _r147;
+    };
+  })();
   M.loveReply = rep15(M.LOVE190); M.dreamReply = rep15(M.DREAM190);
   M.fearReply = rep15(M.FEAR190); M.mistakeReply = rep15(M.MISTAKE190); M.goldReply = rep15(M.GOLD190);
   M.EARTHLING_190 = 'Сдается мнѣ, {N}, по линии слышно — изъ нашего же Барнаула стучите! Земляки, выходитъ.';
