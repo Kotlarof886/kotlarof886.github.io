@@ -1,26 +1,8 @@
 {
-  "ts": 1797867242204,
+  "ts": 1797872450170,
   "source": "open-meteo.com",
-  "via": "allorigins",
+  "via": "прямой запрос",
   "days": [
-    {
-      "date": "2026-12-21",
-      "dow": "понедельник",
-      "tmax": -9,
-      "tmin": -13,
-      "tmean": -10.6,
-      "tshift": -0.2,
-      "precip": 1.7,
-      "wind": 16,
-      "wdir": 218,
-      "wdirName": "юго-западный",
-      "pressure": 1024.2,
-      "pdelta": 0.5,
-      "ptrend": "ровно",
-      "hum": 79.6,
-      "wcode": 73,
-      "wtext": "снег"
-    },
     {
       "date": "2026-12-22",
       "dow": "вторник",
@@ -126,6 +108,24 @@
       "pdelta": -6.8,
       "ptrend": "падает",
       "hum": 85.3,
+      "wcode": 3,
+      "wtext": "пасмурно"
+    },
+    {
+      "date": "2026-12-28",
+      "dow": "понедельник",
+      "tmax": -8,
+      "tmin": -11,
+      "tmean": -9.6,
+      "tshift": -0.2,
+      "precip": 0,
+      "wind": 12,
+      "wdir": 211,
+      "wdirName": "юго-западный",
+      "pressure": 1032.6,
+      "pdelta": -2.1,
+      "ptrend": "ровно",
+      "hum": 84.8,
       "wcode": 3,
       "wtext": "пасмурно"
     }
