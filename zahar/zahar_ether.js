@@ -7,12 +7,16 @@
 (function () {
   window.__zaharBusy = false;
   window.__zaharNavSeq = 0;
-  /* №14: расширение ϕ-таблицы — символы, которых не было в файле алфавита.
-     SYM_TO_LETTER уже объявлена глобально из buildAlphabet — дополняем её здесь.
-     Л → °, Ц → − (U+2212), Б → …, Ю → – (en-dash). Ж — резерв. */
-  (function () {
+    /* №14: расширение ϕ-таблицы — ждём, пока buildAlphabet создаст SYM_TO_LETTER,
+     потом дополняем (порядок загрузки скриптов не важен).
+     Л → °, Ц → − (U+2212), Б → …, Ю → – (en-dash). */
+  (function zaharExtendSpec14() {
+    if (typeof SYM_TO_LETTER === 'undefined' || !SYM_TO_LETTER) {
+      setTimeout(zaharExtendSpec14, 150);   /* ещё не создана — проверим через 150 мс */
+      return;
+    }
     try {
-      if (typeof SYM_TO_LETTER !== 'undefined' && SYM_TO_LETTER) {
+      if (!SYM_TO_LETTER['\u00B0']) {
         SYM_TO_LETTER['\u00B0'] = 'Л';   /* ° — градус */
         SYM_TO_LETTER['\u2212'] = 'Ц';   /* − — типографский минус */
         SYM_TO_LETTER['\u2026'] = 'Б';   /* … — многоточие */
@@ -23,6 +27,7 @@
           LETTER_TO_SYM['Б'] = '\u2026';
           LETTER_TO_SYM['Ю'] = '\u2013';
         }
+        try { console.log('[zahar_ether №14] ϕ-таблица расширена: 29 → ' + Object.keys(SYM_TO_LETTER).length + ' ключей'); } catch (e) {}
       }
     } catch (e) {}
   })();
