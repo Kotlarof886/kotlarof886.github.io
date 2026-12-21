@@ -379,7 +379,7 @@
 
         if (!eng || !msg) { doFinish(); return; }
 
-        var SPEED = 500;
+        var SPEED = 400;
         var lastT = 0;
         var myX = null;   /* наше независимое значение — стартует из текущего transform */
 
