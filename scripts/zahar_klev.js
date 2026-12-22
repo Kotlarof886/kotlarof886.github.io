@@ -443,7 +443,7 @@ function dayWhy(d, ctx, iceStage, pHigh, ice) {
     else if (d.pdelta >= 3) out.push('давленіе подымается — рыба ко дну прижалась');
     else if (!_stormNow && d.pressure != null && d.pressure <= pHigh && !(d.pwave != null && d.pwave >= 5)) out.push('давленіе ровное — рыба привольна'); /* №139а v10.2 */ /* №139 v10: не рядомъ со «скачетъ въ днѣ» */
   }
-  if (d.pressure != null && d.pressure > pHigh) out.push('давленіе высоко для здѣшней мѣры — рыба въ ямахъ отсиживаетъ');
+  if (d.pressure != null && d.pressure > pHigh) out.push('давленіе высокое для здѣшней мѣры — рыба въ ямахъ отсиживаетъ');
   if (ctx.temp != null) {
     if (ctx.temp <= 2) out.push('вода въ Оби ' + String(ctx.temp).replace('.', ',') + '° — налимовъ часъ');
     else if (ctx.temp > 8) out.push('вода тѣпла — налимовъ жоръ миновалъ');
@@ -454,7 +454,7 @@ function dayWhy(d, ctx, iceStage, pHigh, ice) {
     else if (d.wlevel.slope <= -5) out.push('Обь который день спадаетъ — хищникъ держится на ямахъ');
   }
   if (d.tshift != null) {
-    if (d.tshift <= -3) out.push('тепло ко дню миновало — передъ похолоданіемъ хищникъ бълуетъ');
+    if (d.tshift <= -3) out.push('тепло ко дню миновало — передъ похолоданіемъ хищникъ балуетъ');
     else if (d.tshift >= 3) {
       if (d.tmax != null && d.tmax <= -15) out.push('морозъ малость отпустилъ, но стужа держится'); /* №139 v10 */
       else out.push('потеплѣніе пришло — хищникъ приумолкнетъ');
@@ -462,11 +462,11 @@ function dayWhy(d, ctx, iceStage, pHigh, ice) {
   }
   if (ice) {
     out.push('лёдъ по стефановой мѣрѣ — ' + String(ice.h) + ' смъ');
-    if (ice.o2 === 'poor') out.push('кислородъ подъ льдомъ скудѣетъ — рыба вялая, тънко беретъ');
+    if (ice.o2 === 'poor') out.push('кислородъ подъ льдомъ скудѣетъ — рыба вялая, тонко беретъ');
     else if (ice.o2 === 'weak') out.push('подъ льдомъ воздуха вполовину — рыба беретъ неохотно');
   } else if (ice == null && (iceStage == null || iceStage === 'approach')) {
     var _moDy = +String(d.date).slice(5, 7);
-    if (_moDy === 12 || _moDy <= 2) out.push('льда не сосчиталъ — данныхъ для просчета не достаточно');
+    if (_moDy === 12 || _moDy <= 2) out.push('льда не сосчиталъ — данныхъ для просчета недостаточно');
   }
   if (d.hum != null && d.tmean != null && d.tmean <= -5 && d.hum >= 90) out.push('воздухъ сырой съ морозомъ — туманъ да изморозь, клѣвъ вялый');
   if (d.pwave != null && d.pwave >= 5) out.push('давленіе скачетъ въ днѣ — рыба ко дну прижалась');
@@ -490,7 +490,7 @@ function dayWhy(d, ctx, iceStage, pHigh, ice) {
   else if (d.moonKey === 'waxC' || d.moonKey === 'wax' || d.moonKey === 'firstQ') out.push('луна прибываетъ — хищникъ смѣлѣе беретъ');
   else if (d.moonKey === 'wane' || d.moonKey === 'lastQ' || d.moonKey === 'oldC') out.push('луна на убыли — клѣвъ к вечеру приумолкнетъ');
   if (iceStage === 'first') out.push('перволёдье — пора жерлицъ да мормышекъ, хищникъ ходитъ');
-  else if (iceStage === 'settled') out.push('лёдъ въсталъ — глухолѣдье, рыба вялая');
+  else if (iceStage === 'settled') out.push('ледъ всталъ — глухолѣдье, рыба вялая');
   else if (iceStage === 'approach') out.push('Обь подъ берегомъ скоро схватитъ — рыбалка переменится');
   /* №139а v10.2: зимнее солнце да солунаръ на лучшей порѣ */
   if (iceStage != null && d.cloudDay != null && d.cloudDay < 25) out.push('солнце сквозь лёдъ пробиваетъ — окунь да сорога на отмеляхъ ожили');
@@ -500,7 +500,7 @@ function dayWhy(d, ctx, iceStage, pHigh, ice) {
     else if (ctx.delta < 0) out.push('Обь на спадѣ — рыба на ямахъ, хищнику сподручно');
     else if (ctx.delta > 0) out.push('Обь на прибытіи — вода мутится, рыба растерялась');
   }
-  if (d.tmax != null && d.tmax <= -15) out.push('стужа въстала — рыба стоитъ въ ямахъ');
+  if (d.tmax != null && d.tmax <= -15) out.push('стужа встала — рыба стоитъ въ ямахъ');
   return out.slice(0, 7); /* №139б v10.6 */
 }
 
