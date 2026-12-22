@@ -4427,10 +4427,14 @@ function holidayOnDate57(q) {
       return fetchFull().then(function (d101) {
         var tt = (d101 && typeof d101.t === 'number') ? d101.t : null;
         if (tt === null) return fill(pick(WX_FAIL));
-        return fill(TEMP_S101[Math.floor(Math.random()*TEMP_S101.length)].replace('{T}', tempShort101(tt)));
+        var _tI149 = Math.floor(Math.random()*TEMP_S101.length);
+        if (_tI149 === 2) { try { window.__zaharTopicCtx102 = { topic: 'weather', sub: 'temp', ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eSt149) {} } /* №149: «Морозъ нынчѣ» — следъ для «а завтра?» */
+        return fill(TEMP_S101[_tI149].replace('{T}', tempShort101(tt)));
       });
     }
-    return fill(TEMP_S101[Math.floor(Math.random()*TEMP_S101.length)].replace('{T}', tempShort101(t)));
+    var _tI149b = Math.floor(Math.random()*TEMP_S101.length);
+    if (_tI149b === 2) { try { window.__zaharTopicCtx102 = { topic: 'weather', sub: 'temp', ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eSt149b) {} } /* №149: «Морозъ нынчѣ» — следъ для «а завтра?» */
+    return fill(TEMP_S101[_tI149b].replace('{T}', tempShort101(t)));
   }
     var WX_FAIL = ['Провода к метеостанции молчат, {A} — поди, обметало их снегом. По приметам так: воробьи нахохлились, к холоду.',
     'Приборы молчат, {A}: связь со станцией не идет. Гадаю по приметам: дым столбом — к морозу, ласточки низко — к дождю.'];
@@ -4491,6 +4495,11 @@ function holidayOnDate57(q) {
             return 'Осадки на ' + when166 + ' обещаютъ, ' + nmOr() + ': ' + (day166.wtext || 'осадки') + ' — ' + String(day166.precip).replace('.', ',') + ' ммъ за сутки.';
           return 'Осадков на ' + when166 + ' не обещаютъ, ' + nmOr() + '.';
         }).catch(function () { return 'Об осадках на ' + when166 + ', ' + nmOr() + ', аппарат не телеграфируетъ.'; });
+      }
+      /* №149: изморозь — сухой приборъ при туманѣ и пасмурно не ходитъ въ осадки */
+      if (d && (Number(d.pr) || 0) === 0 && (d.wc === 45 || d.wc === 48 || d.wc === 3)) {
+        var IZMOROZ149 = ['На проводахъ изморозь — сухой холодокъ: ни снежинки, а крючья въ ледяномъ пушкѣ, какъ въ святкахъ.', 'Изморозь нынче: влага въ воздухѣ на морозѣ осела, и провода въ серебряной бахромѣ — не туманъ это.', 'Изморозь подъ окномъ: телеграфныя провода обросли ледянымъ пушкомъ — красота, только тройкамъ не сунуться.'];
+        return 'Осадков нет, ' + nmOr() + '. ' + IZMOROZ149[Math.floor(Math.random() * IZMOROZ149.length)];
       }
       var pw = precipWord(d);
       if (pw === 'осадков нет') {
@@ -6109,13 +6118,23 @@ function tryName(raw) {
     'Въ трактирѣ нынче дѣло о Гоньбѣ обсуждали, {N}: братья Ворсиныхъ промыслами разсуждали, дядя Тихонъ налима пудового держитъ.',
     'Игнатъ въ трактирѣ шулюмъ наварилъ, {N}: промысловики на Гоньбу сдали, братья Ворсиныхъ славную гоньбу похвалили — и налимъ пудовый на прилавкѣ.'
   ];
-  try { window.__zaharTraktirNews190 = TRAKTIR_NEWS190; } catch (eTn148x) {} /* №148: пулъ на окно — для слушателя «еще» въ pre103 */
+  /* №149: сборщикъ трактирныхъ вестей — зимній пулъ декабремъ и въ живой морозъ, всесезонный въ прочее время */
+  function zaharTraktirPool149() {
+    try {
+      if (window.ZAHAR_MEMORY15 && typeof window.ZAHAR_MEMORY15.TRAKTIR_NEWS190 === 'function') {
+        var _p149 = window.ZAHAR_MEMORY15.TRAKTIR_NEWS190();
+        if (Array.isArray(_p149) && _p149.length) return _p149;
+      }
+    } catch (eTp149) {}
+    return TRAKTIR_NEWS190;
+  }
+  try { window.__zaharTraktirNews190 = zaharTraktirPool149(); } catch (eTn148x) {} /* №149: пулъ по сезону на окно — для слушателя «еще» въ pre103 */
   var HANDLERS = [
     /* №117-5: метеозависимость гостя — прежде погодного и медицинского перехватчиковъ */
     { re: /(?:^|[^а-яёіѣ])(?:метеозависим[а-яёіѣ]*|реагиру[юе][а-яёіѣ]*\s+на\s+погод|чувствител[а-яёіѣ]*\s+к\s+(?:погод|давлен|перемен[а-яёіѣ]*\s+погод)|голова\s+(?:болит|гудит|трещит)\s+(?:на|от|к)\s+(?:погод|давлен|перемен))/i,
       run: function () { awaitingJob = false; window.__zaharTail11 = true; var _mdPool = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.METEO_DEP_190) || window.METEO_DEP_190 || []; if (_mdPool.length) return femizeOut(fillN11(_mdPool[Math.floor(Math.random() * _mdPool.length)])); return null; } },
     /* эт.14 №82: трактирныя новости — прежде всѣхъ handler'овъ */
-    { re: /(?:что\s+слышно|какие\s+новости|как\s+дела).{0,16}трактир/i, run: function () { var _tns148 = pick(TRAKTIR_NEWS190); try { window.__zaharTraktirCtx148 = { turn: (window.__zaharTurn59e || 0), ts: Date.now(), idx: TRAKTIR_NEWS190.indexOf(_tns148) }; } catch (eTn148h) {} /* №148: следъ вестей */ return fill(_tns148); } },
+    { re: /(?:что\s+слышно|какие\s+новости|как\s+дела).{0,16}трактир/i, run: function () { var _tnPool149 = zaharTraktirPool149(); var _tns148 = pick(_tnPool149); try { window.__zaharTraktirCtx148 = { turn: (window.__zaharTurn59e || 0), ts: Date.now(), idx: _tnPool149.indexOf(_tns148) }; } catch (eTn148h) {} /* №148: следъ вестей; №149: пулъ по сезону */ return fill(_tns148); } },
     /* эт.14 №82: стажъ при аппаратѣ — прежде словаря №88 */
     { re: /(?:давно\s+ли|сколько\s+времени|который\s+год).{0,22}(?:при\s+аппарат|на\s+телеграф|на\s+станц|служиш|работаеш)/i, run: function () { return fill(pick(STAZH190)); } },
     /* №99: хуки до словаря — новогодніе канікулы/зимній отпускъ */
@@ -8000,7 +8019,7 @@ var _k74t = null; try { _k74t = zaharKlevReply(_shM); } catch (eK74t) { _k74t = 
 /* нить трактира */
     if (/трактир|шулюм|игнат/.test(_shM)) { /* №113 ч.2-2а: «игнат» — тоже въ нить */
       /* эт.14 №82: «что слышно въ трактирѣ» — трактирныя новости, не голый адресъ */
-      if (/(?:что\s+слышно|какие\s+новости|как\s+дела).{0,16}трактир/i.test(_shM)) { var _tns148b = pick(TRAKTIR_NEWS190); try { window.__zaharTraktirCtx148 = { turn: (window.__zaharTurn59e || 0), ts: Date.now(), idx: TRAKTIR_NEWS190.indexOf(_tns148b) }; } catch (eTn148i) {} /* №148: следъ вестей */ lastTopic59 = 'tavern'; lastTopicTick59 = (window.__zaharTurn59e || 0); return femizeOut(fill(_tns148b)); }
+      if (/(?:что\s+слышно|какие\s+новости|как\s+дела).{0,16}трактир/i.test(_shM)) { var _tnPool149b = zaharTraktirPool149(); var _tns148b = pick(_tnPool149b); try { window.__zaharTraktirCtx148 = { turn: (window.__zaharTurn59e || 0), ts: Date.now(), idx: _tnPool149b.indexOf(_tns148b) }; } catch (eTn148i) {} /* №148: следъ вестей */ lastTopic59 = 'tavern'; lastTopicTick59 = (window.__zaharTurn59e || 0); return femizeOut(fill(_tns148b)); }
       /* №113 ч.2-2: адресъ трактира — строго морзянкой, прежде визитки */
       if (/улиц|адрес|нахадится|находится/.test(_shM) && !/иркутской|черв|накопат|не\s+пойдем|передум/ && !/(?:кто\s+(?:держит|содержит)|как\s+зовут)/.test(_shM)) {
         lastTopic59 = 'tavern'; lastTopicTick59 = (window.__zaharTurn59e || 0);
@@ -8712,7 +8731,7 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
     } catch (eQinv60) {}
     var _cfq = '';
     try { _cfq = customFirst(q, n); } catch (eCF6) { _cfq = ''; }
-    if (_cfq) { window.zaharStamp121('custom'); return femizeOut(fill(_cfq)); } /* №59.9з: {N} подставляется */
+    if (_cfq) { try { if (/жалован|оклад|серебромъ/.test(_cfq)) window.__zaharSalaryCtx147 = { turn: (window.__zaharTurn59e || 0), ts: Date.now() }; } catch (eSl149) {} /* №149: следъ жалованья — слушателю №147 */ window.zaharStamp121('custom'); return femizeOut(fill(_cfq)); } /* №59.9з: {N} подставляется */
     /* 54: ярус памяти разговора — «что это» и «еще» раньше всехъ */
     var _ta54 = topicAnswer(n);
     if (_ta54) return _ta54;
@@ -9461,7 +9480,7 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
     try { if (Array.isArray(TAIGA_SELF)) _pools.TAIGA_SELF = TAIGA_SELF; } catch (e56) {}
     try { if (Array.isArray(WX_FAIL)) _pools.WX_FAIL = WX_FAIL; } catch (e57) {}
     try { if (Array.isArray(STAZH190)) _pools.STAZH190 = STAZH190; } catch (eS190) {}
-    try { if (Array.isArray(TRAKTIR_NEWS190)) _pools.TRAKTIR_NEWS190 = TRAKTIR_NEWS190; } catch (eT190) {}
+    try { var _tnPool149c = zaharTraktirPool149(); if (Array.isArray(_tnPool149c)) _pools.TRAKTIR_NEWS190 = _tnPool149c; } catch (eT190) {} /* №149: снимокъ отъ сборщика — тетрадный заказъ «трактирныя новости» живъ */
     window.ZAHAR_CHAT_POOLS = _pools;
     window.__ZAHAR_POOL_BY_NAME = _pools; /* реестр пулов по имени — для приказа тетради */
   } catch (e51) {}
@@ -9745,7 +9764,7 @@ function moonFull70() {
 
     }
     /* эт.14 №82: трактирныя новости — прежде общихъ новостейъ №72 */
-    if (/(?:что\s+слышно|какие\s+новости|как\s+дела).{0,16}трактир/i.test(nq)) { awaitingJob = false; lastTopic59 = 'tavern'; lastTopicTick59 = (window.__zaharTurn59e || 0); return femizeOut(fill(pick(TRAKTIR_NEWS190))); }
+    if (/(?:что\s+слышно|какие\s+новости|как\s+дела).{0,16}трактир/i.test(nq)) { awaitingJob = false; lastTopic59 = 'tavern'; lastTopicTick59 = (window.__zaharTurn59e || 0); return femizeOut(fill(pick(zaharTraktirPool149()))); }
     /* №72: новости — ответ изъ пула и нить на «еще» */
     if (/(новост|что слы)/.test(nq) && !/(рыбалк|рыбач|удочк|кл[её]в|снаст|лесопилк)/.test(nq)) {
       awaitingJob = false;
@@ -11704,6 +11723,8 @@ function _humSeason107() {
       if (hu166 === null) miss166 = true;
       else txt166 = txt166.split('{H}').join(String(Math.round(hu166)));
     }
+    /* №149: холодная ветка — следъ «Морозъ нынчѣ» для «а завтра?» (включая nodata) */
+    try { if (ph && ph.w && ph.w.indexOf('мороз') !== -1) window.__zaharTopicCtx102 = { topic: 'weather', sub: 'temp', ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eSt149c) {}
     if (miss166) txt166 = ph.nodata;
     return femizeOut(fill(txt166));
   }

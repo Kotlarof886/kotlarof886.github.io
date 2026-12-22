@@ -396,7 +396,7 @@
           eng.style.transform = 'translateX(' + myX.toFixed(2) + 'px)';
         }
 
-        var SPEED = 300;
+        var SPEED = 350;
         var lastT = 0;
 
         function step(now) {

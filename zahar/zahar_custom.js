@@ -562,6 +562,11 @@ function fullSanitize189(name, patronym) {
           }
         }
       } catch (eNbHook189) {}
+      /* №149: «тебѣ/вамъ нравится» о музыке — мимо тетрадной пары, въ нижнюю дверь къ пулу мненій памяти */
+      try {
+        var _mz149 = String(q || '').toLowerCase();
+        if (/(?:^|[^а-яёіѣ])(?:нравит[а-яёіѣ]*\s+(?:ли\s+)?(?:теб[еёѣ]|вамъ?)|теб[еёѣ]\s+нравит|вамъ?\s+нравит)/.test(_mz149) && /музык/.test(_mz149)) return _ask.apply(this, arguments);
+      } catch (eMz149) {}
       var a = findPair(q);
 
       if (a) return _tzOut144(a);
