@@ -1,15 +1,19 @@
-/* Двигатель Захара во вкладке «Изысканіе въ эфирѣ», правка №17.
-   №17: hidePh16 сдвигает msg влево (ph перед msg в потоке) — компенсируем
-        transform на ту же величину, чтобы msg не дёргался.
-   №16: hidePh16 (display:none для ph на время скролла — без разрыва ленты).
-   №15: мягкий уход ленты (свой цикл, без sTapeTeleOut, без микро-лага).
+/* Двигатель Захара во вкладке «Изысканіе въ эфирѣ», правка №18.
+   №18: продлить бумагу справа — eng.style.paddingRight=100000px. При
+        длинных сообщениях eng (s-tape-inner) кончался раньше, чем текст
+        уходил за левый край — виден был фон tape (тёмно-золотой) вместо
+        бумаги. Padding покрыт фоном eng (paper texture), поэтому бумага
+        тянется на нужную длину.
+   №17: hidePh16 сдвигает msg влево — компенсируем transform.
+   №16: hidePh16 (display:none для ph на время скролла — без разрыва).
+   №15: мягкий уход ленты (свой цикл, без sTapeTeleOut).
    №14: расширение ϕ-таблицы (29 → 33 ключа).
    №13: подсветка клавиш: буква / shift+буква / пробел / ϕ+буква. */
 (function () {
   window.__zaharBusy = false;
   window.__zaharNavSeq = 0;
 
-  /* №14: расширение ϕ-таблицы — ждём, пока buildAlphabet создаст SYM_TO_LETTER */
+  /* №14: расширение ϕ-таблицы */
   (function zaharExtendSpec14() {
     if (typeof SYM_TO_LETTER === 'undefined' || !SYM_TO_LETTER) {
       setTimeout(zaharExtendSpec14, 150);
@@ -218,6 +222,22 @@
   else boot();
   try { markEther(); } catch (e) {}
 
+  /* ====================== №18: продлить бумагу eng ======================
+     При длинных сообщениях eng (s-tape-inner) кончался раньше, чем
+     текст уходил за левый край — виден был фон tape (тёмно-золотой)
+     вместо бумаги. Padding-right даёт eng бумагу на 100000px вправо.
+     Background eng (paper texture) покрывает padding → бумага тянется.
+     backgroundRepeat: repeat-x — на случай если было no-repeat. */
+  (function zaharPadEng18() {
+    var eng = document.getElementById('s-tape-inner');
+    if (!eng) { setTimeout(zaharPadEng18, 100); return; }
+    try {
+      eng.style.paddingRight = '100000px';
+      eng.style.backgroundRepeat = 'repeat-x';
+      console.log('[zahar_ether №18] eng padding-right=100000px, bg repeat-x — бумага продлена');
+    } catch (e) {}
+  })();
+
   /* ====================== shift-стрелка вверх ====================== */
   function zaharShiftUp(on) {
     try {
@@ -361,9 +381,6 @@
         setTimeout(tick, d);
       }
       function finish() {
-        /* №17: hidePh16 сдвигает msg влево (ph перед msg в потоке), компенсируем
-           transform на ту же величину — msg остаётся на месте, бумага
-           (run) заполняет разрыв, текст не дёргается. */
         var eng = document.getElementById('s-tape-inner');
         var msg = document.getElementById('s-msg');
         var phEl = document.getElementById('s-ph');
@@ -382,11 +399,17 @@
 
         if (!eng || !msg) { doFinish(); return; }
 
-        /* текущий transform (может быть от sTape) */
+        /* №18: страховка — если padding был потерян, восстановить */
+        try {
+          if (eng.style.paddingRight !== '100000px') {
+            eng.style.paddingRight = '100000px';
+            eng.style.backgroundRepeat = 'repeat-x';
+          }
+        } catch (e) {}
+
         var x0 = parseFloat(((eng.style.transform || '').match(/-?\d+\.?\d*/) || [0])[0]);
         var myX = x0;
 
-        /* hidePh16 + компенсация сдвига msg */
         if (phEl) {
           var msgL0 = msg.offsetLeft;
           phEl.style.display = 'none';
