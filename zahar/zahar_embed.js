@@ -1,4 +1,4 @@
-/* === Сборка №155 (24.12.2026) — Двухламповый коммутатор по Канону + фиксы прогона (zahar_embed.js) === */
+/* === Сборка №155.2 (24.12.2026) — устранение ложной браковки brain + 5 фиксов (zahar_embed.js) === */
 /* === Сборка №154 (23.12.2026): входной диспетчер Лампы-1 въ wrapped (слушатель + решение до orig),
    сквозной взвод Одноходового Слушателя въ zaharLampProcess119 на всех ответах,
    дисциплина шин на обратном аудите, якоря чая и ёлки на ШИНУ 8. === */
@@ -896,6 +896,7 @@ window.zaharLamp1Entry154 = async function (text) { /* №154.2 Stage 3: async �
     if (window.__zaharLamp1Decision154 && window.__zaharLamp1Decision154.q === _tIn154 && (_now154 - (window.__zaharL1DoneTs154 || 0)) < 2000) return Promise.resolve(window.__zaharLamp1Decision154); /* №154.3: депеша уже обработана — возвращаю решение безъ повторного инкремента и дубля въ журнале */
     if (window.__zaharL1LastQ154 === _tIn154 && (_now154 - (window.__zaharL1LastTs154 || 0)) < 150) return window.__zaharL1LastPromise154; /* №154.2: тот же текстъ въ тике — отдаю готовый промисъ, ходъ не дублируется */
     window.__zaharL1LastQ154 = _tIn154;
+      window.__zaharChatHandled155 = false; /* №155.2: сброс флага на подлинно новом ходе */
     window.__zaharL1LastTs154 = _now154;
     window.__zaharL1InFlight154 = true; /* №154.3: промисъ въ полетѣ — повторный вызовъ того же текста вернетъ кэшъ */
     var _entryMain154 = (async function () {
@@ -1411,7 +1412,9 @@ window.zaharRelayGuess119 = function (ans, relays) {
     var _st121 = (typeof window.__zaharStamp121 === 'string' && window.__zaharStamp121) ? window.__zaharStamp121 : null;
     var _FILES122v = ['fix','chat','sky','klev','river','words','dict','shelves','conflicts','profile','memory','custom','phrases','stars','tales','brain','lex'];
     if (_st121 && _FILES122v.indexOf(_st121) >= 0) return _st121; /* №122в-3: штампъ — только реальные имена файловъ (маршруты enc/weather мимо) */
-    if (window.__zaharChatHandled155 === true) { /* №155 Блокъ 4: отвѣтъ выдалъ zahar_chat.js — ШИНА 8, brain не подменяетъ */
+    var _stGu154 = (typeof window.__zaharStamp121 === 'string') ? window.__zaharStamp121 : null; /* №155.2: неканоническіе штампы не падаютъ въ brain */
+    if (window.__zaharChatHandled155 === true || (_stGu154 && ['chat', 'follow', 'enc', 'profile', 'shelves', 'repeat'].indexOf(_stGu154) >= 0)) { /* №155 Блокъ 4 + №155.2: отвѣтъ выдалъ zahar_chat.js — ШИНА 8, brain не подменяетъ */
+      if (_stGu154 === 'enc') return 'enc'; /* №155.2: датникъ со штампомъ enc — честно enc */
       var _dPins155 = (window.__zaharLamp1Decision154 && Array.isArray(window.__zaharLamp1Decision154.pins)) ? window.__zaharLamp1Decision154.pins : [];
       if (/(?:рыб|клев|улов|оби|удоч)/.test(s) && _dPins155.indexOf(9) >= 0) return 'klev';
       return 'chat';
@@ -1692,7 +1695,8 @@ window.zaharLampProcess119 = function (q, ans) {
           var _rn154 = (window.zaharRelayGuess119(_out119, _rel119) || null);
           var _bm154 = window.ZAHAR_BUSMAP126 || {}, _bus154 = null;
           if (_rn154) { for (var _bk154 in _bm154) { if (Object.prototype.hasOwnProperty.call(_bm154, _bk154) && _bm154[_bk154].indexOf(_rn154) >= 0) { _bus154 = parseInt(_bk154, 10); break; } } }
-          if (_bus154 != null && _D154.pins.indexOf(_bus154) < 0) {
+          if (_bus154 != null && _D154.pins.indexOf(_bus154) < 0) { /* №155.2: не браковать chat-ответ при открытой ШИНЕ 8 */
+          try { if (_D154.pins.indexOf(8) >= 0 && window.__zaharChatHandled155 === true && window.zaharLampFail119(_out119) === false) { console.warn('[zahar_embed] НАРУШЕНИЕ ШИНЫ исправлено: реле считаем chat на ШИНЕ 8'); _bus154 = 8; _rn154 = 'chat'; } } catch (eBus155) {}
             console.warn('[zahar_embed] НАРУШЕНИЕ ШИНЫ: реле ' + _rn154 + ' сработало на шинѣ ' + _bus154 + ', открытые шины Лампы-1: [' + _D154.pins.join(', ') + '] — ответъ бракуется'); /* №154 */
             var _repV154 = window.zaharHonestRefusal119(q);
             try { window.__zaharListener125 = null; window.__zaharActiveThread154 = null; } catch (eNr154) {} /* №154 финал: нелад гасит слушатель и нить */
