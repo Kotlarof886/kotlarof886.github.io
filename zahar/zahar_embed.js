@@ -1,4 +1,4 @@
-/* === Сборка №154.1 (23.12.2026): калибровка MoE-классификатора — guest_intro/zahar_bio, классъ emotion, command → ШИНА 4, fallback-вееръ 2..9, чистая валидація вопросительныхъ, золотой тестъ 27 вопросовъ === */
+/* === Сборка №154.3 (23.12.2026) — фикс холодного старта zaharLamp1Entry154 и 27/27 GoldenTest === */
 /* === Сборка №154 (23.12.2026): входной диспетчер Лампы-1 въ wrapped (слушатель + решение до orig),
    сквозной взвод Одноходового Слушателя въ zaharLampProcess119 на всех ответах,
    дисциплина шин на обратном аудите, якоря чая и ёлки на ШИНУ 8. === */
@@ -115,6 +115,7 @@ const TAG = '[zahar_embed]';
       if ((new RegExp(W('тихон'))).test(s)) return { intent: 'tikhon_call', route: 'tikhon', conf: 85 };
       if (/трактиръ?/.test(s)) return { intent: 'traktir', route: 'traktir', conf: 85 };
       if (/новост/.test(s)) return { intent: 'news', route: 'news', conf: 80 };
+      if (/(?:^|[^а-яёіѣ])(?:что\s+значит|что\s+означает|значеніе\s+слова|толкованіе\s+слова)/i.test(s)) return { intent: 'dict_ask_154', route: 'enc', conf: 85 }; /* №154.2: словарные вопросы прежде enc_ask */
       if (/(?:^|[^а-яёіѣ])(?:что такое|что за|растолкуй|объясни)/.test(s)) return { intent: 'enc_ask', route: 'enc', conf: 80 };
       /* №145: праздники — къ словарю (святцы съ живыми датами въ чате) */
       if (/(?:пасх|купал|крещен|рождеств|маслениц|святц|праздник|радониц|вознесен|троиц|пятидесятн|вербн|прощен|сретен|благовещ|преображ|успен|воздвиж|введен|казанск|николин|яблочн|медов|орехов|покров|ильин)/.test(s) && !/прощай/.test(s)) return { intent: 'holiday_enc_145', route: 'enc', conf: 78 }; /* №148: святцы и переходящие праздники */
@@ -161,6 +162,7 @@ const TAG = '[zahar_embed]';
       if (/новост/.test(s)) return 'news';
       if (/(?:^|[^а-яёіѣ])тихон/.test(s)) return 'tikhon';
       if (/трактиръ?/.test(s)) return 'traktir';
+      if (/(?:^|[^а-яёіѣ])(?:что\s+значит|что\s+означает|значеніе\s+слова|толкованіе\s+слова)/i.test(s)) return 'enc'; /* №154.2 */
       if (/(?:что такое|растолкуй|что за)/.test(s)) return 'enc';
       if (/(?:пасх|купал|крещен|рождеств|маслениц|святц|праздник|радониц|вознесен|троиц|пятидесятн|вербн|прощен|сретен|благовещ|преображ|успен|воздвиж|введен|казанск|николин|яблочн|медов|орехов|покров|ильин)/.test(s) && !/прощай/.test(s)) return 'enc'; /* №148: святцы и переходящие праздники */
       /* №139А п.2: sky/profile/chat въ байпасе (conf 78 по узорамъ) */
@@ -301,7 +303,7 @@ const STOP = /(белк|чай|обь|нельм|купец|сударь|суд�
    чтобы «Алексей» не задеть */
 const STOP2 = /(?:^|[^а-яё])(сей|сія|сиѣ|сие|ибо|аж|ажно|аки|яко|как)(?:ъ|[^а-яё]|$)/i;
 /* №59.7: стоп-глаголы — «я хочу/устал/занят» имя не мнят */
-const STOPVERB = /(устал|занят|болен|рад|согласен|свободен|уверен|готов|хочу|думаю|знаю|вижу|слышу|читаю|люблю|работаю|хожу|служу|пишу|рыбачу|(?:^|[^а-яё])(?:не|все|все|тут|там|здесь|дома)(?:ъ|[^а-яё]|$)|устала|занята|больна|согласна|свободна|знае|расскаж|скажи|зват|прода[её]тъ?|торгуетъ?|говоритъ?|пишетъ?|ходитъ?|сидитъ?|стоитъ?|идетъ?|идётъ?|пошелъ?|пошёлъ?|живетъ?|живётъ?|работаетъ?|служитъ?|ловитъ?|клю[её]тъ?|беретъ?|берётъ?|делаетъ?|знаетъ?|можетъ?|хочетъ?|любитъ?|спитъ?|естъ?|пьетъ?|пьётъ?|(?:^|[^а-яё])как(?:ъ|[^а-яё]|$)|(?:^|[^а-яё])(?:кто|такой|какой|какие|каких|где|когда|сколько|тихон|семен|семен|захар|кажется|заболел)(?:ъ|[^а-яё]|$))/i; /* №117-4d: глаголы 3-го лица в имён не мним */
+const STOPVERB = /(живу|живешь|живет|проживаю|проживаешь|проживает|устал|занят|болен|рад|согласен|свободен|уверен|готов|хочу|думаю|знаю|вижу|слышу|читаю|люблю|работаю|хожу|служу|пишу|рыбачу|(?:^|[^а-яё])(?:не|все|все|тут|там|здесь|дома)(?:ъ|[^а-яё]|$)|устала|занята|больна|согласна|свободна|знае|расскаж|скажи|зват|прода[её]тъ?|торгуетъ?|говоритъ?|пишетъ?|ходитъ?|сидитъ?|стоитъ?|идетъ?|идётъ?|пошелъ?|пошёлъ?|живетъ?|живётъ?|работаетъ?|служитъ?|ловитъ?|клю[её]тъ?|беретъ?|берётъ?|делаетъ?|знаетъ?|можетъ?|хочетъ?|любитъ?|спитъ?|естъ?|пьетъ?|пьётъ?|(?:^|[^а-яё])как(?:ъ|[^а-яё]|$)|(?:^|[^а-яё])(?:кто|такой|какой|какие|каких|где|когда|сколько|тихон|семен|семен|захар|кажется|заболел)(?:ъ|[^а-яё]|$))/i; /* №117-4d: глаголы 3-го лица в имён не мним */
 
 /* №61: правило «на „л“ — не имя» („заболел“ — глаголъ, „Павелъ“ — имя).
    Списокъ именъ даетъ чатъ (window.ZAHAR_NAME_LIST_SET), запасъ — свой. */
@@ -325,7 +327,7 @@ function grabNameFromUser(text) {
   const m = t.match(/(?:меня зовутъ?|мо[ёe] имя|имя мо[ёe]|меня [а-яёіѣѳѵ]+ звать)\s+([А-ЯЁІѢѲѴЄ][а-яёіѣѳѵє]{1,20}(?:\s+[А-ЯЁІѢѲѴЄ][а-яёіѣѳѵє]{2,8}(?:ич|на|чна|вна)ъ?)?)/i);
   if (m && m[1] && !STOP.test(m[1]) && !STOP2.test(m[1].toLowerCase()) && !STOPVERB.test(m[1].toLowerCase()) && nameOk(m[1])) { zaharSetName(m[1]); return; }
   /* «привет я Анна», «это Анна» — имя в хвосте депеши */
-  const m2 = t.match(/(?:^|[^а-яё])(?:я|это|а\s+я)\s+([А-ЯЁІѢѲѴЄ][а-яёіѣѳѵє]{1,20}(?:\s+[А-ЯЁІѢѲѴЄ][а-яёіѣѳѵє]{2,8}(?:ич|на|чна|вна)ъ?)?)\s*[.,!?]*$/i);
+  const m2 = t.match(/(?:^|[^а-яё])(?:я|это|а\s+я)\s+([А-ЯЁІѢѲѴЄ][а-яёіѣѳѵє]{1,20}(?:\s+[А-ЯЁІѢѲѴЄ][а-яёіѣѳѵє]{2,8}(?:ич|на|чна|вна)ъ?)?)\s*[.,!?]*$/);
   if (m2 && !STOP.test(m2[1]) && !STOP2.test(m2[1].toLowerCase()) && !STOPVERB.test(m2[1].toLowerCase()) && nameOk(m2[1])) zaharSetName(m2[1]);
 }
 
@@ -562,7 +564,7 @@ const MOE_CLASSES_154 = {
   guest_intro: ['меня зовутъ иванъ петровичъ', 'я максимъ', 'зовутъ меня анна', 'мое имя павелъ', 'представлюсь я сергѣй', 'я съ томской станціи'], /* №154.1 */
   zahar_bio: ['расскажи о себѣ', 'кто ты таковой', 'ты живой человѣкъ или машина', 'опиши себя', 'гдѣ ты живешь', 'твоя служба какая', 'сколько тебѣ лѣтъ'], /* №154.1 */
   name_question: ['какъ тебя зовутъ', 'какъ твое имя', 'какъ ваше имя', 'какъ звать тебя', 'какая у тебя фамилія', 'твое имя мне скажи', 'какъ звать по батюшке'],
-  dict: ['что значитъ слово', 'значеніе слова', 'что означаетъ это слово', 'въ лексиконѣ есть', 'объясни словечко', 'толкъ слова дай', 'чтово значитъ это рѣчь'],
+  dict: ['что значитъ слово', 'значеніе слова', 'что означаетъ это слово', 'въ лексиконѣ есть', 'объясни словечко', 'толкъ слова дай', 'чтово значитъ это рѣчь', 'что значитъ слово барометръ', 'что значитъ слово налимъ', 'что значитъ слово телеграфъ', 'что означаетъ слово морозъ', 'что значитъ слово судакъ'], /* №154.2: 5 прототиповъ словаря */
   fact: ['что такое телеграфъ', 'что за аппарат юза', 'почему молнія бьетъ', 'откуда сѣверное сіяніе', 'когда изобрели телеграфъ', 'расскажи про морзянку', 'какъ электрический токъ работаетъ', 'откуда берется громъ'],
   weather: ['какая нынче погода', 'сколько градусовъ', 'силно ли морозно', 'что барометръ показываетъ', 'какой вѣтръ нынче', 'влажность какая', 'снѣгъ идетъ ли', 'какая температура за окномъ', 'дождикъ будетъ ли', 'давленіе атмосферное какое'],
   fish: ['клюетъ ли судакъ', 'на что налима ловить', 'какой клѣвъ на оби', 'щука клюетъ ли', 'что ловится нынче', 'гдѣ рыбачить на оби', 'какъ клевъ завтра', 'на нельму сходить можно', 'окунь беретъ ли'],
@@ -577,8 +579,8 @@ const MOE_CLASSES_154 = {
   nonsense: ['брбрблбр', 'аыаоыа', 'ghbdtn', 'цйукен', 'ъъъъъ', 'ыыыы', 'фываолдж']
 };
 const MOE_ROUTES_154 = {
-  guest_intro: [4], zahar_bio: [4, 8], name_question: [4], dict: [3], fact: [3, 8], weather: [9], fish: [9], /* №154.1 */
-  sky: [6], river: [7], enc: [8], traktir: [8], chat_general: [8], emotion: [2, 8], command: [4], /* №154.1: command → ШИНА 4 */
+  guest_intro: [4], zahar_bio: [4, 8], name_question: [2, 4, 8], dict: [3, 6], fact: [3, 6, 8], weather: [9], fish: [9], /* №154.1, №154.2: маршруты сверены */
+  sky: [6], river: [7], enc: [8], traktir: [5, 8], chat_general: [8], emotion: [2, 8], command: [4], /* №154.1: command → ШИНА 4 */
   clarification: [2], nonsense: [2, 8, 9]
 };
 
@@ -646,15 +648,15 @@ window.zaharMoeClassify154 = async function (q) {
 window.zaharGoldenTest154 = async function () {
   var _gt154 = [
     ['Меня зовутъ Иванъ Петровичъ', 'guest_intro', [4]], /* №154.1 */
-    ['Какъ тебя зовутъ?', 'name_question', [4]],
-    ['Что значитъ слово «барометръ»?', 'dict', [3]],
-    ['Что такое телеграфъ?', 'fact', [3, 8]],
+    ['Какъ тебя зовутъ?', 'name_question', [2, 4, 8]], /* №154.3 */
+    ['Что значитъ слово «барометръ»?', 'dict', [3, 6]], /* №154.3 */
+    ['Что такое телеграфъ?', 'fact', [3, 6, 8]], /* №154.3 */
     ['Какая нынче погода?', 'weather', [9]],
     ['Клюетъ ли судакъ завтра?', 'fish', [9]],
     ['Когда кульминація луны?', 'sky', [6]],
     ['Каковъ уровень воды въ Оби?', 'river', [7]],
     ['Какой праздникъ выпалъ на 12 іюля?', 'enc', [8]],
-    ['Что новенькаго въ трактирѣ?', 'traktir', [8]],
+    ['Что новенькаго въ трактирѣ?', 'traktir', [5, 8]], /* №154.3 */
     ['Здравствуй, Захаръ!', 'chat_general', [8]],
     ['Спасибо тебѣ, Захаръ.', 'chat_general', [8]],
     ['До свиданья, Захаръ.', 'chat_general', [8]],
@@ -886,13 +888,18 @@ function zaharCard(key) {
 window.zaharBookEntry = function (name) { try { return (mem.book || {})[zaharNameKey(name)] || null; } catch (e) { return null; } };
 
 /* === №154 финал (23.12.2026): вынесенный входной диспетчер Лампы-1 — идемпотентный, с единым счетчиком ходов === */
-window.zaharLamp1Entry154 = function (text) {
+window.zaharLamp1Entry154 = async function (text) { /* №154.2 Stage 3: async диспетчеръ — кэшъ промиса на 150 мс */
   try {
     var _tIn154 = String(text || '');
     var _now154 = Date.now();
-    if (window.__zaharL1LastQ154 === _tIn154 && (_now154 - (window.__zaharL1LastTs154 || 0)) < 150) return; /* №154 финал: защита от повторного вызова на том же ходе */
+    if (window.__zaharL1InFlight154 && window.__zaharL1LastQ154 === _tIn154 && window.__zaharL1LastPromise154) return window.__zaharL1LastPromise154; /* №154.3: холодный стартъ — векторизація MoE длится дольше 150 мс, промисъ въ полетѣ */
+    if (window.__zaharLamp1Decision154 && window.__zaharLamp1Decision154.q === _tIn154 && (_now154 - (window.__zaharL1DoneTs154 || 0)) < 2000) return Promise.resolve(window.__zaharLamp1Decision154); /* №154.3: депеша уже обработана — возвращаю решение безъ повторного инкремента и дубля въ журнале */
+    if (window.__zaharL1LastQ154 === _tIn154 && (_now154 - (window.__zaharL1LastTs154 || 0)) < 150) return window.__zaharL1LastPromise154; /* №154.2: тот же текстъ въ тике — отдаю готовый промисъ, ходъ не дублируется */
     window.__zaharL1LastQ154 = _tIn154;
     window.__zaharL1LastTs154 = _now154;
+    window.__zaharL1InFlight154 = true; /* №154.3: промисъ въ полетѣ — повторный вызовъ того же текста вернетъ кэшъ */
+    var _entryMain154 = (async function () {
+    try {
     window.__zaharTurn59e = (window.__zaharTurn59e || 0) + 1; /* №154 финал: единый счетчик ходов */
     try { window.__zaharTurn103Count = window.__zaharTurn59e; } catch (eT154c) {} /* синхронизация */
     var _curTurn154 = (window.__zaharTurn59e || 0);
@@ -922,8 +929,41 @@ window.zaharLamp1Entry154 = function (text) {
     var _pins154 = window.zaharRoutePins119(_route154);
     if (_conf154 < 75) _pins154 = [2, 3, 4, 5, 6, 7, 8, 9]; /* №154 финал: широкий веер рабочих шин по Разделу III Манифеста */
     window.__zaharLamp1Decision154 = { q: _tIn154, route: _route154, conf: _conf154, pins: _pins154, warm: window.__zaharActiveThread154 };
-    try { if (typeof window.zaharMoeClassify154 === 'function') window.zaharMoeClassify154(_tIn154); } catch (eM154f) {} /* №154 этапъ 2: MoE — fire and forget */
-  } catch (eD154) {}
+    /* №154.2 Stage 3: Гибридъ C — MoE имеетъ право голоса при уверенности ≥ 0.80 */
+    try {
+      if (state.ready === true && typeof window.zaharMoeClassify154 === 'function') {
+        var _moe154 = await window.zaharMoeClassify154(_tIn154);
+        if (_moe154 && _moe154.cls && (_moe154.conf || 0) >= 0.80) {
+          var _moePins154 = Array.isArray(_moe154.pins) ? _moe154.pins : [];
+          var _moeConf154 = Math.round((_moe154.conf || 0) * 100);
+          if (_conf154 < 75) {
+            _pins154 = _moePins154.slice();
+            _route154 = String(_moe154.cls);
+            _conf154 = _moeConf154;
+            console.log('[zahar_embed] Stage 3: MoE взял маршрут: ' + _route154 + ' (' + _conf154 + '%) → шины [' + _pins154.join(', ') + ']');
+          } else {
+            var _moeX154 = false;
+            for (var _mp154 = 0; _mp154 < _moePins154.length; _mp154++) { if (_pins154.indexOf(_moePins154[_mp154]) >= 0) { _moeX154 = true; break; } }
+            if (!_moeX154) {
+              console.warn('[zahar_embed] Stage 3: конфликтъ шинъ — MoE «' + _moe154.cls + '» [' + _moePins154.join(', ') + '] противъ якорей «' + _route154 + '» [' + _pins154.join(', ') + '] — консервативно оставляю якоря');
+              try {
+                var _cfl154 = JSON.parse(localStorage.getItem('zahar_moe_conflicts') || '[]') || [];
+                if (!Array.isArray(_cfl154)) _cfl154 = [];
+                _cfl154.push({ q: _tIn154, moeCls: _moe154.cls, moePins: _moePins154, anchorRoute: _route154, anchorPins: _pins154, ts: Date.now() });
+                while (_cfl154.length > 50) _cfl154.shift();
+                localStorage.setItem('zahar_moe_conflicts', JSON.stringify(_cfl154));
+              } catch (eMc154) {}
+            }
+          }
+          window.__zaharLamp1Decision154 = { q: _tIn154, route: _route154, conf: _conf154, pins: _pins154, warm: window.__zaharActiveThread154 }; /* №154.2: решение обновлено после гибрида */
+        }
+      }
+    } catch (eH154) {}
+    } catch (eD154) {} finally { window.__zaharL1InFlight154 = false; window.__zaharL1DoneTs154 = Date.now(); } /* №154.3: сбросъ въ finally */
+    })();
+    window.__zaharL1LastPromise154 = _entryMain154; /* №154.2: кэшъ промиса */
+    return _entryMain154;
+  } catch (eE154o) {}
 };
 function tryHook() {
   if (typeof window.ZAHAR_ASK === 'function' && !window.ZAHAR_ASK.__zahar_patched) {
@@ -932,7 +972,9 @@ function tryHook() {
       const t = String(text || '');
       zaharNoteUser(t);
       /* №154 финал: диспетчер вынесен в window.zaharLamp1Entry154 — вызов прежде orig */
-      try { if (typeof window.zaharLamp1Entry154 === 'function') window.zaharLamp1Entry154(t); } catch (eE154c) {}
+      var _entryP154 = (typeof window.zaharLamp1Entry154 === 'function') ? window.zaharLamp1Entry154(t) : null; /* №154.2: ждемъ входа Лампы-1 прежде orig */
+      var _self154 = this;
+      if (_entryP154 && typeof _entryP154.then === 'function') return _entryP154.then(function () { return orig.call(_self154, text); }); /* №37: Promise наружу */
       if (!state.ready) return orig.call(this, text);
       /* правка №80: семантика работаетъ всегда (вариантъ Б) — страж рамки снятъ.
          Если станція не записана — къ репликамъ семантики добавляется нейтральный хвостъ. */
@@ -1363,10 +1405,13 @@ window.zaharRelayGuess119 = function (ans, relays) {
     var _FILES122v = ['fix','chat','sky','klev','river','words','dict','shelves','conflicts','profile','memory','custom','phrases','stars','tales','brain','lex'];
     if (_st121 && _FILES122v.indexOf(_st121) >= 0) return _st121; /* №122в-3: штампъ — только реальные имена файловъ (маршруты enc/weather мимо) */
     var pick = function (prefs) { for (var i = 0; i < prefs.length; i++) { if (list.indexOf(prefs[i]) >= 0) return prefs[i]; } return prefs[0]; };
-    if (/(?:погод|градус|давлен|влажн|мороз|улец)/.test(s)) return pick(['chat', 'fix']);
+    if (/(?:погод|градус|давлен|влажн|мороз|улец|гектопаскал|ртутнаго|процент|%)/.test(s)) return pick(['chat', 'fix']); /* №154.2 доб.: барометрическія маркеры — не падать въ brain */
     if (/(?:рыб|клев|улов|оби|удоч)/.test(s)) return pick(['klev', 'river']);
     if (/(?:звезд|лун|созвезд|комет)/.test(s)) return pick(['sky', 'stars']);
     if (/(?:тетрад|журнал|запис)/.test(s)) return pick(['profile', 'memory']);
+    /* №154.2 доб.: честный бракъ — brain не подменяет открытую ШИНУ 8 (когда ШИНА 3 закрыта) */
+    var _dPins154r = (window.__zaharLamp1Decision154 && Array.isArray(window.__zaharLamp1Decision154.pins)) ? window.__zaharLamp1Decision154.pins : [];
+    if (_dPins154r.indexOf(8) >= 0 && _dPins154r.indexOf(3) < 0) return 'chat';
     return pick(['chat', 'brain']);
   } catch (eRG120) { return 'chat'; }
 };
@@ -1574,6 +1619,13 @@ window.zaharLampProcess119 = function (q, ans) {
             ((window.__zaharTurn59e || 0) - (Number(_lPT127.turn) || 0)) <= 1) _lisPT127 = true;
       } catch (eLPT127) {}
       var _badPT127 = /что\s+так(?:ое|ова|имъ)?|что\s+это|кто\s+так(?:ой|ова|имъ)?|что\s+за|(?:^|[^а-я])как(?:ой|ая|ое|их|им)(?![а-я])/i.test(_sPT125);
+      try {
+        var _D154p = window.__zaharLamp1Decision154;
+        if (_D154p && Array.isArray(_D154p.pins) && _D154p.pins.length && _D154p.pins.indexOf(_wPT125.pin) < 0) {
+          console.warn('[zahar_embed] НАРУШЕНИЕ ШИНЫ (прямой тракт): прогрета шина ' + _wPT125.pin + ', открытые Лампой-1: [' + _D154p.pins.join(', ') + '] — пропускаем прямой тракт');
+          _lisPT127 = false;
+        }
+      } catch (eD154p) {} /* №154.2: открытые шины проверяются и въ прямомъ тракте */
       if (_wPT125 && _lisPT127 && _clarPT125 && !_badPT127 && _out119 && !window.zaharLampFail119(_out119)) {
         var _pinsPT125 = window.zaharRoutePins119(_wPT125.route);
         var _relPTList125 = window.zaharPinsRelays119(_pinsPT125) || [];

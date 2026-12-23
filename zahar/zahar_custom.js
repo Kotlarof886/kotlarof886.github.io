@@ -1,5 +1,4 @@
-/* === Сборка №154 (23.12.2026): дисциплина ШИНЫ 5 — кастом перехватываетъ только открытую Лампой-1 шину (NBHOOK — исключеніе),
-   защита hit() отъ перехвата по одному общему слову, пропуска чая/ёлки/шампанского въ пулы чата. === */
+/* === Сборка №154.2 (23.12.2026) — Stage 3: MoE-роутинг Гибрид C + фикс grabNameFromUser (zahar_custom.js) === */
 /* === Сборка №145 (21.12.2026): стражъ «шефъ/начальникъ» — флагъ chiefAsk145 и охрана въ циклѣ паръ:
    любая пара (нынешняя или будущая) со «шефъ/начальникъ» въ ключахъ пропускается —
    вопросъ доходитъ до пула boss памяти (Аркадій Спиридоновичъ отвечаетъ по чину). === */
@@ -480,9 +479,8 @@ function fullSanitize189(name, patronym) {
     var _ask = window.ZAHAR_ASK;
     /* нижняя дверь: слой болтовни + мозг, безъ тетради — для заказа родного пула */
     window.ZAHAR_ASK_INNER = _ask;
-    var wrapped = function (q) {
-      /* №154 эт.2: входной диспетчер Лампы-1 — вызов прежде всехъ вратъ (инкрементъ хода и открытіе шинъ внутри него) */
-      try { if (typeof window.zaharLamp1Entry154 === 'function') window.zaharLamp1Entry154(q); } catch (eEnt154) {}
+    var wrappedBody = function (q) {
+      /* №154 эт.2: диспетчеръ переехалъ во внешнюю обёртку wrapped (async .then) */
       /* №154 эт.1: уваженіе къ решенію Лампы-1 — ШИНА 5 перехватываетъ только открытую шину */
       try {
         var _d1154 = window.__zaharLamp1Decision154;
@@ -588,6 +586,15 @@ function fullSanitize189(name, patronym) {
 
       if (a) return _tzOut144(a);
       return _ask.apply(this, arguments);
+    };
+    /* №154.2: внешняя async-обёртка — вызов входного диспетчера Лампы-1 прежде всехъ вратъ */
+    var wrapped = function (q) {
+      var _self154 = this;
+      var _entryRes = (typeof window.zaharLamp1Entry154 === 'function') ? window.zaharLamp1Entry154(q) : null;
+      if (_entryRes && typeof _entryRes.then === 'function') {
+        return _entryRes.then(function () { return wrappedBody.call(_self154, q); });
+      }
+      return wrappedBody.call(_self154, q);
     };
     try { Object.defineProperty(wrapped, '__zaharCustomWrap', { value: true }); } catch (e) { wrapped.__zaharCustomWrap = true; }
     window.ZAHAR_ASK = wrapped;
