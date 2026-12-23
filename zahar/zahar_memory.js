@@ -1,3 +1,4 @@
+/* === Сборка №156 (24.12.2026) — Этап 1: Единая тасованная колода Shuffle-Deck === */
 /* === Сборка №147 (21.12.2026): обертка M.payReply — доборъ пула SALARY_MODEST_147 безъ дублей,
    взводъ __zaharSalaryCtx147 (turn + мс) и штампъ chat при живомъ ответѣ. Прочая память не тронута. === */
 /* === Сборка №153 (23.12.2026): падежъ въ пуле yuz — «Россійской Имперіи» (было «Империей»). === */
@@ -703,7 +704,7 @@ const ZAHAR_MEMORY_FILE = [
 /* zahar_memory.js — эт.15 №83 (8.12.2026): утвержденные пулы памяти Захара (Блоки 1-8 + GeoIP-сценарии). В chat — только легкие хуки вызова. {N} подставляет fill слоя chat. */
 (function () {
   var M = {};
-  function pick15(a) { /* №87: ротация без повтора предыдущей реплики */ if (!a || !a.length) return null; var _i15 = Math.floor(Math.random() * a.length); if (a.length > 1 && a._l15 === _i15) _i15 = (_i15 + 1) % a.length; try { a._l15 = _i15; } catch (e15p) {} return a[_i15]; }
+  function pick15(a) { /* №87/№156: единая колода безъ повторовъ, старый запасъ — на случайъ отсутствія колоды */ if (!a || !a.length) return null; if (window && window.zaharDeckPick) return window.zaharDeckPick(a); var _i15 = Math.floor(Math.random() * a.length); if (a.length > 1 && a._l15 === _i15) _i15 = (_i15 + 1) % a.length; try { a._l15 = _i15; } catch (e15p) {} return a[_i15]; }
   function rep15(arr) { return function () { return pick15(arr); }; }
   /* №93: YUZ1_190 — пулъ изъ 5 вступленийъ съ ротацией; вопросъ-переходъ сохраненъ въ каждомъ. Тексты 2-5 утверждены Максимомъ 09.12.2026 */
   M.YUZ1_190 = [
@@ -976,7 +977,7 @@ const ZAHAR_MEMORY_FILE = [
   ];
 
   M._climNum96 = function (v) { var x = parseFloat(String(v == null ? '' : v).replace('\u2212', '-')); return isNaN(x) ? null : x; };
-  M._climPick96 = function (pool) { if (!pool || !pool.length) return null; return pool[Math.floor(Math.random() * pool.length)]; };
+  M._climPick96 = function (pool) { if (!pool || !pool.length) return null; if (window && window.zaharDeckPick) return window.zaharDeckPick(pool); return pool[Math.floor(Math.random() * pool.length)]; };
 
   /* Часть 2.1: климатическая заметка. Возвращает реплику или null.
      При перепадахъ ставитъ спец-событие M.__climEvent96 ('jump:warm' | 'jump:cold'). */
@@ -1177,18 +1178,12 @@ const ZAHAR_MEMORY_FILE = [
         if (_t96 && _t96.re && _t96.re.test(s)) {
           var _pool96 = _t96.reps || [], _n96 = _pool96.length;
           if (!_n96) { _r = null; break; }
-          var _j96 = Math.floor(Math.random() * _n96);
-          if (_n96 > 1 && M.__opLast96 === names[i96] + ':' + _j96) _j96 = (_j96 + 1) % _n96;
-          M.__opLast96 = names[i96] + ':' + _j96;
-          _r = _pool96[_j96]; break;
+          _r = (window && window.zaharDeckPick) ? window.zaharDeckPick(_pool96) : _pool96[Math.floor(Math.random() * _n96)]; break; /* №156: единая колода безъ повторовъ */
         }
       }
       if (_r != null) return _r;
       var _un96 = M.OPINION_UNKNOWN_190, _m96 = _un96.length;
-      var _k96 = Math.floor(Math.random() * _m96);
-      if (_m96 > 1 && M.__opUnk96 === _k96) _k96 = (_k96 + 1) % _m96;
-      M.__opUnk96 = _k96;
-      return _un96[_k96];
+      return (window && window.zaharDeckPick) ? window.zaharDeckPick(_un96) : _un96[Math.floor(Math.random() * _m96)]; /* №156: единая колода безъ повторовъ */
     } catch (eOp96) { return null; }
   };
 

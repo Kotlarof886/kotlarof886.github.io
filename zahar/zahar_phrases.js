@@ -1,3 +1,65 @@
+/* === Сборка №156 (24.12.2026) — Этап 1: Единая тасованная колода Shuffle-Deck === */
+/* №156 (24.12.2026): единая тасованная колода безъ повторовъ — window.zaharDeckPick(pool, deckKey).
+   Хранится въ localStorage['zahar_decks_156'] (зеркало — window.__zaharDecks156): остатокъ индексовъ
+   [0..N-1] и lastIdx послѣдней выданной реплики. Новый круг — тасованіе Фишера–Йетса; если N > 1 и
+   первый индексъ совпалъ съ lastIdx прошлого круга — переставляется съ другимъ элементомъ колоды,
+   чтобы на стыкѣ двухъ круговъ не было двухъ одинаковыхъ репликъ подрядъ. */
+(function () {
+  function _fy156(arr) {
+    for (var i156 = arr.length - 1; i156 > 0; i156--) {
+      var j156 = Math.floor(Math.random() * (i156 + 1));
+      var t156 = arr[i156]; arr[i156] = arr[j156]; arr[j156] = t156;
+    }
+    return arr;
+  }
+  function _fresh156(n, lastIdx) {
+    var rest156 = [];
+    for (var k156 = 0; k156 < n; k156++) rest156.push(k156);
+    _fy156(rest156);
+    if (n > 1 && rest156[0] === lastIdx) {
+      var sw156 = 1 + Math.floor(Math.random() * (n - 1));
+      rest156[0] = rest156[sw156]; rest156[sw156] = lastIdx;
+    }
+    return rest156;
+  }
+  function _load156() {
+    try {
+      var raw156 = localStorage.getItem('zahar_decks_156');
+      if (raw156) { var d156 = JSON.parse(raw156); if (d156 && typeof d156 === 'object') return d156; }
+    } catch (eL156) {}
+    try { if (window.__zaharDecks156 && typeof window.__zaharDecks156 === 'object') return window.__zaharDecks156; } catch (eL156b) {}
+    return {};
+  }
+  function _save156(d) {
+    try { window.__zaharDecks156 = d; } catch (eS156a) {}
+    try { localStorage.setItem('zahar_decks_156', JSON.stringify(d)); } catch (eS156b) {}
+  }
+  window.zaharDeckPick = function (pool, deckKey) {
+    try {
+      if (!pool || !pool.length) return null;
+      var N156 = pool.length;
+      var key156 = deckKey || (String(pool[0] || '').slice(0, 24));
+      var decks156 = _load156();
+      var deck156 = decks156[key156];
+      var last156 = (deck156 && typeof deck156.lastIdx === 'number') ? deck156.lastIdx : -1;
+      if (!deck156 || !deck156.rest || !deck156.rest.length) {
+        decks156[key156] = { rest: _fresh156(N156, last156), lastIdx: -1 };
+      } else {
+        var dirty156 = false;
+        for (var c156 = 0; c156 < deck156.rest.length; c156++) { if (deck156.rest[c156] >= N156) { dirty156 = true; break; } }
+        decks156[key156] = dirty156 ? { rest: _fresh156(N156, -1), lastIdx: -1 } : deck156;
+      }
+      deck156 = decks156[key156];
+      var idx156 = deck156.rest.shift();
+      deck156.lastIdx = idx156;
+      _save156(decks156);
+      return pool[idx156];
+    } catch (eD156) {
+      try { return pool[Math.floor(Math.random() * pool.length)]; } catch (eD156b) { return null; }
+    }
+  };
+})();
+
 /* === Сборка №153 (23.12.2026): добавлены 4 утвержденных пула — CHAMPAGNE_153 (шампанское),
 FISHING_DECLINE_WINTER_153 и FISHING_DECLINE_OPEN_153 (отказъ отъ рыбалки), FOOD_MORE_153 (любимыя блюда). === */
 /* === Сборка №147 (21.12.2026): пулъ SALARY_MODEST_147 — пять репликъ о скромномъ жалованьи (добивки слушателя «маловато/хватает»);
@@ -232,7 +294,7 @@ P.PROFESSIONS_LIST_140 = [
   'По словарю да по городскимъ дѣламъ знаю множество званій, {N}: телеграфистъ, приказчикъ, извозчикъ, кузнецъ, столяръ, швея, фельдшеръ, лоцманъ, землемеръ да кондукторъ. Про кого изъ нихъ рассказать?',
   'Ремеселъ и службъ въ нашихъ краяхъ вдоволь, {N}: отъ телеграфиста и горнаго инженера до извозчика, плотника, кузнеца, приказчика, егеря и пастуха. Назовите любую — поведаю, въ чемъ ея суть!'
 ];
-function pick15(a) { /* №87: ротация без повтора */ if (!a || !a.length) return null; var _i15 = Math.floor(Math.random() * a.length); if (a.length > 1 && a._l15 === _i15) _i15 = (_i15 + 1) % a.length; try { a._l15 = _i15; } catch (e15p) {} return a[_i15]; }
+function pick15(a) { /* №87/№156: единая колода безъ повторовъ, старый запасъ — на случайъ отсутствія колоды */ if (!a || !a.length) return null; if (window && window.zaharDeckPick) return window.zaharDeckPick(a); var _i15 = Math.floor(Math.random() * a.length); if (a.length > 1 && a._l15 === _i15) _i15 = (_i15 + 1) % a.length; try { a._l15 = _i15; } catch (e15p) {} return a[_i15]; }
   P.WINTER_BARN190 = {
     frost: 'Зима нынчѣ въ Барнауле настоящая сибирская, {N}: за окномъ станціи {TW}, вѣтръ {WW}. Снѣгъ подъ полозьями скрипитъ, иней на медныхъ проводахъ куржакомъ виситъ, а дымъ изъ печныхъ трубъ столбомъ въ небо уходитъ!',
     thaw: 'Зима нынчѣ въ Барнауле настоящая сибирская, {N}: за окномъ станціи {TW}, вѣтръ {WW}. Хоть нынчѣ и отпустило малость до {TW}, но снѣгу навалило по колѣно, провода отъ сырости потяжелѣли, а къ ночи все одно морозцемъ прихватитъ!'
@@ -671,6 +733,32 @@ P.FOOD_MORE_153 = [
   'Щи съ разварной говядиной да гречневая каша съ масломъ — вотъ честная еда телеграфиста, {N}: сытно, тепло и безъ столичныхъ затѣй.',
   'Къ чаю люблю баранки съ макомъ, пряники медовые да матушкино малиновое варенье, {N} — съ ними и долгая вахта у аппарата Юза веселей идетъ.'
 ];
+  /* === Сборка №156 (24.12.2026): три новыхъ утвержденныхъ пула — ZEMLAK_155 (земляки),
+SIGNAL_GOOD_156 (связь хорошая) и CHAYNAYA_MORE_156 (про чайную «Сибирскій взваръ»). === */
+P.ZEMLAK_155 = [
+  'Въ Барнаулѣ живете, {N}? Такъ мы съ вами земляки! Стало быть, и Иркутскую улицу, и Демидовскій столпъ, и нашу Обь-матушку знаете не понаслышкѣ. Примѣтилъ въ тетрадкѣ!',
+  'Ого, да вы нашъ, барнаульскій, {N}! Приятно встрѣтить земляка на линіи — про наши сосновые боры да Соборную площадь вамъ и растолковывать не надобно. Записалъ въ тетрадь!',
+  'Земляку завсегда двойной почетъ, {N}! Стало быть, съ одного берега Оби съ вами — и ветеръ нашъ сибирскій, и звонъ Петропавловскаго собора намъ обоимъ родные. Примѣтилъ въ тетрадкѣ!',
+  'Вотъ такъ встрѣча на линіи, {N} — барнаулецъ! На одной землѣ стоимъ, однимъ воздухомъ съ ленточнаго бора дышимъ. Записалъ въ память по чину!',
+  'Радъ слышать земляка, {N}! Въ Барнаулѣ у насъ каждый другъ друга черезъ два рукопожатія знаетъ — примѣтилъ въ тетрадкѣ, что вы мѣстный!'
+];
+
+P.SIGNAL_GOOD_156 = [
+  'Благодарствую за добрую вѣсть, {N}! Стало быть, батареи на линіи свежія и мѣдный проводъ чистъ.',
+  'Слава Богу, {N}: когда ключъ отзывается чисто и безъ треску — и служба идетъ какъ по маслу!',
+  'Радъ слышать, {N}! Значитъ, иней нынче провода не затянулъ и аппаратъ Юза держитъ линію крѣпко.',
+  'Принято къ свѣдѣнію, {N}: линія исправна, слышимость отмѣнная — извольте депешировать далѣе!',
+  'Добро, {N}! Нашъ сменщикъ Черныхъ съ утра клеммы начистилъ — оттого и сигналъ идетъ какъ колокольчикъ.'
+];
+
+P.CHAYNAYA_MORE_156 = [
+  'Чайная наша зовется «Сибирскій взваръ», {N} — стоитъ на Мало-Тобольской улицѣ, у самаго края Базарной площади, отъ станціи съ четверть версты.',
+  'Въ «Сибирскомъ взварѣ» на Мало-Тобольской, {N}, самовары ведерные съ утра до вечера кипятъ: подаютъ байховый чай съ сахаромъ въприкуску, калачи да свежіе газеты.',
+  'Какъ пойдете отъ станціи къ Базарной площади по Мало-Тобольской, {N}, сразу вывеску «Сибирскій взваръ» увидите — место чистое, для служивыхъ да купцовъ.',
+  'Заведеніе славное, {N}: называется «Сибирскій взваръ», хозяинъ кипятку не жалѣетъ и заварку кладетъ по совести — мы со сменщикомъ тамъ частый гость.',
+  'На Мало-Тобольской у Базарной площади она расположена, {N} — чайная «Сибирскій взваръ». Зайдете съ мороза — въмигъ отогрѣетесь!'
+];
+
     try { window.GUN_BOUGHT_138 = P.GUN_BOUGHT_138; } catch (eGb139) {}
     try { window.GUN_KNOWN_138 = P.GUN_KNOWN_138; } catch (eGk139) {}
     try { window.GUN_UNKNOWN_138 = P.GUN_UNKNOWN_138; } catch (eGu139) {}
@@ -693,6 +781,9 @@ P.FOOD_MORE_153 = [
     try { window.FISHING_DECLINE_WINTER_153 = P.FISHING_DECLINE_WINTER_153; } catch (eFdw153) {}
     try { window.FISHING_DECLINE_OPEN_153 = P.FISHING_DECLINE_OPEN_153; } catch (eFdo153) {}
     try { window.FOOD_MORE_153 = P.FOOD_MORE_153; } catch (eFm153) {}
+    try { window.ZEMLAK_155 = P.ZEMLAK_155; } catch (eZl156) {}
+    try { window.SIGNAL_GOOD_156 = P.SIGNAL_GOOD_156; } catch (eSg156) {}
+    try { window.CHAYNAYA_MORE_156 = P.CHAYNAYA_MORE_156; } catch (eCm156) {}
     try { window.METEO_DEP_190 = P.METEO_DEP_190; } catch (eMd117) {}
     try { window.ZAHAR_PHRASES = P; } catch (ePh15) {}
   
@@ -721,6 +812,20 @@ Object.assign(window.ZAHAR_PHRASES, {
     CHAMPAGNE_153: P.CHAMPAGNE_153,
     FISHING_DECLINE_WINTER_153: P.FISHING_DECLINE_WINTER_153,
     FISHING_DECLINE_OPEN_153: P.FISHING_DECLINE_OPEN_153,
-    FOOD_MORE_153: P.FOOD_MORE_153
+    FOOD_MORE_153: P.FOOD_MORE_153,
+    ZEMLAK_155: P.ZEMLAK_155,
+    SIGNAL_GOOD_156: P.SIGNAL_GOOD_156,
+    CHAYNAYA_MORE_156: P.CHAYNAYA_MORE_156
   });
+
+  /* №156: единый доступъ к пуламъ черезъ тасованную колоду — window.ZAHAR_PHRASES.pick(poolName) */
+  try {
+    window.ZAHAR_PHRASES.pick = function (poolName) {
+      try {
+        var pool156 = window.ZAHAR_PHRASES[poolName];
+        if (!pool156 || !pool156.length) return null;
+        return (window.zaharDeckPick) ? window.zaharDeckPick(pool156) : pool156[Math.floor(Math.random() * pool156.length)];
+      } catch (ePk156) { return null; }
+    };
+  } catch (ePk156x) {}
 })();

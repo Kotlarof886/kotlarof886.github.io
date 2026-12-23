@@ -1,4 +1,4 @@
-/* === Сборка №155.4 (24.12.2026) — окончательное снятие ложной браковки chat-ответов ===
+/* === Сборка №156 (24.12.2026) — Этап 2: Сквозной слушатель + Shuffle-Deck в чате + фиксы прогона ===
 /* === Сборка №154 (23.12.2026): входной диспетчер Лампы-1 въ wrapped (слушатель + решение до orig),
    сквозной взвод Одноходового Слушателя въ zaharLampProcess119 на всех ответах,
    дисциплина шин на обратном аудите, якоря чая и ёлки на ШИНУ 8. === */
@@ -908,9 +908,10 @@ window.zaharLamp1Entry154 = async function (text) { /* №154.2 Stage 3: async �
     if (_lis154 && typeof _lis154.pin === 'number' && _lis154.pin >= 2 && _lis154.pin <= 9 && (_curTurn154 - (Number(_lis154.turn) || 0)) <= 1) {
       var _sL154 = _tIn154.toLowerCase().replace(/ё/g, 'е').trim();
       var _wL154 = _sL154.split(/\s+/);
-      var _follow154 = /(?:^|[^а-яёіѣ])(?:сегодня|нынче|сейчас|вчера|позавчера|завтра|послезавтра|еще|подробнее)(?![а-яёіѣ])/.test(_sL154) ||
+      var _follow154 = /(?:^|[^а-яёіѣ])(?:сегодня|нынче|сейчас|вчера|чера|позавчера|завтра|послезавтра|еще|подробнее)(?![а-яёіѣ])/.test(_sL154) ||
         /^(?:а\s+)?(?:да|нет|не\s+пойду|а\s+налим|а\s+судак|сколько\s+до\s+него|как\s+он\s+клюет)(?=[\s,.!?;:]|$)/.test(_sL154) ||
-        (window.__zaharActiveThread154 && window.__zaharActiveThread154.hasQuestion === true && _wL154.length <= 6 && !/что\s+так(?:ое|имъ)?|что\s+это|кто\s+так(?:ой|имъ)?|что\s+за/i.test(_sL154)); /* №154: прямой ответ на встречный вопрос */
+        /^(?:а\s+)?(?:где\s+она|как(?:ая)?\s+(?:она\s+)?называется|договорились|еще\s+что|что\s+еще)(?=[\s,.!?;:]|$)/.test(_sL154) || /* №156: уточненія на прогрѣтой шинѣ */
+        ((_lis154.hasQuestion === true || (window.__zaharActiveThread154 && window.__zaharActiveThread154.hasQuestion === true)) && _wL154.length <= 6 && !/что\s+так(?:ое|имъ)?|что\s+это|кто\s+так(?:ой|имъ)?|что\s+за/i.test(_sL154)); /* №154: прямой ответ на встречный вопросъ; №156: и по вопросу слушателя */
       if (_follow154) {
         window.__zaharActiveThread154 = Object.assign({}, _lis154, { bypass: true, turn: _curTurn154 }); /* обходной проводъ = да */
         try {
@@ -1355,6 +1356,8 @@ window.zaharLampFail119 = function (out) {
     if (/въ\s+святцахъ|праздника\s+въ\s+календарѣ/i.test(_o119)) return false; /* №123: святцы и честный календарь браковке не подлежат */
     if (window.ZAHAR_TOKEN_RE && window.ZAHAR_TOKEN_RE.test(_o119)) return true; /* №120: нераскрытые шаблонные токены */
     if (_o119.length < 8 && _o119.indexOf('?') < 0) return true; /* №120: короткій обрубокъ безъ вопроса */
+    var _frag156 = _o119.match(/^\s*«[^»]+»\s*[—–-]\s*(.*)$/); /* №156: недостроенный словарный обрывокъ */
+    if (_frag156) { var _fr156 = String(_frag156[1] || '').replace(/[^а-яёіѣ]/gi, ''); if (_fr156.length < 10) return true; }
     if (window.ZAHAR_REFUSAL_RE && window.ZAHAR_REFUSAL_RE.test(_o119)) return true;
     return false;
   } catch (eF119) { return true; }
@@ -1591,13 +1594,15 @@ window.zaharLampProcess119 = function (q, ans) {
     try {
       if (_out119 && !window.zaharLampFail119(_out119)) {
         var _os154 = String(_out119).toLowerCase();
+        var _qp154 = String(q || '').toLowerCase();
+        var _subPair154 = _qp154 + ' ' + _os154; /* №156: подтема погоды — по парѣ (вопросъ + отвѣтъ), безъ наследованія */
         var _pin154 = 2, _route154 = 'chat', _sub154 = null, _ent154 = null, _dt154 = null;
-        if (/(?:давлен|барометр|гектопаскал|ртутнаго столба)/.test(_os154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'pr'; }
-        else if (/(?:температур|градус|мороз|°с)/.test(_os154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'temp'; }
-        else if (/влажност/.test(_os154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'hum'; }
+        if (/(?:гигрометр|влажност)/.test(_subPair154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'hum'; }
+        else if (/(?:осадк|снѣг|снег|дожд|измороз)/.test(_subPair154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'prec'; }
+        else if (/(?:давлен|барометр|гектопаскал|ртутнаго)/.test(_subPair154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'pr'; }
+        else if (/(?:температур|градус|мороз|°с)/.test(_subPair154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'temp'; }
         else if (/(?:вѣтер|ветер|метровъ въ секунду)/.test(_os154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'wind'; }
-        else if (/(?:осадк|снѣг|снег|дожд|измороз)/.test(_os154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'prec'; }
-        else if (/(?:погод|прохладно|тепло|стуж)/.test(_os154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'general'; }
+        else if (/(?:погод|прохладно|тепло|стуж)/.test(_subPair154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'general'; }
         else if (/(?:клѣв|клев|клюет|судак|налим|щук|окун|чебак|лещ|стерляд|нельм|рыб)/.test(_os154)) {
           _pin154 = 9; _route154 = 'klev';
           var _fmMap154 = { 'судак': 'судак', 'налим': 'налим', 'щук': 'щука', 'окун': 'окунь', 'чебак': 'сорога', 'лещ': 'лещ', 'стерляд': 'стерлядь', 'нельм': 'нельма' };
@@ -1614,11 +1619,17 @@ window.zaharLampProcess119 = function (q, ans) {
         else if (/(?:руж|дроб|патрон|охот)/.test(_os154)) { _pin154 = 8; _route154 = 'gun'; } /* №155 Блокъ 1: охота — ШИНА 8 по Канону */
         else if (/(?:зовут|фамилія|фамилия|тетрад|визитов)/.test(_os154)) { _pin154 = 4; _route154 = 'profile'; }
         else if (/(?:въ лексиконѣ|в лексиконе|значеніе слова|значение слова|означает)/.test(_os154)) { _pin154 = 3; _route154 = 'dict'; }
+        /* №156: спец-случаи по отвѣту — поверхъ узнанной подтемы */
+        if (/магнитн[а-яёіѣ]*\s+бур|индексъ\s+\d|амперметр|гальванометр/i.test(_os154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'mag_storm'; }
+        else if (/сибирск[іи]й\s+взвар|мало-тобольск|чайн[а-яёіѣ]{2,3}/i.test(_os154)) { _pin154 = 8; _route154 = 'chat'; _sub154 = 'chaynaya'; }
+        else if (/кульминац[іи]я\s+луны/i.test(_os154)) { _pin154 = 6; _route154 = 'sky'; _sub154 = 'moon_culm'; }
         window.__zaharListener125 = {
           turn: (window.__zaharTurn59e || 0),
           turn126: (window.__zaharTurn103Count || 0),
           pin: _pin154, route: _route154, sub: _sub154, entity: _ent154, date: _dt154,
           hasQuestion: /\?\s*$/.test(String(_out119).trim()),
+          lastQ: String(q || ''), /* №156: сквозной слушатель — слѣпокъ вопроса */
+          lastA: String(_out119 || ''), /* №156: сквозной слушатель — слѣпокъ отвѣта */
           ts: Date.now()
         };
       }
