@@ -1,4 +1,4 @@
-/* === Сборка №155.2 (24.12.2026) — устранение ложной браковки brain + 5 фиксов === */
+/* === Сборка №155.4 (24.12.2026) — защита штампа chat от перезаписи на brain === */
 /* === Сборка №154.4 (23.12.2026) — фикс аудита погоды, чая, ёлки и земляка (zahar_chat.js) === */
 /* === Сборка №153 (23.12.2026): разрезка «негоосталось», анти-повтор на временныхъ словахъ, ПОВТОРИ съ подтемою, датник по роднѣ, единая шкала клѣва (z74kshort74), «а налимъ» по живой нитѣ, чай/домохозяйка/разсказъ/ѣлка/шампанское, трактирныя новости, магнитная буря на вчера/завтра, verify-контрастъ, стоп-листы, опечатки === */
 /* №151: резервные копии пулов рыбалки/ухи (живутъ и въ zahar_phrases_151) */
@@ -3255,7 +3255,7 @@ function zaharOuterPost103(q, r) {
       if (!_keep114) window.__zaharTopicCtx102 = { topic: _t97x, sub: _subX, ts: Date.now(), turn: (window.__zaharTurn59e || 0)}; /* №108 п.2: пустую тему не затирать — attach43 уже поставилъ weather */
     } /* №114-3.11: свежая тема удержанія (114-3.3) не затирается постобработкой */
     /* №115-3b: удержаніе вежливости — greet_scold по репликѣ Захара (постъ-оболочка) */
-    try { if (/(?:извольте\s+«здравствуйте»|такъ?\s+не\s+приветствуют|Здоровайтесь\s+по-челов[еѣ]чески)/i.test(String(out || ''))) window.__zaharTopicCtx102 = { topic: 'greet_scold', ts: Date.now(), turn: (window.__zaharTurn59e || 0), src: '114-3.3' }; } catch (eGS115x) {}
+    try { if (/(?:извольте\s+«здравствуйте»|такъ?\s+не\s+приветствуют|Здоровайтесь\s+по-челов[еѣ]чески|вежлив[еѣ]ше\s+будьте)/i /* №155.3: узоръ расширенъ */.test(String(out || ''))) window.__zaharTopicCtx102 = { topic: 'greet_scold', ts: Date.now(), turn: (window.__zaharTurn59e || 0), src: '114-3.3' }; } catch (eGS115x) {}
   } catch (eTC102x) {}
   /* эт.14 №82: короткая депеша (менее 15 знаковъ) — никаки́хъ добивокъ */
   var _sQ14 = String(q == null ? '' : String(q)).trim().length < 15;
@@ -7672,10 +7672,13 @@ function tryName(raw) {
     q = q.replace(/(^|[^а-яёіѣ])завтро(?=$|[^а-яёіѣ])/gi, '$1завтра'); /* №130-3 */
     q = q.replace(/рассомах/gi, 'росомах'); /* №122в-4: опечатка росомахи — прежде всѣхъ стражей */
     if (!q) return null;
-    /* №155.2: чай — перехватъ выше HANDLERS (повторный входъ wr11) */
+    /* №155.2: чай — перехватъ выше HANDLERS (повторный входъ wr11); №155.3: прямое чтение пула безъ _pk152 */
     var _qTea152c = String(q).toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е');
     if (/чай/.test(_qTea152c) && /(?:зелен|черн|предпочита|какой\s+чай)/.test(_qTea152c)) {
-      var _tea152c = _pk152('TEA_CHOICE_152');
+      var _teaArr155 = (window.ZAHAR_PHRASES && Array.isArray(window.ZAHAR_PHRASES.TEA_CHOICE_152) && window.ZAHAR_PHRASES.TEA_CHOICE_152.length)
+        ? window.ZAHAR_PHRASES.TEA_CHOICE_152
+        : ((window.zaharReserve154 && window.zaharReserve154.TEA_CHOICE_152) || []);
+      var _tea152c = _teaArr155.length ? _teaArr155[Math.floor(Math.random() * _teaArr155.length)] : null;
       if (_tea152c) { try { window.zaharStamp121('chat'); } catch (eSt152c) {} if (window.zaharCtxSet152) window.zaharCtxSet152({ domain: 'chat', sub: 'tea' }); window.__zaharTail11 = true; window.__zaharLastGoodOut151 = String(_tea152c); return femizeOut(fillN11(_tea152c)); }
     }
     /* №59.9ж: морзе-ключъ трактира — по сырому депешу, до нормализации */
@@ -9701,13 +9704,13 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
         try { _r55 = _ask.call(this, q); } catch (eF55) { warn('сбой забвенья: ' + eF55); _r55 = null; }
         if (_r55 && typeof _r55.then === 'function') {
           return _r55.then(function (vF55) {
-            try { if (vF55) window.zaharStamp121('brain'); } catch (eSF121) {} var _gF = repeatGuard56(String(vF55 || ''), q);
+            try { if (vF55 && !window.__zaharChatHandled155) window.zaharStamp121('brain'); } catch (eSF121) {} /* №155.4: штампъ chat не перетирается */ var _gF = repeatGuard56(String(vF55 || ''), q);
             try { window.ZAHAR_SESSION = window.ZAHAR_SESSION || { lastWord: null, lastField: null }; pushRep56(_gF); } catch (eF55b) {}
             if (_wipe7) { try { if (typeof window.zaharForgetName === 'function') window.zaharForgetName(); } catch (eW7) {} try { window.ZAHAR_USER_NAME = null; FRAME.done = false; FRAME.greeted = false; FRAME.station = null; FRAME.deny = 0; } catch (eW7b) {} }
             return _gF;
           });
         }
-        try { if (_r55) window.zaharStamp121('brain'); } catch (eSf121x) {} var _gF2 = repeatGuard56(String(_r55 || ''), q);
+        try { if (_r55 && !window.__zaharChatHandled155) window.zaharStamp121('brain'); } catch (eSf121x) {} /* №155.4: штампъ chat не перетирается */ var _gF2 = repeatGuard56(String(_r55 || ''), q);
         try { window.ZAHAR_SESSION = window.ZAHAR_SESSION || { lastWord: null, lastField: null }; pushRep56(_gF2); } catch (eF55c) {}
         if (_wipe7) { try { if (typeof window.zaharForgetName === 'function') window.zaharForgetName(); } catch (eW7c) {} try { window.ZAHAR_USER_NAME = null; FRAME.done = false; FRAME.greeted = false; FRAME.station = null; FRAME.deny = 0; } catch (eW7d) {} }
         return femizeOut(_gF2);
@@ -9755,14 +9758,14 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
         try { var _b55 = stripSafe(_ask.call(this, q));
           if (_b55 && typeof _b55.then === 'function') {
             return _b55.then(function (v55) {
-              try { if (v55) window.zaharStamp121('brain'); } catch (eSV121) {}
+              try { if (v55 && !window.__zaharChatHandled155) window.zaharStamp121('brain'); } catch (eSV121) {} /* №155.4: штампъ chat не перетирается */
               var _g55 = repeatGuard56(String(v55 || ''), q); if (!_g55) _g55 = zaharMissRep132(q);
               try { window.ZAHAR_SESSION = window.ZAHAR_SESSION || { lastWord: null, lastField: null };
                     pushRep56(_g55); } catch (e55c) {}
               return _g55;
             });
           }
-          try { if (_b55) window.zaharStamp121('brain'); } catch (eSG121) {} var _g55 = repeatGuard56(String(_b55 || ''), q); if (!_g55) _g55 = zaharMissRep132(q);
+          try { if (_b55 && !window.__zaharChatHandled155) window.zaharStamp121('brain'); } catch (eSG121) {} /* №155.4: штампъ chat не перетирается */ var _g55 = repeatGuard56(String(_b55 || ''), q); if (!_g55) _g55 = zaharMissRep132(q);
           try { window.ZAHAR_SESSION = window.ZAHAR_SESSION || { lastWord: null, lastField: null };
                 pushRep56(_g55); } catch (e55c) {}
           return _g55; }
@@ -14513,7 +14516,7 @@ try { /* №153: единый одноходовый слушатель — за
           var _oU114 = String(out || ''), _tU114 = null;
           if (/трактир/i.test(_oU114) || _oU114.indexOf('--.. .- .--. --- .-- . -.. -. -.-- .---') >= 0 || _oU114.indexOf('.-.-..-.--...-.-.-.---') >= 0) _tU114 = 'traktir';
           else if (/(?:двадцать пять|двадцати восьми)/i.test(_oU114)) _tU114 = 'salary';
-          else if (/(?:извольте\s+«здравствуйте»|такъ?\s+не\s+приветствуют|Здоровайтесь\s+по-челов[еѣ]чески)/i.test(_oU114)) _tU114 = 'greet_scold'; /* №115-3a: удержаніе вежливости по репликѣ */
+          else if (/(?:извольте\s+«здравствуйте»|такъ?\s+не\s+приветствуют|Здоровайтесь\s+по-челов[еѣ]чески|вежлив[еѣ]ше\s+будьте)/i /* №155.3: узоръ расширенъ */.test(_oU114)) _tU114 = 'greet_scold'; /* №115-3a: удержаніе вежливости по репликѣ */
           else if (/(?:^|[^а-я])[Тт]ихон/.test(_oU114)) _tU114 = 'tikhon';
           if (_tU114) window.__zaharTopicCtx102 = { topic: _tU114, sub: 'general', ts: Date.now(), turn: (window.__zaharTurn59e || 0), src: '114-3.3' };
         } catch (eTU114) {}
@@ -14773,7 +14776,7 @@ try { q = String(q).replace(/(него|нее|неё|нея)(осталось|д
         var f98 = window.ZAHAR_ASK;
         if (typeof f98 !== 'function' || f98.__zaharFinal103) return false;
         var g98 = function () {
-          if (window.__zaharInFin98) return f98.apply(null, arguments); /* №155.2: стражъ повторнаго входа — матрѣшка прервана */
+          if (window.__zaharInFin98) return f98.apply(null, arguments); /* №155.2: стражъ повторнаго входа — матрёшка прервана */
           window.__zaharInFin98 = true;
           try {
           var _in98 = arguments[0];

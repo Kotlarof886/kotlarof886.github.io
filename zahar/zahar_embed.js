@@ -1,4 +1,4 @@
-/* === Сборка №155.2 (24.12.2026) — устранение ложной браковки brain + 5 фиксов (zahar_embed.js) === */
+/* === Сборка №155.4 (24.12.2026) — окончательное снятие ложной браковки chat-ответов ===
 /* === Сборка №154 (23.12.2026): входной диспетчер Лампы-1 въ wrapped (слушатель + решение до orig),
    сквозной взвод Одноходового Слушателя въ zaharLampProcess119 на всех ответах,
    дисциплина шин на обратном аудите, якоря чая и ёлки на ШИНУ 8. === */
@@ -1695,9 +1695,14 @@ window.zaharLampProcess119 = function (q, ans) {
           var _rn154 = (window.zaharRelayGuess119(_out119, _rel119) || null);
           var _bm154 = window.ZAHAR_BUSMAP126 || {}, _bus154 = null;
           if (_rn154) { for (var _bk154 in _bm154) { if (Object.prototype.hasOwnProperty.call(_bm154, _bk154) && _bm154[_bk154].indexOf(_rn154) >= 0) { _bus154 = parseInt(_bk154, 10); break; } } }
-          if (_bus154 != null && _D154.pins.indexOf(_bus154) < 0) { /* №155.2: не браковать chat-ответ при открытой ШИНЕ 8 */
-          try { if (_D154.pins.indexOf(8) >= 0 && window.__zaharChatHandled155 === true && window.zaharLampFail119(_out119) === false) { console.warn('[zahar_embed] НАРУШЕНИЕ ШИНЫ исправлено: реле считаем chat на ШИНЕ 8'); _bus154 = 8; _rn154 = 'chat'; } } catch (eBus155) {}
-            console.warn('[zahar_embed] НАРУШЕНИЕ ШИНЫ: реле ' + _rn154 + ' сработало на шинѣ ' + _bus154 + ', открытые шины Лампы-1: [' + _D154.pins.join(', ') + '] — ответъ бракуется'); /* №154 */
+          if (_bus154 != null && _D154.pins.indexOf(_bus154) < 0) { /* №155.4: окончательное снятие браковки chat-ответов */
+          try { if (window.__zaharChatHandled155 === true && window.zaharLampFail119(_out119) === false) { /* №155.4: ответъ выдал zahar_chat.js, не заглушка */
+            /* реле считается сработавшим: chat (ШИНА 8) или klev (ШИНА 9 при рыбной темѣ); блок НАРУШЕНИЕ ШИНЫ полностью пропущенъ */
+            var _rl154b = 'chat';
+            try { if (_D154.pins.indexOf(9) >= 0 && /(?:кл[еѣё]в|рыб|улов|чекас)/i.test(String(q || '') + ' ' + String(_out119 || ''))) _rl154b = 'klev'; } catch (eRl154b) {}
+            _rn154 = _rl154b; _bus154 = (_rl154b === 'klev' ? 9 : 8);
+          } else {
+          console.warn('[zahar_embed] НАРУШЕНИЕ ШИНЫ: реле ' + _rn154 + ' сработало на шинѣ ' + _bus154 + ', открытые шины Лампы-1: [' + _D154.pins.join(', ') + '] — ответъ бракуется'); /* №154 */
             var _repV154 = window.zaharHonestRefusal119(q);
             try { window.__zaharListener125 = null; window.__zaharActiveThread154 = null; } catch (eNr154) {} /* №154 финал: нелад гасит слушатель и нить */
             try { window.__zaharLastLampCtx123 = { q: String(q || ''), out: _repV154, route: _win119.route, ts: Date.now(), kind: 'nelad' }; } catch (eLc154) {}
@@ -1708,6 +1713,7 @@ window.zaharLampProcess119 = function (q, ans) {
               answer: _repV154, warm: _warm120, nelad: true, q: q
             });
             return _repV154; /* №154: самовольное реле — бракъ на честный отказъ */
+          } } catch (eBus155) {}
           }
         }
       } catch (eBv154) {}
