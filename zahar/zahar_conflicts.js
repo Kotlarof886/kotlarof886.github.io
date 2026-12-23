@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: a226864b33b3 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 973a218043c2 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -12,6 +12,11 @@ window.ZAHAR_CONFLICTS = {
   "word": "охотник",
   "readers": [
    {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
     "f": "words",
     "label": "казенныя статьи",
     "n": 1
@@ -19,11 +24,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "custom",
     "label": "изъ тетради",
-    "n": 1
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
     "n": 1
    },
    {
@@ -44,7 +44,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 15
+    "n": 16
    },
    {
     "f": "words",
@@ -122,13 +122,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "охот",
   "readers": [
    {
-    "f": "custom",
-    "label": "изъ тетради",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "custom",
+    "label": "изъ тетради",
     "n": 1
    },
    {
@@ -174,7 +174,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 15
+    "n": 16
    },
    {
     "f": "custom",
@@ -224,7 +224,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 4
    },
    {
     "f": "dict",
@@ -489,7 +489,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 8
    },
    {
     "f": "dict",
@@ -863,6 +863,26 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "портер": {
+  "word": "портер",
+  "readers": [
+   {
+    "f": "custom",
+    "label": "изъ тетради",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "прибор": {
   "word": "прибор",
   "readers": [
@@ -929,7 +949,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 15
+    "n": 16
    },
    {
     "f": "custom",
@@ -1023,6 +1043,26 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "спиртно": {
+  "word": "спиртно",
+  "readers": [
+   {
+    "f": "custom",
+    "label": "изъ тетради",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "станция": {
   "word": "станция",
   "readers": [
@@ -1069,7 +1109,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 4
    },
    {
     "f": "tales",
@@ -1129,6 +1169,66 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "dict",
     "label": "словарная статья",
+    "n": 1
+   }
+  ]
+ },
+ "берд": {
+  "word": "берд",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 4
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "березы": {
+  "word": "березы",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 4
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "беремя": {
+  "word": "беремя",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 4
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "берлога": {
+  "word": "берлога",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 4
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -1259,7 +1359,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 4
+    "n": 5
    },
    {
     "f": "dict",
@@ -1289,7 +1389,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 4
+    "n": 5
    },
    {
     "f": "words",
@@ -1298,13 +1398,13 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
- "было": {
-  "word": "было",
+ "был": {
+  "word": "был",
   "readers": [
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 1
    },
    {
     "f": "words",
@@ -1379,7 +1479,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 8
+    "n": 10
    },
    {
     "f": "words",
@@ -1394,7 +1494,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 8
+    "n": 10
    },
    {
     "f": "words",
@@ -1409,7 +1509,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 8
+    "n": 10
    },
    {
     "f": "words",
@@ -1424,7 +1524,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 8
+    "n": 10
    },
    {
     "f": "words",
@@ -1467,13 +1567,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "водка",
   "readers": [
    {
-    "f": "chat",
-    "label": "разговорный пулъ",
-    "n": 2
-   },
-   {
     "f": "words",
     "label": "казенныя статьи",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -1484,7 +1584,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 4
    },
    {
     "f": "words",
@@ -1499,7 +1599,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 4
    },
    {
     "f": "words",
@@ -2294,7 +2394,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 8
    },
    {
     "f": "words",
@@ -2504,7 +2604,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 3
    },
    {
     "f": "custom",
@@ -2519,7 +2619,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 3
    },
    {
     "f": "words",
@@ -2879,7 +2979,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 5
+    "n": 6
    },
    {
     "f": "words",
@@ -3008,13 +3108,28 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "ныне": {
+  "word": "ныне",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 4
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "обилно": {
   "word": "обилно",
   "readers": [
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 2
+    "n": 4
    },
    {
     "f": "words",
@@ -3143,6 +3258,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "пиво": {
+  "word": "пиво",
+  "readers": [
+   {
+    "f": "custom",
+    "label": "изъ тетради",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
  "пикет": {
   "word": "пикет",
   "readers": [
@@ -3209,21 +3339,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "dict",
     "label": "словарная статья",
-    "n": 1
-   },
-   {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   }
-  ]
- },
- "портер": {
-  "word": "портер",
-  "readers": [
-   {
-    "f": "custom",
-    "label": "изъ тетради",
     "n": 1
    },
    {
@@ -3383,6 +3498,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "рек": {
+  "word": "рек",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "рождественская": {
   "word": "рождественская",
   "readers": [
@@ -3419,7 +3549,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 4
+    "n": 5
    },
    {
     "f": "stars",
@@ -3434,7 +3564,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 22
+    "n": 24
    },
    {
     "f": "custom",
@@ -3554,7 +3684,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 7
+    "n": 9
    },
    {
     "f": "custom",
@@ -3799,21 +3929,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 1
-   }
-  ]
- },
- "спиртно": {
-  "word": "спиртно",
-  "readers": [
-   {
-    "f": "custom",
-    "label": "изъ тетради",
-    "n": 1
-   },
-   {
-    "f": "words",
-    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -4343,6 +4458,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "ходили": {
+  "word": "ходили",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "холодной": {
   "word": "холодной",
   "readers": [
@@ -4601,8 +4731,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "a226864b33b3",
- "conflicts": 285,
+ "sourceHash": "973a218043c2",
+ "conflicts": 293,
  "files": {
   "custom": {
    "stems": 63,
@@ -4615,7 +4745,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 515,
+   "stems": 561,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
