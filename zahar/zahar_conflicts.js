@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: 2b365024d77d — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 41bdbd6d55f0 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -1944,6 +1944,21 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "dict",
     "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
+ "животрепещущий": {
+  "word": "животрепещущий",
+  "readers": [
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    },
    {
@@ -4746,8 +4761,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "2b365024d77d",
- "conflicts": 294,
+ "sourceHash": "41bdbd6d55f0",
+ "conflicts": 295,
  "files": {
   "custom": {
    "stems": 63,
@@ -4760,7 +4775,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 562,
+   "stems": 563,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
