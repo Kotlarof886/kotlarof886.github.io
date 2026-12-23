@@ -1,4 +1,4 @@
-/* === Сборка №150 (22.12.2026): реанімація живой тетради (окруженіе по всѣмъ падежамъ, вкусы безъ «я», дѣла и посѣщенія, подтяжка людей изъ zahar_events_139) === */
+/* === Сборка №152 (23.12.2026) — см. патч №152. Прежняя метка: Сборка №150 (22.12.2026): реанімація живой тетради (окруженіе по всѣмъ падежамъ, вкусы безъ «я», дѣла и посѣщенія, подтяжка людей изъ zahar_events_139) === */
 /* === Сборка №148 (22.12.2026): аудитъ орфографіи — «ё» въ рѣчи Захара нѣтъ (только нормализация и регэкспы); измененийъ логики нѣтъ. === */
 /* === Сборка №146 (21.12.2026): ежели ружье ужѣ въ тетради — планы покупки («купить РЬЖЬЁ») гасятся въ load/factWeave98/renderNotebook/zaharPlanClean140; орфографія безъ «ё» въ рѣчи; имена «женой/мужем» въ стопѣ капитализаціи памятныхъ сроковъ. === */
 /* === Хотфиксъ №140.1 (20.12.2026): «Телеграфъ Барнаулъ 1896» — чистка плановъ «рожь» → «ружье» (load/save/zaharPlanClean140), графа ружья съ фолбэкомъ на zahar_gun_139, дедупъ дня рожденія и имена съ заглавной въ памятныхъ срокахъ. === */
@@ -254,6 +254,8 @@ function load(k) {
     if (!p.topics || typeof p.topics !== 'object') p.topics = {};
     if (!p.manner || typeof p.manner !== 'object') p.manner = empty().manner;
     if (typeof p.visits !== 'number') p.visits = 0;
+    /* №152: защита визитовъ отъ сброса — резервъ въ localStorage */
+    try { var _vm152 = parseInt(localStorage.getItem('zahar_visits_backup'), 10) || 0; if (_vm152 > (p.visits || 0)) p.visits = _vm152; } catch (eVr152) {}
     /* №124: пересевъ словъ — флагъ на карточкѣ, при загрузкѣ обнуляется (было на окнѣ — гасло разъ на сессію для всѣхъ карточекъ) */
     try { delete p.__wordsSeeded124; } catch (eWs124a) {}
     if (!p.visitsLog || !p.visitsLog.push) p.visitsLog = [];
@@ -582,7 +584,7 @@ function noteVisitIfNeeded() {
     try { var un = String(window.ZAHAR_USER_NAME || '').trim(); if (un && !(window.__zaharGuestName || window.__zaharName)) merge(un); } catch (e2) {}
     var p = get(), now = Date.now();
     if (p.lastVisit && now - p.lastVisit < VISIT_GAP) return;
-    p.visits++; p.lastVisit = now;
+    p.visits++; p.lastVisit = now; try { localStorage.setItem('zahar_visits_backup', String(Math.max(p.visits || 1, parseInt(localStorage.getItem('zahar_visits_backup'), 10) || 0))); } catch (eVb152) {}
     p.mood = ''; /* №96: настроеніе сбрасывается съ новымъ визитомъ */
     p.visitsLog.push({ t: now, h: new Date(now).getHours() });
     if (p.visitsLog.length > 60) p.visitsLog = p.visitsLog.slice(-60);
@@ -736,7 +738,7 @@ function merge(name) {
       p.manner.lens = (p.manner.lens || []).concat(m.lens || []).slice(-40);
       p.catches = (p.catches || []).concat(tmp.catches || []).slice(-30);
       p.facts = Object.assign({}, tmp.facts || {}, p.facts || {});
-      p.visits = Math.max(p.visits || 0, tmp.visits || 0);
+      p.visits = Math.max(p.visits || 1, tmp.visits || 1);
       p.visitsLog = (p.visitsLog || []).concat(tmp.visitsLog || []).slice(-60);
       p.lastVisit = Math.max(p.lastVisit || 0, tmp.lastVisit || 0);
       /* №43: блоки эт.12 — слить щадяще */
@@ -1015,6 +1017,8 @@ function setTrust(n) {
     day: ['Почтеніе мое, {N}! Пока васъ въ проводѣ не было, я успѣлъ и выспаться, и свежій номеръ «Ясной Стези» пробежать. По существу же вашего вопроса скажу такъ:'],
     evening: ['Добрый вечеръ, {N}! Сменщикъ Черныхъ все дневныя депеши принялъ безъ помарокъ, нынче моя вахта при лампѣ. А касательно вашей депеши — извольте:'],
     winter: ['Здравія желаю, {N}! Только я въ казенной комнатѣ печь протопилъ да чайку попилъ — и тутъ вашъ ключъ. Отбиваю отвѣтъ:']
+    night: ['Доброй ночи, {N}! Ночь на линіи: станція тиха, аппаратъ молчитъ, лампа горитъ — а я на вахтѣ. Слушаю васъ, извольте:',
+      'Доброй ночи, {N}! В такое время звонокъ на телеграфѣ — событие: значитъ, дѣло срочное или душа не спитъ. Готовъ принять депешу.']
   };
   var PRE_LONG = [
     'Ого, {N} — депеша въ сорокъ съ лишкомъ знаковъ! На казенномъ телеграфѣ такой размахъ въ копеечку влетитъ: тарифъ за каждое слово беретъ. Но для добраго собесѣдника мнѣ бумажной ленты Юза не жалко — отвѣчаю по существу:',
@@ -1287,7 +1291,7 @@ function setTrust(n) {
       /* 3-й: правило тишины (болѣе 12 часовъ молчанія отъ ПРЕДЫДУЩЕЙ депеши) */
       if (tm.prevMsgAt && now - tm.prevMsgAt > 12 * 3600000) {
         var key = (season === 'winter' && hour >= 6 && hour <= 10) ? 'winter'
-          : (hour >= 5 && hour < 11 ? 'morning' : (hour >= 11 && hour < 17 ? 'day' : (hour < 5 || hour >= 17 ? 'evening' : 'uni')));
+          : (hour >= 5 && hour < 11 ? 'morning' : (hour >= 11 && hour < 17 ? 'day' : (hour < 5 ? 'night' : (hour >= 17 ? 'evening' : 'uni'))));
         if (key === 'uni') return fillN43(PRE_SILENCE.uni[0]);
         return PRE_SILENCE[key] && PRE_SILENCE[key][0] ? fillN43(rotPick(PRE_SILENCE[key].concat(), 'sil') || PRE_SILENCE.uni[0]) : fillN43(PRE_SILENCE.uni[0]);
       }
@@ -2189,6 +2193,12 @@ try {
             var _job98r = cl.match(new RegExp('(?:^|[^а-яеіѣ])(?:я|мы)\\s+(?:[-—]\\s*)?(?:[а-яеіѣ]+\\s+){0,2}(' + ULT98_JOBS + ')', 'i')); /* №100: экранирование выправлено — одиночный \s въ строкѣ съѣдался JS-эскейпом до буквы s */
             if (_job98r) changed = ult98push(p.bio, 'служба — ' + _job98r[1].toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е'), 6) || changed;
             if (/на\s+пенсии/i.test(clLow)) changed = ult98push(p.bio, 'на пенсии', 6) || changed;
+            /* №152: домохозяйка и дѣти — въ тетрадь */
+            if (/домохозяйк|домом\s+занимаюсь|веду\s+хозяйство/i.test(clLow)) { changed = ult98push(p.bio, 'домохозяйка', 6) || changed; }
+            if (/веду\s+хозяйство/i.test(clLow)) { changed = ult98push(p.bio, 'ведетъ хозяйство', 6) || changed; }
+            if (/\bсына\b|сына /i.test(clLow)) { changed = ult98push(p.people, 'сынъ', 5) || changed; }
+            if (/дочер|дочь|дочку/i.test(clLow)) { changed = ult98push(p.people, 'дочь', 5) || changed; }
+            if (/д[еѣ]тей|д[еѣ]ти\b/i.test(clLow)) { changed = ult98push(p.people, 'дѣти', 5) || changed; }
           } catch (eJ98) {}
           /* №150: дѣла безъ «я» — работаю/служу/тружусь и учеба */
           try {
