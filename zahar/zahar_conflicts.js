@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: f70b6f92df7b — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 76d006e25dcf — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -222,13 +222,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "чайная",
   "readers": [
    {
-    "f": "chat",
-    "label": "разговорный пулъ",
-    "n": 5
-   },
-   {
     "f": "dict",
     "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
     "n": 1
    },
    {
@@ -3082,13 +3082,13 @@ window.ZAHAR_CONFLICTS = {
   "word": "новая",
   "readers": [
    {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   },
-   {
     "f": "chat",
     "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -3674,6 +3674,36 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "brain",
     "label": "мозговой пулъ",
+    "n": 1
+   }
+  ]
+ },
+ "связка": {
+  "word": "связка",
+  "readers": [
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
+ "связки": {
+  "word": "связки",
+  "readers": [
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -4761,8 +4791,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "f70b6f92df7b",
- "conflicts": 295,
+ "sourceHash": "76d006e25dcf",
+ "conflicts": 297,
  "files": {
   "custom": {
    "stems": 63,
@@ -4775,7 +4805,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 568,
+   "stems": 573,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
