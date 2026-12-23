@@ -1194,8 +1194,25 @@ function setTrust(n) {
       window.__zaharTail11 = true;
     } catch (e) { window.__zaharDecoStage96 = null; }
   }
-  function decoFrozen96(ev) { try { return !!(window.__zaharFrozenEvents && window.__zaharFrozenEvents[ev]); } catch (e) { return false; } }
-  function decoFreeze96(ev) { try { window.__zaharFrozenEvents = window.__zaharFrozenEvents || {}; window.__zaharFrozenEvents[ev] = true; } catch (e) {} }
+  function decoFrozen96(ev) { /* №153: sessionStorage + фолбэк на память */
+    try {
+      var _st = null;
+      try { _st = JSON.parse(window.sessionStorage.getItem('zahar_frozen_spec') || 'null'); } catch (eS153a) { _st = null; }
+      var _mem = window.__zaharFrozenEvents || {};
+      if (!_st) _st = _mem;
+      return !!((_st && _st[ev]) || _mem[ev]);
+    } catch (e) { return false; }
+  }
+  function decoFreeze96(ev) { /* №153: заморозка держится и после перезагрузки страницы */
+    try {
+      var _st = {};
+      try { _st = JSON.parse(window.sessionStorage.getItem('zahar_frozen_spec') || '{}') || {}; } catch (eS153b) { _st = {}; }
+      _st[ev] = true;
+      window.__zaharFrozenEvents = window.__zaharFrozenEvents || {};
+      window.__zaharFrozenEvents[ev] = true;
+      try { window.sessionStorage.setItem('zahar_frozen_spec', JSON.stringify(_st)); } catch (eS153c) {}
+    } catch (e) {}
+  }
   function decoEvent96() {
     try {
       var e = window.__zaharEvent96;
@@ -1204,7 +1221,30 @@ function setTrust(n) {
       return e ? String(e) : null;
     } catch (e2) { return null; }
   }
-  function decoSpecialReady96(ev) { return !!(ev && !decoFrozen96(ev)); }
+  function decoSpecialReady96(ev, q) { /* №153: разморозка по прямому вопросу гостя */
+    try {
+      if (!ev) return false;
+      if (!decoFrozen96(ev)) return true;
+      var _q153 = String(q || '').toLowerCase();
+      if (!_q153) return false;
+      var _re153 = null;
+      if (/^jump:/.test(ev)) _re153 = /погод|температур|градус|мороз|тепл|холод|вет[её]р|давлен|влажн|сн[её]г/;
+      else if (ev === 'holiday') _re153 = /какое число|какой праздник|праздник|какое сегодня число/;
+      else if (ev === 'astro') _re153 = /метеор|комет|затмен|зв[её]зд/;
+      else if (ev === 'klev') _re153 = /кл[её]в|клюет/;
+      if (_re153 && _re153.test(_q153)) {
+        try {
+          var _st153 = {};
+          try { _st153 = JSON.parse(window.sessionStorage.getItem('zahar_frozen_spec') || '{}') || {}; } catch (ePs153) { _st153 = {}; }
+          delete _st153[ev];
+          try { window.sessionStorage.setItem('zahar_frozen_spec', JSON.stringify(_st153)); } catch (eSs153) {}
+        } catch (eD153) {}
+        try { if (window.__zaharFrozenEvents) delete window.__zaharFrozenEvents[ev]; } catch (eD153b) {}
+        return true;
+      }
+      return false;
+    } catch (e) { return false; }
+  }
   function decoSpecialPick96(ev) {
     try {
       var M = window.ZAHAR_MEMORY15;
@@ -1241,12 +1281,27 @@ function setTrust(n) {
       return pool[i2];
     } catch (e) { try { return rotPick(pool, name); } catch (e2) { return null; } }
   }
-  function decoThemeOk96(p, thematic) {
+  window.__zaharDecoPick96 = decoPick96; /* №153: барабаны и мостики идут через единый журнал */
+  window.__zaharProfGet153 = get; /* №153: профиль гостя для топ-3 гейтов вне замыкания */
+  function decoThemeOk96(p, thematic, cat) { /* №153: строгая привязка к топ-3 темам */
     try {
       if (!thematic) return true;
       if (!p || !p.name) return false;
       var t3 = tops(p, 3) || [];
-      return t3.length > 0;
+      if (!t3.length) return false;
+      if (!cat) return true;
+      var _s153 = t3.join(' ').toLowerCase();
+      var _map153 = [
+        [/погод|мороз|стуж|тепл|вр[её]мен|вет[её]р|давлен|влажн|температур/, 'weather'],
+        [/чай|самовар|сорт/, 'tea'],
+        [/рыб|кл[её]в|улов/, 'fish'],
+        [/охот|ружь/, 'hunt'],
+        [/город|барнаул/, 'city'],
+        [/книг|чита/, 'books'],
+        [/служб|аппарат|вахт|телеграф/, 'service']
+      ];
+      for (var _i153 = 0; _i153 < _map153.length; _i153++) if (_map153[_i153][0].test(_s153) && _map153[_i153][1] === cat) return true;
+      return false;
     } catch (e) { return false; }
   }
   /* №96 1.6: раскладка ZAHAR_USER_NAME изъ двухъ словъ въ имя + отчество */
@@ -1266,7 +1321,7 @@ function setTrust(n) {
     try {
       decoPick96._last = null;
       var _ev = decoEvent96();
-      if (_ev && decoSpecialReady96(_ev)) {
+      if (_ev && decoSpecialReady96(_ev, q)) { /* №153 */
         var _sp = decoSpecialPick96(_ev);
         if (_sp && decoStage96('pre', _sp.text, _sp.meta)) { decoFreeze96(_ev); return _sp.text; }
       }
@@ -1464,13 +1519,25 @@ function ZaharBridgeScore13(q, w) {
   } catch (eBs13) {}
   return 0.30;
 }
-function ZaharDrumNext13(pool, key) {
+function ZaharDrumNext13(pool, key) { /* №153: единый журнал — анти-повтор 30 + кулдаун пула 30 мин */
   try {
+    var texts = [];
+    for (var i = 0; i < pool.length; i++) texts.push(String((pool[i] && pool[i].t) || pool[i]));
+    if (typeof window.__zaharDecoPick96 === 'function') {
+      var pick = window.__zaharDecoPick96(texts, key);
+      if (pick) {
+        var idx = texts.indexOf(String(pick));
+        return idx >= 0 ? pool[idx] : pick;
+      }
+      return null; /* кулдаун или все сказано — честное молчание */
+    }
+  } catch (eDn153) {}
+  try { /* №153: фолбэк на старую вертушку — только при сбое */
     var W = window;
     W.__zaharDrumIdx13 = W.__zaharDrumIdx13 || {};
-    var i = (W.__zaharDrumIdx13[key] || 0) % pool.length;
-    W.__zaharDrumIdx13[key] = i + 1;
-    return pool[i];
+    var i2 = (W.__zaharDrumIdx13[key] || 0) % pool.length;
+    W.__zaharDrumIdx13[key] = i2 + 1;
+    return pool[i2];
   } catch (eDn13) { return Array.isArray(pool) && pool.length ? pool[0] : ''; }
 }
 function ZaharDrum1Pick13(low) {
@@ -1501,6 +1568,12 @@ function ZaharDrum1Pick13(low) {
     var cands = [];
     for (var i = 0; i < DRUM1_REALITY.length; i++) if (tags.indexOf(DRUM1_REALITY[i].tag) >= 0) cands.push(DRUM1_REALITY[i]);
     if (!cands.length) cands = DRUM1_REALITY;
+    /* №153: топ-3 гейт по тегам */
+    var _p153d1 = (typeof window.__zaharProfGet153 === 'function') ? window.__zaharProfGet153() : null;
+    var _catMap153 = { frost:'weather', wind:'weather', press:'weather', spring:'weather', summer:'weather', autumn:'weather', tea:'tea' };
+    var _cat153 = null;
+    for (var _ci153 = 0; _ci153 < cands.length; _ci153++) { var _tg153 = cands[_ci153] && cands[_ci153].tag; if (_catMap153[_tg153]) { _cat153 = _catMap153[_tg153]; break; } }
+    if (_cat153 && !decoThemeOk96(_p153d1, true, _cat153)) return null;
     return ZaharDrumNext13(cands, 'd1');
   } catch (eD1) { return DRUM1_REALITY[0]; }
 }
@@ -1524,8 +1597,14 @@ function ZaharDrum2Pick13(q, pool, caps) {
     var _c2f = cands.filter(function (c) { return _u2.indexOf(String(c)) < 0; });
     if (!_c2f.length) _c2f = cands;
     var rep = ZaharDrumNext13(_c2f.length ? _c2f : P, 'd2');
+    if (!rep) return ''; /* №153: кулдаун — молчим */
     rep = String(rep);
     try { var _u2b = (window.__zaharUsedD2 = window.__zaharUsedD2 || []); if (_u2b.indexOf(rep) < 0) _u2b.push(rep); if (_u2b.length > 4) window.__zaharUsedD2 = _u2b.slice(-4); } catch (eU2b) {}
+    /* №153: топ-3 гейт по категории выбранной реплики */
+    var _pr153 = (typeof window.__zaharProfGet153 === 'function') ? window.__zaharProfGet153() : null;
+    var _r153l = rep.toLowerCase();
+    var _cat153b = /погод|мороз|стуж|тепл|вет[её]р|давлен|влажн|градус|температур/.test(_r153l) ? 'weather' : (/чай|самовар|сорт/.test(_r153l) ? 'tea' : (/рыб|кл[её]в|улов/.test(_r153l) ? 'fish' : (/охот|ружь/.test(_r153l) ? 'hunt' : (/город|барнаул|строят|улиц/.test(_r153l) ? 'city' : null))));
+    if (_cat153b && !decoThemeOk96(_pr153, true, _cat153b)) return '';
     if (caps) {
       rep = rep.replace(/^\s*и\s+/, '');
       rep = rep.charAt(0).toUpperCase() + rep.slice(1);
@@ -1559,8 +1638,14 @@ function ZaharDrum3Pick13(psy, p) {
     var _c3f = cands.filter(function (c) { return c && _u3.indexOf(String(c.t)) < 0; });
     if (!_c3f.length) _c3f = cands;
     var _r3 = ZaharDrumNext13(_c3f, 'd3');
+    if (!_r3) return ''; /* №153: кулдаун — молчим */
     var _t3 = (_r3 && _r3.t) ? _r3.t : String(_r3);
     try { var _u3b = (window.__zaharUsedD3 = window.__zaharUsedD3 || []); if (_u3b.indexOf(_t3) < 0) _u3b.push(_t3); if (_u3b.length > 4) window.__zaharUsedD3 = _u3b.slice(-4); } catch (eU3b) {}
+    /* №153: топ-3 гейт для тем-бегунов fish/hunt/city */
+    if (tag === 'fish' || tag === 'hunt' || tag === 'city') {
+      var _p153d3 = (typeof window.__zaharProfGet153 === 'function') ? window.__zaharProfGet153() : null;
+      if (!decoThemeOk96(_p153d3, true, tag)) return '';
+    }
     return _t3;
   } catch (eD3) { return String(DRUM3_OUTRO[0] && DRUM3_OUTRO[0].t || ''); }
 }
@@ -1668,6 +1753,58 @@ function ZaharWarmGate128(txt128, p128) {
     return true;
   } catch (eWG128) { return true; }
 }
+/* №153: живыя склоненія мостика — словарь по ТЗ (19 якорей) */
+function ZaharBridgeCase153(tpl, w) {
+  try {
+    var key = String(w || '').toLowerCase();
+    var D = _BRIDGE_CASES153;
+    var entry = null;
+    if (D[key]) entry = D[key];
+    else { for (var k in D) { if (key.indexOf(k) === 0 && k.length >= 4) { entry = D[k]; break; } } }
+    if (!entry) return null; /* нет формы — мостик не ставится */
+    var m = String(tpl || '').match(/(объ|об|о|про|къ)\s*«\{ANCHOR\}»/i);
+    var prep = (m && m[1] ? m[1] : '').toLowerCase();
+    var form = null;
+    if (prep === 'къ') form = entry.dat;
+    else if (prep === 'про') form = entry.acc;
+    else if (prep === 'о' || prep === 'объ' || prep === 'об') form = entry.prep;
+    return form || null;
+  } catch (e) { return null; }
+}
+function ZaharBridgeCat153(w) {
+  try {
+    var s = String(w || '').toLowerCase();
+    if (/рыб|кл[её]в|улов|щук|налим|судак|карас/.test(s)) return 'fish';
+    if (/охот|ружь/.test(s)) return 'hunt';
+    if (/город|барнаул/.test(s)) return 'city';
+    if (/книг/.test(s)) return 'books';
+    if (/служб|аппарат|вахт|телеграф/.test(s)) return 'service';
+    if (/ча[йя]|самовар/.test(s)) return 'tea';
+    if (/погод|мороз|вет[её]р|сн[её]г|давлен|температур|влажн/.test(s)) return 'weather';
+    return null;
+  } catch (e) { return null; }
+}
+var _BRIDGE_CASES153 = {
+  'служба':     { prep: 'о службѣ',       acc: 'про службу',       dat: 'къ службѣ' },
+  'погода':     { prep: 'о погодѣ',       acc: 'про погоду',       dat: 'къ погодѣ' },
+  'рыбалка':    { prep: 'о рыбалкѣ',      acc: 'про рыбалку',      dat: 'къ рыбалкѣ' },
+  'охота':      { prep: 'объ охотѣ',      acc: 'про охоту',        dat: 'къ охотѣ' },
+  'чай':        { prep: 'о чаѣ',          acc: 'про чай',          dat: 'къ чаю' },
+  'город':      { prep: 'о городѣ' },
+  'книги':      { prep: 'о книгахъ' },
+  'звѣзды':     { prep: 'о звѣздахъ' },
+  'давленіе':   { prep: 'о давленіи',     acc: 'про давленіе',     dat: 'къ давленію' },
+  'температура':{ prep: 'о температурѣ',  acc: 'про температуру',  dat: 'къ температурѣ' },
+  'влажность':  { prep: 'о влажности',    acc: 'про влажность',    dat: 'къ влажности' },
+  'вѣтеръ':     { prep: 'о вѣтрѣ',        acc: 'про вѣтеръ',       dat: 'къ вѣтру' },
+  'снѣгъ':      { prep: 'о снѣгѣ',        acc: 'про снѣгъ',        dat: 'къ снѣгу' },
+  'морозы':     { prep: 'о морозахъ' },
+  'щука':       { prep: 'о щукѣ',         acc: 'про щуку',         dat: 'къ щукѣ' },
+  'налимъ':     { prep: 'о налимѣ',       acc: 'про налима',       dat: 'къ налиму' },
+  'судакъ':     { prep: 'о судакѣ',       acc: 'про судака',       dat: 'къ судаку' },
+  'караси':     { prep: 'о карасяхъ' },
+  'ружье':      { prep: 'о ружьѣ',        acc: 'про ружье',        dat: 'къ ружью' }
+};
 function ZaharBridgeTry13(s, out, p, now) {
   try {
     if (decoMoodBad96() || !decoThemeOk96(p, true)) return null; /* №96: настроеніе + тематики гейтъ */
@@ -1698,7 +1835,15 @@ function ZaharBridgeTry13(s, out, p, now) {
       cand = scan13; sc13 = scan13.score;
     }
     var rep13 = window.zaharBridgeGate118(ZaharDrumNext13(BRIDGES190, 'bridge'));
-    rep13 = String(rep13).replace(/\{ANCHOR\}/g, ZaharOrthAnchor13(cand.w));
+    if (!rep13) return null; /* №153: пул мостиков в кулдауне — молчим, кулдаун не списывается */
+    /* №153: топ-3 гейт по категории якоря */
+    var _rawW153 = String(cand.w || '');
+    var _bc153 = ZaharBridgeCat153(_rawW153);
+    if (_bc153 && !decoThemeOk96(p, true, _bc153)) return null;
+    /* №153: живое склонение — форма по предлогу шаблона; нет формы — мостик не ставится */
+    var _form153 = ZaharBridgeCase153(String(rep13), _rawW153);
+    if (!_form153) return null;
+    rep13 = String(rep13).replace(/«\{ANCHOR\}»/g, _form153).replace(/\{ANCHOR\}/g, ZaharOrthAnchor13(_rawW153));
     for (var i13 = 0; i13 < (p.anchors || []).length; i13++) if (p.anchors[i13].w === cand.w) p.anchors[i13].usedAt = now2;
     if (!ZaharWarmGate128(rep13, p)) return null; /* №128: врата — кулдаунъ не списывается */
     _t13.type = 'bridge'; _t13.lastTurn = turn; _t13.count = (_t13.count || 0) + 1;
@@ -1723,8 +1868,10 @@ function ZaharDrumTry13(s, out, p, now) {
     if (!/(?:погод|температур|градус|мороз|тепл|холод|вет[её]р|давлен|влажн|служб|жалован|контор|шеф|телеграф|чай|самовар|сорт|город|барнаул|строят|улиц)/i.test(o)) return null;
     var psy = p.psyche || {};
     var d313 = ZaharDrum3Pick13(psy, p);
+    if (!String(d313 || '').trim()) return null; /* №153: оба пула молчат — добивки нет */
     var d213 = null;
     if (Math.random() < 0.5) d213 = ZaharDrum2Pick13(s, null, true);
+    if (d213 !== null && !String(d213).trim()) d213 = null; /* №153 */
     var rep13 = (d213 ? d213 + ' ' : '') + d313;
     if (!ZaharWarmGate128(rep13, p)) return null; /* №128: врата — кулдаунъ не списывается */
     _t13.type = 'drum'; _t13.lastTurnD = turn; _t13.dcount = (_t13.dcount || 0) + 1;
@@ -1784,12 +1931,12 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
       var s = String(q || '');
       var p = get(), ep = p.eraPlay || {}, ps = p.psyche || {}, tm = p.timing || {};
       var now = Date.now();
-      var _short14 = String(q || '').trim().length < 15; /* эт.14 №82: короткая депеша — добивки молчатъ */
+      var _short14 = String(q || '').trim().length < 25; /* №153: порогъ поднятъ до 25 */ /* эт.14 №82: короткая депеша — добивки молчатъ */
       /* №96: спец-событіе — приоритетъ надъ всѣмъ (не глушится настроеніемъ) */
       try {
         decoPick96._last = null;
         var _ev96 = decoEvent96();
-        if (_ev96 && decoSpecialReady96(_ev96)) {
+        if (_ev96 && decoSpecialReady96(_ev96, q)) { /* №153 */
           var _sp96 = decoSpecialPick96(_ev96);
           if (_sp96 && decoStage96('post', ' ' + _sp96.text, _sp96.meta)) { decoFreeze96(_ev96); return out + ' ' + _sp96.text; }
         }
@@ -1813,7 +1960,7 @@ function ZaharLadder14(q, out, p, now, nameOnly) { /* №89 */
           var _cn102p = window.ZAHAR_MEMORY15.climateNote15(_t102p, _ty102p, (new Date()).getMonth() + 1);
           var _cd119p = false;
             try { _cd119p = ((window.__zaharTurn59e || 0) - Number(window.__zaharWxDecoTurn118 || -999)) < 5; } catch (eCd119p) { _cd119p = true; }
-            if (_cn102p && _t102p !== null && !_cd119p && ZaharWarmGate128(_cn102p, p)) { /* №128: врата — заметка не ставится дѣловому гостю */
+            if (_cn102p && _t102p !== null && !_cd119p && ZaharWarmGate128(_cn102p, p) && decoThemeOk96(p, true, 'weather')) { /* №128: врата; №153: погода в топ-3 */
             _cn102p = String(_cn102p).replace('{T}', (_t102p > 0 ? '+' : '') + Math.round(_t102p) + ' °C');
             post = _cn102p; mark = 'climate';
           }
