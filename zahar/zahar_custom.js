@@ -1,3 +1,5 @@
+/* === Сборка №154 (23.12.2026): дисциплина ШИНЫ 5 — кастом перехватываетъ только открытую Лампой-1 шину (NBHOOK — исключеніе),
+   защита hit() отъ перехвата по одному общему слову, пропуска чая/ёлки/шампанского въ пулы чата. === */
 /* === Сборка №145 (21.12.2026): стражъ «шефъ/начальникъ» — флагъ chiefAsk145 и охрана въ циклѣ паръ:
    любая пара (нынешняя или будущая) со «шефъ/начальникъ» въ ключахъ пропускается —
    вопросъ доходитъ до пула boss памяти (Аркадій Спиридоновичъ отвечаетъ по чину). === */
@@ -443,7 +445,7 @@ function fullSanitize189(name, patronym) {
       if (chiefAsk145 && /начальник|шеф/.test(String(p.q || '') + ' ' + (p.qs || []).join(' '))) continue;
       var keys = [p.q].concat(p.qs || []);
       for (var k = 0; k < keys.length; k++) {
-        if (keys[k] && (n === nv(keys[k]) || hit(q, keys[k]))) return p;
+        if (keys[k] && (n === nv(keys[k]) || (function () { var _ta154 = tk(q), _tb154 = tk(keys[k]); if (!_ta154.length || !_tb154.length) return false; if (_ta154.length >= _tb154.length + 2) return false; /* №154: запросъ богаче ключа — не совпаденіе пары */ return hit(q, keys[k]); })())) return p;
       }
     }
     return null;
@@ -479,6 +481,15 @@ function fullSanitize189(name, patronym) {
     /* нижняя дверь: слой болтовни + мозг, безъ тетради — для заказа родного пула */
     window.ZAHAR_ASK_INNER = _ask;
     var wrapped = function (q) {
+      /* №154 эт.2: входной диспетчер Лампы-1 — вызов прежде всехъ вратъ (инкрементъ хода и открытіе шинъ внутри него) */
+      try { if (typeof window.zaharLamp1Entry154 === 'function') window.zaharLamp1Entry154(q); } catch (eEnt154) {}
+      /* №154 эт.1: уваженіе къ решенію Лампы-1 — ШИНА 5 перехватываетъ только открытую шину */
+      try {
+        var _d1154 = window.__zaharLamp1Decision154;
+        var _nbq154 = String(q || '').trim().toLowerCase();
+        var _nb154 = /^\s*(?:покажи\s+)?(?:подробн[а-яё]*\s+тетрад[а-яё]*|тетрад[а-яё]*(?:\s+подробн[а-яё]*)?|досье)(?=$|[\s,.!?;:])/.test(_nbq154) || /^(?:что ты про меня записал|что про меня записал|что у тебя в тетради|что знаешь обо мне)(?:\s|$|[,.!?;:])/.test(_nbq154);
+        if ((!_d1154 || !Array.isArray(_d1154.pins) || _d1154.pins.indexOf(5) < 0) && !_nb154) return _ask.apply(this, arguments); /* №154: шина 5 не открыта — мимо паръ */
+      } catch (eL1154) {}
       /* №144 (21.12.2026): тетрадный отвѣтъ — штампъ реле 'custom' и маршрутъ Лампы:
          аудитъ видитъ тетрадь (Лампа-1 → Шины → Лампа-2), какъ и отвѣты чата;
          охранный typeof + try/catch — на голой сборкѣ не споткнетсяъ */
@@ -567,6 +578,12 @@ function fullSanitize189(name, patronym) {
         var _mz149 = String(q || '').toLowerCase();
         if (/(?:^|[^а-яёіѣ])(?:нравит[а-яёіѣ]*\s+(?:ли\s+)?(?:теб[еёѣ]|вамъ?)|теб[еёѣ]\s+нравит|вамъ?\s+нравит)/.test(_mz149) && /музык/.test(_mz149)) return _ask.apply(this, arguments);
       } catch (eMz149) {}
+      /* №154: пропуска тетради — чай, ёлка и шампанское играютъ въ пулахъ чата */
+      try {
+        if (/шампанск/.test(_cqw)) return _ask.apply(this, arguments); /* №154: CHAMPAGNE_153 */
+        if (/чай/.test(_cqw) && /(?:зелен|черн|предпочита)/.test(_cqw)) return _ask.apply(this, arguments); /* №154: TEA_CHOICE_152 */
+        if (/(?:^|[^а-яёіѣ])(?:елк|ёлк)/.test(_cqw)) return _ask.apply(this, arguments); /* №154: ELKA_152 */
+      } catch (eSk154) {}
       var a = findPair(q);
 
       if (a) return _tzOut144(a);
