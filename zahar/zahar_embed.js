@@ -1,4 +1,4 @@
-/* === Сборка №154.3 (23.12.2026) — фикс холодного старта zaharLamp1Entry154 и 27/27 GoldenTest === */
+/* === Сборка №154.4 (23.12.2026) — фикс аудита погоды, чая, ёлки и земляка (zahar_embed.js) === */
 /* === Сборка №154 (23.12.2026): входной диспетчер Лампы-1 въ wrapped (слушатель + решение до orig),
    сквозной взвод Одноходового Слушателя въ zaharLampProcess119 на всех ответах,
    дисциплина шин на обратном аудите, якоря чая и ёлки на ШИНУ 8. === */
@@ -1405,14 +1405,15 @@ window.zaharRelayGuess119 = function (ans, relays) {
     var _FILES122v = ['fix','chat','sky','klev','river','words','dict','shelves','conflicts','profile','memory','custom','phrases','stars','tales','brain','lex'];
     if (_st121 && _FILES122v.indexOf(_st121) >= 0) return _st121; /* №122в-3: штампъ — только реальные имена файловъ (маршруты enc/weather мимо) */
     var pick = function (prefs) { for (var i = 0; i < prefs.length; i++) { if (list.indexOf(prefs[i]) >= 0) return prefs[i]; } return prefs[0]; };
-    if (/(?:погод|градус|давлен|влажн|мороз|улец|гектопаскал|ртутнаго|процент|%)/.test(s)) return pick(['chat', 'fix']); /* №154.2 доб.: барометрическія маркеры — не падать въ brain */
+    if (/(?:погод|градус|давлен|влажн|мороз|улец|гектопаскал|ртутнаго|процент|%)/.test(s)) return 'chat'; /* №154.4: барометрическія маркеры — детерминированно chat, безъ случайнаго выбора */
     if (/(?:рыб|клев|улов|оби|удоч)/.test(s)) return pick(['klev', 'river']);
     if (/(?:звезд|лун|созвезд|комет)/.test(s)) return pick(['sky', 'stars']);
     if (/(?:тетрад|журнал|запис)/.test(s)) return pick(['profile', 'memory']);
     /* №154.2 доб.: честный бракъ — brain не подменяет открытую ШИНУ 8 (когда ШИНА 3 закрыта) */
     var _dPins154r = (window.__zaharLamp1Decision154 && Array.isArray(window.__zaharLamp1Decision154.pins)) ? window.__zaharLamp1Decision154.pins : [];
     if (_dPins154r.indexOf(8) >= 0 && _dPins154r.indexOf(3) < 0) return 'chat';
-    return pick(['chat', 'brain']);
+    /* №154.4: детерминированный выборъ по открытымъ шинамъ Лампы-1 — brain только при открытой ШИНѣ 3 */
+    return _dPins154r.indexOf(3) >= 0 ? 'brain' : 'chat';
   } catch (eRG120) { return 'chat'; }
 };
 /* №120.1: прогретая дорожка одноходовика — активный контекстъ прошлого хода */
@@ -1539,7 +1540,13 @@ window.zaharLampEmit118 = function (o) {
       var _warmPart126 = _lis126 ? (' | прогрета ШИНА ' + _lis126.pin + ' (' + window.zaharRouteName121(_lis126.route || '—') + ')') : '';
       _s126 = '[ЛАМПА-1: ' + window.zaharRouteName121(_route119) + ' (' + Math.round(_conf119) + '%)] → [ШИНЫ: ' + (_pins126.join(', ') || '—') + '] → [ЛАМПА-2: ответ от ' + _outFile126 + ' (ШИНА ' + _busTxt126 + ') + узлы ШИНЫ 2 (' + _nodes126 + ')' + _warmPart126 + ' | обходной проводъ=нѣтъ] → [АУДИТ (ШИНА 10→1): вход ' + Math.round(_conf119) + '% → реле ' + _outFile126 + ' (покрытие ' + Math.round(_q120) + '%)] → [ВЫПУСК (ШИНА 10→1): ' + window.zaharRouteName121(_route119) + '] → на ленту >:';
     }
-    console.info(_s126);
+    /* №154.4: дедупликация печати — одна строка [ЛАМПА-1: ...] на ходъ и вопросъ */
+    var _curTurn154e = (window.__zaharTurn59e || 0), _qEmit154e = String(o.q || '');
+    if (!(window.__zaharLastEmitTurn154 === _curTurn154e && window.__zaharLastEmitQ154 === _qEmit154e)) {
+      console.info(_s126);
+      window.__zaharLastEmitTurn154 = _curTurn154e;
+      window.__zaharLastEmitQ154 = _qEmit154e;
+    }
     window.dispatchEvent(new CustomEvent('zahar:lamp', {
       detail: {
         inputText: String(o.q || ''),

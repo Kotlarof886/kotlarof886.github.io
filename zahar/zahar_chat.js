@@ -1,4 +1,4 @@
-/* === Сборка №154 (23.12.2026), этапъ 2: единый счётчикъ ходовъ __zaharTurn59e (инкрементъ только въ диспетчерѣ Лампы-1), стыковка подтемъ погоды со сквознымъ слушателемъ, датникъ по роднѣ и именамъ (строгая сверка, счётные вопросы) === */
+/* === Сборка №154.4 (23.12.2026) — фикс аудита погоды, чая, ёлки и земляка (zahar_chat.js) === */
 /* === Сборка №153 (23.12.2026): разрезка «негоосталось», анти-повтор на временныхъ словахъ, ПОВТОРИ съ подтемою, датник по роднѣ, единая шкала клѣва (z74kshort74), «а налимъ» по живой нитѣ, чай/домохозяйка/разсказъ/ѣлка/шампанское, трактирныя новости, магнитная буря на вчера/завтра, verify-контрастъ, стоп-листы, опечатки === */
 /* №151: резервные копии пулов рыбалки/ухи (живутъ и въ zahar_phrases_151) */
 try { window.ZAHAR_WFISH_BAK151 = { ice: (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.WENT_FISHING_ICE_151) || null, open: (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.WENT_FISHING_OPEN_151) || null, ukha: (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.LOVE_UKHA_151) || null };
@@ -1452,6 +1452,17 @@ function zaharOuterPre103(q) {
   /* №140 эт.2: слитное «когда+слово» — разделяемъ (граница хранитъ «некогда/тогда» цѣлыми) */
   try { q = String(q).replace(/(^|[^а-яёіѣ])когда([а-яёіѣ]+)/gi, '$1когда $2'); } catch (eKog140) {}
 
+/* №154.4: землякъ — «я живу въ Барнаулѣ» — живой отклик и запись города въ профиль */
+try {
+  var _low154z = String(q).toLowerCase();
+  if (/жив[уею]\s+въ?\s*барнаул/i.test(_low154z)) {
+    try { if (window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.noteUltimate98 === 'function') window.ZAHAR_PROFILE.noteUltimate98('гость живетъ въ Барнаулѣ — землякъ'); } catch (eNZ154z) {}
+    try { if (typeof window.zaharStamp121 === 'function') window.zaharStamp121('chat'); } catch (eSt154z) {}
+    if (window.zaharCtxSet152) window.zaharCtxSet152({ domain: 'chat', sub: 'zemlak' });
+    window.__zaharTail11 = true;
+    return femizeOut(fillN11('Въ Барнаулѣ живете, {N}? Такъ мы съ вами земляки! Стало быть, и Иркутскую улицу, и Демидовскій столпъ, и нашу Обь-матушку знаете не понаслышкѣ. Примѣтилъ въ тетрадкѣ!'));
+  }
+} catch (eZem154z) {}
 /* №152: разрезка слитныхъ местоимений */
 try { q = String(q).replace(/(него|нее|неё|нея)(осталось|дней)/gi, '$1 $2'); } catch (eNego152) {}
 /* №152: восстановленіе погодной подтемы после ПОВТОРИ */
@@ -1467,7 +1478,29 @@ try {
 try {
   var _l152 = String(q).toLowerCase().split('\u0451').join('е').split('\u044a').join('').split('\u0463').join('е');
   var _P152 = (window.ZAHAR_PHRASES || {}), _B152 = (window.ZAHAR_G152_BAK || {});
-  var _pk152 = function (nm152) { var _a152 = (_B152[nm152] && _B152[nm152].length) ? _B152[nm152] : ((_P152[nm152] && _P152[nm152].length) ? _P152[nm152] : null); return _a152 ? _a152[Math.floor(Math.random() * _a152.length)] : null; };
+  /* №154.4: резервы пуловъ чая и ѣлки — на случай, если ZAHAR_PHRASES еще не инициализированъ */
+  if (!window.zaharReserve154) window.zaharReserve154 = {
+    TEA_CHOICE_152: [
+      'Зеленый, {N}, всю жизнь пью: гоняют его у нас в ларьке против станции — лист крупный, бодрит.',
+      'Я зеленый предпочитаю, {N}: черного много не выпьешь — на сердце тяжело, а зеленый бодрит.',
+      'Чай зеленый — мой чай, {N}. Черного и в трактире не пью: горько да душист.',
+      'Зеленый ставлю в глиняной крынке, {N}, и по утрам пью впред.',
+      'Чай зеленый, {N}, — с приметкой: если слишком круто заварить, вечером не спится.'
+    ],
+    ELKA_152: [
+      'Нарядили, {N}, и елку: свечи восковые повесили — смотрится по-зимнему славно.',
+      'Елку еще не ставил, {N}: все руки до ведомостей, а лесная красавица ждет.',
+      'У нас на станции елочку малую ставят, {N}: детям станционных служителей — конфеты и фонарики.',
+      'Елку нарядить — дело барское, {N}: а я, любя, елкины украшения на бумажках вырезаю.',
+      'Как нарядили — так и простояла в углу: иголки еще держит, зеленая красавица.'
+    ]
+  };
+  /* №154.4: приоритет — прямой ZAHAR_PHRASES, затем снимок _B152, затем вшитый резерв */
+  var _pk152 = function (nm152) {
+    var _a152 = ((_P152[nm152] && _P152[nm152].length) ? _P152[nm152] : ((_B152[nm152] && _B152[nm152].length) ? _B152[nm152] : null));
+    if (!_a152 && window.zaharReserve154 && window.zaharReserve154[nm152] && window.zaharReserve154[nm152].length) _a152 = window.zaharReserve154[nm152];
+    return _a152 ? _a152[Math.floor(Math.random() * _a152.length)] : null;
+  };
   if (window.zaharCtxSet152) window.zaharCtxSet152({ text: _l152 });
   /* рыба по живой нитѣ */
   var _fctx152 = window.__zaharFishCtx151;
@@ -6360,9 +6393,11 @@ function tryName(raw) {
     { re: /(?:трактир[а-я]*\s+(?:новост|нов[а-я]*|слышн)|(?=.*трактир)(?=.*(?:новост|слышн)))/i, run: function () { var _tnPool149 = zaharTraktirPool149(); var _tns148 = pick(_tnPool149); try { window.__zaharTraktirCtx148 = { turn: (window.__zaharTurn59e || 0), ts: Date.now(), idx: _tnPool149.indexOf(_tns148) }; } catch (eTn148h) {} /* №148: следъ вестей; №149: пулъ по сезону */ return fill(_tns148); } },
     /* эт.14 №82: стажъ при аппаратѣ — прежде словаря №88 */
     { re: /(?:давно\s+ли|сколько\s+времени|который\s+год).{0,22}(?:при\s+аппарат|на\s+телеграф|на\s+станц|служиш|работаеш)/i, run: function () { return fill(pick(STAZH190)); } },
+    /* №154.4: ѣлка — прежде каникулъ гимназистовъ (без встречного вопроса) */
+    { re: /(?:^|[^а-яёіѣ])(?:елк|ёлк)/i, run: function (qq, nn) { var _elk154h = ((window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.ELKA_152 && window.ZAHAR_PHRASES.ELKA_152.length) ? window.ZAHAR_PHRASES.ELKA_152 : (window.zaharReserve154 && window.zaharReserve154.ELKA_152) || null); var _elk154p = _elk154h ? _elk154h[Math.floor(Math.random() * _elk154h.length)] : null; if (_elk154p) { try { window.zaharStamp121('chat'); } catch (eSt154h) {} if (window.zaharCtxSet152) window.zaharCtxSet152({ domain: 'chat', sub: 'elka' }); window.__zaharTail11 = true; window.__zaharLastGoodOut151 = String(_elk154p); return femizeOut(fillN11(_elk154p)); } return null; } },
     /* №99: хуки до словаря — новогодніе канікулы/зимній отпускъ */
-    { re: /(?:новогодн[а-яё]*|нов(?:ый|ого)\s+годъ?)/i, run: function (qq, nn) { try { return (window.ZAHAR_PHRASES && typeof window.ZAHAR_PHRASES.newYearWork15 === 'function') ? femizeOut(fillN11(window.ZAHAR_PHRASES.newYearWork15())) : null; } catch (eNW99) { return null; } } },
-    { re: /(?:кан[іи]кул|каникул|отпуск)[\s\S]{0,24}зим|(?:зим[а-яё]*[\s\S]{0,24})(?:кан[іи]кул|каникул|отпуск)/i, run: function (qq, nn) { try { return (window.ZAHAR_PHRASES && typeof window.ZAHAR_PHRASES.newYearWork15 === 'function') ? femizeOut(fillN11(window.ZAHAR_PHRASES.newYearWork15())) : null; } catch (eNW99b) { return null; } } },
+    { re: /(?:новогодн[а-яё]*|нов(?:ый|ого)\s+годъ?)/i, run: function (qq, nn) { try { window.__zaharTail11 = true; return (window.ZAHAR_PHRASES && typeof window.ZAHAR_PHRASES.newYearWork15 === 'function') ? femizeOut(fillN11(window.ZAHAR_PHRASES.newYearWork15())) : null; } catch (eNW99) { return null; } } },
+    { re: /(?:кан[іи]кул|каникул|отпуск)[\s\S]{0,24}зим|(?:зим[а-яё]*[\s\S]{0,24})(?:кан[іи]кул|каникул|отпуск)/i, run: function (qq, nn) { try { window.__zaharTail11 = true; return (window.ZAHAR_PHRASES && typeof window.ZAHAR_PHRASES.newYearWork15 === 'function') ? femizeOut(fillN11(window.ZAHAR_PHRASES.newYearWork15())) : null; } catch (eNW99b) { return null; } } },
     /* №99: хуки до словаря — коньки/лыжи */
     { re: /(?:^|[^а-яё])(?:коньк|лыж|каток)/i, run: function (qq, nn) { try { return (window.ZAHAR_PHRASES && typeof window.ZAHAR_PHRASES.winterSport15 === 'function') ? femizeOut(fillN11(window.ZAHAR_PHRASES.winterSport15())) : null; } catch (eWS99) { return null; } } },
     /* №99: разводка отдыха — «когда ты отдыхаешь» → воскресенье; «я усталъ» → усталь (pre-слой не поймалъ) */
