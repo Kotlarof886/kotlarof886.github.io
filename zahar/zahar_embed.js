@@ -1,3 +1,4 @@
+/* === Сборка №161 (25.12.2026) — Снятие гонки слоёв g98/embed + защита sub + ходовый TTL === */
 /* === Сборка №160 (24.12.2026) — Прямой верхний шлюз Одноходового слушателя + фиксы прогона === */
 /* === Сборка №159 (24.12.2026) — Фиксы темы погоды, церкви, ружья, кашля и Promise === */
 /* === Сборка №157 (24.12.2026) — Приоритет слушателя + снятие перехватов прогона === */
@@ -1014,6 +1015,7 @@ window.zaharFinishListener160 = function (q, lis, _sub160, _ans160) {
   try {
     var _sF160 = String(_ans160 == null ? '' : _ans160);
     if (!_sF160) return null;
+    try { window.__zaharLastLayer = 'listener-gateway'; } catch (eLG161) {} /* №161 */
     if (typeof window.zaharOut11 === 'function') { try { _sF160 = String(window.zaharOut11(_sF160)); } catch (eO160) {} }
     console.log('[zahar_embed]', 'обходной проводъ=да (ШИНА 10)');
     try {
@@ -1024,6 +1026,9 @@ window.zaharFinishListener160 = function (q, lis, _sub160, _ans160) {
         hasQuestion: /\?\s*$/.test(_sF160.trim()), lastQ: String(q || ''), lastA: _sF160, ts: Date.now()
       };
     } catch (eLis160) {}
+    try { /* №161: подтема слушателя удержана и в TopicCtx — цепочка уточнений не съезжаетъ */
+      window.__zaharTopicCtx102 = { topic: (lis && lis.route) || 'weather', sub: _sub160, ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+    } catch (eTC161f) {}
     return _sF160;
   } catch (eFin160) { return null; }
 };
@@ -1056,6 +1061,7 @@ function tryHook() {
     const orig = window.ZAHAR_ASK;
     const wrapped = function (text, cb) {
       const t = String(text || '');
+      try { window.__zaharLastLayer = 'lamp1-layered'; } catch (eLL161) {} /* №161: дефолт хода — слоеный конвейер */
       var _emitGW160 = function (r) { /* №160: выпускъ обходного отвѣта наружу */
         if (!r) return null;
         if (typeof cb === 'function') { try { cb(r); } catch (eEmit160) {} }
@@ -1166,10 +1172,10 @@ function tryHook() {
         return layered.then(function (r) {
           if (r !== null && r !== undefined && r !== '') return withEpilog(r);
           console.log(TAG, 'слой промолчал — семантика добирает');
-          return semanticAnswer().then(function (x) { return withEpilog(x); });
+          return semanticAnswer().then(function (x) { try { if (x) window.__zaharLastLayer = 'semantic'; } catch (eLS161) {} return withEpilog(x); });
         }).catch(function (e) {
           console.warn(TAG, 'слой споткнулся — семантика добирает:', e && e.message ? e.message : e);
-          return semanticAnswer().then(function (x) { return withEpilog(x); });
+          return semanticAnswer().then(function (x) { try { if (x) window.__zaharLastLayer = 'semantic'; } catch (eLS161) {} return withEpilog(x); });
         });
       }
       if (layered !== null && layered !== undefined && layered !== '') {
@@ -1177,7 +1183,7 @@ function tryHook() {
         return withEpilog(layered);
       }
       console.log(TAG, 'слой промолчал — семантика добирает');
-      return semanticAnswer().then(function (x) { return withEpilog(x); });
+      return semanticAnswer().then(function (x) { try { if (x) window.__zaharLastLayer = 'semantic'; } catch (eLS161) {} return withEpilog(x); });
     };
     wrapped.__zahar_patched = true;
     window.ZAHAR_ASK = wrapped;
