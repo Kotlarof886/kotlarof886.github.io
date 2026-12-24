@@ -1,3 +1,4 @@
+/* === Сборка №160 (24.12.2026) — Прямой верхний шлюз Одноходового слушателя + фиксы прогона === */
 /* === Сборка №159 (24.12.2026) — Фиксы темы погоды, церкви, ружья, кашля и Promise === */
 /* === Сборка №158 (24.12.2026) — Этап 2: разгрузка статических пулов въ phrases; гашение слушателя въ Z103; изоляція Библии отъ gun-нити === */
 /* === Сборка №158 (24.12.2026) — Этап 1: логические фиксы прогона + ревизия мёртвых веток и замков; простыни вырезаны === */
@@ -762,6 +763,11 @@ var LINK_T5_189 = ['И слава Богу, {N}: чистая линія — р�
 var NB_PU_OUT189 = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.NB_PU_OUT189) || []; /* №158: разгрузка NB_PU_OUT189 — пул въ phrases */
 var NB_PU_WD189 = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.NB_PU_WD189) || []; /* №158: разгрузка NB_PU_WD189 — пул въ phrases */
 var NB_PU_GUN189 = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.NB_PU_GUN189) || []; /* №158: разгрузка NB_PU_GUN189 — пул въ phrases */
+var _zaharNoGun160 = [ /* №160: каноническій пулъ Захара о ружьѣ безъ советовъ покупателю */
+  'Ружья покаместъ нѣтъ, {N} — коплю съ жалованія, въ кисетѣ пятаки отсиживаются. Къ Пасхѣ, дастъ Богъ, на тульскую двустволку али берданку наберу!',
+  'Гдѣ тамъ, {N} — съ моимъ жалованіемъ въ двадцать пять рублей ружье еще не нажилъ: пятакъ къ пятаку въ копилку складываю, покуда безъ ружья хожу.',
+  'Не купилъ еще, {N}: все пятаки на ружье откладываю, да покаместъ маловато будетъ — мечтаю о тульской двустволкѣ шестнадцатаго калибра!'
+];
 
 var NB_GUN_BOUGHT138 = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.NB_GUN_BOUGHT138) || []; /* №158: разгрузка NB_GUN_BOUGHT138 — пул въ phrases */
 var NB_PU_BAIT189 = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.NB_PU_BAIT189) || []; /* №158: разгрузка NB_PU_BAIT189 — пул въ phrases */
@@ -881,6 +887,14 @@ function zaharOffDays101(s) { /* №101 п.3: отстояніе даты въ �
       };
       var holidayOnDate57 = window.holidayOnDate57 || function (q) { return null; };
       var low = s.toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
+      /* №160: замокъ погоды по явной подтеме — низъ ужѣ срезанъ (ѣ/ъ/ь сняты) */
+      try {
+        if (/(?:^|[^а-я])(?:температур|градус)/i.test(low)) window.__zaharWxTopic = { k: 'temp', ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+        else if (/(?:^|[^а-я])(?:влажн|гигрометр)/i.test(low)) window.__zaharWxTopic = { k: 'hum', ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+        else if (/(?:^|[^а-я])(?:давлен|барометр)/i.test(low)) window.__zaharWxTopic = { k: 'pr', ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+        else if (/(?:^|[^а-я])(?:осадк|снег|дожд)/i.test(low)) window.__zaharWxTopic = { k: 'prc', ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+        else if (/(?:^|[^а-я])в[е]т[е]?р/i.test(low)) window.__zaharWxTopic = { k: 'wind', ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+      } catch (eWxT160b) {}
       var m = low.match(/^(?:а\s+)?(?:на\s+|в\s+|во\s+)?(?:в?чера|позавчера|сегодня|нынче|завтра|послезавтра|ныне|с[еиію]\s+минуту|сейчас|теперь|сей\s+час|данный\s+момент|этот\s+день|сегодняшний\s+день|текущ[еи]й\s+день|на\s+следующей\s+недел[еи]|через\s+\d+\s+дн[яей]|в\s+(?:понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)|\d{1,2}\s+[а-яё]{3,12})\s*[?!.,]*$/);
       /* №127 Блокъ 3: полный вопросъ самъ ставитъ тему — слѣдующее «а вчера?» ведетъ къ дѣлу */
       try {
@@ -1410,6 +1424,15 @@ function zaharOuterPre103(q) {
   try { q = String(q).replace(/(^|[^а-яёіѣ])гда(?=[а-яёіѣ]|$)/gi, '$1когда'); } catch (eKog145) {}
   /* №140 эт.2: слитное «когда+слово» — разделяемъ (граница хранитъ «некогда/тогда» цѣлыми) */
   try { q = String(q).replace(/(^|[^а-яёіѣ])когда([а-яёіѣ]+)/gi, '$1когда $2'); } catch (eKog140) {}
+  /* №160: замокъ погоды по явной подтеме — старый __zaharWxTopic не подменяетъ температуру давленіемъ */
+  try {
+    var _q160 = String(q || '');
+    if (/(?:^|[^а-яёіѣ])(?:температур|градус)/i.test(_q160)) window.__zaharWxTopic = { k: 'temp', ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+    else if (/(?:^|[^а-яёіѣ])(?:влажн|гигрометр)/i.test(_q160)) window.__zaharWxTopic = { k: 'hum', ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+    else if (/(?:^|[^а-яёіѣ])(?:давлен|барометр)/i.test(_q160)) window.__zaharWxTopic = { k: 'pr', ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+    else if (/(?:^|[^а-яёіѣ])(?:осадк|снег|дожд)/i.test(_q160)) window.__zaharWxTopic = { k: 'prc', ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+    else if (/(?:^|[^а-яёіѣ])в[еѣ]т[её]?р/i.test(_q160)) window.__zaharWxTopic = { k: 'wind', ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+  } catch (eWxT160) {}
 
   /* №139А femOut139 (№157: перенесенъ въ самое начало pre103 — землякъ, №156 и позднѣйшія ветки видятъ дублеръ) */
   var femizeOut = (typeof femizeOut === 'function') ? femizeOut : function (s) {
@@ -1806,7 +1829,7 @@ try {
     if (_gunBought138 && _gunToZahar159) { /* №159: «ТЫ купил ружье» — канонъ копилки, безъ записи покупкіи и безъ слушателя */
       window.__zaharTail11 = true;
       try { window.zaharStamp121('chat'); } catch (eS159g) {}
-      return femizeOut(fillN11(NB_PU_GUN189));
+      return femizeOut(fillN11(rot139(_zaharNoGun160, _zaharNoGun160))); /* №160: канонъ копилки Захара */
     }
     if (_gunBought138) {
       try { if (window.P139 && typeof window.P139.noteGun === 'function') window.P139.noteGun(s); } catch (eNG139a) {}
@@ -10489,7 +10512,7 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
         var _dayTag113 = (_bpN113 === 'день') ? ' (по бѣлому дню)' : ((_bpN113 === 'утро') ? ' (на утренней зорѣ)' : ''); /* №113 ч.1: дневнымъ — дневная пометка, «ночью» — только налиму */
         if (_nAm113.length) {
           if (_day113.length) _tCh97.push(_day113.join('; ') + _dayTag113);
-          _tCh97.push(_nAm113.join(', ') + ' — клѣвъ ' + ((window.z74kshort74 && _nAmS113) ? window.z74kshort74(Math.round(_nAmS113)) : (_nAmS113 || 'серединный')) + ' (особливо ночью)');
+          _tCh97.push(_nAm113.join(', ') + ' — клѣвъ ' + (_nAmS113 || 'серединный') + ' (особливо ночью)');
         } else if (_day113.length) {
           _tCh97.push(_day113.join('; ') + _dayTag113);
         }
@@ -14133,7 +14156,7 @@ try { q = String(q).replace(/(него|нее|неё|нея)(осталось|д
             if (_gunB138 && _gunToZahar159b) { /* №159: «ТЫ купил ружье» — копилка Захара, безъ записіи и безъ слушателя */
               window.zaharStamp121('chat');
               window.__zaharTail11 = true;
-              var _gOut138z = attach43(_in98, femizeOut(fillN11(NB_PU_GUN189)));
+              var _gOut138z = attach43(_in98, femizeOut(fillN11(rot139(_zaharNoGun160, _zaharNoGun160)))); /* №160: канонъ копилки */
               _lastOut103 = _gOut138z;
               return Promise.resolve(_gOut138z);
             }
