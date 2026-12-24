@@ -1,3 +1,4 @@
+/* === Сборка №157 (24.12.2026) — Приоритет слушателя + снятие перехватов прогона === */
 /* === Сборка №156 (24.12.2026) — Этап 2: Сквозной слушатель + Shuffle-Deck в чате + фиксы прогона ===
 /* === Сборка №154 (23.12.2026): входной диспетчер Лампы-1 въ wrapped (слушатель + решение до orig),
    сквозной взвод Одноходового Слушателя въ zaharLampProcess119 на всех ответах,
@@ -133,6 +134,8 @@ const TAG = '[zahar_embed]';
       if (zaharFuzzyGreet119(s)) return { intent: 'greeting', route: 'greeting', conf: 70 }; /* №119.1: опечатки приветствий */
       /* №142: темы №140 — Лампа-1 направляетъ на шины 4, 5, 8, 9 (пулы фразъ, полки, болтовня, клѣвъ) */
       if (/морожен|библи|священн[а-я]*\s+писан|евангел|псалтир|проруб|іордан|иордан|учит[ьъ]?ся|продолжить\s+учеб|высш[а-я]*\s+образован|гриб|профес|ремесл/.test(s)) return { intent: 'topic140', route: 'topic140', conf: 78 };
+      /* №157: магнитная буря — прямое погодное маршрутъ (прежде шины topic140) */
+      if (/(?:м[ае]гнитн[а-яёіѣ]*\s+бур|бур[яиюе]\s+м[ае]гнитн)/i.test(s)) return { intent: 'mag_storm_ask', route: 'weather', conf: 88 };
       if (/магнитн|геомагнит|бур[яию](?![а-яёіѣ])/.test(s)) return { intent: 'mag_storm_140', route: 'topic140', conf: 80 }; /* №145: «буря/бури» тоже къ буре */
       if (/(?:дн[яе]\s+рожден|годовщин)/.test(s)) return { intent: 'memo_date_140', route: 'topic140', conf: 78 };
       /* №147: Спасъ и святцы — къ словарю/датнику (живые даты въ чате); ограда отъ «спасибо» */
@@ -178,6 +181,8 @@ const TAG = '[zahar_embed]';
       if (/(?:пошли|пойдем|сходим)/.test(s)) return 'fishing_invite';
       /* №142: темы №140 → шины 4, 5, 8, 9 */
       if (/морожен|библи|проруб|іордан|иордан|учит[ьъ]?ся|продолжить\s+учеб|высш[а-я]*\s+образован|гриб|профес|ремесл/.test(s)) return 'topic140';
+      /* №157: магнитная буря — прямое погодное маршрутъ (прежде шины topic140) */
+      if (/(?:м[ае]гнитн[а-яёіѣ]*\s+бур|бур[яиюе]\s+м[ае]гнитн)/i.test(s)) return 'weather';
       if (/магнитн|геомагнит|бур[яию](?![а-яёіѣ])/.test(s)) return 'topic140'; /* №145: «буря/бури» тоже къ буре */
       if (/(?:дн[яе]\s+рожден|годовщин)/.test(s)) return 'topic140';
       /* №146: время погоды въ байпасѣ */
@@ -914,16 +919,21 @@ window.zaharLamp1Entry154 = async function (text) { /* №154.2 Stage 3: async �
         ((_lis154.hasQuestion === true || (window.__zaharActiveThread154 && window.__zaharActiveThread154.hasQuestion === true)) && _wL154.length <= 6 && !/что\s+так(?:ое|имъ)?|что\s+это|кто\s+так(?:ой|имъ)?|что\s+за/i.test(_sL154)); /* №154: прямой ответ на встречный вопросъ; №156: и по вопросу слушателя */
       if (_follow154) {
         window.__zaharActiveThread154 = Object.assign({}, _lis154, { bypass: true, turn: _curTurn154 }); /* обходной проводъ = да */
+        window.__zaharForceListener157 = true; /* №157: прогретая шина — приоритет слушателя въ чатѣ */
         try {
           if (_lis154.sub) window.__zaharTopicCtx102 = Object.assign({}, window.__zaharTopicCtx102 || {}, { sub: _lis154.sub, ts: Date.now(), turn: _curTurn154 }); /* №154: проброс sub */
         } catch (eST154) {}
       } else {
         window.__zaharListener125 = null;
         window.__zaharActiveThread154 = null; /* обходной проводъ = нет — новая депеша гасит нить */
+        window.__zaharForceListener157 = false; /* №157 */
       }
     } else if (_lis154) {
       window.__zaharListener125 = null;
       window.__zaharActiveThread154 = null;
+      window.__zaharForceListener157 = false; /* №157 */
+    } else {
+      window.__zaharForceListener157 = false; /* №157: слушателя нетъ — флагъ снятъ */
     }
     var _d154 = window.zaharLampSyncProbe119(_tIn154);
     var _conf154 = (_d154 && _d154.top && _d154.top[0] && _d154.top[0].conf) || 0;
@@ -1582,6 +1592,33 @@ window.zaharLampEmit118 = function (o) {
 };
 /* конвейеръ Лампъ на ходѣ: ЛАМПА-1 → РЕЛЕ → ЛАМПА-2 → АУДИТ → отборъ/подмена */
 window.zaharLampProcess119 = function (q, ans) {
+  /* №157: приоритет прогретой шины — депеша «(а) завтра» при живом слушателе
+     (mag_storm/moon_culm) или при флаге — идет через TimeFollow102 (MAG/кульминация)
+     прежде раннего мозга, что глотает «а завтра?» репликой прощания */
+  try {
+    var _q157f = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
+    var _l157e = window.__zaharListener125;
+    var _force157e = (window.__zaharForceListener157 === true) ||
+      (_l157e && _l157e.sub && (String(_l157e.sub) === 'mag_storm' || String(_l157e.sub) === 'moon_culm'));
+    if (_force157e && /(?:^|[^а-яе])(?:а\s+)?завтра(?:\s*[?!.,]*)?$/.test(_q157f) && typeof window.zaharTimeFollow102 === 'function') {
+      var _tf157e = window.zaharTimeFollow102(q);
+      var _tfUse157 = function (r) {
+        var _s157e = String(r == null ? '' : r);
+        if (_s157e) {
+          console.info('[zahar_embed] приоритет прогретой шины (№157): слушатель держит депешу «завтра» — TimeFollow102 дал ответ прежде раннего мозга');
+          try { window.__zaharListener125 = null; } catch (eG157a) {}
+          try { window.__zaharActiveThread154 = null; } catch (eG157b) {}
+          return _s157e;
+        }
+        return null;
+      };
+      if (_tf157e && typeof _tf157e.then === 'function') {
+        return _tf157e.then(_tfUse157, function () { return ans; });
+      }
+      var _used157 = _tfUse157(_tf157e);
+      if (_used157 != null) return _used157;
+    }
+  } catch (eF157e) {}
   try {
     var _out119 = (typeof ans === 'string') ? ans : (ans && ans.text ? ans.text : '');
     /* №127 Блокъ 1: кэшъ ранжировщика не того вопроса — въ отбой
