@@ -1,3 +1,4 @@
+/* === Сборка №162 (25.12.2026) — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
 /* === №133 (20.12.2026): sendOnUnload(force) — перезагрузка/закрытие уходит всегда (pagehide, beforeunload → force=true);
    переключение вкладки (visibilitychange hidden) остаётся с часовым троттлингом (force=false).
    Прочие триггеры (idle, periodic, переполнение) — без изменений. === */
@@ -619,6 +620,66 @@
       if (digestTotal118(_next) >= DIGEST_SEND) digestFlushArr118(_next);
       return true;
     } catch (e) { return false; }
+  };
+
+  /* ===== №162: газета «ЯСНАЯ СТЕЗЯ — Ведомости Станціоннаго Коммутатора» ===== */
+  window.zaharGazettePreview = function () {
+    try {
+      var _mon162 = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+      var _n162 = new Date();
+      var _date162 = _n162.getDate() + ' ' + _mon162[_n162.getMonth()] + ' года';
+      var _g = [];
+      _g.push('╔══════════════════════════════════════════════════╗');
+      _g.push('║  ЯСНАЯ СТЕЗЯ — Вѣдомости Станціоннаго Коммутатора ║');
+      _g.push('║              Барнаулъ, ' + _date162 + '             ║');
+      _g.push('╚══════════════════════════════════════════════════╝');
+      /* Рубрика I: Проишествія на линіи */
+      _g.push('I. ПРОИШЕСТВІЯ НА ЛІНІИ');
+      var _inc162 = [];
+      try { var _b162 = JSON.parse(localStorage.getItem('zahar_digest_buf_118') || '[]') || []; if (Array.isArray(_b162)) _inc162 = _b162.slice(-5); } catch (eGI162) {}
+      if (_inc162.length) {
+        for (var _i162 = 0; _i162 < _inc162.length; _i162++) {
+          var _e162 = _inc162[_i162];
+          _g.push('  ' + (_i162 + 1) + '. [' + (_e162.k || 'сбой') + '] «' + (_e162.q || '') + '»' + (_e162.r ? ' (маршрутъ: ' + _e162.r + ')' : '') + (_e162.o ? ' → «' + _e162.o + '»' : ''));
+        }
+      } else {
+        _g.push('  По линіи все благополучно — сбоевъ не зафиксировано.');
+      }
+      var _viol162 = [];
+      try { var _vv162 = JSON.parse(localStorage.getItem('zahar_sub_violations') || '[]') || []; if (Array.isArray(_vv162)) _viol162 = _vv162.slice(-5); } catch (eGV162) {}
+      if (_viol162.length) {
+        _g.push('  Попытки перезаписи подтемы чужой рукойъ (журналъ zahar_sub_violations):');
+        for (var _j162 = 0; _j162 < _viol162.length; _j162++) { _g.push('  — ' + (_viol162[_j162].msg || '(безъ описанія)')); }
+      }
+      /* Рубрика II: Разноголосица приборовъ */
+      _g.push('II. РАЗНОГОЛОСИЦА ПРИБОРОВЪ');
+      var _conf162 = [];
+      try { var _cc162 = JSON.parse(localStorage.getItem('zahar_moe_conflicts') || '[]') || []; if (Array.isArray(_cc162)) _conf162 = _cc162.slice(-5); } catch (eGC162) {}
+      if (_conf162.length) {
+        for (var _k162 = 0; _k162 < _conf162.length; _k162++) {
+          var _cf162 = _conf162[_k162];
+          _g.push('  — «' + (_cf162.q || '') + '»: MoE «' + (_cf162.moeCls || '?') + '» [' + ((Array.isArray(_cf162.moePins) ? _cf162.moePins : []).join(', ')) + '] противъ якорей «' + (_cf162.anchorRoute || '?') + '» [' + ((Array.isArray(_cf162.anchorPins) ? _cf162.anchorPins : []).join(', ')) + ']');
+        }
+      } else {
+        _g.push('  Приборы поютъ въ ладъ — разногласій нѣтъ.');
+      }
+      /* Рубрика III: Состояніе коммутатора */
+      _g.push('III. СОСТОЯНІЕ КОММУТАТОРА');
+      _g.push('  Ходовъ за сессію: ' + (Number(window.__zaharTurn59e) || 0));
+      _g.push('  Слой конвейера: ' + (window.__zaharLastLayer || 'не установленъ'));
+      var _deck162 = 'нѣтъ свѣдѣній';
+      try {
+        if (window.zaharDeckPick && window.zaharDeckPick.decks && typeof window.zaharDeckPick.decks === 'object') {
+          var _dk162 = Object.keys(window.zaharDeckPick.decks);
+          _deck162 = String(_dk162.length) + ' (' + _dk162.slice(0, 6).join(', ') + ')';
+        }
+      } catch (eGD162) {}
+      _g.push('  Колоды Shuffle-Deck: ' + _deck162);
+      _g.push('══════════════════════════════════════════════════');
+      var _out162 = _g.join('\n');
+      console.log(_out162);
+      return _out162;
+    } catch (eGZ162) { return 'Газета не вышла: ' + String(eGZ162 && eGZ162.message || eGZ162); }
   };
   window.zaharLogDigest = function (body, onSuccess) {
     try {

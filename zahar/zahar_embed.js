@@ -1,3 +1,4 @@
+/* === Сборка №162 (25.12.2026) — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
 /* === Сборка №161 (25.12.2026) — Снятие гонки слоёв g98/embed + защита sub + ходовый TTL === */
 /* === Сборка №160 (24.12.2026) — Прямой верхний шлюз Одноходового слушателя + фиксы прогона === */
 /* === Сборка №159 (24.12.2026) — Фиксы темы погоды, церкви, ружья, кашля и Promise === */
@@ -922,6 +923,7 @@ window.zaharLamp1Entry154 = async function (text) { /* №154.2 Stage 3: async �
         window.__zaharWxTopic = null;
         window.__zaharTopicCtx102 = null;
         window.__zaharForceListener157 = false;
+        if (window.zaharListener) { try { window.zaharListener.clear(); } catch (eClrL162) {} } /* №162: контрактъ сброшенъ при новомъ полномъ вопросѣ */
         console.info('[zahar_embed] №160: полный вопросъ по темѣ — все старые контексты сброшены');
       }
     } catch (eNQ160) {}
@@ -1015,19 +1017,28 @@ window.zaharFinishListener160 = function (q, lis, _sub160, _ans160) {
   try {
     var _sF160 = String(_ans160 == null ? '' : _ans160);
     if (!_sF160) return null;
+    var _lkF162 = null;
+    try {
+      var _zlF162 = window.zaharListener;
+      if (_zlF162 && _zlF162.state && _zlF162.state.lockedSub) {
+        var _lkFT162 = (window.__zaharTurn59e || 0) - (Number(_zlF162.state.turn_last) || 0);
+        if (_lkFT162 >= 0 && _lkFT162 <= 2) _lkF162 = _zlF162.state.lockedSub;
+      }
+      if (_lkF162 && _zlF162) _zlF162.touch();
+    } catch (eLKF162) {}
     try { window.__zaharLastLayer = 'listener-gateway'; } catch (eLG161) {} /* №161 */
     if (typeof window.zaharOut11 === 'function') { try { _sF160 = String(window.zaharOut11(_sF160)); } catch (eO160) {} }
     console.log('[zahar_embed]', 'обходной проводъ=да (ШИНА 10)');
     try {
       window.__zaharListener125 = {
         turn: (window.__zaharTurn59e || 0), turn126: (window.__zaharTurn103Count || 0),
-        pin: (lis && typeof lis.pin === 'number') ? lis.pin : 8, route: lis.route, sub: _sub160,
+        pin: (lis && typeof lis.pin === 'number') ? lis.pin : 8, route: lis.route, sub: (_lkF162 || _sub160),
         entity: (lis && lis.entity) || null, date: (lis && lis.date) || null,
         hasQuestion: /\?\s*$/.test(_sF160.trim()), lastQ: String(q || ''), lastA: _sF160, ts: Date.now()
       };
     } catch (eLis160) {}
     try { /* №161: подтема слушателя удержана и в TopicCtx — цепочка уточнений не съезжаетъ */
-      window.__zaharTopicCtx102 = { topic: (lis && lis.route) || 'weather', sub: _sub160, ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+      window.__zaharTopicCtx102 = { topic: (lis && lis.route) || 'weather', sub: (_lkF162 || _sub160), ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
     } catch (eTC161f) {}
     return _sF160;
   } catch (eFin160) { return null; }
@@ -1037,6 +1048,15 @@ window.zaharExecuteListener160 = function (q, lis) {
     if (!lis || !lis.route) return null;
     var _sub160 = lis.sub || null;
     var _route160 = String(lis.route || '');
+    var _lkE162 = null;
+    try {
+      var _zlE162 = window.zaharListener;
+      if (_zlE162 && _zlE162.state && _zlE162.state.lockedSub) {
+        var _lkET162 = (window.__zaharTurn59e || 0) - (Number(_zlE162.state.turn_last) || 0);
+        if (_lkET162 >= 0 && _lkET162 <= 2) _lkE162 = _zlE162.state.lockedSub;
+      }
+      if (_lkE162) { _sub160 = _lkE162; if (_zlE162) _zlE162.touch(); }
+    } catch (eLKE162) {}
     var _ans160 = null;
     if (_route160 === 'weather' || _route160 === 'sky') {
       try { window.__zaharTopicCtx102 = { topic: lis.route, sub: _sub160, ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eCtx160) {}
@@ -1053,6 +1073,45 @@ window.zaharExecuteListener160 = function (q, lis) {
     }
     return window.zaharFinishListener160(q, lis, _sub160, _ans160);
   } catch (eEL160) { return null; }
+};
+
+/* ===== №162 Блокъ 4: встроенный регресс-тестъ цепочки уточненій ===== */
+window.zaharGoldenTestListener = function () {
+  var _steps162 = ['какая температура', 'завтра', 'вчера', 'сегодня'];
+  var _log162 = [];
+  var _idx162 = 0;
+  function _gSub162() {
+    return (window.__zaharListener125 && window.__zaharListener125.sub) ||
+      (window.zaharListener && window.zaharListener.state && window.zaharListener.state.lockedSub) || null;
+  }
+  function _step162() {
+    if (_idx162 >= _steps162.length) {
+      var _ok162 = (_log162.length === 4) && _log162.every(function (x) { return x.sub === _log162[0].sub; });
+      console.log('[zahar_embed] №162 Гольд-тестъ: ' + (_ok162
+        ? 'ПРОЙДЕНЪ — четыре шага, одинъ sub: ' + _log162.map(function (x) { return x.step + '=' + x.sub; }).join(', ')
+        : 'НЕ ПРОЙДЕНЪ: ' + JSON.stringify(_log162)));
+      try { if (window.zaharListener) window.zaharListener.clear(); } catch (eGT162) {}
+      return _ok162;
+    }
+    var _q162 = _steps162[_idx162++];
+    try {
+      var _r162 = window.ZAHAR_ASK(_q162, function () {});
+      if (_r162 && typeof _r162.then === 'function') {
+        _r162.then(function () {
+          _log162.push({ step: _q162, sub: _gSub162() });
+          console.log('[zahar_embed] №162 Гольд-тестъ: шагъ «' + _q162 + '» → sub=' + _gSub162());
+          setTimeout(_step162, 250);
+        }, function () { setTimeout(_step162, 250); });
+        return;
+      }
+      _log162.push({ step: _q162, sub: _gSub162() });
+      console.log('[zahar_embed] №162 Гольд-тестъ: шагъ «' + _q162 + '» → sub=' + _gSub162());
+      setTimeout(_step162, 250);
+    } catch (eGT162b) { setTimeout(_step162, 250); }
+  }
+  console.log('[zahar_embed] №162: запускъ Гольд-теста цепочки ЗАВТРА→ВЧЕРА→СЕГОДНЯ (четыре шага, одинъ sub)...');
+  _step162();
+  return 'Гольд-тестъ запущенъ — итогъ въ консоли.';
 };
 
 };
@@ -1698,6 +1757,46 @@ window.zaharLampEmit118 = function (o) {
     }));
   } catch (eE118) {}
 };
+/* ===== №162 Блокъ 1: единый контрактъ владенія sub (window.zaharListener) ===== */
+window.zaharListener = (function () {
+  var _st162 = { topic: null, sub: null, route: null, pin: null, turn_created: null, turn_last: null, lockedSub: null };
+  function _viol162(msg) {
+    try {
+      var _a162 = JSON.parse(localStorage.getItem('zahar_sub_violations') || '[]') || [];
+      if (!Array.isArray(_a162)) _a162 = [];
+      _a162.push({ msg: String(msg), ts: Date.now() });
+      while (_a162.length > 50) _a162.shift();
+      localStorage.setItem('zahar_sub_violations', JSON.stringify(_a162));
+    } catch (eV162) {}
+    try { console.warn('[zahar_embed] №162:', msg); } catch (eC162) {}
+  }
+  return {
+    state: _st162,
+    get: function () {
+      return { topic: _st162.topic, sub: _st162.sub, route: _st162.route, pin: _st162.pin,
+        turn_created: _st162.turn_created, turn_last: _st162.turn_last, lockedSub: _st162.lockedSub };
+    },
+    setSub: function (sub, meta) {
+      try {
+        if (!meta || meta.ownerId !== 'state-machine') {
+          _viol162('попытка перезаписи sub извнѣ: ownerId=' + ((meta && meta.ownerId) || 'отсутствуетъ') + ', sub=' + String(sub) + ' — отклонено');
+          return false;
+        }
+        _st162.sub = sub || null;
+        _st162.lockedSub = sub || null;
+        _st162.turn_last = (window.__zaharTurn59e || 0);
+        return true;
+      } catch (eS162) { return false; }
+    },
+    touch: function () { try { _st162.turn_last = (window.__zaharTurn59e || 0); } catch (eT162) {} },
+    clear: function () {
+      try {
+        _st162.topic = null; _st162.sub = null; _st162.route = null; _st162.pin = null;
+        _st162.turn_created = null; _st162.turn_last = null; _st162.lockedSub = null;
+      } catch (eClr162) {}
+    }
+  };
+})();
 /* конвейеръ Лампъ на ходѣ: ЛАМПА-1 → РЕЛЕ → ЛАМПА-2 → АУДИТ → отборъ/подмена */
 window.zaharLampProcess119 = function (q, ans) {
   /* №157: приоритет прогретой шины — депеша «(а) завтра» при живом слушателе
@@ -1770,6 +1869,42 @@ window.zaharLampProcess119 = function (q, ans) {
         if (/магнитн|геомагнит|магнитограф|индексъ\s+\d|амперметр|гальванометр/i.test(_subPair154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'mag_storm'; } /* №159: магнитографъ въ отвѣтѣ «вчерашнихъ записей не храним» — тоже mag_storm, ШИНА 8 */
         else if (/сибирск[іи]й\s+взвар|мало-тобольск|чайн[а-яёіѣ]{2,3}/i.test(_os154)) { _pin154 = 8; _route154 = 'chat'; _sub154 = 'chaynaya'; }
         else if (/кульминац[іи]я\s+луны/i.test(_os154)) { _pin154 = 6; _route154 = 'sky'; _sub154 = 'moon_culm'; }
+        /* №162 Блокъ 2: явная подтема вопроса — вѣрховое право (контрактъ zaharListener) */
+        var _qN162 = _qp154.replace(/ё/g, 'е').replace(/ѣ/g, 'е');
+        var _qSub162 = null;
+        if (/(?:^|[^а-яеіѣ])(?:температур|градус)/.test(_qN162)) _qSub162 = 'temp';
+        else if (/(?:^|[^а-яеіѣ])(?:давлен|барометр|ртутн)/.test(_qN162)) _qSub162 = 'pr';
+        else if (/(?:^|[^а-яеіѣ])(?:влажн|гигрометр)/.test(_qN162)) _qSub162 = 'hum';
+        else if (/(?:^|[^а-яеіѣ])(?:осадк|снег|дожд)/.test(_qN162)) _qSub162 = 'prec';
+        else if (/(?:^|[^а-яеіѣ])в[еѣ]т[её]?р/.test(_qN162)) _qSub162 = 'wind';
+        else if (/(?:^|[^а-яеіѣ])(?:магнитн)/.test(_qN162)) _qSub162 = 'mag_storm';
+        else if (/(?:^|[^а-яеіѣ])(?:кульминац)[а-яеіѣ]*\s+лун/.test(_qN162)) _qSub162 = 'moon_culm';
+        if (_qSub162) {
+          try {
+            if (window.zaharListener) {
+              window.zaharListener.state.topic = (_qSub162 === 'moon_culm') ? 'sky' : 'weather';
+              window.zaharListener.state.route = (_qSub162 === 'moon_culm') ? 'sky' : 'weather';
+              window.zaharListener.state.pin = (_qSub162 === 'moon_culm') ? 6 : 8;
+              window.zaharListener.state.turn_created = (window.__zaharTurn59e || 0);
+              window.zaharListener.setSub(_qSub162, { ownerId: 'state-machine' }); /* №162: правомъ владѣльца */
+            }
+          } catch (eSL162) {}
+        }
+        /* №162 Блокъ 3: замокъ подтемы — при живой нитѣ (≤2 ходовъ) слова отвѣта (снѣгъ, давленіе, влажность) не переопределяютъ sub */
+        var _lk162 = null;
+        try {
+          var _zl162 = window.zaharListener;
+          if (_zl162 && _zl162.state && _zl162.state.lockedSub) {
+            var _lkTurn162 = (window.__zaharTurn59e || 0) - (Number(_zl162.state.turn_last) || 0);
+            if (_lkTurn162 >= 0 && _lkTurn162 <= 2) _lk162 = _zl162.state.lockedSub;
+          }
+        } catch (eLK162) {}
+        if (_lk162) {
+          _sub154 = _lk162;
+          _route154 = (_lk162 === 'mag_storm' || _lk162 === 'moon_culm') ? 'sky' : 'weather';
+          _pin154 = (_lk162 === 'moon_culm') ? 6 : 8;
+          _ent154 = null; _dt154 = null;
+        }
         window.__zaharListener125 = {
           turn: (window.__zaharTurn59e || 0),
           turn126: (window.__zaharTurn103Count || 0),
@@ -1779,6 +1914,9 @@ window.zaharLampProcess119 = function (q, ans) {
           lastA: String(_out119 || ''), /* №156: сквозной слушатель — слѣпокъ отвѣта */
           ts: Date.now()
         };
+        try { /* №162: TopicCtx получаетъ строгій sub — замокъ, а иначе выведенную подтему */
+          window.__zaharTopicCtx102 = { topic: _route154, sub: (_lk162 || _sub154), ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+        } catch (eTC162) {}
       }
     } catch (eLS154) {}
     /* №125-блок2: прямой трактъ — уточненіе на прогретой дорожкѣ возвращаетъ отвѣтъ мимо повторного конвейера */
