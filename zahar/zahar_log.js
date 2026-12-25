@@ -1,5 +1,4 @@
-/* === Сборка №162 (25.12.2026) — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
-/* === Сборка №163 (25.12.2026) — Закрытие находок большого прогона + вынос теста + авто-газета в Telegram === */
+/* === Сборка №164 (26.12.2026) — Чистка тетради событий + фиксы прогона + вёрстка газеты «ЯСНАЯ СТЕЗЯ» === */
 /* === №133 (20.12.2026): sendOnUnload(force) — перезагрузка/закрытие уходит всегда (pagehide, beforeunload → force=true);
    переключение вкладки (visibilitychange hidden) остаётся с часовым троттлингом (force=false).
    Прочие триггеры (idle, periodic, переполнение) — без изменений. === */
@@ -355,7 +354,7 @@
           LOG.lastOk = stamp();
           LOG.lastErr = null;
           console.log('[zahar_log] отправлено реплик: ' + snapshot.length);
-          try { gazetteAutoSend('после отправки ленты', false); } catch (eGa163a) {}
+          try { gazetteAutoSend('после отправки ленты', false); } catch (eGA163) {} /* №163: свежий номеръ — до сброса дайджеста */
           try {
             var _arrD132 = digestRead118();
             if (_arrD132 && _arrD132.length) {
@@ -467,7 +466,7 @@
       setNum('zahar_log_last_sent', Date.now());
       LOG.lastOk = stamp();
       console.log('[zahar_log] при уходе (' + reason + ', force=' + !!force + ') отправлено реплик: ' + snapshot.length);
-      try { gazetteAutoSend('при уходе', true); } catch (eGa163u) {}
+        try { gazetteAutoSend(reason, true); } catch (eGA163u) {} /* №163: свежий номеръ — до сброса дайджеста */
       try {
         var _arrD132u = digestRead118();
         if (_arrD132u && _arrD132u.length) {
@@ -498,43 +497,167 @@
     }
   }
 
-  /* №163: авто-газета «ЯСНАЯ СТЕЗЯ» — свежій номеръ уходитъ въ каналъ, если рубрики непусты */
+  /* ===== №163/№164: авто-газета «ЯСНАЯ СТЕЗЯ» — вёрстка полосы и отправка ===== */
+
+  /* №164: вёрстка газетной полосы поверх бланка (733x1024) */
+  window.zaharRenderGazetteBlob = function () {
+    return new Promise(function (resolve) {
+      var _doneGZ = false;
+      var _finishGZ = function (v) { if (!_doneGZ) { _doneGZ = true; resolve(v || null); } };
+      try {
+        var _imgGZ = new Image();
+        _imgGZ.crossOrigin = 'anonymous';
+        _imgGZ.onload = function () {
+          try {
+            var _cvGZ = document.createElement('canvas');
+            _cvGZ.width = 733; _cvGZ.height = 1024;
+            var _cxGZ = _cvGZ.getContext('2d');
+            _cxGZ.drawImage(_imgGZ, 0, 0, 733, 1024);
+            /* дата въ окошкѣ шапки подъ «ВЫПУСКЪ ОТЪ» */
+            var _monGZ = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+            var _nGZ = new Date();
+            var _dateGZ = _nGZ.getDate() + ' ' + _monGZ[_nGZ.getMonth()] + ' 1896 г.';
+            _cxGZ.font = 'bold 17px Georgia, "Times New Roman", serif';
+            _cxGZ.fillStyle = '#2b2118';
+            _cxGZ.textAlign = 'center';
+            _cxGZ.fillText(_dateGZ, 366, 152);
+            /* рубрики въ рамкѣ: x=52..680, y=218..975 */
+            var _rawGZ = [];
+            try {
+              var _gtxGZ = (typeof window.zaharGazettePreview === 'function') ? String(window.zaharGazettePreview()) : '';
+              _rawGZ = _gtxGZ ? _gtxGZ.split('\n') : [];
+            } catch (eGX) { _rawGZ = []; }
+            var _xGZ = 52, _yGZ = 244, _maxW = 628, _maxY = 970;
+            var _wrapGZ = function (txt, maxW) {
+              var _outW = [];
+              if (!txt) return _outW;
+              var _wordsGZ = txt.split(' ');
+              var _curW = '';
+              for (var _wGZ = 0; _wGZ < _wordsGZ.length; _wGZ++) {
+                var _tryW = _curW ? (_curW + ' ' + _wordsGZ[_wGZ]) : _wordsGZ[_wGZ];
+                if (_cxGZ.measureText(_tryW).width > maxW && _curW) { _outW.push(_curW); _curW = _wordsGZ[_wGZ]; }
+                else _curW = _tryW;
+              }
+              if (_curW) _outW.push(_curW);
+              return _outW;
+            };
+            for (var _lGZ = 0; _lGZ < _rawGZ.length && _yGZ <= _maxY; _lGZ++) {
+              var _lineGZ = _rawGZ[_lGZ];
+              if (!(_lineGZ && _lineGZ.trim())) continue;
+              if (/^[╔║╚═]/.test(_lineGZ.trim())) continue; /* рамки-шапки на полосу не кладемъ */
+              if (/^I\.\s|^II\.\s|^III\.\s/.test(_lineGZ.trim())) _cxGZ.font = 'bold 17px Georgia, "Times New Roman", serif';
+              else _cxGZ.font = '15px Georgia, "Times New Roman", serif';
+              var _partsGZ = _wrapGZ(_lineGZ.trim(), _maxW);
+              for (var _pGZ = 0; _pGZ < _partsGZ.length && _yGZ <= _maxY; _pGZ++) {
+                _cxGZ.fillText(_partsGZ[_pGZ], _xGZ, _yGZ);
+                _yGZ += 20;
+              }
+            }
+            _cvGZ.toBlob(function (_blobGZ) { _finishGZ(_blobGZ); }, 'image/jpeg', 0.82);
+          } catch (eGZr) { _finishGZ(null); }
+        };
+        _imgGZ.onerror = function () { _finishGZ(null); };
+        _imgGZ.src = '/images/gazeta_template.png';
+        setTimeout(function () { _finishGZ(null); }, 6000); /* бланкъ не пришелъ — откатъ на текстъ */
+      } catch (eGZo) { _finishGZ(null); }
+    });
+  };
+
+  /* №164: открыть полосу для осмотра */
+  window.zaharGazetteImagePreview = function () {
+    try {
+      if (typeof window.zaharRenderGazetteBlob !== 'function') { console.warn('[zahar_log] рендеръ полосы недоступенъ'); return false; }
+      window.zaharRenderGazetteBlob().then(function (_blobGP) {
+        if (!_blobGP) { console.warn('[zahar_log] бланкъ не загрузился — полоса не собрана'); return; }
+        var _uGP = URL.createObjectURL(_blobGP);
+        var _wGP = window.open(_uGP, '_blank');
+        if (!_wGP) {
+          try {
+            var _aGP = document.createElement('a');
+            _aGP.href = _uGP; _aGP.download = 'yasnaia-stezia.jpg';
+            document.body.appendChild(_aGP); _aGP.click(); document.body.removeChild(_aGP);
+          } catch (eGP) {}
+        }
+        console.log('[zahar_log] полоса «ЯСНАЯ СТЕЗЯ» собрана для осмотра');
+      }).catch(function (eGPc) { console.warn('[zahar_log] сбой рендера полосы: ' + (eGPc && eGPc.message || eGPc)); });
+      return true;
+    } catch (eGZp) { return false; }
+  };
+
+  /* №163: авто-отправка свежего номера (рубрики по трем источникамъ, дедупъ по подписи) */
+  function gazetteCounters164() {
+    var _cGA = { inc: 0, viol: 0, conf: 0 };
+    try { var _bGA = JSON.parse(localStorage.getItem('zahar_digest_buf_118') || '[]'); if (Array.isArray(_bGA)) _cGA.inc = _bGA.length; } catch (eGA1) {}
+    try { var _vGA = JSON.parse(localStorage.getItem('zahar_sub_violations') || '[]'); if (Array.isArray(_vGA)) _cGA.viol = _vGA.length; } catch (eGA2) {}
+    try { var _cgA = JSON.parse(localStorage.getItem('zahar_moe_conflicts') || '[]'); if (Array.isArray(_cgA)) _cGA.conf = _cgA.length; } catch (eGA3) {}
+    return _cGA;
+  }
+
   function gazetteAutoSend(reason, unload) {
     try {
-      if (typeof window.zaharGazettePreview !== 'function') return;
-      var _gp163 = window.zaharGazettePreview();
-      if (!_gp163 || !_gp163.length) return;
-      var _buf163 = (window.localStorage && localStorage.getItem('zahar_digest_buf_118')) || '';
-      var _vio163 = (window.localStorage && localStorage.getItem('zahar_sub_violations')) || '';
-      var _moe163 = (window.localStorage && localStorage.getItem('zahar_moe_conflicts')) || '';
-      var _sig163 = String(_buf163.length) + ':' + String(_vio163.length) + ':' + String(_moe163.length);
-      if (window.localStorage && localStorage.getItem('zahar_gazette_sent') === _sig163) return;
-      try { localStorage.setItem('zahar_gazette_sent', _sig163); } catch (eGs163) {}
-      var _chunks163 = sliceChunks(_gp163);
-      var _head163 = 'ЯСНАЯ СТЕЗЯ — Ведомости Станціоннаго Коммутатора';
-      for (var _ci163 = 0; _ci163 < _chunks163.length; _ci163++) {
-        var _body163 = (_ci163 === 0 ? _head163 + '\n' : '') + _chunks163[_ci163];
-        var _params163 = new URLSearchParams({ title: 'ЯСНАЯ СТЕЗЯ', priority: '3', tags: 'scroll' });
-        var _url163 = LOG_ENDPOINT + '?' + _params163.toString();
-        if (unload) {
-          var _sent163 = false;
-          try { _sent163 = navigator.sendBeacon(_url163, _body163); } catch (eGsb163) {}
-          if (!_sent163) {
-            try {
-              var _xG163 = new XMLHttpRequest();
-              _xG163.open('POST', _url163, false);
-              _xG163.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
-              _xG163.send(_body163);
-            } catch (eGx163) {}
+      var _cntGA = gazetteCounters164();
+      if (!_cntGA.inc && !_cntGA.viol && !_cntGA.conf) return false; /* пусто — номеръ не выходитъ */
+      var _sigGA = _cntGA.inc + '/' + _cntGA.viol + '/' + _cntGA.conf;
+      var _seenGA = null;
+      try { _seenGA = JSON.parse(localStorage.getItem('zahar_gazette_sent') || 'null'); } catch (eGA4) { _seenGA = null; }
+      if (_seenGA && _seenGA.sig === _sigGA && (Date.now() - (_seenGA.ts || 0) < 30 * 60000)) return false; /* тотъ же номеръ — не шлемъ второй разъ */
+      try { localStorage.setItem('zahar_gazette_sent', JSON.stringify({ sig: _sigGA, ts: Date.now() })); } catch (eGA5) {}
+
+      var _paramsGA = new URLSearchParams({ title: 'ЯСНАЯ СТЕЗЯ', priority: '3', tags: 'scroll' });
+      var _urlGA = LOG_ENDPOINT + '?' + _paramsGA.toString();
+
+      var _sendTextGA = function () {
+        try {
+          var _gtxGA = (typeof window.zaharGazettePreview === 'function') ? String(window.zaharGazettePreview()) : '';
+          if (!_gtxGA) return;
+          var _chunksGA = sliceChunks(_gtxGA);
+          for (var _cgz = 0; _cgz < _chunksGA.length; _cgz++) {
+            var _cTitleGA = 'ЯСНАЯ СТЕЗЯ' + (_chunksGA.length > 1 ? ' (' + (_cgz + 1) + '/' + _chunksGA.length + ')' : '');
+            var _cpGA = new URLSearchParams({ title: _cTitleGA, priority: '3', tags: 'scroll' });
+            var _cuGA = LOG_ENDPOINT + '?' + _cpGA.toString();
+            if (unload) {
+              var _sentGA = false;
+              try { _sentGA = navigator.sendBeacon(_cuGA, _chunksGA[_cgz]); } catch (eGA6) {}
+              if (!_sentGA) {
+                try {
+                  var _xGA = new XMLHttpRequest();
+                  _xGA.open('POST', _cuGA, false);
+                  _xGA.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+                  _xGA.send(_chunksGA[_cgz]);
+                } catch (eGA7) {}
+              }
+            } else {
+              (function (_cu, _body) {
+                fetch(_cu, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: _body, keepalive: true })
+                  .then(function (r) { if (r && (r.status === 429 || r.status === 403)) setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs); })
+                  .catch(function () {});
+              })(_cuGA, _chunksGA[_cgz]);
+            }
           }
-        } else {
-          try {
-            fetch(_url163, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: _body163, keepalive: true });
-          } catch (eGf163) {}
-        }
-      }
-      console.log('[zahar_log] газета «ЯСНАЯ СТЕЗЯ» отправлена (' + reason + ', частей: ' + _chunks163.length + ')');
-    } catch (eGa163) {}
+          console.log('[zahar_log] газета «ЯСНАЯ СТЕЗЯ» отправлена (' + reason + ')');
+        } catch (eGA8) {}
+      };
+
+      if (unload) { _sendTextGA(); return true; } /* при уходѣ — гарантированный текстовый путь */
+
+      /* обычный путь: сначала полоса картинкой, при сбоѣ — текстъ */
+      var _blockedGA = getNum('zahar_log_blocked_until');
+      if (_blockedGA > Date.now()) return false;
+      if (typeof window.zaharRenderGazetteBlob === 'function') {
+        window.zaharRenderGazetteBlob().then(function (_blobGA) {
+          if (_blobGA) {
+            fetch(_urlGA, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: _blobGA, keepalive: true })
+              .then(function (r) {
+                if (r && r.ok) console.log('[zahar_log] полоса «ЯСНАЯ СТЕЗЯ» отправлена (' + reason + ')');
+                else if (r && (r.status === 429 || r.status === 403)) { setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs); _sendTextGA(); }
+                else _sendTextGA();
+              })
+              .catch(function () { _sendTextGA(); });
+          } else _sendTextGA();
+        }).catch(function () { _sendTextGA(); });
+      } else _sendTextGA();
+      return true;
+    } catch (eGA0) { return false; }
   }
 
   function armIdle() {
@@ -669,7 +792,7 @@
     try {
       var _mon162 = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
       var _n162 = new Date();
-      var _date162 = _n162.getDate() + ' ' + _mon162[_n162.getMonth()] + ' года';
+      var _date162 = _n162.getDate() + ' ' + _mon162[_n162.getMonth()] + ' 1896 года'; /* №164: годъ 1896 въ шапкѣ */
       var _g = [];
       _g.push('╔══════════════════════════════════════════════════╗');
       _g.push('║  ЯСНАЯ СТЕЗЯ — Вѣдомости Станціоннаго Коммутатора ║');
@@ -711,10 +834,14 @@
       _g.push('  Слой конвейера: ' + (window.__zaharLastLayer || 'не установленъ'));
       var _deck162 = 'нѣтъ свѣдѣній';
       try {
-        if (window.zaharDeckPick && window.zaharDeckPick.decks && typeof window.zaharDeckPick.decks === 'object') {
-          var _dk162 = Object.keys(window.zaharDeckPick.decks);
-          _deck162 = String(_dk162.length) + ' (' + _dk162.slice(0, 6).join(', ') + ')';
+        /* №164: колоды читаемъ оттуда, куда ихъ кладетъ zaharDeckPick */
+        var _dk162 = [];
+        if (window.__zaharDecks156 && typeof window.__zaharDecks156 === 'object') _dk162 = Object.keys(window.__zaharDecks156);
+        if (!_dk162.length) {
+          var _dl162 = JSON.parse(localStorage.getItem('zahar_decks_156') || 'null');
+          if (_dl162 && typeof _dl162 === 'object') _dk162 = Object.keys(_dl162);
         }
+        if (_dk162.length) _deck162 = String(_dk162.length) + ' (' + _dk162.slice(0, 6).join(', ') + ')';
       } catch (eGD162) {}
       _g.push('  Колоды Shuffle-Deck: ' + _deck162);
       _g.push('══════════════════════════════════════════════════');
