@@ -1,7 +1,7 @@
 {
   "schemaVersion": 10,
   "scriptVersion": "10.7",
-  "ts": 1798174877402,
+  "ts": 1798179073508,
   "date": "2026-12-25",
   "ice": true,
   "iceStage": "settled",
@@ -25,7 +25,7 @@
   "source": "open-meteo.com",
   "kp": {
     "ok": true,
-    "current": 3.33,
+    "current": 2.67,
     "max": 5.67,
     "storm": true
   },
@@ -61,7 +61,7 @@
       "prevPdelta": null,
       "kp": {
         "ok": true,
-        "current": 3.33,
+        "current": 2.67,
         "max": 5.67,
         "storm": true
       },
@@ -383,7 +383,7 @@
       "prevPdelta": -2.9,
       "kp": {
         "ok": true,
-        "current": 3.33,
+        "current": 2.67,
         "max": 5.67,
         "storm": true
       },
