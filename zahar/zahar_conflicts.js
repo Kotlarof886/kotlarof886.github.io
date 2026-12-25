@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: 57d4ff6eb385 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: a2395d3693cd — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -159,6 +159,31 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "brain",
     "label": "мозговой пулъ",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
+ "рыжик": {
+  "word": "рыжик",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   },
+   {
+    "f": "tales",
+    "label": "сказы и кушанья",
     "n": 1
    },
    {
@@ -863,6 +888,26 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "подберезовик": {
+  "word": "подберезовик",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "портер": {
   "word": "портер",
   "readers": [
@@ -959,26 +1004,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "brain",
     "label": "мозговой пулъ",
-    "n": 1
-   }
-  ]
- },
- "рыжик": {
-  "word": "рыжик",
-  "readers": [
-   {
-    "f": "dict",
-    "label": "словарная статья",
-    "n": 1
-   },
-   {
-    "f": "tales",
-    "label": "сказы и кушанья",
-    "n": 1
-   },
-   {
-    "f": "words",
-    "label": "казенныя статьи",
     "n": 1
    }
   ]
@@ -1623,6 +1648,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "волнушка": {
+  "word": "волнушка",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
  "вопросителный": {
   "word": "вопросителный",
   "readers": [
@@ -1719,11 +1759,26 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 5
    },
    {
     "f": "tales",
     "label": "сказы и кушанья",
+    "n": 1
+   }
+  ]
+ },
+ "грузд": {
+  "word": "грузд",
+  "readers": [
+   {
+    "f": "dict",
+    "label": "словарная статья",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
     "n": 1
    }
   ]
@@ -1809,7 +1864,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 6
    },
    {
     "f": "stars",
@@ -2004,7 +2059,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 5
+    "n": 8
    },
    {
     "f": "words",
@@ -2658,6 +2713,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "любящий": {
+  "word": "любящий",
+  "readers": [
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   },
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   }
+  ]
+ },
  "малахай": {
   "word": "малахай",
   "readers": [
@@ -3084,7 +3154,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 8
+    "n": 9
    },
    {
     "f": "custom",
@@ -3309,21 +3379,6 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 1
-   },
-   {
-    "f": "words",
-    "label": "казенныя статьи",
-    "n": 1
-   }
-  ]
- },
- "подберезовик": {
-  "word": "подберезовик",
-  "readers": [
-   {
-    "f": "dict",
-    "label": "словарная статья",
     "n": 1
    },
    {
@@ -3639,7 +3694,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 5
    },
    {
     "f": "words",
@@ -4776,8 +4831,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "57d4ff6eb385",
- "conflicts": 296,
+ "sourceHash": "a2395d3693cd",
+ "conflicts": 299,
  "files": {
   "custom": {
    "stems": 63,
@@ -4790,7 +4845,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 573,
+   "stems": 582,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
