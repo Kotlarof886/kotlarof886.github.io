@@ -1,4 +1,5 @@
 /* === Сборка №162 (25.12.2026) — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
+/* === Сборка №163 (25.12.2026) — Закрытие находок большого прогона + вынос теста + авто-газета в Telegram === */
 /* === №133 (20.12.2026): sendOnUnload(force) — перезагрузка/закрытие уходит всегда (pagehide, beforeunload → force=true);
    переключение вкладки (visibilitychange hidden) остаётся с часовым троттлингом (force=false).
    Прочие триггеры (idle, periodic, переполнение) — без изменений. === */
@@ -354,6 +355,7 @@
           LOG.lastOk = stamp();
           LOG.lastErr = null;
           console.log('[zahar_log] отправлено реплик: ' + snapshot.length);
+          try { gazetteAutoSend('после отправки ленты', false); } catch (eGa163a) {}
           try {
             var _arrD132 = digestRead118();
             if (_arrD132 && _arrD132.length) {
@@ -465,6 +467,7 @@
       setNum('zahar_log_last_sent', Date.now());
       LOG.lastOk = stamp();
       console.log('[zahar_log] при уходе (' + reason + ', force=' + !!force + ') отправлено реплик: ' + snapshot.length);
+      try { gazetteAutoSend('при уходе', true); } catch (eGa163u) {}
       try {
         var _arrD132u = digestRead118();
         if (_arrD132u && _arrD132u.length) {
@@ -493,6 +496,45 @@
     } else {
       LOG.lastErr = stamp() + ' — сбой при уходе, буфер сохранён';
     }
+  }
+
+  /* №163: авто-газета «ЯСНАЯ СТЕЗЯ» — свежій номеръ уходитъ въ каналъ, если рубрики непусты */
+  function gazetteAutoSend(reason, unload) {
+    try {
+      if (typeof window.zaharGazettePreview !== 'function') return;
+      var _gp163 = window.zaharGazettePreview();
+      if (!_gp163 || !_gp163.length) return;
+      var _buf163 = (window.localStorage && localStorage.getItem('zahar_digest_buf_118')) || '';
+      var _vio163 = (window.localStorage && localStorage.getItem('zahar_sub_violations')) || '';
+      var _moe163 = (window.localStorage && localStorage.getItem('zahar_moe_conflicts')) || '';
+      var _sig163 = String(_buf163.length) + ':' + String(_vio163.length) + ':' + String(_moe163.length);
+      if (window.localStorage && localStorage.getItem('zahar_gazette_sent') === _sig163) return;
+      try { localStorage.setItem('zahar_gazette_sent', _sig163); } catch (eGs163) {}
+      var _chunks163 = sliceChunks(_gp163);
+      var _head163 = 'ЯСНАЯ СТЕЗЯ — Ведомости Станціоннаго Коммутатора';
+      for (var _ci163 = 0; _ci163 < _chunks163.length; _ci163++) {
+        var _body163 = (_ci163 === 0 ? _head163 + '\n' : '') + _chunks163[_ci163];
+        var _params163 = new URLSearchParams({ title: 'ЯСНАЯ СТЕЗЯ', priority: '3', tags: 'scroll' });
+        var _url163 = LOG_ENDPOINT + '?' + _params163.toString();
+        if (unload) {
+          var _sent163 = false;
+          try { _sent163 = navigator.sendBeacon(_url163, _body163); } catch (eGsb163) {}
+          if (!_sent163) {
+            try {
+              var _xG163 = new XMLHttpRequest();
+              _xG163.open('POST', _url163, false);
+              _xG163.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+              _xG163.send(_body163);
+            } catch (eGx163) {}
+          }
+        } else {
+          try {
+            fetch(_url163, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: _body163, keepalive: true });
+          } catch (eGf163) {}
+        }
+      }
+      console.log('[zahar_log] газета «ЯСНАЯ СТЕЗЯ» отправлена (' + reason + ', частей: ' + _chunks163.length + ')');
+    } catch (eGa163) {}
   }
 
   function armIdle() {
