@@ -1,4 +1,4 @@
-/* === Сборка №169 (26.12.2026) — Фикс SyntaxError (стр. 2017) + Паспорт HUNTING и ранги реле (Канон v1.1) === */
+/* === Сборка №170 (26.12.2026) — Восстановление пула грибов + фикс возраста, отчества, дня рождения и даты === */
 /* === Сборка №161 (25.12.2026) — Снятие гонки слоёв g98/embed + защита sub + ходовый TTL === */
 /* === Сборка №160 (24.12.2026) — Прямой верхний шлюз Одноходового слушателя + фиксы прогона === */
 /* === Сборка №159 (24.12.2026) — Фиксы темы погоды, церкви, ружья, кашля и Promise === */
@@ -1441,6 +1441,52 @@ function zaharOuterPre103(q) {
     for (var _iFz = 0; _iFz < map.length; _iFz++) out = out.split(map[_iFz][0]).join(map[_iFz][1]);
     return out.replace(/ {2,}/g, ' ');
   };
+  /* №170: личный день рождения — на самомъ верху pre103, выше всѣхъ блоковъ */
+  try {
+    if (/(?:когда|какого\s+числа|помниш[ьъ]?\s+ли)\s+(?:у\s+меня|мой)\s+д(?:ень|ня)\s+рожден/i.test(q) && !/жены?|муж|сын|доч|брат|сестр|анн|андре|виктор|мари|петр|олег|ирин|ельен/i.test(q)) {
+      var _bday170 = null;
+      try {
+        if (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.get) {
+          var _p170 = window.ZAHAR_PROFILE.get();
+          var _bs170 = _p170 ? String(_p170.birthday || _p170.bday || ((_p170.facts && _p170.facts.birthday) || '')) : '';
+          if (_bs170) { var _bm170 = _bs170.match(/(\d{1,2})\s*[.-]\s*(\d{1,2})/); if (_bm170) _bday170 = { d: parseInt(_bm170[1], 10), m: parseInt(_bm170[2], 10) }; }
+        }
+      } catch (eP170) {}
+      if (!_bday170) {
+        try {
+          var _ev170 = (window.P139 && typeof window.P139.getEvents === 'function') ? window.P139.getEvents() : [];
+          for (var _ei170 = _ev170.length - 1; _ei170 >= 0; _ei170--) {
+            var _et170 = _ev170[_ei170] ? String(_ev170[_ei170].t || '') : '';
+            if (_et170 && /^день\s+рожден[а-яёіѣ]*$/i.test(_et170) && !/жены?|муж|сын|доч|брат|сестр/i.test(_et170)) { _bday170 = { d: Number(_ev170[_ei170].d), m: Number(_ev170[_ei170].m) }; break; }
+          }
+        } catch (eE170) {}
+      }
+      window.__zaharChatHandled155 = true;
+      if (_bday170 && _bday170.d >= 1 && _bday170.d <= 31 && _bday170.m >= 1 && _bday170.m <= 12) {
+        var _MB170 = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+        window.__zaharTail11 = true; try { window.zaharStamp121('chat'); } catch (eS170a) {}
+        return femizeOut(fillN11('День вашего рожденія записанъ у меня въ тетрадкѣ, {N}: ' + _bday170.d + '-го ' + (_MB170[_bday170.m - 1] || '') + '!'));
+      }
+      window.__zaharTail11 = true; try { window.zaharStamp121('chat'); } catch (eS170b) {}
+      return femizeOut(fillN11('Въ тетрадкѣ о днѣ вашего рожденія покаместъ пусто, {N}. Назовите число и мѣсяцъ — впишу по чину!'));
+    }
+  } catch (eB170) {}
+  /* №170: «есть праздник в этот день» — одноходовый контекстъ отъ «что за дата» */
+  try {
+    if (/есть\s+(?:ли\s+)?праздник\s+в\s+этот\s+день|праздник\s+в\s+этот\s+день/i.test(q)) {
+      var _hc170 = window.__zaharHolPlainCtx132;
+      if (_hc170) { var _hm170 = (_hc170.mn != null) ? _hc170.mn : _hc170.m; } /* №170д: контекст пишет mn — слушатель теперь читает и mn, и m */
+      if (_hc170 && ((window.__zaharTurn59e || 0) - (_hc170.turn || 0) <= 1) && _hc170.d >= 1 && _hc170.d <= 31 && _hm170 >= 1 && _hm170 <= 12) {
+        var _MH170 = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+        var _hd170 = null;
+        try { if (typeof window.holidayOnDate57 === 'function') _hd170 = window.holidayOnDate57(_hc170.d + ' ' + (_MH170[_hm170 - 1] || '')); } catch (eH170) {}
+        var _hol170 = (typeof _hd170 === 'string' && _hd170.indexOf('праздникъ:') >= 0) ? _hd170.split('праздникъ:')[1].split(',')[0].trim() : null;
+        window.__zaharChatHandled155 = true; window.__zaharTail11 = true; try { window.zaharStamp121('chat'); } catch (eS170c) {}
+        if (_hol170) return femizeOut(fillN11(_hc170.d + '-е ' + (_MH170[_hm170 - 1] || '') + '? По святцамъ въ сей день — ' + _hol170 + ', {N}.'));
+        return femizeOut(fillN11('По святцамъ въ сей день пусто, {N}: праздника не значится.'));
+      }
+    }
+  } catch (eHC170) {}
   /* №165: «что за дата» — 2 сентября что за дата: тетрадь, профиль, святцы */
   try {
     if (/(?:что\s+з[а]\s+(?:дат|дн|числ|праз)|(?:дат|числ)\s+что\s+за)/i.test(q) && !/долгот|рассвет|восход|закат|сколько свету/i.test(q)) { /* №166: любой порядокъ словъ */
@@ -1469,10 +1515,12 @@ function zaharOuterPre103(q) {
               }
             } catch (eZE165) {}
           }
-          if (_zFound165) { window.__zaharTail11 = true; try { window.zaharStamp121('chat'); } catch (eZS165a) {} return femizeOut(fillN11(_zDate165 + ', {N}? — въ тетради моей это значится: ' + _zFound165 + '.')); }
           var _zhRaw165 = null;
           try { if (typeof window.holidayOnDate57 === 'function') _zhRaw165 = window.holidayOnDate57(_zd165 + ' ' + (_MN165[_zm165 - 1] || '')); } catch (eZH165) { _zhRaw165 = null; }
           var _zh165 = (typeof _zhRaw165 === 'string' && _zhRaw165.indexOf('праздникъ:') >= 0) ? _zhRaw165.split('праздникъ:')[1].split(',')[0].trim() : null;
+          try { window.__zaharHolPlainCtx132 = { d: _zd165, mn: _zm165, turn: (window.__zaharTurn59e || 0), ts: Date.now() }; } catch (eHC170b) {} /* №170: одноходовый контекстъ даты */
+          if (_zFound165 && _zh165) { window.__zaharTail11 = true; try { window.zaharStamp121('chat'); } catch (eZS170a) {} return femizeOut(fillN11(_zDate165 + ', {N}? — въ тетради моей это значится: ' + _zFound165 + ', а по святцамъ въ сей день еще и ' + _zh165 + ' стоитъ!')); } /* №170: оба факта въ одной репликѣ */
+          if (_zFound165) { window.__zaharTail11 = true; try { window.zaharStamp121('chat'); } catch (eZS165a) {} return femizeOut(fillN11(_zDate165 + ', {N}? — въ тетради моей это значится: ' + _zFound165 + '.')); }
           if (_zh165) { window.__zaharTail11 = true; return femizeOut(fillN11(_zDate165 + ' — по святцамъ это ' + _zh165 + ', {N}.')); }
           window.__zaharTail11 = true; try { window.zaharStamp121('chat'); } catch (eZS165) {}
           return femizeOut(fillN11(_zDate165 + ' — въ тетради моей о семъ пусто и въ святцахъ не значится, {N}. Дата какъ дата.'));
@@ -5869,7 +5917,7 @@ var FAMILY = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_P
     if (/тебе|тебя|у тебя|(?:(?:^|[^а-я])тво[йяеимх])|(?:(?:^|[^а-я])вам)|(?:(?:^|[^а-я])ваш)|захар/.test(n)) return fill(pick(AGE_SELF46));
     /* №125: фолбэк не переспрашиваетъ записанное — тетрадка первенствуетъ */
     var _myA125 = window.ZAHAR_USER_AGE || st.age || ((window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.get === 'function') ? (Number(window.ZAHAR_PROFILE.get().age) || 0) : 0) || null;
-    if (_myA125) return fill(pick(['Въ тетрадке у меня записано: вамъ {AGE}, {N}. Такъ вы о себѣ докладывали.', 'Помню, {N}: {AGE} вамъ. Тетрадка не врѣтъ.'])).replace(/\{AGE\}/g, numWords(_myA125) + ' ' + yearWord(_myA125));
+    if (typeof _myA125 === 'number' && _myA125 > 0) return fill(pick(['Въ тетрадке у меня записано: вамъ {AGE}, {N}. Такъ вы о себѣ докладывали.', /* №170: строку «не записалъ» не читаемъ */ 'Помню, {N}: {AGE} вамъ. Тетрадка не врѣтъ.'])).replace(/\{AGE\}/g, numWords(_myA125) + ' ' + yearWord(_myA125));
     try { window.__zaharAgeAsked = true; } catch (eAgeQ15) {} /* эт.15 №84 */
     return fill(pick(['Коль дѣло о вашемъ возрастѣ, {N}, — доложите: сколько годовъ? Въ тетрадку запишу.', 'О возрастѣ вашемъ въ тетрадкѣ пусто, {N}. Доложите — запишу и вежливость по нему выправлю.']));
   }
@@ -12268,7 +12316,7 @@ function pre87(q) {
       }
       if (_isPat125) {
         /* эт.12б: отчество безъ возраста — принять на совести гостя (№128 безъ patT) */
-        var _isPatAsk15 = /(?:какое|каково|помниш[ъь]?|записан)/i.test(_g125); /* №93: «помнишь» нормализация съѣдаеть ь — помнишъ */ /* эт.15 №86 */
+        var _isPatAsk15 = /(?:какое|каково|помниш[ъь]?|записан|знаеш[ъь]?)/i.test(_g125); /* №170: «знаешь» въ условіи */ /* №93: «помнишь» нормализация съѣдаеть ь — помнишъ */ /* эт.15 №86 */
         try {
           /* эт.15 №86: одиночное отчество — «моё отчество сергеевичъ» */
           var _mPatSolo15 = _g125.match(/(?:мо[её]|у\s+меня)?\s*отчество\s+([а-яё]+(?:ович|евич|ична|инична|евна|овна|вна|вич|ич)[ъь]?)/i);
@@ -13053,7 +13101,7 @@ if (fx) return fillN(fx);
       });
     }
     r = r.replace(/часъ\s+ливень/gi, 'часъ. Ливень').replace(/сгинетъ\s+давленіе/gi, 'сгинетъ. Давленіе');
-    if (/сколькихъ годовъ вы|сколько вамъ годовъ/.test(r)) { st.ask = true; st.askedTurn = st.turn; save(); return r; }
+    if (/(?:сколькихъ годовъ вы|сколько вамъ годовъ|что за лѣта вашія)/.test(r)) { st.ask = true; st.askedTurn = st.turn; try { window.__zaharAgeAsked = true; } catch (eAge170) {} save(); return r; } /* №170: «что за лѣта вашія» взводитъ ожиданіе */
     if (!nm() && !window.ZAHAR_USER_AGE && !(function () { try { var _nbA122 = (typeof zaharMemory === 'function') ? zaharMemory() : null; return _nbA122 && _nbA122.notebook && _nbA122.notebook.age > 0; } catch (eA122) { return false; } })() && !st.ask && st.tries < 2 && Date.now() > (st.cd || 0) && TOPIC87.test(s)) { /* №109: возрастъ — только гостю съ именемъ */
       r += fillN((function () { var _aq101 = [AGE_Q].concat(AGEQX101); return _aq101[Math.floor(Math.random()*_aq101.length)]; })());
       st.ask = true; st.askedTurn = st.turn; save();
@@ -13311,6 +13359,8 @@ var MOON103 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_
     } else if (/(?:мне|мѣ)\s*(\d{1,3})\s*(?:лѣт|лет|год|года)/.test(q)) {
       var ag = parseInt(q.match(/(?:мне|мѣ)\s*(\d{1,3})\s*(?:лѣт|лет|год|года)/)[1], 10);
       var bk = book(); bk.age = ag; persistNotebook();
+      try { window.ZAHAR_USER_AGE = ag; } catch (eAgeZ170) {} /* №170д: возрастъ гостя и въ машинномъ окнѣ */
+      try { if (window.ZAHAR87) window.ZAHAR87.age = ag; } catch (eAgeZ170b) {}
       r = numText(ag) + ' ' + yearForm(ag) + ', {N}? Запишу въ тетрадку — память у меня депешная.';
       if (ag >= 31) { r += ' А какъ по отчеству васъ величать?'; _ctx103 = 'patronymic'; }
     /* — сорта чая при контекстѣ — */
