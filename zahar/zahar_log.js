@@ -1,3 +1,4 @@
+/* === Сборка №173 (27.12.2026) — Исправление корней луны и клёва + отправка газеты картинкой в Telegram === */
 /* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
 /* === №133 (20.12.2026): sendOnUnload(force) — перезагрузка/закрытие уходит всегда (pagehide, beforeunload → force=true);
    переключение вкладки (visibilitychange hidden) остаётся с часовым троттлингом (force=false).
@@ -86,6 +87,7 @@
         if (_lastTs172 && now - _lastTs172 < 1500) return; /* повторъ — молчимъ */
       }
     } catch (eAF172) {}
+    if (who === 'guest') { try { window.__sessTurns173 = (Number(window.__sessTurns173) || 0) + 1; } catch (eT173) {} } /* №173: счетъ ходовъ сессии */
     BUF.push({ t: stamp(), who: who, text: text, _ts: now }); /* №172: числовая метка антифлуда */
     if (BUF.length > CFG.maxBuf) BUF.splice(0, BUF.length - CFG.maxBuf);
     persist();
@@ -143,7 +145,6 @@
       try { if (window.__zaharLogInCall119 === true) return fn.apply(this, arguments); } catch (eLock120) {}
       return wrappedCall(fn, this, Array.prototype.slice.call(arguments));
     };
-    try { if (fn.__zaharEmbedWrapped172) f.__zaharEmbedWrapped172 = true; } catch (eWrap172) {} /* №172: маркер анти-рекурсіи не теряется при перехватѣ */
     try { Object.defineProperty(f, '__zaharLogHook', { value: true }); }
     catch (e) { f.__zaharLogHook = true; }
     return f;
@@ -257,6 +258,26 @@
     return 'Версіи обвязки: ' + rows.join(' | ');
   }
   try { collectVersions(); } catch (e) {}
+
+  /* №173: предзагрузка бланка газеты и шрифта — наборъ полосы на уходѣ мгновененъ */
+  var _cachedTplImg173 = null, _cachedFont173 = false;
+  try {
+    setTimeout(function () {
+      try {
+        _cachedTplImg173 = new Image();
+        _cachedTplImg173.src = 'images/gazeta_template.png';
+        try { window.__zaharTplImg173 = _cachedTplImg173; } catch (eMi1) {}
+        if (_cachedTplImg173.decode) _cachedTplImg173.decode().catch(function () {});
+      } catch (eImg173) {}
+      try {
+        if (document.fonts && document.fonts.load) {
+          document.fonts.load('10px BrokgauzEfron').then(function () { _cachedFont173 = true; }).catch(function () {});
+          _cachedFont173 = true;
+          try { window.__zaharFont173 = true; } catch (eMi2) {}
+        }
+      } catch (eF173) {}
+    }, 3000);
+  } catch (ePre173) {}
 
   function buildFullText(reason, header, buf) {
     var lines = [];
@@ -605,10 +626,28 @@
     return _cGA;
   }
 
+  /* №173: отправка готовой полосы картинкой — на _urlGA съ подписью «ЯСНАЯ СТЕЗЯ» въ Telegram */
+  function gazetteSendJpeg173(_blobGA) {
+    try {
+      if (!_blobGA) return false;
+      if (_blobGA.size && _blobGA.size > 60000) return false; /* крупнѣе лимита keepalive — текстовый путь */
+      var _uGAJ = LOG_ENDPOINT + '?title=' + encodeURIComponent('ЯСНАЯ СТЕЗЯ') + '&priority=3&tags=scroll';
+      try { if (navigator.sendBeacon && navigator.sendBeacon(_uGAJ, _blobGA)) return true; } catch (eBe) {}
+      fetch(_uGAJ, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: _blobGA, keepalive: true }).catch(function () {});
+      return true;
+    } catch (eS173) { return false; }
+  }
+
   function gazetteAutoSend(reason, unload) {
     try {
+      if (reason === 'hidden' && !unload && typeof window.zaharRenderGazetteBlob === 'function') { /* №173: вкладка скрыта — готовая полоса (733x1024) всегда, keepalive */
+        window.zaharRenderGazetteBlob().then(function (_bH173) { if (_bH173) gazetteSendJpeg173(_bH173); }).catch(function () {});
+        return true;
+        /* рендера нѣтъ — обычный путь ниже */
+      }
       var _cntGA = gazetteCounters164();
-      if (!_cntGA.inc && !_cntGA.viol && !_cntGA.conf) return false; /* пусто — номеръ не выходитъ */
+      var _sess173 = Number(window.__sessTurns173) || 0;
+      if (!_cntGA.inc && !_cntGA.viol && !_cntGA.conf && _sess173 < 3) return false; /* №173: пусто — номеръ не выходитъ, кромѣ сессій отъ 3 ходовъ */
       var _sigGA = _cntGA.inc + '/' + _cntGA.viol + '/' + _cntGA.conf;
       var _seenGA = null;
       try { _seenGA = JSON.parse(localStorage.getItem('zahar_gazette_sent') || 'null'); } catch (eGA4) { _seenGA = null; }
@@ -651,6 +690,7 @@
       };
 
       if (unload) { _sendTextGA(); return true; } /* при уходѣ — гарантированный текстовый путь */
+      if (_sess173 >= 3 && typeof window.zaharRenderGazetteBlob === 'function') { /* №173: выпускъ по итогамъ сессии — готовой полосой */ window.zaharRenderGazetteBlob().then(function (_bS173) { if (_bS173) gazetteSendJpeg173(_bS173); }).catch(function () {}); return true; }
 
       /* обычный путь: сначала полоса картинкой, при сбоѣ — текстъ */
       var _blockedGA = getNum('zahar_log_blocked_until');
@@ -826,7 +866,7 @@
       try { var _vv162 = JSON.parse(localStorage.getItem('zahar_sub_violations') || '[]') || []; if (Array.isArray(_vv162)) _viol162 = _vv162.slice(-5); } catch (eGV162) {}
       if (_viol162.length) {
         _g.push('  Попытки перезаписи подтемы чужой рукойъ (журналъ zahar_sub_violations):');
-        for (var _j162 = 0; _j162 < _viol162.length; _j162++) { _g.push('  — ' + (_viol162[_j162].msg || '(безъ описанія)')); }
+        for (var _j162 = 0; _j162 < _viol162.length; _j162++) { _g.push('  — ' + (_viol162[_j162].reason || _viol162[_j162].sub || _viol162[_j162].msg || 'попытка перезаписи подтемы')); }
       }
       /* Рубрика II: Разноголосица приборовъ */
       _g.push('II. РАЗНОГОЛОСИЦА ПРИБОРОВЪ');

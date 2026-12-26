@@ -1,3 +1,4 @@
+/* === Сборка №173 (27.12.2026) — Исправление корней луны и клёва + отправка газеты картинкой в Telegram === */
 /* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
 
 /* №172: реле клёва (Шина 9 — KLEV). Вынесено изъ zahar_chat_171.js: Z74_KLEVW, z74kshort,
@@ -17,7 +18,8 @@
   function pick() { var f = window.zaharPick172; return f ? f.apply(null, arguments) : ''; }
   function prePick11() { var f = window.zaharPrePick11; return f ? f.apply(null, arguments) : ''; }
   function fillN11() { var f = window.zaharFillN11; return f ? f.apply(null, arguments) : ''; }
-  function __zDeck156() { var f = window.zaharDeck156w; return f ? f.apply(null, arguments) : ''; }
+  function __zDeck156() { var f = window.zaharDeck156w; return (typeof f === 'function') ? f.apply(null, arguments) : ''; }
+  function __zDeckIdx156() { var f = window.zaharDeckIdx156w; if (typeof f === 'function') return f.apply(null, arguments); /* №173: фолбэк — случайный индексъ */ var _p173 = arguments[0]; return _p173 && _p173.length ? Math.floor(Math.random() * _p173.length) : 0; }
   function z74canon() { var f = window.z74canon172; return f ? f.apply(null, arguments) : ''; }
   function zaharFishOf() { var f = window.zaharFishOf172; return f ? f.apply(null, arguments) : null; }
   function zaharCulmClock136() { var f = window.zaharCulmClock136; return f ? f.apply(null, arguments) : null; }
@@ -59,6 +61,7 @@ var Z74_KLEVW = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHA
   function z74kphrase(sc) {
     sc = Math.min(10, Math.max(1, sc));
     var pool = Z74_KLEVW[sc];
+    if (!pool || !pool.length) return Z74_KSHORT[sc]; /* №173: пустой пул — короткая форма вместо паденья */
     var i, tries = 0;
     do { i = __zDeckIdx156(pool); tries++; }
     while (pool.length > 1 && Z74_KRING[sc] === i && tries < 8);
@@ -79,14 +82,53 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
 
   /* №114-3.7б: пулы Z74_PRES_FLAT/FALL/RISE сняты (мёртвые, ссылокъ нѣтъ) */
 
+  /* №173: живой прогнозъ клѣва — по погодѣ (zaharWxDays75) и фазѣ луны (moonCat78), пока полка не встала */
+  /* №173: немедленная загрузка полки клѣва при старте модуля — безъ нея K74 пустъ */
+  function zaharKlevBoot173() {
+    try {
+      fetch('data/klev.json?v=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j) return;
+        K74.data = (j && j.days) ? j : { date: (j && j.date) || null, days: (j && j.days) || [] };
+        K74.ts = Date.now();
+        try { console.log('[zahar_klev] №173: полка клѣва встала: ' + ((K74.data.days || []).length) + ' дней'); } catch (eLB3) {}
+      }).catch(function () {});
+    } catch (eLB4) {}
+  }
+  try { zaharKlevBoot173(); } catch (eLB5) {}
+
+  function zaharKlevLive173(s) {
+    var wx = null, mc = null;
+    try { if (typeof window.zaharWxDays75 === 'function') wx = window.zaharWxDays75(); } catch (eW75) {}
+    try { if (typeof window.moonCat78 === 'function') mc = window.moonCat78(); } catch (eM78) {}
+    if (wx == null && mc == null) return null; /* ни погоды, ни луны — молчимъ честно */
+    var sc = 5;
+    var mcName = String((mc && (mc.name || mc.cat)) || mc || '');
+    if (/новолун|нова/.test(mcName)) sc = 3; else if (/полнолун|полн/.test(mcName)) sc = 4; else if (/растущ|молод|прибыв/.test(mcName)) sc = 6;
+    try {
+      if (wx && wx.length) {
+        var w0 = wx[0] || {};
+        var cond = String(w0.condition || w0.descr || '').toLowerCase();
+        if (/дожд|снег|гроз|лив/.test(cond)) sc -= 2;
+        else if (/ясн|чист/.test(cond)) sc += 1;
+        var pr = Number(w0.pressure || 0);
+        if (pr && Math.abs(pr - 750) > 12) sc -= 1;
+      }
+    } catch (eW75b) {}
+    sc = Math.min(10, Math.max(1, sc));
+    var p = [];
+    p.push(femizeOut(fill('Полка съ гидропостомъ еще съ колесъ не встала, {N}, но клѣвъ я считаю живымъ счетомъ: по погодѣ и по мѣсяцу нынѣ «' + Z74_KSHORT[sc] + '»: ' + z74tail(sc))));
+    try { window.__zaharLastTopic97 = 'klev'; } catch (eT97lv) {}
+    return p.join(' ');
+  }
+
   function zaharKlevReply(s) {
-    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) return null; /* Канонъ VI: релейный замок Шины 9 (KLEV) */
+    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec173 = window.__zaharLamp1Decision154; if (_dec173 && _dec173.turn === window.__zaharTurn59) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
     /* №112 п.1: fillN — местная тень (fillN живёт въ другомъ IIFE, здесь объявлена только fill) */
     var fillN = fill;
     /* №107 п.1: данные клёва подтягиваются при пустой полке до возврата null */
     try { zaharKlevDataGrab103(); } catch (eKg107r) {}
     var d = K74.data;
-    if (!d || !d.days || !d.days.length || !_klevToday129(d)) return null; /* №129: устарѣвшая полка — сводку не строимъ */
+    if (!d || !d.days || !d.days.length || !(typeof _klevToday129 === 'function' ? _klevToday129(d) : (d.date === new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0') + '-' + String(new Date().getDate()).padStart(2, '0')))) return zaharKlevLive173(s); /* №173: пустая полка — живой счетъ, заглушки нѣтъ */
     try { window.__zaharLastTopic97 = 'klev'; } catch (eT97k) {}
     var di = zaharKlevDayIndex(s);
     /* №137: общий вопросъ о клеве (безъ дня и «завтра») — до 13:00 сводка на нынѣ, опосля — на завтра */
@@ -387,7 +429,7 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
   }
 
   function zaharFishReply(s, _fidx189) {
-    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) return null; /* Канонъ VI: релейный замок Шины 9 (KLEV) */
+    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec173 = window.__zaharLamp1Decision154; if (_dec173 && _dec173.turn === window.__zaharTurn59) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
     try { window.zaharFishReply = zaharFishReply; } catch (eExp190) {} /* №190 эт.7: выносъ на окно — ворота №101 зовутъ съ чужой зоны */
     /* №190 эт.7: согласіе со сговоромъ — прежде всѣхъ дверей свода, по живой рыбьей нитѣ */
     try {
@@ -556,7 +598,7 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
   }
 
   function zaharBiteReply(n) {
-    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) return null; /* Канонъ VI: релейный замок Шины 9 (KLEV) */
+    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec173 = window.__zaharLamp1Decision154; if (_dec173 && _dec173.turn === window.__zaharTurn59) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
     var mo = new Date().getMonth();
     var MN = ['январе','феврале','марте','апреле','мае','іюне','іюле','августе','сентябре','октябре','ноябре','декабре'];
     var t = null;

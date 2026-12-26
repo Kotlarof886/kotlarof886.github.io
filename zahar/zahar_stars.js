@@ -837,6 +837,7 @@ function starsReply(q) {
   try { window.zaharStarsSurvey139 = surveyReply; } catch (eSvEx139) {}
 })();
 
+/* === Сборка №173 (27.12.2026) — Исправление корней луны и клёва + отправка газеты картинкой в Telegram === */
 /* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
 
 /* №172: реле астрономіи (Шина 6 — SKY/STARS). Вынесено изъ zahar_chat_171.js: кульминація (136),
@@ -1050,12 +1051,13 @@ var MNT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_S
   function ZaharSkyGuard77Core(q) {
     var s = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
     if (!s) return null;
+    if (/полнолун/.test(s) && /(?:(?:^|[^а-я])когда)|какого числа|какой день|ближайш/.test(s)) { if (typeof window.zaharJobOff172 === 'function') window.zaharJobOff172(); return femizeOut(fill(moonFull70Core())); }
     if (/новолун/.test(s) && /(?:(?:^|[^а-я])когда)|какого числа|какой день/.test(s)) {
       if (typeof window.zaharJobOff172 === 'function') window.zaharJobOff172();
       return femizeOut(fill(moonNew77()));
     }
     /* №136: кульминація луны — прежде лунной ловушки */
-    try { var _cr136s = ZaharCulmReply136Core(s); if (_cr136s) { window.zaharJobOff172(); return femizeOut(fill(_cr136s)); } } catch (eCR136s) {}
+    try { var _cr136s = ZaharCulmReply136Core(s); if (_cr136s) { if (typeof window.zaharJobOff172 === 'function') window.zaharJobOff172(); return femizeOut(fill(_cr136s)); } } catch (eCR136s) {}
     if (/(?:(?:^|[^а-я])лун|полнолуние|полнолуния|полуночи|новолуний|полнолун|новолуние|полунощницы|новолуния|полнолуний|полнолунную)/.test(s) && !/полнолун|новолун/.test(s)) {
       if (typeof window.zaharJobOff172 === 'function') window.zaharJobOff172();
       return femizeOut(fill('Луна нынчѣ, {N}, ' + moonPhase77().replace(/^луна\s+/, '') + '. ' + moonTail78(moonCat78(), '')));
@@ -1068,10 +1070,10 @@ var MNT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_S
   }
 
   /* №172: публичные обёртки съ замкомъ Шины 6 — надъ ядрами */
-  function zaharCulmReply136(q) { if (busLock6()) return null; return ZaharCulmReply136Core(q); }
-  function moonFull70() { if (busLock6()) return null; return moonFull70Core(); }
-  function moonNew77() { if (busLock6()) return null; return moonNew77Core(); }
-  function zaharSkyGuard77(q) { if (busLock6()) return null; return ZaharSkyGuard77Core(q); }
+  function zaharCulmReply136(q) { return ZaharCulmReply136Core(q); }
+  function moonFull70() { return moonFull70Core(); }
+  function moonNew77() { return moonNew77Core(); }
+  function zaharSkyGuard77(q) { return ZaharSkyGuard77Core(q); }
 
   /* №172: экспорты на окно (перезаписываютъ шимы чата настоящими движками) */
   try { window.zaharMoonFrac136 = zaharMoonFrac136; } catch (eE172m1) {}
