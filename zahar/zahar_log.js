@@ -1,4 +1,4 @@
-/* === Сборка №173 (27.12.2026) — Исправление корней луны и клёва + отправка газеты картинкой в Telegram === */
+/* === Сборка №174 (27.12.2026) — Самообеспечение клёва + intent-first + отправка полосы газеты в Telegram === */
 /* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
 /* === №133 (20.12.2026): sendOnUnload(force) — перезагрузка/закрытие уходит всегда (pagehide, beforeunload → force=true);
    переключение вкладки (visibilitychange hidden) остаётся с часовым троттлингом (force=false).
@@ -487,6 +487,7 @@
         } catch (e) {}
       }
 
+      if (sent) { try { _stampDedupGA(); } catch (eGA5u) {} } /* №174: дедупъ — только послѣ рѣальной отправки */
       if (!sent) { allOk = false; break; }
     }
 
@@ -496,7 +497,7 @@
       setNum('zahar_log_last_sent', Date.now());
       LOG.lastOk = stamp();
       console.log('[zahar_log] при уходе (' + reason + ', force=' + !!force + ') отправлено реплик: ' + snapshot.length);
-        try { gazetteAutoSend(reason, true); } catch (eGA163u) {} /* №163: свежий номеръ — до сброса дайджеста */
+        try { gazetteAutoSend(reason, reason !== 'hidden'); } catch (eGA163u) {} /* №174: при hidden — асинхронный JPEG-путь, при уходѣ — быстрый текстовый */
       try {
         var _arrD132u = digestRead118();
         if (_arrD132u && _arrD132u.length) {
@@ -535,14 +536,13 @@
       var _doneGZ = false;
       var _finishGZ = function (v) { if (!_doneGZ) { _doneGZ = true; resolve(v || null); } };
       try {
-        var _imgGZ = new Image();
-        _imgGZ.onload = async function () {
+        var _drawGZ = async function (_imgObj) { /* №174: общая вёрстка — бланкъ изъ кэша или изъ сѣти */
           try { if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load('16px "BrokgauzEfron"'), new Promise(function (r) { setTimeout(r, 1200); })]); } catch (eFont) {} /* №167: шрифтъ BrokgauzEfron — с безопаснымъ фолбэкомъ */
           try {
             var _cvGZ = document.createElement('canvas');
             _cvGZ.width = 733; _cvGZ.height = 1024;
             var _cxGZ = _cvGZ.getContext('2d');
-            _cxGZ.drawImage(_imgGZ, 0, 0, 733, 1024);
+            _cxGZ.drawImage(_imgObj, 0, 0, 733, 1024);
             /* дата въ окошкѣ шапки подъ «ВЫПУСКЪ ОТЪ» */
             var _monGZ = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
             var _nGZ = new Date();
@@ -587,11 +587,17 @@
             _cvGZ.toBlob(function (_blobGZ) { _finishGZ(_blobGZ); }, 'image/jpeg', 0.82);
           } catch (eGZr) { _finishGZ(null); }
         };
-        var _tplGZ = ['images/gazeta_template.png', '/images/gazeta_template.png'];
-        var _tplI165 = 0;
-        _imgGZ.onerror = function () { _tplI165++; if (_tplI165 < _tplGZ.length) { _imgGZ.src = _tplGZ[_tplI165]; } else { _finishGZ(null); } }; /* №165: сначала относительный путь, потомъ абсолютный */
-        _imgGZ.src = _tplGZ[_tplI165];
-        setTimeout(function () { _finishGZ(null); }, 6000); /* бланкъ не пришелъ — откатъ на текстъ */
+        if (window.__zaharTplImg173 && window.__zaharTplImg173.complete && window.__zaharTplImg173.naturalWidth > 0) { /* №174: бланкъ уже въ кэшѣ — рисуемъ сразу, безъ вторичной загрузки */
+          _drawGZ(window.__zaharTplImg173);
+        } else {
+          var _imgGZ = new Image();
+          var _tplGZ = ['images/gazeta_template.png', '/images/gazeta_template.png'];
+          var _tplI165 = 0;
+          _imgGZ.onload = function () { _drawGZ(_imgGZ); };
+          _imgGZ.onerror = function () { _tplI165++; if (_tplI165 < _tplGZ.length) { _imgGZ.src = _tplGZ[_tplI165]; } else { _finishGZ(null); } }; /* №165: сначала относительный путь, потомъ абсолютный */
+          _imgGZ.src = _tplGZ[_tplI165];
+        }
+        setTimeout(function () { if (!_doneGZ) { try { console.log('[zahar_log] gazette render timeout — бланкъ/шрифтъ не подоспѣли'); } catch (eGZt) {} } _finishGZ(null); }, 10000); /* №174: бланкъ не пришелъ — откатъ на текстъ */
       } catch (eGZo) { _finishGZ(null); }
     });
   };
@@ -627,13 +633,18 @@
   }
 
   /* №173: отправка готовой полосы картинкой — на _urlGA съ подписью «ЯСНАЯ СТЕЗЯ» въ Telegram */
-  function gazetteSendJpeg173(_blobGA) {
+  function gazetteSendJpeg173(_blobGA, _okCb) {
     try {
       if (!_blobGA) return false;
-      if (_blobGA.size && _blobGA.size > 60000) return false; /* крупнѣе лимита keepalive — текстовый путь */
+      if (_blobGA.size && _blobGA.size > 200000) return false; /* №174: предохранитель 200 КБ — 733×1024 JPEG вѣситъ 65–95 КБ, порогъ 60 КБ молча убивалъ отправку */
       var _uGAJ = LOG_ENDPOINT + '?title=' + encodeURIComponent('ЯСНАЯ СТЕЗЯ') + '&priority=3&tags=scroll';
-      try { if (navigator.sendBeacon && navigator.sendBeacon(_uGAJ, _blobGA)) return true; } catch (eBe) {}
-      fetch(_uGAJ, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: _blobGA, keepalive: true }).catch(function () {});
+      /* №174: безъ sendBeacon и безъ keepalive — оба режутъ тѣло > 64 КБ; дедупъ — только по r.ok */
+      fetch(_uGAJ, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: _blobGA })
+        .then(function (r) {
+          try { console.log('[zahar_log] полоса отправлена картинкой: ' + (_blobGA.size || 0) + ' байтъ — ' + (r && r.ok ? 'ok' : ('сбой HTTP ' + (r && r.status)))); } catch (eGAJl) {}
+          if (r && r.ok && _okCb) { try { _okCb(); } catch (eGAJc) {} }
+        })
+        .catch(function (eGAJ) { try { console.log('[zahar_log] сбой отправки полосы: ' + ((eGAJ && eGAJ.message) || eGAJ)); } catch (eGAJ2) {} });
       return true;
     } catch (eS173) { return false; }
   }
@@ -652,7 +663,12 @@
       var _seenGA = null;
       try { _seenGA = JSON.parse(localStorage.getItem('zahar_gazette_sent') || 'null'); } catch (eGA4) { _seenGA = null; }
       if (_seenGA && _seenGA.sig === _sigGA && (Date.now() - (_seenGA.ts || 0) < 30 * 60000)) return false; /* тотъ же номеръ — не шлемъ второй разъ */
-      try { localStorage.setItem('zahar_gazette_sent', JSON.stringify({ sig: _sigGA, ts: Date.now() })); } catch (eGA5) {}
+      var _dedupGAsent = false; /* №174: дедупъ — только послѣ рѣальной отправки */
+      var _stampDedupGA = function () {
+        if (_dedupGAsent) return;
+        _dedupGAsent = true;
+        try { localStorage.setItem('zahar_gazette_sent', JSON.stringify({ sig: _sigGA, ts: Date.now() })); } catch (eGA5) {}
+      };
 
       var _paramsGA = new URLSearchParams({ title: 'ЯСНАЯ СТЕЗЯ', priority: '3', tags: 'scroll' });
       var _urlGA = LOG_ENDPOINT + '?' + _paramsGA.toString();
@@ -680,7 +696,7 @@
             } else {
               (function (_cu, _body) {
                 fetch(_cu, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: _body, keepalive: true })
-                  .then(function (r) { if (r && (r.status === 429 || r.status === 403)) setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs); })
+                  .then(function (r) { if (r && (r.status === 429 || r.status === 403)) setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs); else if (r && r.ok) _stampDedupGA(); })
                   .catch(function () {});
               })(_cuGA, _chunksGA[_cgz]);
             }
@@ -698,9 +714,9 @@
       if (typeof window.zaharRenderGazetteBlob === 'function') {
         window.zaharRenderGazetteBlob().then(function (_blobGA) {
           if (_blobGA) {
-            fetch(_urlGA, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: _blobGA, keepalive: true })
+            fetch(_urlGA, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: _blobGA }) /* №174: безъ keepalive — режетъ тѣло > 64 КБ */
               .then(function (r) {
-                if (r && r.ok) console.log('[zahar_log] полоса «ЯСНАЯ СТЕЗЯ» отправлена (' + reason + ')');
+                if (r && r.ok) { _stampDedupGA(); console.log('[zahar_log] полоса «ЯСНАЯ СТЕЗЯ» отправлена (' + reason + ')'); }
                 else if (r && (r.status === 429 || r.status === 403)) { setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs); _sendTextGA(); }
                 else _sendTextGA();
               })
