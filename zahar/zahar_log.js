@@ -1,4 +1,4 @@
-/* === Сборка №166 (26.12.2026) — Канон v1.1 (Раздел IV: Матрица владения состоянием) + вёрстка газеты === */
+/* === Сборка №167 (26.12.2026) — Шрифт BrokgauzEfron в газете + 3 фикса Канона v1.1 === */
 /* === №133 (20.12.2026): sendOnUnload(force) — перезагрузка/закрытие уходит всегда (pagehide, beforeunload → force=true);
    переключение вкладки (visibilitychange hidden) остаётся с часовым троттлингом (force=false).
    Прочие триггеры (idle, periodic, переполнение) — без изменений. === */
@@ -506,7 +506,8 @@
       var _finishGZ = function (v) { if (!_doneGZ) { _doneGZ = true; resolve(v || null); } };
       try {
         var _imgGZ = new Image();
-        _imgGZ.onload = function () {
+        _imgGZ.onload = async function () {
+          try { if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load('16px "BrokgauzEfron"'), new Promise(function (r) { setTimeout(r, 1200); })]); } catch (eFont) {} /* №167: шрифтъ BrokgauzEfron — с безопаснымъ фолбэкомъ */
           try {
             var _cvGZ = document.createElement('canvas');
             _cvGZ.width = 733; _cvGZ.height = 1024;
@@ -516,7 +517,7 @@
             var _monGZ = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
             var _nGZ = new Date();
             var _dateGZ = _nGZ.getDate() + ' ' + _monGZ[_nGZ.getMonth()] + ' 1896 г.';
-            _cxGZ.font = 'bold 17px Georgia, "Times New Roman", serif';
+            _cxGZ.font = 'bold 18px "BrokgauzEfron", Georgia, serif';
             _cxGZ.fillStyle = '#2b2118';
             _cxGZ.textAlign = 'center';
             _cxGZ.fillText(_dateGZ, 366, 152);
@@ -527,7 +528,7 @@
               var _gtxGZ = (typeof window.zaharGazettePreview === 'function') ? String(window.zaharGazettePreview()) : '';
               _rawGZ = _gtxGZ ? _gtxGZ.split('\n') : [];
             } catch (eGX) { _rawGZ = []; }
-            var _xGZ = 64, _yGZ = 236, _maxW = 605, _maxY = 965; /* №166: вёрстка по бланку — уточнённые координаты */
+            var _xGZ = 64, _yGZ = 238, _maxW = 605, _maxY = 965; /* №166: вёрстка по бланку — уточнённые координаты */
             var _wrapGZ = function (txt, maxW) {
               var _outW = [];
               if (!txt) return _outW;
@@ -545,12 +546,12 @@
               var _lineGZ = _rawGZ[_lGZ];
               if (!(_lineGZ && _lineGZ.trim())) continue;
               if (/^[╔║╚═]/.test(_lineGZ.trim())) continue; /* рамки-шапки на полосу не кладемъ */
-              if (/^I\.\s|^II\.\s|^III\.\s/.test(_lineGZ.trim())) _cxGZ.font = 'bold 17px Georgia, "Times New Roman", serif';
-              else _cxGZ.font = '15px Georgia, "Times New Roman", serif';
+              if (/^I\.\s|^II\.\s|^III\.\s/.test(_lineGZ.trim())) { _yGZ += 10; _cxGZ.font = 'bold 18px "BrokgauzEfron", Georgia, serif'; } /* №167: отступъ 10px передъ заголовкомъ рубрики */
+              else _cxGZ.font = '15px "BrokgauzEfron", Georgia, serif';
               var _partsGZ = _wrapGZ(_lineGZ.trim(), _maxW);
               for (var _pGZ = 0; _pGZ < _partsGZ.length && _yGZ <= _maxY; _pGZ++) {
                 _cxGZ.fillText(_partsGZ[_pGZ], _xGZ, _yGZ);
-                _yGZ += 20;
+                _yGZ += 21;
               }
             }
             _cvGZ.toBlob(function (_blobGZ) { _finishGZ(_blobGZ); }, 'image/jpeg', 0.82);
@@ -844,8 +845,8 @@
           if (_dl162 && typeof _dl162 === 'object') _dk162 = Object.keys(_dl162);
         }
         if (_dk162.length) {
-          var _namedDeck166 = _dk162.filter(function (_kd166) { return String(_kd166).indexOf('obj156:') !== 0; }); /* №166: внутренніе ключи не показываемъ */
-          _deck162 = 'всего ' + _dk162.length + (_namedDeck166.length ? ' (имѣнованные: ' + _namedDeck166.slice(0, 6).join(', ') + ')' : '');
+          var _namedDeck167 = _dk162.filter(function (_kd167) { return /^[A-Za-z0-9_]{2,20}$/.test(String(_kd167)); }); /* №167: только кодовые имена пуловъ */
+          _deck162 = 'всего ' + _dk162.length + (_namedDeck167.length ? ' (именныхъ: ' + _namedDeck167.slice(0, 6).join(', ') + ' и др. — безъ повторовъ по кругу)' : '');
         }
       } catch (eGD162) {}
       _g.push('  Колоды Shuffle-Deck: ' + _deck162);

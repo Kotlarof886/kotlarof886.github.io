@@ -1,4 +1,4 @@
-/* === Сборка №166 (26.12.2026) — Канон v1.1 (Раздел IV: Матрица владения состоянием) + вёрстка газеты === */
+/* === Сборка №167 (26.12.2026) — Шрифт BrokgauzEfron в газете + 3 фикса Канона v1.1 === */
 /* === Сборка №161 (25.12.2026) — Снятие гонки слоёв g98/embed + защита sub + ходовый TTL === */
 /* === Сборка №160 (24.12.2026) — Прямой верхний шлюз Одноходового слушателя + фиксы прогона === */
 /* === Сборка №159 (24.12.2026) — Фиксы темы погоды, церкви, ружья, кашля и Promise === */
@@ -10286,7 +10286,7 @@ function moonFull70() {
   var _nameStop166 = function (w) { /* №166: единый источникъ правды — Z73_STOP_NAME + каноническій window.ZAHAR_NAME_STOP */
     var _lw = String(w || '').toLowerCase().replace(/ё/g, 'е').replace(/ъ/g, '');
     if (Z73_STOP_NAME.test(_lw)) return true;
-    try { var _cns166 = window.ZAHAR_NAME_STOP; if (_cns && _cns[_lw]) return true; } catch (eC7166) {}
+    try { var _cns166 = window.ZAHAR_NAME_STOP; if (_cns166 && _cns166[_lw]) return true; } catch (eC7166) {}
     return false;
   };
   /* №114-3.7а: пулы Z73_TIH и Z73_TIH_DONE сняты (мёртвые, ссылокъ нѣтъ) */
@@ -14247,6 +14247,52 @@ try { q = String(q).replace(/(него|нее|неё|нея)(осталось|д
     q = q.replace(/(^|[^а-яеіѣ])шампенск/gi, '$1шампанск');
     q = q.replace(/(^|[^а-яеіѣ])раскожи/gi, '$1расскажи');
   } catch (eTypo163) {}
+      /* №167: личный день рожденія — верхній перехватъ Z103 (до guardAnswer и блока 3) */
+      try {
+        var _qMy167 = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е');
+        if (/(?:когда|какого\s+числа)\s+(?:у\s+меня|мой)\s+д(?:ень|ня)\s+рожден/i.test(_qMy167)) {
+          var _kin167 = /(?:жены?|муж|сын|доч|брат|сестр|матери|отца)/.test(_qMy167) || /(?:^|[^а-яеіѣ])(?:анн|андре|виктор|мари|петр|олег|ирин|ельен)/i.test(_qMy167);
+          if (!_kin167) {
+            var _bd167 = '';
+            try {
+              if (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.get) {
+                var _p167 = window.ZAHAR_PROFILE.get();
+                if (_p167) _bd167 = String(_p167.birthday || _p167.bday || ((_p167.facts && _p167.facts.birthday) || '') || '');
+              }
+            } catch (eP167) {}
+            if (!_bd167) {
+              try {
+                var _ev167 = [];
+                try { _ev167 = JSON.parse(localStorage.getItem('zahar_events_139') || '[]') || []; } catch (eL167) { _ev167 = []; }
+                for (var _ei167 = 0; _ei167 < _ev167.length; _ei167++) {
+                  var _en167 = String((_ev167[_ei167] && _ev167[_ei167].n) || '');
+                  if (_ev167[_ei167] && _ev167[_ei167].d && /^(?:день|дня)\s+рожден[а-яеіѣ]*$/i.test(_en167.trim())) { _bd167 = 'записано'; break; }
+                }
+              } catch (eE167) {}
+            }
+            if (_bd167) {
+              var _fw167 = (typeof zaharOuterPre103 === 'function') ? zaharOuterPre103(String(q || '')) : null;
+              if (_fw167) return Promise.resolve(String(_fw167));
+            } else {
+              window.__zaharTail11 = true;
+              try { window.zaharStamp121('chat'); } catch (eS167) {}
+              var _rep167 = fillN11('Въ тетрадкѣ о днѣ вашего рожденія покаместъ пусто, {N}. Назовите число и мѣсяцъ — впишу по чину!');
+              try { if (typeof femizeOut === 'function') _rep167 = femizeOut(_rep167); } catch (eF167) {}
+              var _out167 = attach43(q, _rep167);
+              try { _lastOut103 = _out167; } catch (eO167) {}
+              return Promise.resolve(String(_out167));
+            }
+          }
+        }
+      } catch (eMB167) {}
+      /* №167: «что за дата» съ конкретной датой — прежде guardAnswer/answerDate (любой порядокъ словъ) */
+      try {
+        var _qZd167 = String(q || '');
+        if (/(?:что\s+з[а]\s+(?:дат|дн|числ|праз)|(?:дат|числ)\s+что\s+за)/i.test(_qZd167) && /\d{1,2}\s*[а-яеіѣ]{3,12}/i.test(_qZd167) && !/долгот|рассвет|восход|закат|сколько свету/i.test(_qZd167)) {
+          var _fwZ167 = (typeof zaharOuterPre103 === 'function') ? zaharOuterPre103(_qZd167) : null;
+          if (_fwZ167) return Promise.resolve(String(_fwZ167));
+        }
+      } catch (eZD167) {}
       try {
         var _sIce140 = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ъ/g, '');
         if (/(?:(?:^|[^а-я])л[еѣ]д|льд|лѣд)/.test(_sIce140) && /(?:как[аоій]|сколько|толщин|мер[яа])/.test(_sIce140)) {
