@@ -1,4 +1,4 @@
-/* === Сборка №164 (26.12.2026) — Чистка тетради событий + фиксы прогона + вёрстка газеты «ЯСНАЯ СТЕЗЯ» === */
+/* === Сборка №165 (26.12.2026) — Фикс личного дня рождения, грибов, даты, закота, переспроса месяца и бланка газеты === */
 /* === №133 (20.12.2026): sendOnUnload(force) — перезагрузка/закрытие уходит всегда (pagehide, beforeunload → force=true);
    переключение вкладки (visibilitychange hidden) остаётся с часовым троттлингом (force=false).
    Прочие триггеры (idle, periodic, переполнение) — без изменений. === */
@@ -506,7 +506,6 @@
       var _finishGZ = function (v) { if (!_doneGZ) { _doneGZ = true; resolve(v || null); } };
       try {
         var _imgGZ = new Image();
-        _imgGZ.crossOrigin = 'anonymous';
         _imgGZ.onload = function () {
           try {
             var _cvGZ = document.createElement('canvas');
@@ -556,8 +555,10 @@
             _cvGZ.toBlob(function (_blobGZ) { _finishGZ(_blobGZ); }, 'image/jpeg', 0.82);
           } catch (eGZr) { _finishGZ(null); }
         };
-        _imgGZ.onerror = function () { _finishGZ(null); };
-        _imgGZ.src = '/images/gazeta_template.png';
+        var _tplGZ = ['images/gazeta_template.png', '/images/gazeta_template.png'];
+        var _tplI165 = 0;
+        _imgGZ.onerror = function () { _tplI165++; if (_tplI165 < _tplGZ.length) { _imgGZ.src = _tplGZ[_tplI165]; } else { _finishGZ(null); } }; /* №165: сначала относительный путь, потомъ абсолютный */
+        _imgGZ.src = _tplGZ[_tplI165];
         setTimeout(function () { _finishGZ(null); }, 6000); /* бланкъ не пришелъ — откатъ на текстъ */
       } catch (eGZo) { _finishGZ(null); }
     });
