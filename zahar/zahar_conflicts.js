@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: edd55b76d997 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 9f256c37d379 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -1369,7 +1369,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 1
+    "n": 3
    },
    {
     "f": "words",
@@ -2998,6 +2998,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "мужества": {
+  "word": "мужества",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 2
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "накопат": {
   "word": "накопат",
   "readers": [
@@ -3283,6 +3298,21 @@ window.ZAHAR_CONFLICTS = {
    }
   ]
  },
+ "олег": {
+  "word": "олег",
+  "readers": [
+   {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 1
+   },
+   {
+    "f": "words",
+    "label": "казенныя статьи",
+    "n": 1
+   }
+  ]
+ },
  "осведомится": {
   "word": "осведомится",
   "readers": [
@@ -3454,7 +3484,7 @@ window.ZAHAR_CONFLICTS = {
    {
     "f": "chat",
     "label": "разговорный пулъ",
-    "n": 3
+    "n": 5
    },
    {
     "f": "tales",
@@ -4831,8 +4861,8 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "edd55b76d997",
- "conflicts": 299,
+ "sourceHash": "9f256c37d379",
+ "conflicts": 301,
  "files": {
   "custom": {
    "stems": 63,
@@ -4845,7 +4875,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 586,
+   "stems": 596,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
