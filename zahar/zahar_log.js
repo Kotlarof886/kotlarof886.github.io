@@ -1,4 +1,4 @@
-/* === Сборка №165 (26.12.2026) — Фикс личного дня рождения, грибов, даты, закота, переспроса месяца и бланка газеты === */
+/* === Сборка №166 (26.12.2026) — Канон v1.1 (Раздел IV: Матрица владения состоянием) + вёрстка газеты === */
 /* === №133 (20.12.2026): sendOnUnload(force) — перезагрузка/закрытие уходит всегда (pagehide, beforeunload → force=true);
    переключение вкладки (visibilitychange hidden) остаётся с часовым троттлингом (force=false).
    Прочие триггеры (idle, periodic, переполнение) — без изменений. === */
@@ -520,13 +520,14 @@
             _cxGZ.fillStyle = '#2b2118';
             _cxGZ.textAlign = 'center';
             _cxGZ.fillText(_dateGZ, 366, 152);
+            _cxGZ.textAlign = 'left'; /* №166: выравнивание влево — иначе левая половина строк обрезается за рамкой */
             /* рубрики въ рамкѣ: x=52..680, y=218..975 */
             var _rawGZ = [];
             try {
               var _gtxGZ = (typeof window.zaharGazettePreview === 'function') ? String(window.zaharGazettePreview()) : '';
               _rawGZ = _gtxGZ ? _gtxGZ.split('\n') : [];
             } catch (eGX) { _rawGZ = []; }
-            var _xGZ = 52, _yGZ = 244, _maxW = 628, _maxY = 970;
+            var _xGZ = 64, _yGZ = 236, _maxW = 605, _maxY = 965; /* №166: вёрстка по бланку — уточнённые координаты */
             var _wrapGZ = function (txt, maxW) {
               var _outW = [];
               if (!txt) return _outW;
@@ -842,7 +843,10 @@
           var _dl162 = JSON.parse(localStorage.getItem('zahar_decks_156') || 'null');
           if (_dl162 && typeof _dl162 === 'object') _dk162 = Object.keys(_dl162);
         }
-        if (_dk162.length) _deck162 = String(_dk162.length) + ' (' + _dk162.slice(0, 6).join(', ') + ')';
+        if (_dk162.length) {
+          var _namedDeck166 = _dk162.filter(function (_kd166) { return String(_kd166).indexOf('obj156:') !== 0; }); /* №166: внутренніе ключи не показываемъ */
+          _deck162 = 'всего ' + _dk162.length + (_namedDeck166.length ? ' (имѣнованные: ' + _namedDeck166.slice(0, 6).join(', ') + ')' : '');
+        }
       } catch (eGD162) {}
       _g.push('  Колоды Shuffle-Deck: ' + _deck162);
       _g.push('══════════════════════════════════════════════════');

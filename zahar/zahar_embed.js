@@ -897,10 +897,49 @@ function zaharCard(key) {
 }
 window.zaharBookEntry = function (name) { try { return (mem.book || {})[zaharNameKey(name)] || null; } catch (e) { return null; } };
 
+
+/* === №166: Канонъ v1.1 (Раздел IV.1–IV.2) — единый диспетчерскій реестръ владенія состояниемъ === */
+window.ZaharCanonState = (function () {
+  var _pairs166 = [
+    [/(^|[^а-яеіѣ])закот/gi, '$1закат'],
+    [/(^|[^а-яеіѣ])вколько/gi, '$1сколько'],
+    [/(^|[^а-яеіѣ])актовност/gi, '$1активност'],
+    [/(^|[^а-яеіѣ])уле(ц[а-яеіѣ]*)/gi, '$1улиц$2'],
+    [/(^|[^а-яеіѣ])шампенск/gi, '$1шампанск'],
+    [/(^|[^а-яеіѣ])раскожи/gi, '$1расскажи'],
+    [/(^|[^а-яеіѣ])аскажи/gi, '$1расскажи'],
+    [/(^|[^а-яеіѣ])мегнитн/gi, '$1магнитн']
+  ];
+  function normalizeInput(raw) {
+    var s = String(raw == null ? '' : raw);
+    if (!s) return s;
+    for (var _i166 = 0; _i166 < _pairs166.length; _i166++) {
+      try { s = s.replace(_pairs166[_i166][0], _pairs166[_i166][1]); } catch (eN166) {}
+    }
+    return s;
+  }
+  var _pending166 = null;
+  function setPending(kind, data, meta) {
+    if (!meta || meta.ownerId !== 'state-machine') return false; /* запись только отъ state-machine */
+    _pending166 = { kind: String(kind || ''), data: data || null, turn: (window.__zaharTurn59e || 0) };
+    return true;
+  }
+  function getPending() {
+    if (_pending166 && (window.__zaharTurn59e || 0) - _pending166.turn > 1) _pending166 = null; /* истечение по ходам — безъ wall-clock таймеровъ */
+    return _pending166;
+  }
+  function clearPending() { _pending166 = null; }
+  /* единый каноническій словарь стоп-имён — мерджъ: дополненія чата не перезаписываются */
+  window.ZAHAR_NAME_STOP = window.ZAHAR_NAME_STOP || {};
+  var _baseNames166 = ['мой','моя','моё','мое','мои','сам','сама','тут','здесь','дома','меня','зовут','как','что','какое','какой','какая','имя','знаешь','знаете','тебя','вас','тебе','вам','скажи','скажите','мама','отец','помнишь','помню','помните','когда','сколько','где','почему','зачем','да','нет','сегодня','завтра','вчера','сейчас','привет','здравствуй','здравствуйте','спасибо','прощай'];
+  for (var _bn166 = 0; _bn166 < _baseNames166.length; _bn166++) window.ZAHAR_NAME_STOP[_baseNames166[_bn166]] = 1;
+  return { normalizeInput: normalizeInput, setPending: setPending, getPending: getPending, clearPending: clearPending, nameStop: window.ZAHAR_NAME_STOP };
+})();
 /* === №154 финал (23.12.2026): вынесенный входной диспетчер Лампы-1 — идемпотентный, с единым счетчиком ходов === */
 window.zaharLamp1Entry154 = async function (text) { /* №154.2 Stage 3: async диспетчеръ — кэшъ промиса на 150 мс */
   try {
     var _tIn154 = String(text || '');
+    try { if (window.ZaharCanonState && window.ZaharCanonState.normalizeInput) _tIn154 = window.ZaharCanonState.normalizeInput(_tIn154); } catch (eNz166) {} /* №166: единый входъ */
     var _now154 = Date.now();
     if (window.__zaharL1InFlight154 && window.__zaharL1LastQ154 === _tIn154 && window.__zaharL1LastPromise154) return window.__zaharL1LastPromise154; /* №154.3: холодный стартъ — векторизація MoE длится дольше 150 мс, промисъ въ полетѣ */
     if (window.__zaharLamp1Decision154 && window.__zaharLamp1Decision154.q === _tIn154 && (_now154 - (window.__zaharL1DoneTs154 || 0)) < 2000) return Promise.resolve(window.__zaharLamp1Decision154); /* №154.3: депеша уже обработана — возвращаю решение безъ повторного инкремента и дубля въ журнале */
@@ -1088,15 +1127,29 @@ window.zaharGoldenTestListener = function () {
   var _steps162 = ['какая температура', 'завтра', 'вчера', 'сегодня'];
   var _log162 = [];
   var _idx162 = 0;
+  var _violBase166 = 0;
+  try {
+    var _lv166 = null;
+    try { _lv166 = JSON.parse(localStorage.getItem('zahar_sub_violations') || 'null'); } catch (eLv166) { _lv166 = null; }
+    if (!Array.isArray(_lv166) && Array.isArray(window.zahar_sub_violations)) _lv166 = window.zahar_sub_violations;
+    _violBase166 = Array.isArray(_lv166) ? _lv166.length : 0;
+  } catch (eGv166) { _violBase166 = 0; } /* №166: база нарушенийъ до теста */
   function _gSub162() {
     return (window.__zaharListener125 && window.__zaharListener125.sub) ||
       (window.zaharListener && window.zaharListener.state && window.zaharListener.state.lockedSub) || null;
   }
   function _step162() {
     if (_idx162 >= _steps162.length) {
-      var _ok162 = (_log162.length === 4) && _log162.every(function (x) { return x.sub === _log162[0].sub; });
+      var _violNow166 = _violBase166;
+      try {
+        var _lv166b = null;
+        try { _lv166b = JSON.parse(localStorage.getItem('zahar_sub_violations') || 'null'); } catch (eLv166b) { _lv166b = null; }
+        if (!Array.isArray(_lv166b) && Array.isArray(window.zahar_sub_violations)) _lv166b = window.zahar_sub_violations;
+        _violNow166 = Array.isArray(_lv166b) ? _lv166b.length : 0;
+      } catch (eGv166b) { _violNow166 = _violBase166; }
+      var _ok162 = (_log162.length === 4) && _log162.every(function (x) { return x.sub === 'temp'; }) && _violNow166 <= _violBase166; /* №166: канонъ v1.1 — строго temp на каждомъ шагѣ и безъ новыхъ нарушеній */
       console.log('[zahar_embed] №162 Гольд-тестъ: ' + (_ok162
-        ? 'ПРОЙДЕНЪ — четыре шага, одинъ sub: ' + _log162.map(function (x) { return x.step + '=' + x.sub; }).join(', ')
+        ? 'ПРОЙДЕНЪ — четыре шага, sub=temp, нарушеній не прибавилось (' + _violNow166 + '/' + _violBase166 + '): ' + _log162.map(function (x) { return x.step + '=' + x.sub; }).join(', ')
         : 'НЕ ПРОЙДЕНЪ: ' + JSON.stringify(_log162)));
       try { if (window.zaharListener) window.zaharListener.clear(); } catch (eGT162) {}
       return _ok162;
@@ -1127,7 +1180,7 @@ function tryHook() {
   if (typeof window.ZAHAR_ASK === 'function' && !window.ZAHAR_ASK.__zahar_patched) {
     const orig = window.ZAHAR_ASK;
     const wrapped = function (text, cb) {
-      const t = String(text || '');
+      const t = String(window.ZaharCanonState ? window.ZaharCanonState.normalizeInput(String(text || '')) : (text || '')); /* №166: единый входъ */
       try { window.__zaharLastLayer = 'lamp1-layered'; } catch (eLL161) {} /* №161: дефолт хода — слоеный конвейер */
       var _emitGW160 = function (r) { /* №160: выпускъ обходного отвѣта наружу */
         if (!r) return null;

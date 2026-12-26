@@ -1,4 +1,4 @@
-/* === Сборка №165 (26.12.2026) — Фикс личного дня рождения, грибов, даты, закота, переспроса месяца и бланка газеты === */
+/* === Сборка №166 (26.12.2026) — Канон v1.1 (Раздел IV: Матрица владения состоянием) + вёрстка газеты === */
 /* === Сборка №161 (25.12.2026) — Снятие гонки слоёв g98/embed + защита sub + ходовый TTL === */
 /* === Сборка №160 (24.12.2026) — Прямой верхний шлюз Одноходового слушателя + фиксы прогона === */
 /* === Сборка №159 (24.12.2026) — Фиксы темы погоды, церкви, ружья, кашля и Promise === */
@@ -1444,6 +1444,7 @@ var SALARY_MODEST_147_FB = [
 ];
 function zaharOuterPre103(q) {
   window.__zaharChatHandled155 = true; /* №155.2: отвѣтъ выдалъ chat — не brain */
+  try { if (window.ZaharCanonState && window.ZaharCanonState.normalizeInput) q = window.ZaharCanonState.normalizeInput(q); } catch (eNz166b) {} /* №166: единый входъ */
   /* №138 Блокъ 1: ружье — нормализация опечатокъ въ самомъ верху (прежде звѣринаго гейта; склейка гласной черезъ $2 — безъ «ружьёё») */
   try { q = String(q).replace(/(^|[^а-яёіѣ])р[уьъ]ж[ьъ]?([еёюя])/gi, '$1ружь$2').replace(/(^|[^а-яёіѣ])рж[ьъ]?([еёюя])/gi, '$1ружь$2'); } catch (eGun138n) {}
   /* №140: слитное «какойлёд» — разделяемъ прежде всѣхъ гейтовъ (далѣе «л[еѣ]д» ловитъ обычный страж) */
@@ -1473,11 +1474,10 @@ function zaharOuterPre103(q) {
     q = q.replace(/(^|[^а-яеіѣ])уле(ц[а-яеіѣ]*)/gi, '$1улиц$2');
     q = q.replace(/(^|[^а-яеіѣ])шампенск/gi, '$1шампанск');
     q = q.replace(/(^|[^а-яеіѣ])раскожи/gi, '$1расскажи');
-    q = q.replace(/(^|[^а-яеіѣ])закот/gi, '$1закат'); /* №165: опечатка «закот» */
   } catch (eTypo163) {}
   /* №165: «что за дата» — 2 сентября что за дата: тетрадь, профиль, святцы */
   try {
-    if (/что\s+з[а]\s+(?:дат|дн|числ|праз)/i.test(q) && !/долгот|рассвет|восход|закат|сколько свету/i.test(q)) {
+    if (/(?:что\s+з[а]\s+(?:дат|дн|числ|праз)|(?:дат|числ)\s+что\s+за)/i.test(q) && !/долгот|рассвет|восход|закат|сколько свету/i.test(q)) { /* №166: любой порядокъ словъ */
       var _mzD165 = q.match(/(\d{1,2})\s*(?:-?\s*(?:го|е|ое))?\s*[\s.]*(?:январ|феврал|март|апрел|ма[йея]|июн|июл|август|сентябр|октябр|ноябр|декабр)/i);
       if (_mzD165) {
         var _zd165 = parseInt(_mzD165[1], 10);
@@ -4834,6 +4834,10 @@ function holidayOnDate57(q) {
     помнишь: 1, помню: 1, помните: 1, меня: 1, зовут: 1, как: 1, что: 1, какое: 1, какой: 1,
     какая: 1, имя: 1, знаешь: 1, знаете: 1, тебя: 1, вас: 1, тебе: 1, вам: 1, скажи: 1, скажите: 1, домохозяйка: 1, домохозяйки: 1, хозяин: 1, хозяйка: 1, инженер: 1, учитель: 1, учительница: 1, врач: 1, доктор: 1, студент: 1, студентка: 1, рабочий: 1, служащий: 1, пенсионер: 1, пенсионерка: 1, мама: 1, отец: 1, мой: 1, моя: 1, моё: 1, мое: 1, мои: 1, сам: 1, сама: 1, тут: 1, здесь: 1, дома: 1 }; /* №165: «Я МОЙ» — не имя */
   'не,хочу,живу,работаю,думаю,устал,занят,болен,рад,согласен,устала,занята,больна,согласна,свободна,рада,уверена,готова,против,спросить,люблю,нравится,тут,здесь,сегодня,бот,робот,машина,человек,телеграфист,сударь,сударыня,простой,известно,доволен,готов,молод,стар,должен,свободен,секрет,русский,немец,англичанин,барин,купец,нельма,карась,карп,потом,весело,грустно,плохо,так,знаю,слышал,видел,читал,учусь,один,дома,честный,молчу,год,года,лет,торговле,лавке,конторе,барнаула,городе,барнаул,проездом,проезд,станции,вчера,нынче,теперь,давно,только,утром,вечером,ночью,днем,тебя,тебе,вам,вас,такое,всякое,купно,кто,такой,какой,какие,сколько,где,когда,почему,зачем,тихон,семен,захар,этот,чего,кажется,заболел,какая,какие,какой,заболею,заболеваю,заболела,заболели,болею,болела,болеет,болит,болели,ломит,кашля,кашляю,кашель,простыл,простудился,простудилась,озноб,знобит,температурит,зиболел,завайболаю,сударем,дама,господин,судар,похвально,отлично,хорошо,прекрасно,понятно,ясно,славно,ладно,согласен,справедливо,давно,нынче,неужто,бывает,наверное,продает,продаёт,торгует,говорит,пишет,ходит,сидит,стоит,идет,идёт,пошел,пошёл,живет,живёт,работает,служит,ловит,клюет,клюёт,берет,берёт,делает,знает,может,хочет,любит,спит,ест,пьет,пьёт'.split(',').forEach(function (w) { if (w) NAME_STOP[norm(w)] = 1; });
+  try { /* №166: единый словарь стоп-имён — экспортъ полноты чата на window */
+    window.ZAHAR_NAME_STOP = window.ZAHAR_NAME_STOP || {};
+    for (var _kNS166 in NAME_STOP) if (Object.prototype.hasOwnProperty.call(NAME_STOP, _kNS166)) window.ZAHAR_NAME_STOP[_kNS166] = 1;
+  } catch (eNS166) {}
   
   /* ===== №44: телеграфная рамка — станция как имя ===== */
   var FRAME = window.ZAHAR_FRAME = window.ZAHAR_FRAME || { station: null, barn: 0, deny: 0, greeted: false, done: false, lands: false };
@@ -7491,6 +7495,7 @@ try { window.dictAnswer88 = dictAnswer88; window.zaharTraktirPool149 = zaharTrak
 
   function chat(raw) { window.__zaharChatHandled155 = true; /* №155: ответ выдал chat — embed не подменяет реле */
     var q = String(raw || '').trim();
+    try { if (window.ZaharCanonState && window.ZaharCanonState.normalizeInput) q = window.ZaharCanonState.normalizeInput(q); } catch (eNz166a) {} /* №166: единый входъ */
     /* №130-3 (Багъ 4): границы слова — «моржовой» не ловится; корень «ржь» покрытъ; «завтроа/завтро» → «завтра» */
     q = q.replace(/(^|[^а-яёіѣ])(?:рьж|ржь)([еёюя])/gi, '$1ружь$2'); /* №130-3 */
     q = q.replace(/(^|[^а-яёіѣ])завтроа(?=$|[^а-яёіѣ])/gi, '$1завтра'); /* №130-3 */
@@ -9877,7 +9882,6 @@ function moonFull70() {
   try { window.zaharCtxSet152 && window.zaharCtxSet152({ domain: 'answer' }); } catch (eCtx152a) {} /* №152 */
     var nq = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е');
     if (!nq.trim()) return null;
-    nq = nq.replace(/(^|[^а-яеіѣ])закот/gi, '$1закат'); /* №165: опечатка «закот» */
     var mq = nq.replace(/[ъь]/g, '');
 
     /* №165: живой переспрос числа мѣсяца — хелперы и подстановка на следующемъ ходѣ */
@@ -9905,7 +9909,7 @@ function moonFull70() {
       }
       try { window.__zaharSunCtx72 = { off: _off165, ts: Date.now(), turn: (window.__zaharTurn59e || 0), mode: knd }; } catch (eSA165c) {}
       try { window.__zaharSunDateName72 = dd + '-е ' + (MONTH_GEN72[mo - 1] || ''); } catch (eSA165d) {}
-      window.__zaharSunMonthAsk165 = null;
+      window.__zaharSunMonthAsk165 = null; try { if (window.ZaharCanonState && window.ZaharCanonState.clearPending) window.ZaharCanonState.clearPending(); } catch (eCp166a) {}
       var _st165 = sunTimes72(_off165);
       var _dName165 = dd + '-е ' + (MONTH_GEN72[mo - 1] || '');
       if (knd === 'daylen') {
@@ -9929,16 +9933,16 @@ function moonFull70() {
       var _askPrev165 = window.__zaharSunMonthAsk165;
       if (_askPrev165 && _askPrev165.month >= 1 && _askPrev165.month <= 12 && ((window.__zaharTurn59e || 0) - (_askPrev165.turn || 0)) <= 1 && ((Date.now() - (_askPrev165.ts || 0)) < 600000)) {
         if (/(?:январ|феврал|март|апрел|ма[йея]|июн|июл|август|сентябр|октябр|ноябр|декабр)/.test(nq)) {
-          window.__zaharSunMonthAsk165 = null; /* новый запросъ съ мѣсяцемъ — переспросъ снятъ */
+          window.__zaharSunMonthAsk165 = null; try { if (window.ZaharCanonState && window.ZaharCanonState.clearPending) window.ZaharCanonState.clearPending(); } catch (eCp166b) {} /* новый запросъ съ мѣсяцемъ — переспросъ снятъ */
         } else {
           var _short165 = /^\s*(?:а\s+)?(?:число\s+)?[а-я0-9\s\-]{1,24}\s*[?!.]*\s*$/.test(nq);
           var _day165 = 0;
           var _mDay165 = nq.match(/(?:^|\s)(\d{1,2})(?:-?\s*(?:го|е|ое|й|я))?\s*[?!.]*\s*$/);
           if (_mDay165) _day165 = parseInt(_mDay165[1], 10); else _day165 = wordDay165(nq);
           if (_short165 && _day165 >= 1 && _day165 <= 31) return sunApply165(_askPrev165.month, _day165, _askPrev165.kind || 'both');
-          window.__zaharSunMonthAsk165 = null; /* не число — состояние сброшено */
+          window.__zaharSunMonthAsk165 = null; try { if (window.ZaharCanonState && window.ZaharCanonState.clearPending) window.ZaharCanonState.clearPending(); } catch (eCp166c) {} /* не число — состояние сброшено */
         }
-      } else if (_askPrev165) { window.__zaharSunMonthAsk165 = null; }
+      } else if (_askPrev165) { window.__zaharSunMonthAsk165 = null; try { if (window.ZaharCanonState && window.ZaharCanonState.clearPending) window.ZaharCanonState.clearPending(); } catch (eCp166d) {} }
     } catch (eSA165) {}
     /* №120.1: ранній звѣрій гейтъ — статья прежде лексикона */
     if (/(?:что\s+за|кто\s+так[а-яё]+|что\s+такое|звѣръ\s+такой|зверь\s+такой)/.test(nq)) {
@@ -10078,6 +10082,7 @@ function moonFull70() {
             if (_wDay165d >= 1 && _wDay165d <= 31) return sunApply165(_mo165d, _wDay165d, _knd165d);
             try { window.__zaharSunCtx72 = null; } catch (eSC165d) {}
             window.__zaharSunMonthAsk165 = { month: _mo165d, kind: _knd165d, turn: (window.__zaharTurn59e || 0), ts: Date.now() };
+            try { if (window.ZaharCanonState && window.ZaharCanonState.setPending) window.ZaharCanonState.setPending('sun_month_ask', { month: _mo165d, sunKind: _knd165d }, { ownerId: 'state-machine' }); } catch (eSp166) {}
             var _pool165d = [
               'Про сей мѣсяцъ вѣдомо, {N}, да число на лентѣ не пропечаталось — о какомъ именно числѣ у васъ справка?',
               'Мѣсяцъ я запомнилъ, {N}, а вотъ числа на депешѣ не видать — назовите число, и долготу дня сверю!',
@@ -10278,6 +10283,12 @@ function moonFull70() {
   ];
   /* №62: глаголы и служебныя словеса — въ буферъ имени не попадаютъ */
   var Z73_STOP_NAME = /^(новост|в[еѣ]ст|слышно|погод|помнишь|помню|помните|работаю|работал|пойдем|пойду|пойдемте|пошли|куплю|купим|купите|покажи|расскажи|разскажи|растолкуй|объясни|придумай|спой|напиши|запиши|забудь|забудьте|скажи|отвечай|проверка|здравствуй|здравствуйте|привет|спасибо|прощай|сегодня|завтра|вчера|сейчас|потом|когда|сколько|куда|зачем|почему|да|нет|ага|ошибка|как|что|какое|какой|какая|имя|знаешь|знаете|меня|зовут|тебя|вас|тебе|вам|скажи|скажите|помнишь|прода[её]тъ?|торгуетъ?|говоритъ?|пишетъ?|ходитъ?|сидитъ?|стоитъ?|идетъ?|идётъ?|пошелъ?|пошёлъ?|живетъ?|живётъ?|работаетъ?|служитъ?|ловитъ?|клю[её]тъ?|беретъ?|берётъ?|делаетъ?|знаетъ?|можетъ?|хочетъ?|любитъ?|спитъ?|естъ?|пьетъ?|пьётъ?|домохозяйк|хозяинъ?|хозяйк|инженер|учител|врач|доктор|студент|рабоч|служащ|пенсионер|мам|отец)$/i; /* №117-4c */
+  var _nameStop166 = function (w) { /* №166: единый источникъ правды — Z73_STOP_NAME + каноническій window.ZAHAR_NAME_STOP */
+    var _lw = String(w || '').toLowerCase().replace(/ё/g, 'е').replace(/ъ/g, '');
+    if (Z73_STOP_NAME.test(_lw)) return true;
+    try { var _cns166 = window.ZAHAR_NAME_STOP; if (_cns && _cns[_lw]) return true; } catch (eC7166) {}
+    return false;
+  };
   /* №114-3.7а: пулы Z73_TIH и Z73_TIH_DONE сняты (мёртвые, ссылокъ нѣтъ) */
   var Z73_EXH = [
     'Всѣ разсказалъ, {N}: пулъ нынче пустъ. Заглянемъ завтра — депеши спятъ.',
@@ -10459,7 +10470,7 @@ function moonFull70() {
     var mN = nq.match(/(?:меня зовут|зовут меня)\s+([а-я-]{3,})/) || nq.match(/^я\s+([а-я-]{3,})$/);
     if (mN) {
       var w = mN[1];
-      if (Z73_STOP_NAME.test(w)) return null; /* №114: вопросныя слова — не имена */
+      if (_nameStop166(w)) return null; /* №114+№166: вопросныя слова — не имена */
       var endsL2 = /л$/.test(w) && Z73_COMMON.indexOf(w.toUpperCase()) < 0;
       if (!endsL2) {
         var cap = (window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.capName15 === 'function') ? window.ZAHAR_PROFILE.capName15(w) : (w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
@@ -10481,7 +10492,7 @@ function moonFull70() {
           }
           return null;
         }
-        if (Z73_STOP_NAME.test(w)) { G.mode = null; G.pending = null; } /* №62: глаголы — не имена */
+        if (_nameStop166(w)) { G.mode = null; G.pending = null; } /* №62+№166: глаголы — не имена */
         else if (zaharNameNear81(w)) {
           /* №81: имя съ опечаткой — предлагаю ходовое съ списковъ */
           var _nearCap81 = zaharNameNear81(w);
@@ -12042,6 +12053,7 @@ function _humSeason107() {
         var g = function () {
       var args = arguments;
       var r = null;
+      try { if (window.ZaharCanonState && window.ZaharCanonState.normalizeInput && typeof args[0] === 'string') args[0] = window.ZaharCanonState.normalizeInput(args[0]); } catch (eNz166d) {} /* №166: единый входъ */
       /* ===== №98 2.3Б: уточненіе даты въ солнечномъ контекстѣ — прежде погоды и праздниковъ ===== */
       try {
         var _ctx98s = window.__zaharSunCtx72;
@@ -12358,7 +12370,8 @@ function _humSeason107() {
             var _hasTctx130 = /(?:^|[^а-я])(?:градус|мороз|тепло|теплѣе|холодн|стуж)/.test(_g130);
             /* №137: голое число безъ приборныхъ словъ — температура не принимается */
             var _tWord137 = /(?:^|[^а-я])(?:градус|°|мороз|тепло|плюс|минус|у нас)/.test(_g130);
-            if (_pureT130 && !_tWord137) {
+            var _pureSunPend166 = null; try { var _pc166 = (window.ZaharCanonState && typeof window.ZaharCanonState.getPending === 'function') ? window.ZaharCanonState.getPending() : null; if (_pc166 && _pc166.kind === 'sun_month_ask') _pureSunPend166 = _pc166; } catch (ePc166) { _pureSunPend166 = null; }
+            if (_pureT130 && !_tWord137 && !_pureSunPend166) { /* №166: при активном переспросѣ месяца страж молчитъ — голое число идѣтъ въ sunApply165 */
               var _hn137 = null;
               try { _hn137 = parseInt(String(_g130).match(/(-?\d{1,2}(?:[.,]\d+)?)/)[1].replace(',', '.'), 10); } catch (eHn137) {}
               if (_hn137 !== null && !isNaN(_hn137)) {
@@ -14217,6 +14230,7 @@ try { /* №153: единый одноходовый слушатель — за
       } catch (eA43) { return r; }
     }
     var Z103 = function (q) {
+      try { if (window.ZaharCanonState && window.ZaharCanonState.normalizeInput) q = window.ZaharCanonState.normalizeInput(q); } catch (eNz166c) {} /* №166: единый входъ */
       /* №119 Блок5.1: рьжь(ё/е/ю/я) → ружь(ё/е/ю/я) — прежде всѣхъ перехватовъ */
       try { q = String(q).replace(/(^|[^а-яёіѣ])(?:рьж|ржь|рж)(?:ь)?([еёюя])/g, '$1ружь$2'); } catch (eRzh119) {} /* №130-3: границы слова — «моржовой» не ловится */
       try { q = String(q).replace(/(^|[^а-яёіѣ])завтроа(?=$|[^а-яёіѣ])/g, '$1завтра'); } catch (eZav130a) {} /* №130-3 */
@@ -14232,7 +14246,6 @@ try { q = String(q).replace(/(него|нее|неё|нея)(осталось|д
     q = q.replace(/(^|[^а-яеіѣ])уле(ц[а-яеіѣ]*)/gi, '$1улиц$2');
     q = q.replace(/(^|[^а-яеіѣ])шампенск/gi, '$1шампанск');
     q = q.replace(/(^|[^а-яеіѣ])раскожи/gi, '$1расскажи');
-    q = q.replace(/(^|[^а-яеіѣ])закот/gi, '$1закат'); /* №165: опечатка «закот» */
   } catch (eTypo163) {}
       try {
         var _sIce140 = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ъ/g, '');
