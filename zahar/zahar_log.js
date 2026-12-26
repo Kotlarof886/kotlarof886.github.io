@@ -1,4 +1,4 @@
-/* === Сборка №167 (26.12.2026) — Шрифт BrokgauzEfron в газете + 3 фикса Канона v1.1 === */
+/* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
 /* === №133 (20.12.2026): sendOnUnload(force) — перезагрузка/закрытие уходит всегда (pagehide, beforeunload → force=true);
    переключение вкладки (visibilitychange hidden) остаётся с часовым троттлингом (force=false).
    Прочие триггеры (idle, periodic, переполнение) — без изменений. === */
@@ -78,7 +78,15 @@
     var key = who + '|' + core;
     if (key === lastKey && now - lastAt < win) { lastAt = now; return; }
     lastKey = key; lastAt = now;
-    BUF.push({ t: stamp(), who: who, text: text });
+    /* №172: антифлуд ленты — последняя запись с тем же текстом менее 1500 мс назад не дублируется */
+    try {
+      var _lastBuf172 = BUF.length ? BUF[BUF.length - 1] : null;
+      if (_lastBuf172 && _lastBuf172.text === text) {
+        var _lastTs172 = Number(_lastBuf172._ts) || 0;
+        if (_lastTs172 && now - _lastTs172 < 1500) return; /* повторъ — молчимъ */
+      }
+    } catch (eAF172) {}
+    BUF.push({ t: stamp(), who: who, text: text, _ts: now }); /* №172: числовая метка антифлуда */
     if (BUF.length > CFG.maxBuf) BUF.splice(0, BUF.length - CFG.maxBuf);
     persist();
     armIdle();
@@ -135,6 +143,7 @@
       try { if (window.__zaharLogInCall119 === true) return fn.apply(this, arguments); } catch (eLock120) {}
       return wrappedCall(fn, this, Array.prototype.slice.call(arguments));
     };
+    try { if (fn.__zaharEmbedWrapped172) f.__zaharEmbedWrapped172 = true; } catch (eWrap172) {} /* №172: маркер анти-рекурсіи не теряется при перехватѣ */
     try { Object.defineProperty(f, '__zaharLogHook', { value: true }); }
     catch (e) { f.__zaharLogHook = true; }
     return f;

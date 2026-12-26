@@ -1,4 +1,5 @@
-/* === Сборка №171 (26.12.2026) — Канонъ v1.1: восстановленіе семантики + единый сеттер TopicCtx + Шина 5 охоты === */
+/* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
+/* === История: №171 (26.12.2026) — семантика восстановлена, Шина 5 охоты, сеттер TopicCtx в chat === */
 /* === История: №163 (25.12.2026) — Закрытие находок большого прогона + вынос теста + авто-газета в Telegram === */
 /* === История: №162 — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
 /* === Сборка №161 (25.12.2026) — Снятие гонки слоёв g98/embed + защита sub + ходовый TTL === */
@@ -1189,10 +1190,21 @@ window.zaharGoldenTestListener = function () {
 };
 
 
+var _callDepth172 = 0; /* №172: глубина рекурсіи ZAHAR_ASK (модульный счётчикъ) */
 function tryHook() {
   if (typeof window.ZAHAR_ASK === 'function' && !window.ZAHAR_ASK.__zahar_patched) {
     const orig = window.ZAHAR_ASK;
+    if (orig.__zaharEmbedWrapped172) return false; /* №172: не оборачиваемъ самъ себя */
     const wrapped = async function (text, cb) { /* №171: async — ранній return изъятъ, семантика всегда достижима */
+      /* №172: предохранитель безконечной рекурсіи (Render process gone) */
+      ++_callDepth172;
+      if (_callDepth172 > 2) {
+        console.warn(TAG, '№172: глубина рекурсіи — линія перегружена, безопасный ответъ');
+        var _safe172 = 'Простите, линія перегружена — повторите депешу черезъ минуту.';
+        try { if (typeof cb === 'function') cb(_safe172); } catch (e172) {}
+        return _safe172;
+      }
+      try { /* №172: всё тело — подъ стражемъ глубины */
       const t = String(window.ZaharCanonState ? window.ZaharCanonState.normalizeInput(String(text || '')) : (text || '')); /* №166: единый входъ */
       try { window.__zaharLastLayer = 'lamp1-layered'; } catch (eLL161) {} /* №161: дефолт хода — слоеный конвейер */
       var _emitGW160 = function (r) { /* №160: выпускъ обходного отвѣта наружу */
@@ -1221,7 +1233,8 @@ function tryHook() {
         }
       } catch (eGW160) {}
       /* №171: orig — дожидаемся слоя (Promise или сразу) */
-      var layered = orig.call(_self154, text);
+      /* №172: orig не есть наша же обёртка */
+      var layered = (orig !== wrapped && orig !== window.ZAHAR_ASK) ? orig.call(_self154, text) : null;
       if (layered && typeof layered.then === 'function') {
         layered = await layered.then(function (rL171) { return rL171; }, function (eL171) {
           console.warn(TAG, 'слой споткнулся:', eL171 && eL171.message ? eL171.message : eL171);
@@ -1298,8 +1311,10 @@ function tryHook() {
         });
       };
       return semanticAnswer().then(function (x) { try { if (x) window.__zaharLastLayer = 'semantic'; } catch (eLS161) {} return withEpilog(x); });
+      } finally { --_callDepth172; } /* №172: декрементъ на любомъ выходѣ */
     };
     wrapped.__zahar_patched = true;
+    wrapped.__zaharEmbedWrapped172 = true; /* №172: маркер обёртки — embed не оборачиваетъ самъ себя */
     window.ZAHAR_ASK = wrapped;
     console.log(TAG, 'хук на ZAHAR_ASK всталъ (контракт №37: ответ — обещаніемъ)');
     return true;

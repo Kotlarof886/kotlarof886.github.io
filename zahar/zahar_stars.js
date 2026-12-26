@@ -836,3 +836,260 @@ function starsReply(q) {
   }, 120);
   try { window.zaharStarsSurvey139 = surveyReply; } catch (eSvEx139) {}
 })();
+
+/* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
+
+/* №172: реле астрономіи (Шина 6 — SKY/STARS). Вынесено изъ zahar_chat_171.js: кульминація (136),
+   луна (78/70), солнце (72), звезды и смотритель (77). Замок Шины 6 — на публичныхъ Reply/Guard;
+   математика солнца и луны (sunTimes72, хелперы) безъ замка — погодныя ветки chat живутъ. */
+
+(function () {
+
+  /* лѣнивые мѣсты къ хелперамъ чата (экспортируются изъ zahar_chat_172.js) */
+  function fill() { var f = window.zaharFill172; return f ? f.apply(null, arguments) : ''; }
+  function femizeOut() { var f = window.zaharFemizeOut172; return f ? f.apply(null, arguments) : ''; }
+  function __zDeck156() { var f = window.zaharDeck156w; return f ? f.apply(null, arguments) : ''; }
+
+  /* №172: MONTH_GEN72 — дословная копія данныхъ (/chat держитъ свою, модуль не мѣняетъ и не зоветъ чужую) */
+  var MONTH_GEN72 = ['января','февраля','марта','апрѣля','мая','іюня','іюля','августа','сентября','октября','ноября','декабря'];
+
+  /* Канонъ VI: релейный замок Шины 6 (SKY/STARS) */
+  function busLock6() {
+    return !!(window.zaharBusOpen && !window.zaharBusOpen(6) && !window.__zaharForceListener157);
+  }
+
+function zaharMoonFrac136(d){
+  try { if (!d) d = new Date(); var _f136 = ((d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588853) % 1; return _f136 < 0 ? _f136 + 1 : _f136; } catch (eMF136) { return null; }
+}
+function zaharCulmClock136(frac){
+  try { var _h136 = (12 + frac * 24.8129) % 24; var _hh136 = Math.floor(_h136), _mm136 = Math.round((_h136 - _hh136) * 60); if (_mm136 === 60) { _mm136 = 0; _hh136 = (_hh136 + 1) % 24; } return (_hh136 < 10 ? '0' : '') + _hh136 + ':' + (_mm136 < 10 ? '0' : '') + _mm136; } catch (eCC136) { return ''; }
+}
+function zaharCulmWord136(frac){
+  try { var _h136b = (12 + frac * 24.8129) % 24; if (_h136b < 4) return 'ночью'; if (_h136b < 7) return 'подъ утро'; if (_h136b < 12) return 'поутру'; /* №158: 00:00–03:59 — ночью, 04:00–06:59 — подъ утро */ if (_h136b < 17) return 'по полудни'; if (_h136b < 22) return 'вечеромъ'; return 'поздно вечеромъ'; } catch (eCW136) { return ''; }
+}
+function zaharMoonWord136(f){
+  if (f == null) return '';
+  if (f < 0.03 || f > 0.97) return 'новолуніе';
+  if (f < 0.22) return 'луна молодая, прибываетъ';
+  if (f < 0.28) return 'первая четверть';
+  if (f < 0.47) return 'прибываетъ, луна наливается';
+  if (f < 0.53) return 'полнолуніе';
+  if (f < 0.72) return 'убываетъ';
+  if (f < 0.78) return 'послѣдняя четверть';
+  return 'луна старая, дотаетъ';
+}
+function ZaharCulmReply136Core(q){
+  try {
+    q = String(q || '');
+    if (!/кульминац|в\s+зенит|въ\s+зенит|высш[а-яё]*\s+точк[а-яё]*\s+лун|когда\s+луна\s+выше\s+всего|пик[ъа]?\s+лун|лун[а-яё]*\s+(?:на\s+)?пик[ъа]?\b/i.test(q)) return null; /* №137 эт.2: узоръ расширенъ (зенитъ, высшая точка, выше всего) */
+    var _off156c = /завтра/i.test(q) ? 1 : 0;
+    var _f136c = zaharMoonFrac136(new Date(Date.now() + _off156c * 86400000));
+    if (_f136c == null) return null;
+    try { window.__zaharLockSub146 = null; window.__zaharWxTopic = null; } catch (eCR158a) {} /* №158: старый замок давления — в отбой при кульминації */
+    try { window.zaharTopicCtxWrite('moon', 'moon_culm', 'chat'); } catch (eCR158b) {} /* №158: тема луны — «Завтра» держитъ кульминацію */
+    return 'Кульминація луны ' + (_off156c ? 'завтра' : 'нынѣ') + ' — ' + zaharCulmWord136(_f136c) + ', въ ' + zaharCulmClock136(_f136c) + '. Луна сама ' + zaharMoonWord136(_f136c) + '.';
+  } catch (eCR136) { return null; }
+}
+function zaharCulmTail136(txt){
+  try {
+    txt = String(txt || '');
+    if (!txt || !/лун|ноч[ьи]/i.test(txt) || /кульминац/i.test(txt)) return txt;
+    var _f136t = zaharMoonFrac136();
+    if (_f136t == null) return txt;
+    return txt + ' Кульминація луны — ' + zaharCulmWord136(_f136t) + ', въ ' + zaharCulmClock136(_f136t) + '.';
+  } catch (eCT136) { return txt; }
+}
+
+var MOON_TAIL78 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_SHELVES.MOON_TAIL78) || {}; } catch (eS168) { return {}; } })();
+  function moonCat78() {
+    var SYN = 29.530588853;
+    var ref = Date.UTC(2000, 0, 6, 18, 14);
+    var days = (Date.now() - ref) / 86400000;
+    var frac = days / SYN - Math.floor(days / SYN);
+    if (frac < 0.03 || frac >= 0.97) return 'new';
+    if (frac < 0.47) return 'wax';
+    if (frac < 0.53) return 'full';
+    return 'wan';
+  }
+  /* №127 Блокъ 2: луна на сдвигѣ — сырой счетъ по мс и категорія на любой день */
+  function moonCatRaw127(ms) {
+    var SYN = 29.530588853;
+    var ref = Date.UTC(2000, 0, 6, 18, 14);
+    var days = (ms - ref) / 86400000;
+    var frac = days / SYN - Math.floor(days / SYN);
+    if (frac < 0.03 || frac >= 0.97) return 'new';
+    if (frac < 0.47) return 'wax';
+    if (frac < 0.53) return 'full';
+    return 'wan';
+  }
+  function moonCatAt127(off) {
+    try {
+      var _dM = new Date();
+      _dM.setDate(_dM.getDate() + (parseInt(off, 10) || 0));
+      return moonCatRaw127(_dM.getTime());
+    } catch (eM127a) { return moonCatRaw127(Date.now()); }
+  }
+  function moonTail78(cat, keep, skip) {
+    try {
+      var pool = (MOON_TAIL78[cat] || []).slice();
+      if (keep && pool.indexOf(keep) < 0) pool.unshift(keep);
+      if (skip && skip.length) {
+        var _pl78 = [];
+        for (var _i78 = 0; _i78 < pool.length; _i78++) if (skip.indexOf(pool[_i78]) < 0) _pl78.push(pool[_i78]);
+        pool = _pl78;
+      }
+      if (!pool.length) return '';
+      var _last78 = window.__zaharMoonTail78 || '';
+      var cand = [];
+      for (var _j78 = 0; _j78 < pool.length; _j78++) if (pool[_j78] !== _last78) cand.push(pool[_j78]);
+      if (!cand.length) cand = pool;
+      var pick = __zDeck156(cand);
+      window.__zaharMoonTail78 = pick;
+      return pick;
+    } catch (eT78) { return keep || ''; }
+  }
+
+function moonFull70Core() {
+    var SYN = 29.530588853;
+    var MN70 = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    var WD70 = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+    var ref = Date.UTC(2000, 0, 6, 18, 14);
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    /* №111: точная таблица полнолуній (эфемериды, Барнаулъ) прежде формулы */
+var MFT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_SHELVES.MFT111) || []; } catch (eS168) { return []; } })();
+    var _iso111 = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    for (var _i111 = 0; _i111 < MFT111.length; _i111++) {
+      if (MFT111[_i111] === _iso111) return 'Нынчѣ, {N}, полнолуніе — луна въ полный кругъ. Светлая ночь на Оби: налимъ беретъ бойче, закидку ставьте. ' + moonTail78('full', '', ['По лунѣ примечають: налимъ на светлую ночь беретъ бойче.']);
+      if (MFT111[_i111] > _iso111) {
+        var _p111 = MFT111[_i111].split('-');
+        var _d111 = new Date(+_p111[0], +_p111[1] - 1, +_p111[2]);
+        return 'Полнолуніе, {N}, выйдетъ ' + _d111.getDate() + '-го ' + MN70[_d111.getMonth()] + ' (' + WD70[_d111.getDay()] + '). Въ канторѣ будетъ светло, какъ днемъ — и свечи не нужны, и лампа замолчитъ.';
+      }
+    }
+    var days = (now.getTime() - ref) / 86400000;
+    var frac = days / SYN - Math.floor(days / SYN);
+    var toFull = (0.5 - frac + 1) % 1;
+    if (toFull < 0.02) return 'Нынчѣ, {N}, полнолуніе — луна въ полный кругъ. Светлая ночь на Оби: налимъ беретъ бойче, закидку ставьте. ' + moonTail78('full', '', ['По лунѣ примечають: налимъ на светлую ночь беретъ бойче.']);
+    var res = new Date(now.getTime() + Math.round(toFull * SYN) * 86400000);
+    return 'Полнолуніе, {N}, выйдетъ ' + res.getDate() + '-го ' + MN70[res.getMonth()] + ' (' + WD70[res.getDay()] + '). Въ канторѣ будетъ светло, какъ днемъ — и свечи не нужны, и лампа замолчитъ.';
+  }
+
+  function sunTimes72(daysAhead) {
+    var d = new Date(); d.setDate(d.getDate() + (daysAhead || 0));
+    var yy = d.getFullYear(), mo = d.getMonth() + 1, dd = d.getDate();
+    var a = Math.floor((14 - mo) / 12), yj = yy + 4800 - a, mj = mo + 12 * a - 3;
+    var jdn = dd + Math.floor((153 * mj + 2) / 5) + 365 * yj + Math.floor(yj / 4) - Math.floor(yj / 100) + Math.floor(yj / 400) - 32045;
+    var T = (jdn - 2451545.0) / 36525.0;
+    var L0 = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360;
+    if (L0 < 0) L0 += 360;
+    var M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+    var Mr = M * Math.PI / 180;
+    var C = (1.914602 - T * (0.004817 + 0.000014 * T)) * Math.sin(Mr) + (0.019993 - 0.000101 * T) * Math.sin(2 * Mr) + 0.000289 * Math.sin(3 * Mr);
+    var lam = L0 + C - 0.00569 - 0.00478 * Math.sin((125.04 - 1934.136 * T) * Math.PI / 180);
+    var eps = 23.439291 - 0.0130042 * T;
+    var al = Math.atan2(Math.cos(eps * Math.PI / 180) * Math.sin(lam * Math.PI / 180), Math.cos(lam * Math.PI / 180)) * 180 / Math.PI;
+    if (al < 0) al += 360;
+    var eqt = 4 * (L0 - al);
+    while (eqt > 180) eqt -= 360;
+    while (eqt < -180) eqt += 360;
+    var dec = Math.asin(Math.sin(eps * Math.PI / 180) * Math.sin(lam * Math.PI / 180)) * 180 / Math.PI;
+    var cosH = Math.cos(90.833 * Math.PI / 180) / (Math.cos(53.35 * Math.PI / 180) * Math.cos(dec * Math.PI / 180)) - Math.tan(53.35 * Math.PI / 180) * Math.tan(dec * Math.PI / 180);
+    if (cosH < -1) cosH = -1;
+    if (cosH > 1) cosH = 1;
+    var H = Math.acos(cosH) * 180 / Math.PI;
+    var noon = 720 - 4 * 83.78 - eqt;
+    function fmt72(t) { t = ((t % 1440) + 1440) % 1440; var r5 = Math.round(t / 5) * 5 % 1440; var hh = Math.floor(r5 / 60), mm = r5 % 60; return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm; }
+    return { rise: fmt72(noon - 4 * H + 420), set: fmt72(noon + 4 * H + 420), date: dd + ' ' + MONTH_GEN72[mo - 1] };
+  }
+
+  /* === смотритель 77: луна и звезды === */
+  var Z77_STARS = [
+    'Звезды нынчѣ ярки, {N}: Оріонъ на югѣ стоитъ, Плеяды надъ Обью толпятся.',
+    'На нѣбе ясная ночь, {N}: Бѣлый Медвѣдь надъ крышами ходитъ — по нему полюсъ находятъ.',
+    'Звездное небо нынчѣ чистое, {N}: мороза по приметѣ ждать.'
+  ];
+  function moonPhase77() {
+    var SYN = 29.530588853;
+    var ref = Date.UTC(2000, 0, 6, 18, 14);
+    var days = (Date.now() - ref) / 86400000;
+    var frac = days / SYN - Math.floor(days / SYN);
+    if (frac < 0.03 || frac >= 0.97) return 'новолуніе — мѣсяца не видать';
+    if (frac < 0.22) return 'молодой серпъ — мѣсяцъ сталью блеститъ';
+    if (frac < 0.28) return 'первая четверть — мѣсяцъ наполовину налитъ';
+    if (frac < 0.47) return 'луна прибываетъ, идетъ къ полнолунію';
+    if (frac < 0.53) return 'полнолуніе — светлая ночь';
+    if (frac < 0.72) return 'луна на убыли, послѣ полнолунія';
+    if (frac < 0.78) return 'послѣдняя четверть — мѣсяцъ наполовину отбылъ';
+    return 'старый серпъ — луна къ новолунію клонится';
+  }
+  /* №86: новолуніе — той же формулой, что полнолуніе */
+  function moonNew77Core() {
+    var SYN = 29.530588853;
+    var MN77 = ['января','февраля','марта','апреля','мая','іюня','іюля','августа','сентября','октября','ноября','декабря'];
+    var WD77 = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+    var ref = Date.UTC(2000, 0, 6, 18, 14);
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    /* №111: точная таблица новолуній (эфемериды, Барнаулъ) прежде формулы */
+var MNT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_SHELVES.MNT111) || []; } catch (eS168) { return []; } })();
+    var _ison111 = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    for (var _in111 = 0; _in111 < MNT111.length; _in111++) {
+      if (MNT111[_in111] === _ison111) return 'Нынчѣ, {N}, новолуніе — мѣсяца на нѣбѣ нетъ: темная ночь, налимъ беретъ смирнѣе. ' + moonTail78('new', '', ['По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.']);
+      if (MNT111[_in111] > _ison111) {
+        var _pn111 = MNT111[_in111].split('-');
+        var _dn111 = new Date(+_pn111[0], +_pn111[1] - 1, +_pn111[2]);
+        return 'Новолуніе, {N}, выйдетъ ' + _dn111.getDate() + '-го ' + MN77[_dn111.getMonth()] + ' (' + WD77[_dn111.getDay()] + '). ' + moonTail78('new', 'По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.');
+      }
+    }
+    var days = (now.getTime() - ref) / 86400000;
+    var frac = days / SYN - Math.floor(days / SYN);
+    var toNew = (1 - frac) % 1;
+    if (toNew < 0.02 || toNew > 0.98) return 'Нынчѣ, {N}, новолуніе — мѣсяца на нѣбѣ нетъ: темная ночь, налимъ беретъ смирнѣе. ' + moonTail78('new', '', ['По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.']);
+    var res = new Date(now.getTime() + Math.round(toNew * SYN) * 86400000);
+    return 'Новолуніе, {N}, выйдетъ ' + res.getDate() + '-го ' + MN77[res.getMonth()] + ' (' + WD77[res.getDay()] + '). ' + moonTail78('new', 'По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.');
+  }
+  function ZaharSkyGuard77Core(q) {
+    var s = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
+    if (!s) return null;
+    if (/новолун/.test(s) && /(?:(?:^|[^а-я])когда)|какого числа|какой день/.test(s)) {
+      if (typeof window.zaharJobOff172 === 'function') window.zaharJobOff172();
+      return femizeOut(fill(moonNew77()));
+    }
+    /* №136: кульминація луны — прежде лунной ловушки */
+    try { var _cr136s = ZaharCulmReply136Core(s); if (_cr136s) { window.zaharJobOff172(); return femizeOut(fill(_cr136s)); } } catch (eCR136s) {}
+    if (/(?:(?:^|[^а-я])лун|полнолуние|полнолуния|полуночи|новолуний|полнолун|новолуние|полунощницы|новолуния|полнолуний|полнолунную)/.test(s) && !/полнолун|новолун/.test(s)) {
+      if (typeof window.zaharJobOff172 === 'function') window.zaharJobOff172();
+      return femizeOut(fill('Луна нынчѣ, {N}, ' + moonPhase77().replace(/^луна\s+/, '') + '. ' + moonTail78(moonCat78(), '')));
+    }
+    if (/зв[её]зд/.test(s)) {
+      if (typeof window.zaharJobOff172 === 'function') window.zaharJobOff172();
+      return femizeOut(fill(__zDeck156(Z77_STARS)));
+    }
+    return null;
+  }
+
+  /* №172: публичные обёртки съ замкомъ Шины 6 — надъ ядрами */
+  function zaharCulmReply136(q) { if (busLock6()) return null; return ZaharCulmReply136Core(q); }
+  function moonFull70() { if (busLock6()) return null; return moonFull70Core(); }
+  function moonNew77() { if (busLock6()) return null; return moonNew77Core(); }
+  function zaharSkyGuard77(q) { if (busLock6()) return null; return ZaharSkyGuard77Core(q); }
+
+  /* №172: экспорты на окно (перезаписываютъ шимы чата настоящими движками) */
+  try { window.zaharMoonFrac136 = zaharMoonFrac136; } catch (eE172m1) {}
+  try { window.zaharMoonWord136 = zaharMoonWord136; } catch (eE172m2) {}
+  try { window.zaharCulmClock136 = zaharCulmClock136; } catch (eE172m3) {}
+  try { window.zaharCulmWord136 = zaharCulmWord136; } catch (eE172m4) {}
+  try { window.zaharCulmReply136 = zaharCulmReply136; } catch (eE172m5) {}
+  try { window.zaharCulmTail136 = zaharCulmTail136; } catch (eE172m6) {}
+  try { window.zaharSkyGuard77 = zaharSkyGuard77; } catch (eE172m7) {}
+  try { window.moonPhase77 = moonPhase77; } catch (eE172m8) {}
+  try { window.moonNew77 = moonNew77; } catch (eE172m9) {}
+  try { window.moonFull70 = moonFull70; } catch (eE172m10) {}
+  try { window.sunTimes72 = sunTimes72; } catch (eE172m11) {}
+  try { window.zaharSunTimes72 = sunTimes72; } catch (eE172m12) {} /* №102 п.1: для Диспетчера уточнений */
+  try { window.MOON_TAIL78 = MOON_TAIL78; } catch (eE172m13) {}
+  try { window.moonCat78 = moonCat78; } catch (eE172m14) {}
+  try { window.moonCatRaw127 = moonCatRaw127; } catch (eE172m15) {}
+  try { window.moonCatAt127 = moonCatAt127; } catch (eE172m16) {}
+  try { window.moonTail78 = moonTail78; } catch (eE172m17) {}
+  try { window.ZAHAR_STARS_172 = true; } catch (eE172f) {} /* маркеръ реле */
+})();

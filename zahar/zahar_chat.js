@@ -1,4 +1,4 @@
-/* === Сборка №171 (26.12.2026) — Канонъ v1.1: восстановленіе семантики + единый сеттер TopicCtx + Шина 5 охоты === */
+/* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
 /* === Сборка №161 (25.12.2026) — Снятие гонки слоёв g98/embed + защита sub + ходовый TTL === */
 /* === Сборка №160 (24.12.2026) — Прямой верхний шлюз Одноходового слушателя + фиксы прогона === */
 /* === Сборка №159 (24.12.2026) — Фиксы темы погоды, церкви, ружья, кашля и Promise === */
@@ -354,47 +354,16 @@ function zaharWindLine136(ms, wd, when){
     return (when ? ('Вѣтръ ' + when + ' былъ ') : 'Вѣтръ ') + _d136b + ', ' + zaharWindWord136(ms) + ': ' + _m136b + ' ' + zaharMetrov136(ms) + ' въ секунду (' + _vs136b + ' ' + zaharPlural136(_vs136b, 'верста', 'версты', 'верстъ') + ' въ часъ).';
   } catch (eWL136) { return ''; }
 }
-function zaharMoonFrac136(d){
-  try { if (!d) d = new Date(); var _f136 = ((d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588853) % 1; return _f136 < 0 ? _f136 + 1 : _f136; } catch (eMF136) { return null; }
-}
-function zaharCulmClock136(frac){
-  try { var _h136 = (12 + frac * 24.8129) % 24; var _hh136 = Math.floor(_h136), _mm136 = Math.round((_h136 - _hh136) * 60); if (_mm136 === 60) { _mm136 = 0; _hh136 = (_hh136 + 1) % 24; } return (_hh136 < 10 ? '0' : '') + _hh136 + ':' + (_mm136 < 10 ? '0' : '') + _mm136; } catch (eCC136) { return ''; }
-}
-function zaharCulmWord136(frac){
-  try { var _h136b = (12 + frac * 24.8129) % 24; if (_h136b < 4) return 'ночью'; if (_h136b < 7) return 'подъ утро'; if (_h136b < 12) return 'поутру'; /* №158: 00:00–03:59 — ночью, 04:00–06:59 — подъ утро */ if (_h136b < 17) return 'по полудни'; if (_h136b < 22) return 'вечеромъ'; return 'поздно вечеромъ'; } catch (eCW136) { return ''; }
-}
-function zaharMoonWord136(f){
-  if (f == null) return '';
-  if (f < 0.03 || f > 0.97) return 'новолуніе';
-  if (f < 0.22) return 'луна молодая, прибываетъ';
-  if (f < 0.28) return 'первая четверть';
-  if (f < 0.47) return 'прибываетъ, луна наливается';
-  if (f < 0.53) return 'полнолуніе';
-  if (f < 0.72) return 'убываетъ';
-  if (f < 0.78) return 'послѣдняя четверть';
-  return 'луна старая, дотаетъ';
-}
-function zaharCulmReply136(q){
+function zaharCulmReply136(){ /* шимъ №172: движокъ вынесенъ въ модуль */
   try {
-    q = String(q || '');
-    if (!/кульминац|в\s+зенит|въ\s+зенит|высш[а-яё]*\s+точк[а-яё]*\s+лун|когда\s+луна\s+выше\s+всего|пик[ъа]?\s+лун|лун[а-яё]*\s+(?:на\s+)?пик[ъа]?\b/i.test(q)) return null; /* №137 эт.2: узоръ расширенъ (зенитъ, высшая точка, выше всего) */
-    var _off156c = /завтра/i.test(q) ? 1 : 0;
-    var _f136c = zaharMoonFrac136(new Date(Date.now() + _off156c * 86400000));
-    if (_f136c == null) return null;
-    try { window.__zaharLockSub146 = null; window.__zaharWxTopic = null; } catch (eCR158a) {} /* №158: старый замок давления — в отбой при кульминації */
-    try { window.zaharTopicCtxWrite('moon', 'moon_culm', 'chat'); } catch (eCR158b) {} /* №158: тема луны — «Завтра» держитъ кульминацію */
-    return 'Кульминація луны ' + (_off156c ? 'завтра' : 'нынѣ') + ' — ' + zaharCulmWord136(_f136c) + ', въ ' + zaharCulmClock136(_f136c) + '. Луна сама ' + zaharMoonWord136(_f136c) + '.';
-  } catch (eCR136) { return null; }
-}
-function zaharCulmTail136(txt){
+    if (typeof window.zaharCulmReply136 === 'function') return window.zaharCulmReply136.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+function zaharCulmTail136(){ /* шимъ №172: движокъ вынесенъ въ модуль */
   try {
-    txt = String(txt || '');
-    if (!txt || !/лун|ноч[ьи]/i.test(txt) || /кульминац/i.test(txt)) return txt;
-    var _f136t = zaharMoonFrac136();
-    if (_f136t == null) return txt;
-    return txt + ' Кульминація луны — ' + zaharCulmWord136(_f136t) + ', въ ' + zaharCulmClock136(_f136t) + '.';
-  } catch (eCT136) { return txt; }
-}
+    if (typeof window.zaharCulmTail136 === 'function') return window.zaharCulmTail136.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
 /* №112: вспоминанье сговора о трактирѣ — прежде заготовки */
 function zaharTavernReply112() { var _fillT112 = (typeof fill === 'function') ? fill : function (s) { return String(s).replace(/\{N\}/g, String(window.ZAHAR_USER_NAME || 'сударь')); };
   var _day112 = null;
@@ -5538,6 +5507,7 @@ function tryName(raw) {
     { q: 'А вы чай горячий нынче отведали, {N}? Самовар у меня не зря топится.', topic: 'tea' }
   ];
   var lastCounter = false, counterTopic = null, askNameDone = false, askAgeDone = false, lastTopic = null, awaitingJob = false, counterCd45 = 0;
+  window.zaharJobOff172 = function(){ try { awaitingJob = false; } catch (eJO172) {} };
   var noCounterOnce = false;
   var lastTopic59 = null; /* 59.9ч: нить разговора */
   var lastFish59 = null; /* №59.9х: послѣдняя рыба — для «онъ клюетъ?» */
@@ -6386,72 +6356,11 @@ try { window.dictAnswer88 = dictAnswer88; window.zaharTraktirPool149 = zaharTrak
 window.KLEV_CLARIFY_190 = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.KLEV_CLARIFY_190) || []; } catch (eP168) { return []; } })();
 window.KLEV_PENDING_190 = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.KLEV_PENDING_190) || []; } catch (eP168) { return []; } })();
 
-  function zaharBiteReply(n) {
-    var mo = new Date().getMonth();
-    var MN = ['январе','феврале','марте','апреле','мае','іюне','іюле','августе','сентябре','октябре','ноябре','декабре'];
-    var t = null;
-    try { t = siteTemp(); } catch (eBt) {}
-    if (t === null) t = (mo >= 9 || mo <= 2) ? -3 : 12;
-    var f = null;
-    try { f = zaharFishOf(n); } catch (eF2) {}
-    /* №130: «какая рыба сейчас клюетъ» — въ общую сводку, а не пер-рыбную полосу съ анафорой */
-    if (/как(?:ая|ие)\s+рыб|что\s+клю[её]т|сейчас\s+клю/i.test(String(n || ''))) f = null;
-    /* №151: местоименный вопросъ о клѣвѣ — рыба изъ слушателя нити */
-    try {
-      if (!f) {
-        var _fcx151 = window.__zaharFishCtx151 || null;
-        var _nlow151 = String(n || '').toLowerCase();
-        if (_fcx151 && _fcx151.fish && (Date.now() - (_fcx151.ts || 0)) < 180000 && ((window.__zaharTurn59e || 0) - (_fcx151.turn || 0)) <= 1
-            && /(?:^|[^а-я])(?:он|она|оно|они|той|та|тотъ)/.test(_nlow151) && /кл[еёѣ]в|клю|бер[её]т/.test(_nlow151)) {
-          try { f = zaharFishOf(_fcx151.fish); } catch (eFo151) { f = null; }
-          if (f && typeof zaharFishReply === 'function' && _fcx151.idx >= 0) {
-            var _fr151 = zaharFishReply(n, _fcx151.idx);
-            if (_fr151) { window.zaharStamp121('klev'); return _fr151; }
-          }
-        }
-      }
-    } catch (eCtx151b) {}
-    var _cs59 = (mo >= 8 || mo <= 3); /* №59.9и: октябрь–апрель — всегда холодная вода; градусъ въ запасныхъ текстахъ */
-       var txt;
-    /* №110: живая сводка по рыбе прежде статичной статьи */
-    try {
-      if (f && typeof zaharFishReply === 'function' && /кл[еёѣ]в|клюет|клюёт|(?:(?:^|[^а-я])берет)|ловит/i.test(n)) {
-        var _fr110 = zaharFishReply(n);
-        if (_fr110) { window.zaharStamp121('klev'); return _fr110; }
-      }
-    } catch (eF110) {}
-    if (f) { txt = _cs59 ? f.cold : f.warm; }
-    else {
-      /* №132: живая сводка №74 прежде статики — съ давленіемъ и уровнемъ Оби; статикъ — запасъ */
-      var _k74z = null; try { _k74z = (typeof window.zaharKlevReply === 'function') ? window.zaharKlevReply(n) : null; } catch (eK74z) { _k74z = null; } /* №110 п.1: reply черезъ окно */
-      if (_k74z) { window.zaharStamp121('klev'); return _k74z; }
-      /* №104 п.1: данных ещё нетъ — живое Promise-ожидание klev.json, сводка строится после прихода депеши */
-      /* №108 п.1: данные клёва подтягиваются при пустой полке */
-      try { if (window.zaharKlevDataGrab103) window.zaharKlevDataGrab103(); } catch (eGB110) {} /* №110 п.1 */
-      var _K110 = window.ZAHAR_K74 || null;
-      if (_K110 && !_K110.data) {
-        try { if (window.zaharKlevPrefetch) window.zaharKlevPrefetch(); } catch (eKp104p) {}
-        var _prK104b = (_K110.promise && typeof _K110.promise.then === 'function') ? _K110.promise : Promise.resolve(_K110.data);
-        return _prK104b.then(function (d) {
-          try {
-            if (d && d.days && d.days.length) {
-              _K110.data = d; _K110.ts = Date.now(); /* №110 п.1: запись черезъ окно */
-              try { window.__zaharLastTopic97 = 'klev'; } catch (eTk104b) {}
-              var _sk121 = zaharKlevReply(n);
-              if (_sk121) { window.zaharStamp121('klev'); return _sk121; }
-              return fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
-            }
-          } catch (eK104pb) {}
-          return fillN11((window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? prePick11(window.KLEV_PENDING_190) : '');
-        });
-      }
-      /* №100 блокъ 4: заглушка изъята — ожидающая реплика изъ пула */
-      txt = (window.KLEV_PENDING_190 && window.KLEV_PENDING_190.length) ? fillN11(pick(window.KLEV_PENDING_190)) : '';
-    }
-
-
-    return txt.replace('{M}', MN[mo]);
-  }
+function zaharBiteReply(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.zaharBiteReply === 'function') return window.zaharBiteReply.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
 
   /* нечеткий запас: те же намерения, но с опечатками */
   var FUZZ = [
@@ -9391,79 +9300,31 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
   /* ===== №70 (20.11.2026): полнолуніе по синодическому мѣсяцу ===== */
   
   /* ===== №108 (2.12.2026): лунныя добивки по фазамъ — ротация «не та же, что прошлый ход» ===== */
-var MOON_TAIL78 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_SHELVES.MOON_TAIL78) || {}; } catch (eS168) { return {}; } })();
-  function moonCat78() {
-    var SYN = 29.530588853;
-    var ref = Date.UTC(2000, 0, 6, 18, 14);
-    var days = (Date.now() - ref) / 86400000;
-    var frac = days / SYN - Math.floor(days / SYN);
-    if (frac < 0.03 || frac >= 0.97) return 'new';
-    if (frac < 0.47) return 'wax';
-    if (frac < 0.53) return 'full';
-    return 'wan';
-  }
-  /* №127 Блокъ 2: луна на сдвигѣ — сырой счетъ по мс и категорія на любой день */
-  function moonCatRaw127(ms) {
-    var SYN = 29.530588853;
-    var ref = Date.UTC(2000, 0, 6, 18, 14);
-    var days = (ms - ref) / 86400000;
-    var frac = days / SYN - Math.floor(days / SYN);
-    if (frac < 0.03 || frac >= 0.97) return 'new';
-    if (frac < 0.47) return 'wax';
-    if (frac < 0.53) return 'full';
-    return 'wan';
-  }
-  function moonCatAt127(off) {
-    try {
-      var _dM = new Date();
-      _dM.setDate(_dM.getDate() + (parseInt(off, 10) || 0));
-      return moonCatRaw127(_dM.getTime());
-    } catch (eM127a) { return moonCatRaw127(Date.now()); }
-  }
-  function moonTail78(cat, keep, skip) {
-    try {
-      var pool = (MOON_TAIL78[cat] || []).slice();
-      if (keep && pool.indexOf(keep) < 0) pool.unshift(keep);
-      if (skip && skip.length) {
-        var _pl78 = [];
-        for (var _i78 = 0; _i78 < pool.length; _i78++) if (skip.indexOf(pool[_i78]) < 0) _pl78.push(pool[_i78]);
-        pool = _pl78;
-      }
-      if (!pool.length) return '';
-      var _last78 = window.__zaharMoonTail78 || '';
-      var cand = [];
-      for (var _j78 = 0; _j78 < pool.length; _j78++) if (pool[_j78] !== _last78) cand.push(pool[_j78]);
-      if (!cand.length) cand = pool;
-      var pick = __zDeck156(cand);
-      window.__zaharMoonTail78 = pick;
-      return pick;
-    } catch (eT78) { return keep || ''; }
-  }
-
-function moonFull70() {
-    var SYN = 29.530588853;
-    var MN70 = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-    var WD70 = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
-    var ref = Date.UTC(2000, 0, 6, 18, 14);
-    var now = new Date(); now.setHours(0, 0, 0, 0);
-    /* №111: точная таблица полнолуній (эфемериды, Барнаулъ) прежде формулы */
-var MFT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_SHELVES.MFT111) || []; } catch (eS168) { return []; } })();
-    var _iso111 = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-    for (var _i111 = 0; _i111 < MFT111.length; _i111++) {
-      if (MFT111[_i111] === _iso111) return 'Нынчѣ, {N}, полнолуніе — луна въ полный кругъ. Светлая ночь на Оби: налимъ беретъ бойче, закидку ставьте. ' + moonTail78('full', '', ['По лунѣ примечають: налимъ на светлую ночь беретъ бойче.']);
-      if (MFT111[_i111] > _iso111) {
-        var _p111 = MFT111[_i111].split('-');
-        var _d111 = new Date(+_p111[0], +_p111[1] - 1, +_p111[2]);
-        return 'Полнолуніе, {N}, выйдетъ ' + _d111.getDate() + '-го ' + MN70[_d111.getMonth()] + ' (' + WD70[_d111.getDay()] + '). Въ канторѣ будетъ светло, какъ днемъ — и свечи не нужны, и лампа замолчитъ.';
-      }
-    }
-    var days = (now.getTime() - ref) / 86400000;
-    var frac = days / SYN - Math.floor(days / SYN);
-    var toFull = (0.5 - frac + 1) % 1;
-    if (toFull < 0.02) return 'Нынчѣ, {N}, полнолуніе — луна въ полный кругъ. Светлая ночь на Оби: налимъ беретъ бойче, закидку ставьте. ' + moonTail78('full', '', ['По лунѣ примечають: налимъ на светлую ночь беретъ бойче.']);
-    var res = new Date(now.getTime() + Math.round(toFull * SYN) * 86400000);
-    return 'Полнолуніе, {N}, выйдетъ ' + res.getDate() + '-го ' + MN70[res.getMonth()] + ' (' + WD70[res.getDay()] + '). Въ канторѣ будетъ светло, какъ днемъ — и свечи не нужны, и лампа замолчитъ.';
-  }
+function moonCat78(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.moonCat78 === 'function') return window.moonCat78.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+function moonCatRaw127(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.moonCatRaw127 === 'function') return window.moonCatRaw127.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+function moonCatAt127(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.moonCatAt127 === 'function') return window.moonCatAt127.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+function moonTail78(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.moonTail78 === 'function') return window.moonTail78.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+function moonFull70(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.moonFull70 === 'function') return window.moonFull70.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
   /* ===== №70: стать о звѣряхъ — «кто такой лось» и пр. ===== */
 var BEAST_WHO70 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_SHELVES.BEAST_WHO70) || {}; } catch (eS168) { return {}; } })();
   function beastWord70(n) {
@@ -9498,34 +9359,13 @@ var BEAST_WHO70 = (function () { try { return (window.ZAHAR_SHELVES && window.ZA
   /* №72: солнце — восходъ и закатъ по счету для Барнаула (53.35 с.ш., 83.78 в.д., +7) */
   var MONTH_GEN72 = ['января','февраля','марта','апрѣля','мая','іюня','іюля','августа','сентября','октября','ноября','декабря'];
   function dayWord72(k) { return k + ' ' + formOf(k, 'день', 'дня', 'дней'); } /* №93: склонение по чину */
-  function sunTimes72(daysAhead) {
-    var d = new Date(); d.setDate(d.getDate() + (daysAhead || 0));
-    var yy = d.getFullYear(), mo = d.getMonth() + 1, dd = d.getDate();
-    var a = Math.floor((14 - mo) / 12), yj = yy + 4800 - a, mj = mo + 12 * a - 3;
-    var jdn = dd + Math.floor((153 * mj + 2) / 5) + 365 * yj + Math.floor(yj / 4) - Math.floor(yj / 100) + Math.floor(yj / 400) - 32045;
-    var T = (jdn - 2451545.0) / 36525.0;
-    var L0 = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360;
-    if (L0 < 0) L0 += 360;
-    var M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
-    var Mr = M * Math.PI / 180;
-    var C = (1.914602 - T * (0.004817 + 0.000014 * T)) * Math.sin(Mr) + (0.019993 - 0.000101 * T) * Math.sin(2 * Mr) + 0.000289 * Math.sin(3 * Mr);
-    var lam = L0 + C - 0.00569 - 0.00478 * Math.sin((125.04 - 1934.136 * T) * Math.PI / 180);
-    var eps = 23.439291 - 0.0130042 * T;
-    var al = Math.atan2(Math.cos(eps * Math.PI / 180) * Math.sin(lam * Math.PI / 180), Math.cos(lam * Math.PI / 180)) * 180 / Math.PI;
-    if (al < 0) al += 360;
-    var eqt = 4 * (L0 - al);
-    while (eqt > 180) eqt -= 360;
-    while (eqt < -180) eqt += 360;
-    var dec = Math.asin(Math.sin(eps * Math.PI / 180) * Math.sin(lam * Math.PI / 180)) * 180 / Math.PI;
-    var cosH = Math.cos(90.833 * Math.PI / 180) / (Math.cos(53.35 * Math.PI / 180) * Math.cos(dec * Math.PI / 180)) - Math.tan(53.35 * Math.PI / 180) * Math.tan(dec * Math.PI / 180);
-    if (cosH < -1) cosH = -1;
-    if (cosH > 1) cosH = 1;
-    var H = Math.acos(cosH) * 180 / Math.PI;
-    var noon = 720 - 4 * 83.78 - eqt;
-    function fmt72(t) { t = ((t % 1440) + 1440) % 1440; var r5 = Math.round(t / 5) * 5 % 1440; var hh = Math.floor(r5 / 60), mm = r5 % 60; return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm; }
-    return { rise: fmt72(noon - 4 * H + 420), set: fmt72(noon + 4 * H + 420), date: dd + ' ' + MONTH_GEN72[mo - 1] };
-  }
-  try { window.zaharSunTimes72 = sunTimes72; } catch (eST102x) {} /* №102 п.1: для Диспетчера уточнений */
+function sunTimes72(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.sunTimes72 === 'function') return window.sunTimes72.apply(null, arguments);
+    if (typeof window.zaharSunTimes72 === 'function') return window.zaharSunTimes72.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+  try { if (!window.zaharSunTimes72) window.zaharSunTimes72 = sunTimes72; } catch (eST102x) {} /* №102 п.1: для Диспетчера уточнений */
   function zaharGuard71Answer(q) {
   window.__zaharChatHandled155 = true; /* №155.2: отвѣтъ выдалъ chat — не brain */
   try { window.zaharCtxSet152 && window.zaharCtxSet152({ domain: 'answer' }); } catch (eCtx152a) {} /* №152 */
@@ -10183,11 +10023,11 @@ var BEAST_WHO70 = (function () { try { return (window.ZAHAR_SHELVES && window.ZA
   }
 
   /* === мостъ клева (74) и смотритель погоды (75) — общая редакція === */
-  var K74 = { data: null, ts: 0, lastAsk: 0 };
-  var W75 = { data: null, ts: 0 };
-     var WXN = { data: null, ts: 0 };
+  var K74 = (window.ZAHAR_K74 = window.ZAHAR_K74 || { data: null, ts: 0, lastAsk: 0 });
+  var W75 = (window.ZAHAR_W75 = window.ZAHAR_W75 || { data: null, ts: 0 });
+     var WXN = (window.ZAHAR_WXN = window.ZAHAR_WXN || { data: null, ts: 0 });
   /* №110 п.1: экспортъ клёвого моста въ окно — pre103 и внешніе слои читаютъ черезъ window (K74 въ этомъ IIFE невидимъ извнѣ) */
-  try { window.ZAHAR_K74 = K74; window.zaharKlevDataGrab103 = zaharKlevDataGrab103; window.zaharKlevPrefetch = zaharKlevPrefetch; window.zaharKlevReply = zaharKlevReply; } catch (eExp110k) {}
+  try { window.ZAHAR_K74 = K74; window.zaharKlevDataGrab103 = zaharKlevDataGrab103; window.zaharKlevPrefetch = zaharKlevPrefetch; } catch (eExp110k) {}
   /* №111 п.1: синхронный grab при инициализации — полка наполняется до fetch */
   try { zaharKlevDataGrab103(); } catch (eBoot111k) {}
   /* №107 п.3: единый суточный архив погоды — последние 14 дней */
@@ -10237,11 +10077,7 @@ var BEAST_WHO70 = (function () { try { return (window.ZAHAR_SHELVES && window.ZA
   var Z74_ACC_DOW = { 'воскресенье': 'воскресенье', 'понедельник': 'понедѣльникъ', 'вторник': 'вторникъ', 'среда': 'среду', 'четверг': 'четвергъ', 'пятница': 'пятницу', 'суббота': 'субботу' };
   var Z74_MONGEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
-  function z74names(arr) {
-    if (!arr || !arr.length) return '';
-    if (arr.length === 1) return arr[0];
-    return arr.slice(0, -1).join(', ') + ' и ' + arr[arr.length - 1];
-  }
+
 
   /* №129 (18.12.2026): стражъ свежести полокъ клёва — сводка дѣйствуетъ на день, на который составлена.
      ISO «год-месяц-день», «день.месяцъ» и «день.месяцъ.годъ»; датъ нетъ вовсе — полку устаревшей не объявляемъ */
@@ -10327,522 +10163,33 @@ var BEAST_WHO70 = (function () { try { return (window.ZAHAR_SHELVES && window.ZA
     } catch (eW75p) {}
   }
 
-  function zaharKlevDayIndex(s) {
-    var d = K74.data;
-    if (!d || !d.days || !d.days.length) return 0;
-    if (/послезавтра/.test(s)) return Math.min(2, d.days.length - 1); /* №105 п.1: days[off], а не отказывающийся ноль — по разницѣ часовыхъ поясовъ days[0].date можетъ быть уже завтра */
-    if (/(?:(?:^|[^а-я])завтра)/.test(s)) return Math.min(1, d.days.length - 1);
-    var pats = [['воскресен', 'воскресенье'], ['понедельн', 'понедельник'], ['вторник', 'вторник'], ['сред[ауы]', 'среда'], ['четверг', 'четверг'], ['пятниц', 'пятница'], ['суббот', 'суббота']];
-    for (var i = 0; i < pats.length; i++) {
-      if (new RegExp(pats[i][0]).test(s)) {
-        for (var j = 0; j < d.days.length; j++) if (d.days[j].dow === pats[i][1]) return j;
-      }
-    }
-    return 0;
-  }
 
-var Z74_KLEVW = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.Z74_KLEVW) || {}; } catch (eP168) { return {}; } })();
-  var Z74_KLABEL = { 1: 'нѣтъ вовсе', 2: 'почти нѣтъ', 3: 'жидкій', 4: 'вялый', 5: 'половинчатый', 6: 'серединный', 7: 'серединный съ добромъ', 8: 'добрый', 9: 'добрый превыше хвалы', 10: 'сильный, яръ' };
-  var Z74_KSHORT = { 1: 'нѣтъ', 2: 'нѣтъ', 3: 'жидкій', 4: 'вялый', 5: 'половинчатый', 6: 'серединный', 7: 'серединный', 8: 'добрый', 9: 'добрый', 10: 'сильный' };
-  var Z74_KRING = {};
-  function z74kphrase(sc) {
-    sc = Math.min(10, Math.max(1, sc));
-    var pool = Z74_KLEVW[sc];
-    var i, tries = 0;
-    do { i = __zDeckIdx156(pool); tries++; }
-    while (pool.length > 1 && Z74_KRING[sc] === i && tries < 8);
-    Z74_KRING[sc] = i;
-    return pool[i];
-  }
-  function z74kshort(sc) {
-    sc = Math.min(10, Math.max(1, sc));
-    return Z74_KSHORT[sc];
-  }
-try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
-  function z74tail(sc) {
-    var ph = z74kphrase(sc);
-    var t = ph.replace(/^Кле[ва]а?[^:]*:\s*/, '').replace(/^—\s*/, '');
-    if (t !== ph) return t.charAt(0).toUpperCase() + t.slice(1);
-    return ph;
-  }
 
-  /* №114-3.7б: пулы Z74_PRES_FLAT/FALL/RISE сняты (мёртвые, ссылокъ нѣтъ) */
-
-  function zaharKlevReply(s) {
-    /* №112 п.1: fillN — местная тень (fillN живёт въ другомъ IIFE, здесь объявлена только fill) */
-    var fillN = fill;
-    /* №107 п.1: данные клёва подтягиваются при пустой полке до возврата null */
-    try { zaharKlevDataGrab103(); } catch (eKg107r) {}
-    var d = K74.data;
-    if (!d || !d.days || !d.days.length || !_klevToday129(d)) return null; /* №129: устарѣвшая полка — сводку не строимъ */
-    try { window.__zaharLastTopic97 = 'klev'; } catch (eT97k) {}
-    var di = zaharKlevDayIndex(s);
-    /* №137: общий вопросъ о клеве (безъ дня и «завтра») — до 13:00 сводка на нынѣ, опосля — на завтра */
-    if (di === 0 && d.days.length > 1 && new Date().getHours() >= 13 &&
-        !/(?:(?:^|[^а-я])завтра)|послезавтра|воскресен|понедельн|вторник|сред[ауы]|четверг|пятниц|суббот/i.test(String(s || ''))) di = 1;
-    var day = d.days[Math.min(di, d.days.length - 1)] || d.days[0]; /* №105 п.1: точный день не найденъ — берёмъ days[off], сводка строится всегда */
-    var near = (di <= 1);
-    var isToday = (day.date === d.date);
-    var sc = Math.min(10, Math.max(1, Math.round((day.score || 0) / 10)));
-    var dayAcc = isToday ? 'нынчѣ' : (Z74_ACC_DOW[day.dow] || (di === 1 ? 'завтра' : (di === 2 ? 'послезавтра' : (day.dow || 'ближайшій день'))));
-    var _kbMN = ['января','февраля','марта','апреля','мая','іюня','іюля','августа','сентября','октября','ноября','декабря'];
-    var _kbD = null;
-    if (!isToday && day.date) {
-      var _kbdd = String(day.date).split(/[-.]/);
-      if (_kbdd.length >= 3 && +_kbdd[2] >= 1 && +_kbdd[2] <= 31 && +_kbdd[1] >= 1 && +_kbdd[1] <= 12) _kbD = { d: +_kbdd[2], m: +_kbdd[1] };
-      else if (_kbdd.length === 2 && +_kbdd[1] >= 1 && +_kbdd[1] <= 12) _kbD = { d: +_kbdd[0], m: +_kbdd[1] };
-    }
-    var _kbPrep = (dayAcc === 'вторникъ') ? 'во вторникъ' : ((dayAcc === 'завтра' || dayAcc === 'послезавтра') ? dayAcc : 'въ ' + dayAcc);
-    var _kbDateStr = (_kbD ? _kbD.d + ' ' + _kbMN[_kbD.m - 1] : (day.dow || 'ближайшій день'));
-    var _kbTodayStr = (function () { var _kbT = new Date(); return _kbT.getDate() + ' ' + _kbMN[_kbT.getMonth()]; })();
-    var _kbTmrStr = (function () { var _kbT = new Date(Date.now() + 864e5); return _kbT.getDate() + ' ' + _kbMN[_kbT.getMonth()]; })();
-    var _kbWhen97 = isToday ? 'нынѣ' : (_kbPrep + (_kbD ? ', ' + _kbD.d + ' ' + _kbMN[_kbD.m - 1] : ''));
-    var p = [];
-    /* №113 ч.1: зачинъ — съ обязательной датой, безъ «на въ» и безъ канцелярита */
-    var _kbL;
-    if (isToday) _kbL = 'Гляжу въ рыбную вѣдомость на нынѣшній день, ' + _kbTodayStr + ', {N}: общій клѣвъ ожидается ' + z74kshort(sc) + ': ' + z74tail(sc);
-    else if (di === 1) _kbL = 'Гляжу въ рыбную вѣдомость на завтра, ' + _kbTmrStr + ', {N}: общій клѣвъ ожидается ' + z74kshort(sc) + ': ' + z74tail(sc);
-    else _kbL = 'Гляжу въ рыбную вѣдомость ' + _kbPrep + ', ' + _kbDateStr + ', {N}: общій клѣвъ ожидается ' + z74kshort(sc) + ': ' + z74tail(sc);
-    p.push(femizeOut(fillN(_kbL)));
-    /* №97: блокъ 2 — «Лучше всего беретъ»: группировка по высшему баллу */
-    if (day.top && day.top.length) {
-      var _tRing97 = {}, _tOrd97 = [];
-      for (var _t97i = 0; _t97i < day.top.length; _t97i++) {
-        var _t97e = day.top[_t97i];
-        var _t97n = String(_t97e.n || _t97e.name || '').trim();
-        if (!_t97n) continue;
-        var _t97lab = z74kshort(Math.round((_t97e.s || 0) / 10));
-        if (!_tRing97[_t97lab]) { _tRing97[_t97lab] = []; _tOrd97.push({ lab: _t97lab, s: _t97e.s || 0 }); }
-        _tRing97[_t97lab].push(_t97n.charAt(0).toUpperCase() + _t97n.slice(1));
-      }
-      _tOrd97.sort(function (a97, b97) { return (b97.s - a97.s); });
-      if (_tOrd97.length) {
-        var _tCh97 = [];
-        /* №113 ч.1: налимъ — ночной, отдельно отъ дневныхъ рыбъ */
-        var _nAm113 = [], _day113 = [], _nAmS113 = null;
-        for (var _t97g = 0; _t97g < Math.min(3, _tOrd97.length); _t97g++) {
-          var _t97lab2 = _tOrd97[_t97g].lab, _t97names = _tRing97[_t97lab2];
-          var _nA113 = [], _dA113 = [];
-          for (var _t97k = 0; _t97k < _t97names.length; _t97k++) {
-            if (/налим/i.test(_t97names[_t97k])) _nA113.push(_t97names[_t97k]); else _dA113.push(_t97names[_t97k]);
-          }
-          if (_nA113.length) { _nAm113.push(_nA113.join(', ')); _nAmS113 = _t97lab2; }
-          if (_dA113.length) {
-            var _xJoin113 = (_dA113.length > 1) ? (_dA113.slice(0, -1).join(', ') + ' и ' + _dA113[_dA113.length - 1]) : _dA113[0];
-            _day113.push(_xJoin113 + ' — клѣвъ ' + _t97lab2); /* №98 2.4: форматъ по чину */
-          }
-        }
-        var _bp98w = ''; /* №98 2.4: лучшее время сутокъ въ первую группу */
-        try {
-          if (day.bestpart && day.bestpart.name) {
-            var _bpMap98 = { 'ночь': 'особливо ночью', 'утро': 'особливо на утренней зорѣ', 'день': 'особливо въ бѣлый день', 'вечер': 'особливо на вечерной зорѣ' };
-            _bp98w = _bpMap98[String(day.bestpart.name)] || '';
-          }
-        } catch (e98bp) {}
-        var _bpN113 = String(day.bestpart && day.bestpart.name || '');
-        var _dayTag113 = (_bpN113 === 'день') ? ' (по бѣлому дню)' : ((_bpN113 === 'утро') ? ' (на утренней зорѣ)' : ''); /* №113 ч.1: дневнымъ — дневная пометка, «ночью» — только налиму */
-        if (_nAm113.length) {
-          if (_day113.length) _tCh97.push(_day113.join('; ') + _dayTag113);
-          _tCh97.push(_nAm113.join(', ') + ' — клѣвъ ' + (_nAmS113 || 'серединный') + ' (особливо ночью)');
-        } else if (_day113.length) {
-          _tCh97.push(_day113.join('; ') + _dayTag113);
-        }
-        var _tWh113 = isToday ? 'нынчѣ' : ((di === 1 || di === 2) ? (di === 1 ? 'завтра' : 'послезавтра') : _kbPrep); /* №113 ч.1: время согласовано съ зачиномъ */
-        if (_tCh97.length) p.push(femizeOut(fillN('Лучше всего беретъ ' + _tWh113 + ': ' + _tCh97.join('; ') + '.')));
-      }
-    }
-    /* №97: блокъ 3 — «Изъ прочихъ»: avoid съ зимовкой въ конецъ, карась/сазанъ первыми; фолбэкъ на day.all */
-    var _oth97 = [];
-    /* №113 ч.1: зимній составъ — харіюсъ/таймень/стерлядь прочь; карась да сазанъ — строкой въ конецъ */
-    var _mz113 = new Date().getMonth() + 1;
-    var _isWin113 = (_mz113 === 12 || _mz113 <= 3);
-    if (day.avoid && day.avoid.length) {
-      var _oSeen97 = {}, _oOrd97 = [];
-      var _hasKar113 = false;
-      for (var _o97i = 0; _o97i < day.avoid.length; _o97i++) {
-        var _o97e = day.avoid[_o97i];
-        var _o97n = String(_o97e.n || _o97e.name || '').trim();
-        if (!_o97n) continue;
-        if (_isWin113 && /хариус|таймен|стерляд/i.test(_o97n)) continue;
-        if (/карас|сазан/i.test(_o97n)) { _hasKar113 = true; continue; }
-        var _o97w = String(_o97e.why || '').trim();
-        var _o97wint = /зимоват|залегъ|спячк|въ иле/.test(z74canon(_o97w));
-        if (!_oSeen97[_o97w]) { _oSeen97[_o97w] = { why: _o97w, wint: _o97wint, names: [] }; _oOrd97.push(_o97w); }
-        _oSeen97[_o97w].names.push(_o97n.charAt(0).toUpperCase() + _o97n.slice(1));
-      }
-      var _oPr97 = [], _oWi97 = [], _oOt97 = [];
-      for (var _o97g = 0; _o97g < _oOrd97.length; _o97g++) {
-        var _o97grp = _oSeen97[_oOrd97[_o97g]], _o97nm = _o97grp.names.join(' ');
-        if (_o97grp.wint) _oWi97.push(_oOrd97[_o97g]);
-        else if (/карас|сазан/i.test(_o97nm)) _oPr97.push(_oOrd97[_o97g]);
-        else _oOt97.push(_oOrd97[_o97g]);
-      }
-      _oOrd97 = _oPr97.concat(_oOt97).concat(_oWi97).slice(0, 3);
-      for (var _o97f = 0; _o97f < _oOrd97.length; _o97f++) {
-        var _o97g2 = _oSeen97[_oOrd97[_o97f]], _o97ns = _o97g2.names;
-        var _o97join = (_o97ns.length > 1) ? (_o97ns.slice(0, -1).join(', ') + ' и ' + _o97ns[_o97ns.length - 1]) : _o97ns[0];
-        if (_o97g2.wint) _oth97.push(_o97join + ' — въ ямахъ на зимовкѣ, клева не жди');
-        else _oth97.push(_o97join + ' — ' + _o97g2.why);
-      }
-      if (_hasKar113) _oth97.push('Карась да Сазанъ — въ ямахъ на зимовкѣ, клева не жди');
-    } /* №113 ч.1: карась да сазанъ — одной строкой въ конце */
-    if (!_oth97.length && day.all) {
-      var _a97seen = {}, _a97arr = [];
-      if (day.top && day.top.length) for (var _a97i = 0; _a97i < day.top.length; _a97i++) _a97seen[String(day.top[_a97i].n || day.top[_a97i].name || '').toLowerCase()] = 1;
-      for (var _a97k in day.all) {
-        if (_a97seen[String(_a97k).toLowerCase()]) continue;
-        _a97arr.push({ n: String(_a97k), s: Number(day.all[_a97k]) || 0 });
-      }
-      _a97arr.sort(function (a97, b97) { return (a97.s - b97.s); });
-      for (var _a97j = 0; _a97j < Math.min(3, _a97arr.length); _a97j++) {
-        var _a97e = _a97arr[_a97j];
-        _oth97.push(_a97e.n.charAt(0).toUpperCase() + _a97e.n.slice(1) + ' — клѣвъ ' + (z74kshort(Math.round(_a97e.s / 10)) || 'вялый'));
-      }
-    }
-    if (_oth97.length) p.push(femizeOut(fillN('Изъ прочихъ: ' + _oth97.join('; ') + '.')));
-    /* №97: блокъ 4 — «На Оби»: лёдъ, вода, уровень, давленіе; луна — изъ day.why съ заглавной и точкой */
-    var _wtmp74 = null, _moon97 = [];
-    if (near && day.why && day.why.length) {
-      for (var _w97i = 0; _w97i < day.why.length; _w97i++) {
-        var _c97 = z74canon(day.why[_w97i]);
-        if (_c97.indexOf('давлени') === 0) continue;
-        if (/^(оттепель|потепл|похолодан|вѣтр|ветр)/.test(_c97)) continue;
-        if (/л[её]дъ|льд|стефано/.test(_c97)) continue; /* №113 ч.1: лёдъ — въ приборной строкѣ, изъ why прочь */
-        if (/глухолѣд/.test(_c97)) { var _mn113w = new Date().getMonth() + 1, _dd113w = new Date().getDate(); if ((_mn113w === 12) || (_mn113w === 1 && _dd113w <= 15)) continue; }
-        var _wm97 = String(day.why[_w97i]).match(/Оби\s*([\d,.]+)\s*°/);
-        if (_wm97) { _wtmp74 = _wm97[1]; continue; }
-        _moon97.push(String(day.why[_w97i]));
-      }
-    }
-    if (_wtmp74 === null && d.days[0] && d.days[0].why && d.days[0].why.length) {
-      for (var _w97j = 0; _w97j < d.days[0].why.length && _wtmp74 === null; _w97j++) {
-        var _wm97b = String(d.days[0].why[_w97j]).match(/Оби\s*([\d,.]+)\s*°/);
-        if (_wm97b) _wtmp74 = _wm97b[1];
-      }
-    }
-    try { var _wt110 = zaharWater110(); if (_wt110 != null) _wtmp74 = String(_wt110).replace('.', ','); } catch (eW97) {}
-    var w = d.level || {};
-    var _obi97 = []; /* №136: объявленіе прежде льда, воды и уровня — ReferenceError снятъ */
-    try { var _obL136 = JSON.parse(localStorage.getItem('barnaul-ob-level') || 'null'); if (_obL136 && zaharObFresh129(_obL136) && typeof _obL136.level === 'number') { w.level = _obL136.level; if (typeof _obL136.delta === 'number') w.delta = _obL136.delta; } } catch (eObL136) {} /* №136: живой столбъ прежде полочной записи */
-    if (isToday && d.ice && d.iceInfo && typeof d.iceInfo.h === 'number') _obi97.push('лёдъ ' + Math.round(d.iceInfo.h) + ' смъ' + (d.iceInfo.snow != null ? ', снѣга ' + Math.round(d.iceInfo.snow) + ' смъ' : ''));
-    else if (isToday && d.ice) _obi97.push('Обь подъ берегомъ скоро схватитъ — снасти берите зимніе');
-    if (_wtmp74) _obi97.push('вода ' + _wtmp74 + '°С');
-    if (typeof w.level === 'number') {
-      _obi97.push('уровень ' + w.level + ' смъ' +
-        (typeof w.delta === 'number' ? (w.delta === 0 ? ' (стоитъ ровно)' : (w.delta < 0 ? ', идетъ на спадъ (' + Math.abs(w.delta) + ' смъ за сутки)' : ', идетъ на подъемъ (+' + w.delta + ' смъ за сутки)')) : '')); /* №113 ч.1: дельта ноль — стоитъ ровно */
-    }
-    var pres = (W75.data && W75.data.days && W75.data.days[0]) ? W75.data.days[0] : null;
-    try { if (day && day.baro && typeof day.baro === 'object' && typeof day.baro.pressure === 'number') pres = day.baro; } catch (eB97) {}
-    /* №129 (18.12.2026): живой столбъ станціи прежде дневной сводки — гектопаскали, какъ и дневная запись; свежесть 30 минутъ */
-    try {
-      var _wxn129b = (typeof WXN !== 'undefined' && WXN && WXN.data && typeof WXN.data.p === 'number') ? WXN : null;
-      if (_wxn129b && typeof _wxn129b.ts === 'number' && (Date.now() - _wxn129b.ts) <= 30 * 60 * 1000) {
-        pres = { pressure: _wxn129b.data.p, ptrend: String((pres && pres.ptrend) || 'ровно') };
-      }
-    } catch (eWxn129) {}
-    var _pt97 = null;
-    if (pres && typeof pres.pressure === 'number') {
-      var _Pmm97 = Math.round(pres.pressure * 0.750062);
-      var _tr97 = String(pres.ptrend || 'ровно');
-      _pt97 = (_tr97 === 'падает' ? 'давленіе падаетъ' : (_tr97 === 'растет' ? 'давленіе растетъ' : 'давленіе стоитъ ровно')) + ' — ' + _Pmm97 + ' ммъ';
-    }
-    if (_obi97.length || _pt97) {
-      var _obAll = _obi97.slice();
-      if (_pt97) _obAll.push(_pt97);
-      p.push(femizeOut(fillN('На Оби: ' + _obAll.join(', ') + '.')));
-    }
-    if (_moon97.length) {
-      var _mo97s = [];
-      /* №129 (18.12.2026): живая луна по формуле фазъ — прежде строк дневной записи (те остаются запасомъ) */
-      var _mlive129 = '';
-      try { if (typeof moonPhase77 === 'function') _mlive129 = String(moonPhase77() || ''); } catch (eML129) { _mlive129 = ''; }
-      if (!_mlive129) {
-        try {
-          var _SYN129 = 29.530588853;
-          var _ref129 = Date.UTC(2000, 0, 6, 18, 14);
-          var _days129 = (Date.now() - _ref129) / 86400000;
-          var _frac129 = _days129 / _SYN129 - Math.floor(_days129 / _SYN129);
-          if (_frac129 < 0.03 || _frac129 >= 0.97) _mlive129 = 'новолуніе — мѣсяца не видать';
-          else if (_frac129 < 0.22) _mlive129 = 'молодой серпъ — мѣсяцъ сталью блеститъ';
-          else if (_frac129 < 0.28) _mlive129 = 'первая четверть — мѣсяцъ наполовину налитъ';
-          else if (_frac129 < 0.47) _mlive129 = 'луна прибываетъ, идетъ къ полнолунію';
-          else if (_frac129 < 0.53) _mlive129 = 'полнолуніе — светлая ночь';
-          else if (_frac129 < 0.72) _mlive129 = 'луна на убыли, послѣ полнолунія';
-          else if (_frac129 < 0.78) _mlive129 = 'послѣдняя четверть — мѣсяцъ наполовину отбылъ';
-          else _mlive129 = 'старый серпъ — луна къ новолунію клонится';
-        } catch (eML129b) { _mlive129 = ''; }
-      }
-      if (_mlive129) _mo97s.push(_mlive129.charAt(0).toUpperCase() + _mlive129.slice(1) + (/[.!?]$/.test(_mlive129) ? '' : '.'));
-      try { var _cf136 = (typeof zaharMoonFrac136 === 'function') ? zaharMoonFrac136() : null; if (_cf136 != null && _mo97s.length && _mo97s.join(' ').toLowerCase().indexOf('кульминац') < 0) _mo97s.push('Кульминація луны — ' + zaharCulmWord136(_cf136) + ', въ ' + zaharCulmClock136(_cf136) + '.'); } catch (eCL136) {} /* №136: безъ дублей */
-      for (var _m97i = 0; _m97i < _moon97.length; _m97i++) {
-        var _m97f = String(_moon97[_m97i]);
-        if (_m97f) _mo97s.push(_m97f.charAt(0).toUpperCase() + _m97f.slice(1) + (/[.!?]$/.test(_m97f) ? '' : '.'));
-      }
-      if (_mo97s.length) p.push(_mo97s.join(' '));
-    }
-    try { window.__zaharTail11 = true; } catch (eT98p) {} /* №98: сводка клёва — безъ добивокъ */
-    return p.join(' ');
-  }
-  try { window.zaharKlevReply = zaharKlevReply; } catch (eK95x) {} /* №95-1: выносъ на окно */
-
-  var Z74_FISH = [
-    { re: /налим/, s: 'налимъ' },
-    { re: /щук/, s: 'щука' },
-    { re: /судак/, s: 'судакъ' },
-    { re: /окун/, s: 'окунь' },
-    { re: /карас/, s: 'карась' },
-    { re: /сазан/, s: 'сазанъ' },
-    { re: /лещ|леш/, s: 'лещъ' },
-    { re: /сорог|плотв/, s: 'сорога' },
-    { re: /елец/, s: 'елецъ' },
-    { re: /писк[ао]р|пескар/, s: 'пескарь' },
-    { re: /язь|язов/, s: 'язь' },
-    { re: /нельм/, s: 'нельма' },
-    { re: /хар[ию]з/, s: 'хариусъ' },
-    { re: /таймен/, s: 'таймень' },
-    { re: /стерляд|осетр/, s: 'стерлядь' },
-    { re: /ерш/, s: 'ершъ' },
-    { re: /пеляд/, s: 'пелядь' },
-    { re: /уклейк|уклей/, s: 'уклейка' },
-    { re: /густер/, s: 'густера' },
-    { re: /чебак|чабак/, s: 'сорога' }
-  ];
-  var Z74_FGIRL = ['щука', 'сорога', 'плотва', 'уклейка', 'густера', 'нельма', 'стерляд', 'пелядь'];
-  var Z74_FACC = {
-    'налим': 'на налима', 'щука': 'на щуку', 'судак': 'на судака', 'окун': 'на окуня',
-    'карас': 'на карася', 'сазан': 'на сазана', 'лещ': 'на леща', 'сорога': 'на сорогу',
-    'елец': 'на ельца', 'пескарь': 'на пескаря', 'яз': 'на язя', 'нельма': 'на нельму',
-    'хариус': 'на хариуса', 'таймен': 'на тайменя', 'стерляд': 'на стерлядь'
-  , 'ерш': 'на ерша', 'пелядь': 'на пелядь', 'уклейка': 'на уклейку', 'густера': 'на густеру' };
-  function z74genderOf(name) {
-    var c = z74canon(name);
-    for (var i = 0; i < Z74_FGIRL.length; i++) if (c.indexOf(Z74_FGIRL[i]) === 0) return 'f';
-    return 'm';
-  }
-  function z74accOf(name) {
-    var c = z74canon(name);
-    for (var k in Z74_FACC) if (c.indexOf(k) === 0) return Z74_FACC[k];
-    return 'на ' + name;
-  }
-  function z74fishOf(day, stem) {
-    var arrs = [day.fish, day.list, day.all, day.fishes, day.top, day.avoid];
-    for (var L = 0; L < arrs.length; L++) {
-      var arr = arrs[L];
-      if (!Array.isArray(arr)) continue;
-      for (var i = 0; i < arr.length; i++) {
-        var e = arr[i];
-        if (!e) continue;
-        if (z74canon(e.n || e.name || '').indexOf(z74canon(stem)) === 0) return e;
-      }
-    }
-    return null;
-  }
-  var Z74_DAY_REASONS_190 = [
-    'давленіе ровное — на утренней зорѣ выходъ вѣрный',
-    'барометръ стоитъ ровно — дневная рыба въ зорѣ бодра',
-    'погода устойчива — вѣрный выходъ на утренней зорѣ'
-  ];
-  function _dayReason107() { return __zDeck156(Z74_DAY_REASONS_190); }
-  function z74reasonOf(day, stem) {
-    var e = z74fishOf(day, stem);
-    if (e && e.why) return (typeof zaharCulmTail136 === 'function') ? zaharCulmTail136(e.why) : e.why; /* №136 */
-    /* №107 п.2: дневнымъ рыбамъ ночные причины луны не идутъ */
-    var _dayFish107 = /(?:окун|щук|сорог|плотв|елец|хари|яз|карас|сазан|уклейк|густер|пеляд)/i.test(String(stem || ''));
-    if (day.why && day.why.length) {
-      if (_dayFish107) {
-        for (var i = 0; i < day.why.length; i++) {
-          var _w107 = String(day.why[i] || '');
-          if (z74canon(_w107).indexOf('вода') !== 0 && !/ночью|ночн/i.test(_w107)) return _w107;
-        }
-        return _dayReason107();
-      }
-      for (var i2 = 0; i2 < day.why.length; i2++) if (z74canon(day.why[i2]).indexOf('вода') !== 0) return (typeof zaharCulmTail136 === 'function') ? zaharCulmTail136(day.why[i2]) : day.why[i2]; /* №136 */
-    }
-    if (_dayFish107) return _dayReason107();
-    return 'причину станція не донесла';
-  }
-  function z74runs(states) {
-    var whens = ['нынчѣ', 'завтра', 'послезавтра'];
-    var segs = [], cur = null;
-    for (var r = 0; r < states.length; r++) {
-      if (cur && cur.good === states[r].good && cur.sc === states[r].sc10) cur.wh.push(whens[r]);
-      else { cur = { good: states[r].good, sc: states[r].sc10, wh: [whens[r]] }; segs.push(cur); }
-    }
-    return segs.map(function (sg) {
-      var w = (sg.wh.length === 1) ? sg.wh[0] : z74names(sg.wh);
-      return w + ' — ' + (sg.good ? 'клѣвъ ' + z74kshort(sg.sc) : 'не беретъ');
-    }).join('; ');
-  }
-
-  function zaharFishReply(s, _fidx189) {
-    try { window.zaharFishReply = zaharFishReply; } catch (eExp190) {} /* №190 эт.7: выносъ на окно — ворота №101 зовутъ съ чужой зоны */
-    /* №190 эт.7: согласіе со сговоромъ — прежде всѣхъ дверей свода, по живой рыбьей нитѣ */
-    try {
-      var _agS190 = String(s || '');
-      if ((Date.now() - (window.__zaharFishTheme59 || 0)) < 180000 &&
-          /(?:^|[^а-я])давай\s+в[ъ]?\s+воскресен/.test(_agS190) &&
-          !/кл[её]в|рыб|щук|сорог|уклейк|густер|чебак|чабак|погод|давлен|влажн|осадк/.test(_agS190)) {
-        try { if (window.ZAHAR87 && window.ZAHAR87.saveTrip) window.ZAHAR87.saveTrip('воскресенье'); } catch (eAgTr190) {}
-        var _agR190 = ['Сговорились, {N}: на воскресенье — на Обь къ рассвету, снасть наведите съ вечера. Жду!',
-                       'Записано, {N}: воскресенье — нашъ день. Къ зорѣ на Оби, живца наканунѣ припасите.',
-                       'Согласіе принято, {N}: въ воскресенье, какъ солнце встанетъ, стою у омута съ котелкомъ.'];
-        return femizeOut(fill(__zDeck156(_agR190)));
-      }
-    } catch (eAg190) {}
-    /* №109 п.1: при пустой полке — живое ожиданіе депеши, а не сезонная статья */
-    if (!K74.data) { try { zaharKlevDataGrab103(); } catch (eGF109) {} }
-    var d = K74.data;
-    if (!d || !d.days || !d.days.length) {
-      try { zaharKlevPrefetch(); } catch (eKP109) {}
-      var _pf109 = (K74.promise && typeof K74.promise.then === 'function') ? K74.promise : null;
-      if (!_pf109) return null;
-      return _pf109.then(function (d2) {
-        try {
-          if (d2 && d2.days && d2.days.length) {
-            K74.data = d2; K74.ts = Date.now();
-            var _fr109 = zaharFishReply(s, _fidx189);
-            if (_fr109) return _fr109;
-          }
-        } catch (eFR109) {}
-        return null;
-      });
-    }
-    var fi = null;
-    if (typeof _fidx189 === 'number') fi = Z74_FISH[_fidx189] || null;
-    else {
-      var _mids189 = [];
-      for (var i = 0; i < Z74_FISH.length; i++) { if (Z74_FISH[i].re.test(s)) { _mids189.push(i); } }
-      if (_mids189.length > 1) {
-        var _of189 = [];
-        for (var _o189 = 0; _o189 < _mids189.length; _o189++) {
-          var _po189 = zaharFishReply(s, _mids189[_o189]);
-          if (_po189) _of189.push(_po189);
-        }
-        /* №190 эт.7: выпавшая рыба — честная строка, а не пропускъ */
-        if (_of189.length < _mids189.length) {
-          for (var _m190 = 0; _m190 < _mids189.length; _m190++) {
-            var _fn190 = null; try { _fn190 = Z74_FISH[_mids189[_m190]].s; } catch (eFn190) { _fn190 = null; }
-            if (!_fn190) continue;
-            var _got190 = false;
-            for (var _g190 = 0; _g190 < _of189.length; _g190++) { if (_of189[_g190].indexOf(_fn190) >= 0) { _got190 = true; break; } }
-            if (!_got190) _of189.push('А по ' + _fn190 + ' въ перечнѣ свѣдки нѣтъ.');
-          }
-        }
-        try { window.__zaharFishTheme59 = Date.now(); } catch (eFth190m) {} /* №190 эт.8: нить и при многорыбном возврате */
-        if (_of189.length >= 1) { try { window.__zaharTail11 = true; } catch (eT98o) {} return femizeOut(_of189.join(' ')); }
-      }
-      fi = _mids189.length ? Z74_FISH[_mids189[0]] : null;
-    }
-    if (!fi) return null;
-    try { window.__zaharFishTheme59 = Date.now(); } catch (eFth59r) {} /* №190 эт.2: рыбья нить отъ всякой сводки */
-    try { window.__zaharFishTalk114 = { fish: fi.s, ts: Date.now(), turn: (window.__zaharTurn59e || 0)}; } catch (eMark114) {} /* №114: последняя обсужденная рыба */
-    try { window.__zaharFishCtx151 = { fish: fi.s, idx: (typeof _fidx189 === 'number') ? _fidx189 : (function () { for (var q151 = 0; q151 < Z74_FISH.length; q151++) { if (Z74_FISH[q151].s === fi.s) return q151; } return -1; })(), ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eCtx151) {} /* №151: слушатель рыбьей нити — «а какъ онъ беретъ?» */
-    var days3 = d.days.slice(0, Math.min(3, d.days.length));
-    var states = [], gear = null, j, e;
-    for (j = 0; j < days3.length; j++) {
-      e = z74fishOf(days3[j], fi.s);
-      if (!gear && e && e.g) gear = e.g;
-      var v = e ? ((typeof e.s === 'number') ? e.s : ((typeof e.score === 'number') ? e.score : null)) : null;
-      var sc10 = (v !== null) ? Math.min(10, Math.max(1, Math.round(v / 10))) : null;
-      states.push({ good: (sc10 !== null && sc10 >= 4), sc10: sc10 });
-    }
-    while (states.length < 3) states.push(states[states.length - 1] || { good: false, sc10: null });
-    var name = fi.s.charAt(0).toUpperCase() + fi.s.slice(1);
-         var nameAcc = z74accOf(fi.s).replace(/^на\s+/, '');
-    nameAcc = nameAcc.charAt(0).toUpperCase() + nameAcc.slice(1);
-    var girl = (z74genderOf(fi.s) === 'f');
-    var reason = z74reasonOf(days3[0], fi.s);
-    var G = gear ? ' (' + gear + ')' : '';
-    var allBad = !states[0].good && !states[1].good && !states[2].good;
-    var allSame = (states[0].good === states[1].good) && (states[1].good === states[2].good);
-    var U = (states[0].sc10 !== null) ? z74kshort(states[0].sc10) : null;
-    if (states[0].sc10 === null && states[1].sc10 === null && states[2].sc10 === null) {
-      var _seas95 = {
-        'хариусъ': 'зимуетъ онъ въ ямахахъ съ быстрой водой — снасть къ нему наведете по открытой водѣ; брался на червя да мушку',
-        'таймень': 'въ такую стужу онъ въ ямахахъ зимовать легъ — снасть къ нему наведете по открытой водѣ; брался на живца да блесну',
-        'нельма': 'на дорожку да на живца она беретъ въ светлую пору, а въ ноябрѣ въ ямахъ зимовать отходитъ',
-        'стерлядь': 'въ такую стужу она на ямахъ зимовать легла — снасть къ ней наведете по открытой водѣ; а бралась на червя у ямъ съ прикормкой'
-      };
-      var _seasTxt95 = _seas95[fi.s] || 'примѣты клѣва по ней нынчѣ не доноситъ';
-      try {
-        var _av7868 = (window.ZAHAR_K74.data && window.ZAHAR_K74.data.days[0] && window.ZAHAR_K74.data.days[0].avoid) || [];
-        var _fCan7868 = String(fi.s).toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
-        for (var _ai7868 = 0; _ai7868 < _av7868.length; _ai7868++) {
-          var _avE7868 = _av7868[_ai7868];
-          var _can7868 = String((_avE7868 && (_avE7868.n || _avE7868.name)) || _avE7868 || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
-          if (_can7868 && _can7868.indexOf(_fCan7868.slice(0, 4)) === 0) {
-            return femizeOut(fill('Про ' + nameAcc + ', {N}: по сводкѣ не беретъ — въ непоклѣвныхъ значится. Не донимайте его до лучшаго часа: въ другой разъ сверю.'));
-          }
-        }
-      } catch (eAv7868) {}
-      if (_seasTxt95 === 'примѣты клѣва по ней нынчѣ не доноситъ') return femizeOut(fill('Про ' + nameAcc + ', {N}: по приметамъ сужу: вода нынчѣ студеная, рыба съмирно сидитъ — на мякишъ у берега развѣ что попробуйте, да и то тихонько. Какъ ловить — спросите, растолкую.'));
-      return femizeOut(fill('Про ' + nameAcc + ', {N}: по приметамъ сужу: вода нынчѣ студеная, рыба съмирно сидитъ — на мякишъ у берега развѣ что попробуйте, да и то тихонько. Какъ ловить — спросите, растолкую.'));
-    }
-    
-var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я])завтра/.test(s) ? 1 : 0);
-    if (_tmr74) {
-      var _stt74 = states[_tmr74];
-      var _kw74 = (_tmr74 === 1) ? 'на завтра' : 'на послезавтра';
-      if (!_stt74 || _stt74.sc10 === null) {
-        return femizeOut(fill(_kw74 + ' въ перечнѣ ' + nameAcc + ' свѣдки нѣтъ; а нынчѣ клѣвъ ' + (U || 'средній') + G + ' — ' + reason + '.'));
-      }
-      return femizeOut(fill(_kw74 + ', {N}, клѣвъ ' + (girl ? 'у ней' : 'у него') + ' — ' + z74kshort(_stt74.sc10) + ': ' + reason + G + '.'));
-    }
-    var body;
-    if (!allBad && allSame) {
-      body = [
-        name + ', {N}: нынчѣ клѣвъ ' + U + ', и въ ближніе два-три дня не изменится — ' + reason + G + '.',
-        'Про ' + nameAcc + ' скажу, {N}: клѣвъ ' + U + ' и въ ближніе дни держится' + G + ' — ' + reason + '.',
-        name + ', {N}: два-три дня клѣвъ будетъ ' + U + ' — безъ перемѣнъ, потому что ' + reason + G + '.'
-      ];
-    } else if (allBad) {
-      body = (girl ? [
-        name + ', {N}: въ ближніе два-три дня клева не предвидится — ' + reason + '.',
-        name + ' нынчѣ не смотритъ, и завтра съ послезавтра тоже — ' + reason + '.',
-        'Про ' + nameAcc + ' скажу прямо, {N}: два-три дня съ снастью на нее сидѣть зря — ' + reason + '.'
-      ] : [
-        name + ', {N}: въ ближніе два-три дня клева не предвидится — ' + reason + '.',
-        name + ' нынчѣ не смотритъ, и завтра съ послезавтра тоже — ' + reason + '.',
-        'Про ' + nameAcc + ' скажу прямо, {N}: два-три дня съ снастью на него сидѣть зря — ' + reason + '.'
-      ]);
-    } else {
-      body = [
-        name + ', {N}: ' + z74runs(states) + '.',
-        'Про ' + nameAcc + ' по днямъ, {N}: ' + z74runs(states) + '.',
-        name + ' держится такъ, {N}: ' + z74runs(states) + '.'
-      ];
-    }
-    var out = femizeOut(fill(__zDeck156(body)));
-    if (allBad && d.days[0].top && d.days[0].top.length) {
-      var best = d.days[0].top[0];
-      var bn = best.n || best.name || '';
-      var _bcanon = z74canon(bn);
-      var _fcanon = z74canon(fi.s);
-      if (!(_bcanon.indexOf(_fcanon) === 0 || _fcanon.indexOf(_bcanon) === 0)) {
-        var bsc = (typeof best.s === 'number') ? Math.min(10, Math.max(1, Math.round(best.s / 10))) : null;
-        var bshort = (bsc !== null) ? z74kshort(bsc) : null;
-        if (bshort && bsc >= 4) {
-          var acc = z74accOf(bn);
-          var bg = (z74genderOf(bn) === 'f');
-          var adv = bg ? [
-            ' Перекиньте снасть ' + acc + ': клѣвъ у ней нынчѣ ' + bshort + ' — попытать удачу стоитъ.',
-            ' А ' + bn + ' беретъ нынчѣ бойче прочихъ: клѣвъ у ней ' + bshort + ' — ставьте ' + acc + '.',
-            ' Изъ всѣхъ нынчѣ ' + bn + ' первѣе: клѣвъ у ней ' + bshort + ' — снасть ' + acc + ', {N}.'
-          ] : [
-            ' Перекиньте снасть ' + acc + ': клѣвъ у него нынчѣ ' + bshort + ' — попытать удачу стоитъ.',
-            ' А ' + bn + ' беретъ нынчѣ бойче прочихъ: клѣвъ у него ' + bshort + ' — ставьте ' + acc + '.',
-            ' Изъ всѣхъ нынчѣ ' + bn + ' первѣе: клѣвъ у него ' + bshort + ' — снасть ' + acc + ', {N}.'
-          ];
-          out += femizeOut(fill(__zDeck156(adv)));
-        } else {
-          out += femizeOut(fill(' Клѣвъ скромный у всѣхъ, {N} — стало быть, рыбалка нынчѣ для души.'));
-        }
-      }
-    }
-    return out;
-  }
-/* №190 эт.9: топ-уровневый вынос zaharFishReply на окно — делегат зовет прежде первого вызова */
-try { window.zaharFishReply = zaharFishReply; } catch (eExp190t) {}
+function zaharKlevReply(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.zaharKlevReply === 'function') return window.zaharKlevReply.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+function zaharFishReply(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.zaharFishReply === 'function') return window.zaharFishReply.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+function z74kshort(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.z74kshort === 'function') return window.z74kshort.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+function z74accOf(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.z74accOf === 'function') return window.z74accOf.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+function z74genderOf(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.z74genderOf === 'function') return window.z74genderOf.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
 
 
    
@@ -11552,73 +10899,39 @@ function _humSeason107() {
     return zaharWxReply(s);
   }
 
-  /* === смотритель 77: луна и звезды === */
-  var Z77_STARS = [
-    'Звезды нынчѣ ярки, {N}: Оріонъ на югѣ стоитъ, Плеяды надъ Обью толпятся.',
-    'На нѣбе ясная ночь, {N}: Бѣлый Медвѣдь надъ крышами ходитъ — по нему полюсъ находятъ.',
-    'Звездное небо нынчѣ чистое, {N}: мороза по приметѣ ждать.'
-  ];
-  function moonPhase77() {
-    var SYN = 29.530588853;
-    var ref = Date.UTC(2000, 0, 6, 18, 14);
-    var days = (Date.now() - ref) / 86400000;
-    var frac = days / SYN - Math.floor(days / SYN);
-    if (frac < 0.03 || frac >= 0.97) return 'новолуніе — мѣсяца не видать';
-    if (frac < 0.22) return 'молодой серпъ — мѣсяцъ сталью блеститъ';
-    if (frac < 0.28) return 'первая четверть — мѣсяцъ наполовину налитъ';
-    if (frac < 0.47) return 'луна прибываетъ, идетъ къ полнолунію';
-    if (frac < 0.53) return 'полнолуніе — светлая ночь';
-    if (frac < 0.72) return 'луна на убыли, послѣ полнолунія';
-    if (frac < 0.78) return 'послѣдняя четверть — мѣсяцъ наполовину отбылъ';
-    return 'старый серпъ — луна къ новолунію клонится';
-  }
-  /* №86: новолуніе — той же формулой, что полнолуніе */
-  function moonNew77() {
-    var SYN = 29.530588853;
-    var MN77 = ['января','февраля','марта','апреля','мая','іюня','іюля','августа','сентября','октября','ноября','декабря'];
-    var WD77 = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
-    var ref = Date.UTC(2000, 0, 6, 18, 14);
-    var now = new Date(); now.setHours(0, 0, 0, 0);
-    /* №111: точная таблица новолуній (эфемериды, Барнаулъ) прежде формулы */
-var MNT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_SHELVES.MNT111) || []; } catch (eS168) { return []; } })();
-    var _ison111 = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-    for (var _in111 = 0; _in111 < MNT111.length; _in111++) {
-      if (MNT111[_in111] === _ison111) return 'Нынчѣ, {N}, новолуніе — мѣсяца на нѣбѣ нетъ: темная ночь, налимъ беретъ смирнѣе. ' + moonTail78('new', '', ['По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.']);
-      if (MNT111[_in111] > _ison111) {
-        var _pn111 = MNT111[_in111].split('-');
-        var _dn111 = new Date(+_pn111[0], +_pn111[1] - 1, +_pn111[2]);
-        return 'Новолуніе, {N}, выйдетъ ' + _dn111.getDate() + '-го ' + MN77[_dn111.getMonth()] + ' (' + WD77[_dn111.getDay()] + '). ' + moonTail78('new', 'По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.');
-      }
-    }
-    var days = (now.getTime() - ref) / 86400000;
-    var frac = days / SYN - Math.floor(days / SYN);
-    var toNew = (1 - frac) % 1;
-    if (toNew < 0.02 || toNew > 0.98) return 'Нынчѣ, {N}, новолуніе — мѣсяца на нѣбѣ нетъ: темная ночь, налимъ беретъ смирнѣе. ' + moonTail78('new', '', ['По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.']);
-    var res = new Date(now.getTime() + Math.round(toNew * SYN) * 86400000);
-    return 'Новолуніе, {N}, выйдетъ ' + res.getDate() + '-го ' + MN77[res.getMonth()] + ' (' + WD77[res.getDay()] + '). ' + moonTail78('new', 'По лунѣ примечають: въ темную ночь налимъ беретъ смирнѣе.');
-  }
-  function zaharSkyGuard77(q) {
-    var s = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[ъь]/g, '');
-    if (!s) return null;
-    if (/новолун/.test(s) && /(?:(?:^|[^а-я])когда)|какого числа|какой день/.test(s)) {
-      awaitingJob = false;
-      return femizeOut(fill(moonNew77()));
-    }
-    /* №136: кульминація луны — прежде лунной ловушки */
-    try { var _cr136s = zaharCulmReply136(s); if (_cr136s) { awaitingJob = false; return femizeOut(fill(_cr136s)); } } catch (eCR136s) {}
-    if (/(?:(?:^|[^а-я])лун|полнолуние|полнолуния|полуночи|новолуний|полнолун|новолуние|полунощницы|новолуния|полнолуний|полнолунную)/.test(s) && !/полнолун|новолун/.test(s)) {
-      awaitingJob = false;
-      return femizeOut(fill('Луна нынчѣ, {N}, ' + moonPhase77().replace(/^луна\s+/, '') + '. ' + moonTail78(moonCat78(), '')));
-    }
-    if (/зв[её]зд/.test(s)) {
-      awaitingJob = false;
-      return femizeOut(fill(__zDeck156(Z77_STARS)));
-    }
-    return null;
-  }
+function moonPhase77(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.moonPhase77 === 'function') return window.moonPhase77.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+function moonNew77(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.moonNew77 === 'function') return window.moonNew77.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
+function zaharSkyGuard77(){ /* шимъ №172: движокъ вынесенъ въ модуль */
+  try {
+    if (typeof window.zaharSkyGuard77 === 'function') return window.zaharSkyGuard77.apply(null, arguments);
+  } catch (eSh172) {}
+  return null; }
 
    try { if (!(window.ZAHAR_K74 && window.ZAHAR_K74.data)) window.ZAHAR_K74 = K74; } catch (eK74w) {} /* №90: K74 наружу — но живую сводку не затирать */
-       try { window.ZAHAR_Z74 = { fishOf: z74fishOf, accOf: z74accOf, genderOf: z74genderOf, canOf: z74canon }; } catch (eZ74w) {}
+       try { window.ZAHAR_Z74 = { fishOf: (typeof window.z74fishOf === 'function' ? window.z74fishOf : null), accOf: (typeof window.z74accOf === 'function' ? window.z74accOf : null), genderOf: (typeof window.z74genderOf === 'function' ? window.z74genderOf : null), canOf: z74canon }; } catch (eZ74w172) {}
+  try { if (!window.zaharFill172 && typeof fill === 'function') window.zaharFill172 = fill; } catch (eExp172_0) {}
+  try { if (!window.zaharFemizeOut172 && typeof femizeOut === 'function') window.zaharFemizeOut172 = femizeOut; } catch (eExp172_1) {}
+  try { if (!window.zaharPick172 && typeof pick === 'function') window.zaharPick172 = pick; } catch (eExp172_2) {}
+  try { if (!window.zaharPrePick11 && typeof prePick11 === 'function') window.zaharPrePick11 = prePick11; } catch (eExp172_3) {}
+  try { if (!window.zaharFillN11 && typeof fillN11 === 'function') window.zaharFillN11 = fillN11; } catch (eExp172_4) {}
+  try { if (!window.z74canon172 && typeof z74canon === 'function') window.z74canon172 = z74canon; } catch (eExp172_5) {}
+  try { if (!window.zaharObFresh129 && typeof zaharObFresh129 === 'function') window.zaharObFresh129 = zaharObFresh129; } catch (eExp172_6) {}
+  try { if (!window.zaharWater110 && typeof zaharWater110 === 'function') window.zaharWater110 = zaharWater110; } catch (eExp172_7) {}
+  try { if (!window.zaharStamp121 && typeof zaharStamp121 === 'function') window.zaharStamp121 = zaharStamp121; } catch (eExp172_8) {}
+  try { if (!window.zaharKlevDataGrab103 && typeof zaharKlevDataGrab103 === 'function') window.zaharKlevDataGrab103 = zaharKlevDataGrab103; } catch (eExp172_9) {}
+  try { if (!window.zaharKlevPrefetch && typeof zaharKlevPrefetch === 'function') window.zaharKlevPrefetch = zaharKlevPrefetch; } catch (eExp172_10) {}
+  try { if (!window.zaharMoonFrac136 && typeof zaharMoonFrac136 === 'function') window.zaharMoonFrac136 = zaharMoonFrac136; } catch (eExp172_11) {}
+  try { if (!window.zaharCulmClock136 && typeof zaharCulmClock136 === 'function') window.zaharCulmClock136 = zaharCulmClock136; } catch (eExp172_12) {}
+  try { if (!window.zaharCulmWord136 && typeof zaharCulmWord136 === 'function') window.zaharCulmWord136 = zaharCulmWord136; } catch (eExp172_13) {}
+  try { if (!window.zaharMoonWord136 && typeof zaharMoonWord136 === 'function') window.zaharMoonWord136 = zaharMoonWord136; } catch (eExp172_14) {}
 
   zaharKlevPrefetch();
   zaharWxPrefetch();
