@@ -1,4 +1,4 @@
-/* === Сборка №177 (27.12.2026) — Единый ключ осадков 'prc' + стабильная отправка JPEG-газеты в Telegram === */
+/* === Сборка №179 (27.12.2026) — Закрытие дефектов Фазы 1 (margin_band _pins154, VERSION, turn, Promise-lock) === */
 /* === История: №171 (26.12.2026) — семантика восстановлена, Шина 5 охоты, сеттер TopicCtx в chat === */
 /* === История: №163 (25.12.2026) — Закрытие находок большого прогона + вынос теста + авто-газета в Telegram === */
 /* === История: №162 — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
@@ -62,7 +62,7 @@
 'use strict';
 
 /* №198 (16.12.2026): блокъ 1 — ножки реле по реестру (zaharPinsForRelay119), полъ аудита снятъ (честная вилка 30–56), щупъ дорожки — только при дежуркѣ наверху и безъ штампа, порогъ словъ 4, якорь «расскажи про X» изъятъ, emitъ: покрытие/входъ */
-const VERSION = 'Сборка №171 (Канонъ v1.1: семантика + матрица владѣнія)';
+const VERSION = 'Сборка №179 (Канонъ v1.1: закрытие дефектов Фазы 1)';
 const TAG = '[zahar_embed]';
   /* №82: щупъ семантики — zaharEmbedProbe('депеша') → топ-3 интента с баллами */
   window.zaharEmbedProbeBase118 = function (q82) {
@@ -641,6 +641,8 @@ window.zaharMoeClassify154 = async function (q) {
       _cls154 = _top3_154[1] ? _top3_154[1].cls : null;
       _conf154 = _top3_154[1] ? _top3_154[1].score : 0;
     }
+    /* №179 (1.1): _pins154 объявлена строго ДО margin_band — прежнее объявление стояло ниже (hoisting давалъ undefined и TypeError на пограничныхъ 38–74%) */
+    var _pins154 = (_cls154 && MOE_ROUTES_154[_cls154]) ? MOE_ROUTES_154[_cls154].slice() : [2, 3, 4, 5, 6, 7, 8, 9]; /* №154.1: широкий вееръ */
     /* №171 margin_band: зона 38–74% — при малом зазорѣ объедѣняемъ шины топ-2 безъ дублей */
     if (_top3_154[0] && _top3_154[1]) {
       var _c1_171 = _top3_154[0].score, _c2_171 = _top3_154[1].score;
@@ -651,7 +653,6 @@ window.zaharMoeClassify154 = async function (q) {
         _pin2_171.forEach(function (p171) { if (!_seen171[p171]) { _pins154.push(p171); _seen171[p171] = true; } });
       }
     }
-    var _pins154 = (_cls154 && MOE_ROUTES_154[_cls154]) || [2, 3, 4, 5, 6, 7, 8, 9]; /* №154.1: широкий вееръ */
     var _route154 = (_cls154 && MOE_ROUTES_154[_cls154]) ? _cls154 : 'неизвѣстно'; /* №154.1: опечатка исправлена */
     var _dec154 = { q: _mq154, cls: _cls154, conf: Math.round(_conf154 * 1000) / 1000,
       top3: _top3_154.map(function (t) { return { cls: t.cls, score: Math.round(t.score * 1000) / 1000 }; }),
@@ -989,6 +990,10 @@ window.zaharLamp1Entry154 = async function (text) { /* №154.2 Stage 3: async �
         /^(?:а\s+)?(?:да|нет|не\s+пойду|а\s+налим|а\s+судак|сколько\s+до\s+него|как\s+он\s+клюет)(?=[\s,.!?;:]|$)/.test(_sL154) ||
         /^(?:а\s+)?(?:где\s+она|как(?:ая)?\s+(?:она\s+)?называется|договорились|еще\s+что|что\s+еще)(?=[\s,.!?;:]|$)/.test(_sL154) || /* №156: уточненія на прогрѣтой шинѣ */
         ((_lis154.hasQuestion === true || (window.__zaharActiveThread154 && window.__zaharActiveThread154.hasQuestion === true)) && _wL154.length <= 6 && !/что\s+так(?:ое|имъ)?|что\s+это|кто\s+так(?:ой|имъ)?|что\s+за/i.test(_sL154)); /* №154: прямой ответ на встречный вопросъ; №156: и по вопросу слушателя */
+      /* №178: весточка о собственной погоде гостя гаситъ слушателя — «-8», «У НАС -8» не зацикливаютъ */
+      if (_follow154 && (/потепл|похолод|теплее|холоднее/.test(_sL154) || /(?:^|[^а-я])(?:у\s+нас|у\s+меня|минус|плюс)?\s*[-−+]?\d{1,2}\s*°?/.test(_sL154))) {
+        _follow154 = false;
+      }
       if (_follow154) {
         window.__zaharActiveThread154 = Object.assign({}, _lis154, { bypass: true, turn: _curTurn154 }); /* обходной проводъ = да */
         window.__zaharForceListener157 = true; /* №157: прогретая шина — приоритет слушателя въ чатѣ */
@@ -1012,7 +1017,7 @@ window.zaharLamp1Entry154 = async function (text) { /* №154.2 Stage 3: async �
     var _route154 = (_d154 && _d154.top && _d154.top[0] && _d154.top[0].route) || 'неизвѣстно';
     var _pins154 = window.zaharRoutePins119(_route154);
     if (_conf154 < 38) _pins154 = [2, 3, 4, 5, 6, 7, 8, 9]; /* №155 Блокъ 2: широкий веер — только при затрудненіи < 38% */
-    window.__zaharLamp1Decision154 = { q: _tIn154, route: _route154, conf: _conf154, pins: _pins154, warm: window.__zaharActiveThread154 };
+    window.__zaharLamp1Decision154 = { q: _tIn154, route: _route154, conf: _conf154, pins: _pins154, warm: window.__zaharActiveThread154, turn: _curTurn154 };
     /* №154.2 Stage 3: Гибридъ C — MoE имеетъ право голоса при уверенности ≥ 0.80 */
     try {
       if (state.ready === true && typeof window.zaharMoeClassify154 === 'function') {
@@ -1046,7 +1051,7 @@ window.zaharLamp1Entry154 = async function (text) { /* №154.2 Stage 3: async �
               } catch (eMc154) {}
             }
           }
-          window.__zaharLamp1Decision154 = { q: _tIn154, route: _route154, conf: _conf154, pins: _pins154, warm: window.__zaharActiveThread154 }; /* №154.2: решение обновлено после гибрида */
+          window.__zaharLamp1Decision154 = { q: _tIn154, route: _route154, conf: _conf154, pins: _pins154, warm: window.__zaharActiveThread154, turn: _curTurn154 }; /* №154.2: решение обновлено после гибрида */
         }
       }
     } catch (eH154) {}
