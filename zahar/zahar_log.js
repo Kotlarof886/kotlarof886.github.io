@@ -1,3 +1,7 @@
+/* === Сборка №180 (27.12.2026) — Погодный модуль + барнаульский снег + газета с телефона === */
+/* === №180 (27.12.2026): гарантированная отправка газеты с телефона: фоновый прогрев готового JPEG-Blob (window.__zaharReadyGazetteBlob180,
+   quality 0.68, ~45–55 КБ) через 2500 мс после каждого ответа Захара; при visibilitychange hidden — мгновенная отправка готового блоба
+   без await (fetch с keepalive при размере < 62 КБ); страховка session-idle: >= 4 ходов сессии и молчание 45 с при живой вкладке === */
 /* === Сборка №177 (27.12.2026) — Единый ключ осадков 'prc' + стабильная отправка JPEG-газеты в Telegram === */
 /* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
 /* === №133 (20.12.2026): sendOnUnload(force) — перезагрузка/закрытие уходит всегда (pagehide, beforeunload → force=true);
@@ -88,6 +92,18 @@
       }
     } catch (eAF172) {}
     if (who === 'guest') { try { window.__sessTurns173 = (Number(window.__sessTurns173) || 0) + 1; } catch (eT173) {} } /* №173: счетъ ходовъ сессии */
+      /* №180: страховка — 4 хода сессии и молчаніе гостя 45 секундъ при живой вкладке: свежій номеръ выходитъ самъ */
+      try {
+        if (window.__zaharSessIdleTimer180) { try { clearTimeout(window.__zaharSessIdleTimer180); } catch (eSIc180) {} window.__zaharSessIdleTimer180 = null; }
+        window.__zaharSessIdleTimer180 = setTimeout(function () {
+          try {
+            window.__zaharSessIdleTimer180 = null;
+            if (document.visibilityState === 'visible' && (Number(window.__sessTurns173) || 0) >= 4) gazetteAutoSend('session-idle', false);
+          } catch (eSI180) {}
+        }, 45000);
+      } catch (eSIb180) {}
+      /* №180: после ответа Захара — фоновый прогрѣвъ полосы (2500 мс), служебныя строки съ «(» не греютъ */
+      if (who === 'zakhar' && flat.charAt(0) !== '(') { try { gazetteWarmup180(); } catch (eGZw180) {} }
     BUF.push({ t: stamp(), who: who, text: text, _ts: now }); /* №172: числовая метка антифлуда */
     if (BUF.length > CFG.maxBuf) BUF.splice(0, BUF.length - CFG.maxBuf);
     persist();
@@ -528,12 +544,29 @@
     }
   }
 
+  /* №180: фоновый прогрѣвъ полосы — готовый JPEG-Blob (quality 0.68, ~45–55 КБ) на окнѣ; отправка съ телефона — мгновенно */
+  function gazetteWarmup180() {
+    try {
+      if (typeof window.zaharRenderGazetteBlob !== 'function') return;
+      if (window.__zaharGazWarmTimer180) { try { clearTimeout(window.__zaharGazWarmTimer180); } catch (eWc180) {} window.__zaharGazWarmTimer180 = null; }
+      window.__zaharGazWarmTimer180 = setTimeout(function () {
+        try {
+          window.__zaharGazWarmTimer180 = null;
+          window.zaharRenderGazetteBlob(0.68).then(function (_bW180) {
+            try { if (_bW180 && _bW180.size && _bW180.size < 62000) window.__zaharReadyGazetteBlob180 = _bW180; } catch (eWs180) {}
+          }).catch(function () {});
+        } catch (eWt180) {}
+      }, 2500);
+    } catch (eWo180) {}
+  }
+
   /* ===== №163/№164: авто-газета «ЯСНАЯ СТЕЗЯ» — вёрстка полосы и отправка ===== */
 
   /* №164: вёрстка газетной полосы поверх бланка (733x1024) */
-  window.zaharRenderGazetteBlob = function () {
+  window.zaharRenderGazetteBlob = function (_qz180) {
     return new Promise(function (resolve) {
       var _doneGZ = false;
+      var _qGZ180 = (typeof _qz180 === 'number' && _qz180 > 0 && _qz180 <= 1) ? _qz180 : 0.82; /* №180: качество JPEG (прогрѣвъ — 0.68, ~45–55 КБ) */
       var _finishGZ = function (v) { if (!_doneGZ) { _doneGZ = true; resolve(v || null); } };
       try {
         var _drawGZ = async function (_imgObj) { /* №174: общая вёрстка — бланкъ изъ кэша или изъ сѣти */
@@ -584,7 +617,7 @@
                 _yGZ += 21;
               }
             }
-            _cvGZ.toBlob(function (_blobGZ) { _finishGZ(_blobGZ); }, 'image/jpeg', 0.82);
+            _cvGZ.toBlob(function (_blobGZ) { _finishGZ(_blobGZ); }, 'image/jpeg', _qGZ180);
           } catch (eGZr) { _finishGZ(null); }
         };
         if (window.__zaharTplImg173 && window.__zaharTplImg173.complete && window.__zaharTplImg173.naturalWidth > 0) { /* №174: бланкъ уже въ кэшѣ — рисуемъ сразу, безъ вторичной загрузки */
@@ -633,13 +666,13 @@
   }
 
   /* №173: отправка готовой полосы картинкой — на _urlGA съ подписью «ЯСНАЯ СТЕЗЯ» въ Telegram */
-  function gazetteSendJpeg173(_blobGA, _okCb) {
+  function gazetteSendJpeg173(_blobGA, _okCb, _keep180) {
     try {
       if (!_blobGA) return false;
       if (_blobGA.size && _blobGA.size > 200000) return false; /* №174: предохранитель 200 КБ — 733×1024 JPEG вѣситъ 65–95 КБ, порогъ 60 КБ молча убивалъ отправку */
       var _uGAJ = LOG_ENDPOINT + '?title=' + encodeURIComponent('ЯСНАЯ СТЕЗЯ') + '&priority=3&tags=scroll';
       /* №174: безъ sendBeacon и безъ keepalive — оба режутъ тѣло > 64 КБ; дедупъ — только по r.ok */
-      fetch(_uGAJ, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: _blobGA })
+      fetch(_uGAJ, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: _blobGA, keepalive: !!_keep180 }) /* №180: keepalive — только для прогрѣтаго блоба < 62 КБ */
         .then(function (r) {
           try { console.log('[zahar_log] полоса отправлена картинкой: ' + (_blobGA.size || 0) + ' байтъ — ' + (r && r.ok ? 'ok' : ('сбой HTTP ' + (r && r.status)))); } catch (eGAJl) {}
           if (r && r.ok && _okCb) { try { _okCb(); } catch (eGAJc) {} }
@@ -651,7 +684,14 @@
 
   function gazetteAutoSend(reason, unload) {
     try {
-      if (reason === 'hidden' && !unload && typeof window.zaharRenderGazetteBlob === 'function') { /* №173: вкладка скрыта — готовая полоса (733x1024) всегда, keepalive */
+      if (reason === 'hidden' && !unload && typeof window.zaharRenderGazetteBlob === 'function') { /* №173/№180: вкладка скрыта — сперва готовый прогрѣтый блобъ, мгновенно и безъ awaitъ */
+        try {
+          var _ready180 = window.__zaharReadyGazetteBlob180; /* №180: блобъ приготовленъ въ прогрѣвѣ заранее */
+          if (_ready180 && _ready180.size && _ready180.size < 62000) {
+            gazetteSendJpeg173(_ready180, null, _ready180.size < 62000);
+            return true;
+          }
+        } catch (eReady180) {}
         window.zaharRenderGazetteBlob().then(function (_bH173) { if (_bH173) gazetteSendJpeg173(_bH173); }).catch(function () {});
         return true;
         /* рендера нѣтъ — обычный путь ниже */

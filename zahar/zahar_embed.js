@@ -1,4 +1,4 @@
-/* === Сборка №179 (27.12.2026) — Закрытие дефектов Фазы 1 (margin_band _pins154, VERSION, turn, Promise-lock) === */
+/* === Сборка №180 (27.12.2026) — Фаза 2: Погодный модуль zahar_weather_front + барнаульский снег + весточки гостя === */
 /* === История: №171 (26.12.2026) — семантика восстановлена, Шина 5 охоты, сеттер TopicCtx в chat === */
 /* === История: №163 (25.12.2026) — Закрытие находок большого прогона + вынос теста + авто-газета в Telegram === */
 /* === История: №162 — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
@@ -114,6 +114,8 @@ const TAG = '[zahar_embed]';
       try { if (window.ZaharCanonState && typeof window.ZaharCanonState.normalizeInput === 'function') _qq118 = String(window.ZaharCanonState.normalizeInput(_qq118)); } catch (eN118) {}
       var s = _qq118.toLowerCase();
       var W = function (w) { return '(?:^|[^а-яёіѣ])' + w; };
+      /* №180: весточка гостя о погодѣ — прямой маршрутъ, цензоръ не бракуетъ */
+      if (/(?:^|[^а-яёіѣ])(?:у\s+нас|у\s+меня).{0,24}(?:[-−+]\s*\d{1,2}|мороз|тепл|холод|потепл|похолод|снег|снѣг|дожд|метел)/i.test(s)) return { intent: 'guest_wx_report', route: 'weather', conf: 88 };
       if (/р[уь]ж(?:ь)?[еёюя]/.test(s)) return { intent: 'gun_buy', route: 'gun', conf: 95 }; /* №119.1: все формы слова ружьё */
       if (/улец/.test(s) && /(?:хорош|добр|тепл|мороз)/.test(s)) return { intent: 'weather_eval', route: 'weather_eval', conf: 92 };
       if (/(?:пошли|пойдем(?:ъ)?|сходимъ?)(?:[^а-яёіѣ]|$)/.test(s) && /(?:рыбалк|оби|удоч)/.test(s)) return { intent: 'fishing_invite', route: 'fishing_invite', conf: 90 };
@@ -168,6 +170,8 @@ const TAG = '[zahar_embed]';
   window.zaharBypassRoute118 = function (qq) {
     try {
       var s = String(qq || '').toLowerCase();
+      /* №180: весточка гостя о погодѣ — прямой маршрутъ */
+      if (/(?:^|[^а-яёіѣ])(?:у\s+нас|у\s+меня).{0,24}(?:[-−+]\s*\d{1,2}|мороз|тепл|холод|потепл|похолод|снег|снѣг|дожд|метел)/i.test(s)) return 'weather';
       if (/р[уь]ж(?:ь)?[еёюя]/.test(s)) return 'gun'; /* №119.1: все формы */
       if (/кл[еѣё]в|рыб/.test(s)) return 'klev';
       if (/(?:влажн|давлен|температур|погод|мороз|осадк)/.test(s)) return 'weather'; /* №145: осадки */
