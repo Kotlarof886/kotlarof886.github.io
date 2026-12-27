@@ -1,4 +1,4 @@
-/* === Сборка №183 (28.12.2026) — Горизонтальный конвейер Канона v1.1 (Лампа-1 наверху) + фикс давления/влажности и колод === */
+/* === Сборка №184 (28.12.2026) — Устранение петли хука zahar_embed / zahar_log === */
 /* === История: №171 (26.12.2026) — семантика восстановлена, Шина 5 охоты, сеттер TopicCtx в chat === */
 /* === История: №163 (25.12.2026) — Закрытие находок большого прогона + вынос теста + авто-газета в Telegram === */
 /* === История: №162 — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
@@ -62,7 +62,7 @@
 'use strict';
 
 /* №198 (16.12.2026): блокъ 1 — ножки реле по реестру (zaharPinsForRelay119), полъ аудита снятъ (честная вилка 30–56), щупъ дорожки — только при дежуркѣ наверху и безъ штампа, порогъ словъ 4, якорь «расскажи про X» изъятъ, emitъ: покрытие/входъ */
-const VERSION = 'Сборка №183 (Канонъ v1.1: горизонтальный диспетчеръ Лампы-1)';
+const VERSION = 'Сборка №183 (Канонъ v1.1: горизонтальный диспетчеръ Лампы-1)'; /* №184: номеръ VERSION остаетсяъ №183 (ТЗ №184 лишь петлю чинитъ) */
 const TAG = '[zahar_embed]';
   /* №82: щупъ семантики — zaharEmbedProbe('депеша') → топ-3 интента с баллами */
   window.zaharEmbedProbeBase118 = function (q82) {
@@ -1213,7 +1213,7 @@ function tryHook() {
     const wrapped = async function (text, cb) { /* №171: async — ранній return изъятъ, семантика всегда достижима */
       /* №172: предохранитель безконечной рекурсіи (Render process gone) */
       ++_callDepth172;
-      if (_callDepth172 > 2) {
+      if (_callDepth172 > 6) { /* №184: порогъ поднятъ съ 2 до 6 — внутренніе рекурсивныя вызовы zaharTimeFollow102 не ложно срабатываютъ */
         console.warn(TAG, '№172: глубина рекурсіи — линія перегружена, безопасный ответъ');
         var _safe172 = 'Простите, линія перегружена — повторите депешу черезъ минуту.';
         try { if (typeof cb === 'function') cb(_safe172); } catch (e172) {}
@@ -1330,17 +1330,16 @@ function tryHook() {
     };
     wrapped.__zahar_patched = true;
     wrapped.__zaharEmbedWrapped172 = true; /* №172: маркер обёртки — embed не оборачиваетъ самъ себя */
-    /* №183: Лампа-1 ставится вершиной черезъ defineProperty — голое присваиваніе поверхъ нейтрализуется вѣчнымъ tryHook */
-    try { Object.defineProperty(window, 'ZAHAR_ASK', { value: wrapped, writable: true, configurable: true }); }
-    catch (eD183) { window.ZAHAR_ASK = wrapped; }
+    window.ZAHAR_ASK = wrapped;
     console.log(TAG, 'хук на ZAHAR_ASK всталъ (контракт №37: ответ — обещаніемъ)');
     return true;
   }
   return false;
 }
 
-/* №183: лимитъ 40 изъятъ — tryHook перехватываетъ ZAHAR_ASK всегда, покуда легаси-скриптъ не отдастъ вершины */
-const hookTimer = setInterval(function () { tryHook(); }, 500);
+const hookTimer = setInterval(function () {
+  if (tryHook()) clearInterval(hookTimer); /* №184: хукъ всталъ — таймеръ гасимъ, консоль не спамимъ */
+}, 500);
 
 /* ---------- будильник (правка №21 / №59.9я): изъятъ — грузимся сразу ---------- */
 console.log(TAG, 'будильникъ ' + VERSION + ': грузимся сразу');
