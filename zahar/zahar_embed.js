@@ -1,4 +1,4 @@
-/* === Сборка №182 (27.12.2026) — Закон №0 (родные пулы вместо одиночных строк) + короткие погодные вопросы + чистая газета === */
+/* === Сборка №183 (28.12.2026) — Горизонтальный конвейер Канона v1.1 (Лампа-1 наверху) + фикс давления/влажности и колод === */
 /* === История: №171 (26.12.2026) — семантика восстановлена, Шина 5 охоты, сеттер TopicCtx в chat === */
 /* === История: №163 (25.12.2026) — Закрытие находок большого прогона + вынос теста + авто-газета в Telegram === */
 /* === История: №162 — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
@@ -62,7 +62,7 @@
 'use strict';
 
 /* №198 (16.12.2026): блокъ 1 — ножки реле по реестру (zaharPinsForRelay119), полъ аудита снятъ (честная вилка 30–56), щупъ дорожки — только при дежуркѣ наверху и безъ штампа, порогъ словъ 4, якорь «расскажи про X» изъятъ, emitъ: покрытие/входъ */
-const VERSION = 'Сборка №179 (Канонъ v1.1: закрытие дефектов Фазы 1)';
+const VERSION = 'Сборка №183 (Канонъ v1.1: горизонтальный диспетчеръ Лампы-1)';
 const TAG = '[zahar_embed]';
   /* №82: щупъ семантики — zaharEmbedProbe('депеша') → топ-3 интента с баллами */
   window.zaharEmbedProbeBase118 = function (q82) {
@@ -141,6 +141,8 @@ const TAG = '[zahar_embed]';
       /* №149: клѣвъ маловатъ — къ болтовнѣ (клѣвные маршруты выше не задѣваются) */
       if (/(?:не\s+густ|маловат)/.test(s)) return { intent: 'byti_vera_146', route: 'chat', conf: 78 };
       if (/(?:как\s+д[её]ла|как\s+жизнь|о\s+себ[еѣ]|расскажи\s+о\s+себ[еѣ]|кто\s+ты\s+так[оа]й)/.test(s)) return { intent: 'profile_ask', route: 'profile', conf: 78 };
+      /* №183: «как нужно / как надо / как правильно здороваться» — прямой маршрутъ къ чату */
+      if (/^как\s+(?:нужно|надо|правильно|положено)/i.test(s)) return { intent: 'polite_how', route: 'chat', conf: 85 };
       if (/(?:привет|здравствуй|здравствуйте|добрый день|доброе утро)/.test(s)) return { intent: 'greeting', route: 'chat', conf: 78 };
       if (zaharFuzzyGreet119(s)) return { intent: 'greeting', route: 'greeting', conf: 70 }; /* №119.1: опечатки приветствий */
       /* №142: темы №140 — Лампа-1 направляетъ на шины 4, 5, 8, 9 (пулы фразъ, полки, болтовня, клѣвъ) */
@@ -189,6 +191,8 @@ const TAG = '[zahar_embed]';
       /* №149: клѣвъ маловатъ въ байпасѣ */
       if (/(?:не\s+густ|маловат)/.test(s)) return 'chat';
       if (/(?:как\s+д[её]ла|как\s+жизнь|о\s+себ[еѣ]|расскажи\s+о\s+себ[еѣ])/.test(s)) return 'profile';
+      /* №183: «как нужно / как надо / как правильно» — къ чату */
+      if (/^как\s+(?:нужно|надо|правильно|положено)/i.test(s)) return 'chat';
       if (/(?:привет|здравствуй|здравствуйте|добрый)/.test(s)) return 'chat';
       if (/улец/.test(s)) return 'weather_eval';
       if (/(?:пошли|пойдем|сходим)/.test(s)) return 'fishing_invite';
@@ -1326,17 +1330,17 @@ function tryHook() {
     };
     wrapped.__zahar_patched = true;
     wrapped.__zaharEmbedWrapped172 = true; /* №172: маркер обёртки — embed не оборачиваетъ самъ себя */
-    window.ZAHAR_ASK = wrapped;
+    /* №183: Лампа-1 ставится вершиной черезъ defineProperty — голое присваиваніе поверхъ нейтрализуется вѣчнымъ tryHook */
+    try { Object.defineProperty(window, 'ZAHAR_ASK', { value: wrapped, writable: true, configurable: true }); }
+    catch (eD183) { window.ZAHAR_ASK = wrapped; }
     console.log(TAG, 'хук на ZAHAR_ASK всталъ (контракт №37: ответ — обещаніемъ)');
     return true;
   }
   return false;
 }
 
-let hookTries = 0;
-const hookTimer = setInterval(function () {
-  if (tryHook() || ++hookTries > 40) clearInterval(hookTimer);
-}, 500);
+/* №183: лимитъ 40 изъятъ — tryHook перехватываетъ ZAHAR_ASK всегда, покуда легаси-скриптъ не отдастъ вершины */
+const hookTimer = setInterval(function () { tryHook(); }, 500);
 
 /* ---------- будильник (правка №21 / №59.9я): изъятъ — грузимся сразу ---------- */
 console.log(TAG, 'будильникъ ' + VERSION + ': грузимся сразу');

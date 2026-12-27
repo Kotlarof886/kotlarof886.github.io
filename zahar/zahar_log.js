@@ -1,4 +1,4 @@
-/* === Сборка №182 (27.12.2026) — Закон №0 (родные пулы вместо одиночных строк) + короткие погодные вопросы + чистая газета === */
+/* === Сборка №183 (28.12.2026) — Горизонтальный конвейер Канона v1.1 (Лампа-1 наверху) + фикс давления/влажности и колод === */
 /* === Сборка №180 (27.12.2026) — Погодный модуль + барнаульский снег + газета с телефона === */
 /* === Сборка №177 (27.12.2026) — Единый ключ осадков 'prc' + стабильная отправка JPEG-газеты в Telegram === */
 /* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
@@ -93,7 +93,9 @@
         if (_lastTs172 && now - _lastTs172 < 1500) return; /* повторъ — молчимъ */
       }
     } catch (eAF172) {}
-    if (who === 'guest') { try { window.__sessTurns173 = (Number(window.__sessTurns173) || 0) + 1; } catch (eT173) {} } /* №173: счетъ ходовъ сессии */
+    if (who === 'guest') { try { window.__sessTurns173 = (Number(window.__sessTurns173) || 0) + 1; } catch (eT173) {} /* №173: счетъ ходовъ сессии */
+      /* №183: сразу послѣ 2-го хода — немедленный прогрѣвъ готовой полосы */
+      try { if ((Number(window.__sessTurns173) || 0) === 2) gazetteWarmup180(); } catch (eWk2183) {} }
     BUF.push({ t: stamp(), who: who, text: text, _ts: now }); /* №172: числовая метка антифлуда */
     if (BUF.length > CFG.maxBuf) BUF.splice(0, BUF.length - CFG.maxBuf);
     persist();
@@ -646,7 +648,7 @@
     } catch (eGZp) { return false; }
   };
 
-  /* №180: фоновый прогрѣвъ готовой полосы (JPEG-Blob) по ответу Захара; №182: задержка 900 мс */
+  /* №180: фоновый прогрѣвъ готовой полосы (JPEG-Blob) по ответу Захара; №183: задержка 300 мс */
   var _gazWarmTimer180 = null;
   function gazetteWarmup180() {
     try {
@@ -661,7 +663,7 @@
             }
           }).catch(function () {});
         } catch (eW180) {}
-      }, 900); /* №182: 900 мс — полоса успѣваетъ собраться до закрытия/сворачиванія вкладки */
+      }, 300); /* №183: 300 мс — полоса успѣваетъ собраться до закрытия/сворачиванія вкладки */
     } catch (eW0180) {}
   }
 
@@ -684,6 +686,7 @@
       fetch(_uGAJ, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: _blobGA, keepalive: !!_keep180 }) /* №180: keepalive — съ готовымъ блобомъ < 62 КБ уходить всегда */
         .then(function (r) {
           try { console.log('[zahar_log] полоса отправлена картинкой: ' + (_blobGA.size || 0) + ' байтъ — ' + (r && r.ok ? 'ok' : ('сбой HTTP ' + (r && r.status)))); } catch (eGAJl) {}
+          if (r && r.ok) { try { window.__zaharGazImgSent183 = true; } catch (eGIs183) {} } /* №183: полоса ушла картинкой */
           if (r && r.ok && _okCb) { try { _okCb(); } catch (eGAJc) {} }
         })
         .catch(function (eGAJ) { try { console.log('[zahar_log] сбой отправки полосы: ' + ((eGAJ && eGAJ.message) || eGAJ)); } catch (eGAJ2) {} });
@@ -755,7 +758,21 @@
         } catch (eGA8) {}
       };
 
-      if (unload) { _sendTextGA(); return true; } /* при уходѣ — гарантированный текстовый путь */
+      if (unload) {
+        /* №183: при beforeunload текстовый дубль не шлемъ, ежели полоса уже отправлена или готова къ отправкѣ */
+        if (reason === 'beforeunload') {
+          try {
+            if (window.__zaharGazImgSent183) return false; /* картинка ушла — дубль не нуженъ */
+            var _rdU183 = window.__zaharReadyGazetteBlob180 || null;
+            if (_rdU183 && _rdU183.size && _rdU183.size < 62000) {
+              var _okU183 = false;
+              try { _okU183 = gazetteSendJpeg173(_rdU183, null, true); } catch (eSu183) {}
+              if (_okU183) return true; /* уходит готовая полоса, а не текстъ */
+            }
+          } catch (eBu183) {}
+        }
+        _sendTextGA(); return true; /* при уходѣ — гарантированный текстовый путь */
+      }
       if (_sess173 >= 3 && typeof window.zaharRenderGazetteBlob === 'function') { /* №173: выпускъ по итогамъ сессии — готовой полосой */ window.zaharRenderGazetteBlob().then(function (_bS173) { if (_bS173) gazetteSendJpeg173(_bS173); }).catch(function () {}); return true; }
 
       /* обычный путь: сначала полоса картинкой, при сбоѣ — текстъ */

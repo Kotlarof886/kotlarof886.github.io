@@ -1,4 +1,4 @@
-/* === Сборка №182 (27.12.2026) — Закон №0 (родные пулы вместо одиночных строк) + короткие погодные вопросы + чистая газета === */
+/* === Сборка №183 (28.12.2026) — Горизонтальный конвейер Канона v1.1 (Лампа-1 наверху) + фикс давления/влажности и колод === */
 function __zDeck156(a, deckKey) {
   try {
     if (window.zaharDeckPick && a && a.length) {
@@ -699,6 +699,8 @@ try { if (window.ZAHAR_PHRASES && window.ZAHAR_SHELVES && window.ZAHAR_SHELVES.A
 window.zaharOuterEnsure11 = function () {
   try {
     if (window.ZAHAR_ASK && window.ZAHAR_ASK.__zaharOuter11Fn) return true;
+    /* №183: Лампа-1 наверху — chat не переобертываетъ ее (Канонъ v1.1, разд. V.1) */
+    if (window.ZAHAR_ASK && (window.ZAHAR_ASK.__zahar_patched || window.ZAHAR_ASK.__zaharEmbedWrapped172)) return true;
     /* №142: блокировка №135 снята — wr11 ставится ПОВЕРХЪ всѣхъ слоевъ (zahar_log.js, zahar_custom.js,
        zahar_conflicts.js, zahar_lex.js, zahar_embed.js) при любомъ порядкѣ загрузки въ index.html.
        Обертка честно оборачиваетъ текущую ZAHAR_ASK — депеши проходятъ сквозь каждій слой. */
@@ -707,6 +709,16 @@ window.zaharOuterEnsure11 = function () {
     try { window.__zaharOuter11Ever = true; } catch (eE11c) {}
     return zaharOuterInstall11();
   } catch (eE11) { return false; }
+};
+/* №183: пассивный входъ чата — Лампа-1 вызываетъ каналъ напрямую, въ вершину chat не лезетъ (Канонъ v1.1) */
+window.zaharChatRelayExec183 = function (q183r) {
+  try {
+    var _r183r = null;
+    try { if (typeof zaharOuterPre103 === 'function') _r183r = zaharOuterPre103(q183r); } catch (eR1_183) { _r183r = null; }
+    if (_r183r) return Promise.resolve(_r183r);
+    try { if (typeof window.__zaharChatInnerRef183 === 'function') return Promise.resolve(window.__zaharChatInnerRef183(q183r)); } catch (eR2_183) {}
+    return Promise.resolve(null);
+  } catch (eRelay183) { return Promise.resolve(null); }
 };
 /* эт.12в №29: пулы откликовъ после новостей и чистой линіи (утв. Max) */
 var NEWS_REACT189 = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.NEWS_REACT189) || [];
@@ -1586,7 +1598,7 @@ function zaharOuterPre103(q) {
   /* №181: связка 1 — «как нужно» после плебейского словца */
   try {
     if (/^как\s+(?:нужно|надо|правильно|положено)/i.test(String(q || '')) && window.ZAHAR_SESSION && window.ZAHAR_SESSION.lastReply &&
-        /плебейск/i.test(String(window.ZAHAR_SESSION.lastReply))) {
+        (/(?:плебейск|такъ?\s+не\s+(?:говорится|приветствуют)|извольте\s+«здравствуйте»|съ\s+извозчиками)/i.test(String(window.ZAHAR_SESSION.lastReply)))) {
       window.__zaharChatHandled155 = true; window.__zaharTail11 = true;
       try { if (window.zaharStamp121) window.zaharStamp121('chat'); } catch (eSt181a) {}
       var _ph182a = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.ZAHAR_POLITE_HOW_190 && window.ZAHAR_PHRASES.ZAHAR_POLITE_HOW_190.length) ? window.ZAHAR_PHRASES.ZAHAR_POLITE_HOW_190 : null; /* №182: Законъ №0 */
@@ -1699,7 +1711,14 @@ try {
         !/чайн|патрон|коф/.test(_tq181a)) {
       window.__zaharChatHandled155 = true; window.__zaharTail11 = true;
       try { if (window.zaharStamp121) window.zaharStamp121('chat'); } catch (eSt181r) {}
-      return femizeOut(fillN11(_pc181.ans));
+      var _pn183 = _pc181.poolName || null;
+      var _po183 = (_pn183 && window.ZAHAR_PHRASES && window.ZAHAR_PHRASES[_pn183] && window.ZAHAR_PHRASES[_pn183].length) ? window.ZAHAR_PHRASES[_pn183] : null; /* №183: родной пулъ */
+      var _pick183a = null;
+      try { if (_po183 && window.zaharDeckPick) _pick183a = window.zaharDeckPick(_po183); } catch (eDP183a) { _pick183a = null; }
+      if (!_pick183a && _po183) _pick183a = _po183[Math.floor(Math.random() * _po183.length)];
+      if (_pick183a) return femizeOut(fillN11(_pick183a));
+      if (_pc181.ans) return femizeOut(fillN11(_pc181.ans)); /* №183: старый контекстъ со строкой читается */
+      return null;
     }
   } catch (eAnaph181) {}
   /* №181: связка 2 — покупка чая у барнаульскихъ купцовъ на Базарной площади (мимо «И я попивалъ») */
@@ -1725,7 +1744,7 @@ try {
       try { if (_ba182a && window.zaharDeckPick) _pick182p = window.zaharDeckPick(_ba182a); } catch (eDP182p) { _pick182p = null; }
       if (!_pick182p && _ba182a) _pick182p = _ba182a[Math.floor(Math.random() * _ba182a.length)];
       if (!_pick182p) return null; /* №182: пула нѣтъ — реплику не сочиняемъ */
-      try { window.__zaharPlaceCtx181 = { place: 'patrony', ans: _pick182p, turn: (window.__zaharTurn59e || 0) }; } catch (ePC182p) {}
+      try { window.__zaharPlaceCtx181 = { place: 'patrony', ans: _pick182p, poolName: 'BUY_AMMO_182', turn: (window.__zaharTurn59e || 0) }; } catch (ePC182p) {}
       window.__zaharChatHandled155 = true; window.__zaharTail11 = true;
       try { if (window.zaharStamp121) window.zaharStamp121('chat'); } catch (eSt181p) {}
       return femizeOut(fillN11(_pick182p));
@@ -1739,7 +1758,7 @@ try {
       try { if (_cm182a && window.zaharDeckPick) _pick182c = window.zaharDeckPick(_cm182a); } catch (eDP182c) { _pick182c = null; }
       if (!_pick182c && _cm182a) _pick182c = _cm182a[Math.floor(Math.random() * _cm182a.length)];
       if (!_pick182c) return null; /* №182: пула нѣтъ — реплику не сочиняемъ */
-      try { window.__zaharPlaceCtx181 = { place: 'chaynaya', ans: _pick182c, turn: (window.__zaharTurn59e || 0) }; } catch (ePC182c) {}
+      try { window.__zaharPlaceCtx181 = { place: 'chaynaya', ans: _pick182c, poolName: 'CHAYNAYA_MORE_156', turn: (window.__zaharTurn59e || 0) }; } catch (ePC182c) {}
       window.__zaharChatHandled155 = true; window.__zaharTail11 = true;
       try { if (window.zaharStamp121) window.zaharStamp121('chat'); } catch (eSt181c) {}
       return femizeOut(fillN11(_pick182c));
@@ -3568,7 +3587,7 @@ try {
         var _pick182b = null;
         try { if (_cm182b && window.zaharDeckPick) _pick182b = window.zaharDeckPick(_cm182b); } catch (eDP182b) { _pick182b = null; }
         if (!_pick182b && _cm182b) _pick182b = _cm182b[Math.floor(Math.random() * _cm182b.length)];
-        if (_pick182b) window.__zaharPlaceCtx181 = { place: 'chaynaya', ans: _pick182b, turn: (window.__zaharTurn59e || 0) };
+        if (_pick182b) window.__zaharPlaceCtx181 = { place: 'chaynaya', ans: _pick182b, poolName: 'CHAYNAYA_MORE_156', turn: (window.__zaharTurn59e || 0) };
       } catch (ePC182b) {}
       if (_pick182b) return zaharOut11(_pick182b);
       return null;
@@ -8986,6 +9005,12 @@ var _genKlev113 = /как(?:ой|ая|ое|их|ие)[а-яё]*\s+(?:кл[её]|
   function install() {
     if (window.__zaharChatInstalled) return true;
     if (typeof window.ZAHAR_ASK !== 'function') return false;
+    /* №183: каналъ нижнего слоя для реле Лампы-1 — фиксируется только ежели надъ чатомъ нѣтъ Лампы/логгера (реле не закольцуетъ диспетчеръ) */
+    try {
+      if (!(window.ZAHAR_ASK.__zahar_patched || window.ZAHAR_ASK.__zaharEmbedWrapped172 || window.ZAHAR_ASK.__zaharOuter11Fn)) {
+        window.__zaharChatInnerRef183 = window.ZAHAR_ASK;
+      }
+    } catch (eIR183) {}
     window.__zaharChatInstalled = true;
     var _ask = window.ZAHAR_ASK;
     window.ZAHAR_ASK = function (q) {
@@ -10356,6 +10381,8 @@ function zaharSkyGuard77(){ /* шимъ №172: движокъ вынесенъ 
   function zaharWrap71() {
     zaharWfDeps180(); /* №180: мостъ deps — до перваго вызова g */
         if (window.__zaharWrap71Done) return; /* №102: обертка — единожды; цепь дверей не растетъ */
+    /* №183: поверхъ Лампы-1 обертка не накатывается (Канонъ v1.1) */
+    if (window.ZAHAR_ASK && (window.ZAHAR_ASK.__zahar_patched || window.ZAHAR_ASK.__zaharEmbedWrapped172)) return;
     var f = window.ZAHAR_ASK;
     if (typeof f !== 'function') return;
 
@@ -10731,7 +10758,7 @@ function zaharSkyGuard77(){ /* шимъ №172: движокъ вынесенъ 
   }
   try { zaharWfDeps180(); } catch (eWFD180) {} /* №180: при загрузкѣ — ежели weatherFront уже на окнѣ */
   setTimeout(zaharWrap71, 80);
-  setInterval(function () { try { zaharWrap71(); } catch (eW71) {} }, 500);
+  /* №183: периодика переобертки wrap71 снята — вершину держитъ вѣчный tryHook Лампы-1 */
   /* №110 п.2: финальная обёртка g98 поверхъ embed/lex — накатывается постоянно */
   /* №161: финальная обёртка g98 — только пока embed-диспетчер не всталъ на вершину */
   setInterval(function () { try { if (window.zaharFinalEnsure98 && !(window.ZAHAR_ASK && window.ZAHAR_ASK.__zahar_patched)) window.zaharFinalEnsure98(); } catch (eFE110) {} }, 1200);
