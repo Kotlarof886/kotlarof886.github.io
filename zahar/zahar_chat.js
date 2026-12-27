@@ -1,4 +1,4 @@
-/* === Сборка №181 (27.12.2026) — Полировка погодного модуля + 5 связок живого прогона === */
+/* === Сборка №182 (27.12.2026) — Закон №0 (родные пулы вместо одиночных строк) + короткие погодные вопросы + чистая газета === */
 function __zDeck156(a, deckKey) {
   try {
     if (window.zaharDeckPick && a && a.length) {
@@ -1589,7 +1589,12 @@ function zaharOuterPre103(q) {
         /плебейск/i.test(String(window.ZAHAR_SESSION.lastReply))) {
       window.__zaharChatHandled155 = true; window.__zaharTail11 = true;
       try { if (window.zaharStamp121) window.zaharStamp121('chat'); } catch (eSt181a) {}
-      return femizeOut(fillN11('Здравствуйте, {N} — такъ на службѣ и въ приличномъ обществѣ положено!'));
+      var _ph182a = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.ZAHAR_POLITE_HOW_190 && window.ZAHAR_PHRASES.ZAHAR_POLITE_HOW_190.length) ? window.ZAHAR_PHRASES.ZAHAR_POLITE_HOW_190 : null; /* №182: Законъ №0 */
+      var _pick182a = null;
+      try { if (_ph182a && window.zaharDeckPick) _pick182a = window.zaharDeckPick(_ph182a); } catch (eDP182a) { _pick182a = null; }
+      if (!_pick182a && _ph182a) _pick182a = _ph182a[Math.floor(Math.random() * _ph182a.length)];
+      if (!_pick182a) return null; /* №182: пула нѣтъ — реплику не сочиняемъ */
+      return femizeOut(fillN11(_pick182a));
     }
   } catch (eGreet181) {}
 
@@ -1604,16 +1609,33 @@ function zaharOuterPre103(q) {
     else if (/(?:^|[^а-я])в[е]т[е]?р/.test(_qwx160)) _wxk160 = 'wind';
     if (_wxk160) window.__zaharWxTopic = { k: _wxk160, ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
   } catch (eWx160p) {}
-  /* №181: короткіе 2-словные «какое давленіе» / «какая влажность» — прямая дорога на стражъ №75 (мимо фильтровъ «сейчасъ») */
+  /* №181/№182: короткіе 2-словные «какое давленіе» / «какая влажность» / «какіе осадки» — прямая дорога на стражъ №75 / осадки (мимо фильтровъ «сейчасъ»); обещаніе разворачиваемъ честно */
   try {
-    var _q181w = String(q).toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е');
-    if (/^какое\s+давлен/.test(_q181w) || /^какая\s+влажност/.test(_q181w)) {
-      if (window.zaharWeatherFront && typeof window.zaharWeatherFront.guard75Wx === 'function') {
-        var _gw181 = window.zaharWeatherFront.guard75Wx(String(q));
-        if (_gw181) return _gw181;
+    var _q182w = String(q).toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е');
+    var _isD182 = /^какое\s+давлен/.test(_q182w);
+    var _isH182 = /^какая\s+влажност/.test(_q182w);
+    var _isO182 = /^какие\s+осадк/.test(_q182w);
+    if (_isD182 || _isH182 || _isO182) {
+      var _r182 = null;
+      if (_isO182) {
+        if (window.zaharWeatherFront && typeof window.zaharWeatherFront.answerPrecip === 'function') _r182 = window.zaharWeatherFront.answerPrecip(String(q));
+      } else if (window.zaharWeatherFront && typeof window.zaharWeatherFront.guard75Wx === 'function') {
+        _r182 = window.zaharWeatherFront.guard75Wx(String(q));
+      }
+      if (_r182) {
+        if (typeof _r182.then === 'function') {
+          return _r182.then(function (_r182v) {
+            try {
+              if (_r182v) { window.__zaharChatHandled155 = true; window.__zaharTail11 = true; return _r182v; }
+              return null; /* №182: приборы молчатъ — гость идетъ въ полную трубу */
+            } catch (eR182iv) { return null; }
+          }).catch(function () { return null; });
+        }
+        window.__zaharChatHandled155 = true; window.__zaharTail11 = true;
+        return _r182;
       }
     }
-  } catch (eWx181d) {}
+  } catch (eWx182d) {}
 
   /* №157: борода и усы — прямой пулъ BEARD_MUSTACHE_138 прежде всякой словарной статьи */
   try {
@@ -1686,26 +1708,41 @@ try {
     if (/^гд[еѣ]/.test(_tq181t) && /(?:^|[^а-яёіѣ])чай/.test(_tq181t) && /(?:купить|купит|взять|достать|продают|найти)/.test(_tq181t) && !/коф|чайн/.test(_tq181t)) {
       window.__zaharChatHandled155 = true; window.__zaharTail11 = true;
       try { if (window.zaharStamp121) window.zaharStamp121('chat'); } catch (eSt181t) {}
-      return femizeOut(fillN11('Чай, {N}, — у барнаульскихъ купцовъ на Базарной площади: лавки съ кяхтинскимъ чаемъ, мимо не пройдете.'));
+      var _bt182a = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.BUY_TEA_182 && window.ZAHAR_PHRASES.BUY_TEA_182.length) ? window.ZAHAR_PHRASES.BUY_TEA_182 : null; /* №182: Законъ №0 */
+      var _pick182t = null;
+      try { if (_bt182a && window.zaharDeckPick) _pick182t = window.zaharDeckPick(_bt182a); } catch (eDP182t) { _pick182t = null; }
+      if (!_pick182t && _bt182a) _pick182t = _bt182a[Math.floor(Math.random() * _bt182a.length)];
+      if (!_pick182t) return null; /* №182: пула нѣтъ — реплику не сочиняемъ */
+      return femizeOut(fillN11(_pick182t));
     }
   } catch (eTea181) {}
   /* №181: связка 4 — «где купить патроны»: лавка Морозова на Большой Тобольской + контекстъ места */
   try {
     var _tq181p = String(q).toLowerCase();
     if (/^гд[еѣ]/.test(_tq181p) && /(?:^|[^а-яёіѣ])патрон/.test(_tq181p) && /(?:купить|купит|взять|достать|продаются|приобрести)/.test(_tq181p) && !/патронташ/.test(_tq181p)) {
-      try { window.__zaharPlaceCtx181 = { place: 'patrony', ans: 'Патроны, {N}, — въ лавкѣ купца Морозова на Большой Тобольской: охотничій рядъ — и патроны, и порохъ. Мимо не пройдете.', turn: (window.__zaharTurn59e || 0) }; } catch (ePC181p) {}
+      var _ba182a = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.BUY_AMMO_182 && window.ZAHAR_PHRASES.BUY_AMMO_182.length) ? window.ZAHAR_PHRASES.BUY_AMMO_182 : null; /* №182: Законъ №0 */
+      var _pick182p = null;
+      try { if (_ba182a && window.zaharDeckPick) _pick182p = window.zaharDeckPick(_ba182a); } catch (eDP182p) { _pick182p = null; }
+      if (!_pick182p && _ba182a) _pick182p = _ba182a[Math.floor(Math.random() * _ba182a.length)];
+      if (!_pick182p) return null; /* №182: пула нѣтъ — реплику не сочиняемъ */
+      try { window.__zaharPlaceCtx181 = { place: 'patrony', ans: _pick182p, turn: (window.__zaharTurn59e || 0) }; } catch (ePC182p) {}
       window.__zaharChatHandled155 = true; window.__zaharTail11 = true;
       try { if (window.zaharStamp121) window.zaharStamp121('chat'); } catch (eSt181p) {}
-      return femizeOut(fillN11('Патроны, {N}, — къ купцу Морозову на Большой Тобольской: въ его лавкѣ охотничій рядъ — и патроны, и порохъ, и шомпола.'));
+      return femizeOut(fillN11(_pick182p));
     }
   } catch (ePat181) {}
   /* №181: связка 3 — «где чайная»: родной адресъ «Сибирскій взваръ» + контекстъ места (прежде _cmP156) */
   try {
     if (/^\s*гд[еѣ]\s+чайн/i.test(String(q || ''))) {
-      try { window.__zaharPlaceCtx181 = { place: 'chaynaya', ans: 'Въ чайной «Сибирскій взваръ» на Мало-Тобольской улицѣ, {N} — сразу за Базарной площадью, мимо не пройдете.', turn: (window.__zaharTurn59e || 0) }; } catch (ePC181t2) {}
+      var _cm182a = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.CHAYNAYA_MORE_156 && window.ZAHAR_PHRASES.CHAYNAYA_MORE_156.length) ? window.ZAHAR_PHRASES.CHAYNAYA_MORE_156 : null; /* №182: Законъ №0 */
+      var _pick182c = null;
+      try { if (_cm182a && window.zaharDeckPick) _pick182c = window.zaharDeckPick(_cm182a); } catch (eDP182c) { _pick182c = null; }
+      if (!_pick182c && _cm182a) _pick182c = _cm182a[Math.floor(Math.random() * _cm182a.length)];
+      if (!_pick182c) return null; /* №182: пула нѣтъ — реплику не сочиняемъ */
+      try { window.__zaharPlaceCtx181 = { place: 'chaynaya', ans: _pick182c, turn: (window.__zaharTurn59e || 0) }; } catch (ePC182c) {}
       window.__zaharChatHandled155 = true; window.__zaharTail11 = true;
       try { if (window.zaharStamp121) window.zaharStamp121('chat'); } catch (eSt181c) {}
-      return femizeOut(fillN11('Въ чайной «Сибирскій взваръ» на Мало-Тобольской улицѣ, {N} — сразу за Базарной площадью, мимо не пройдете.'));
+      return femizeOut(fillN11(_pick182c));
     }
   } catch (eChay181) {}
   /* №181: связка 5 — «с кем Новый годъ встрѣчаешь?» — пулъ NEW_YEAR_WHO_181 прежде NEW_YEAR_WORK_190 */
@@ -3526,8 +3563,15 @@ try {
   /* №107: где чайная — лоръ «Сибирскій взваръ» (пулъ памяти перекрытъ TEA-слоемъ) */
   try {
     if (/(?:(?:^|[^а-я])чайн)/.test(low) && /(?:(?:^|[^а-я])(гд[её]|находится|какой улиц|как попасть))/.test(low)) {
-      try { window.__zaharPlaceCtx181 = { place: 'chaynaya', ans: 'Въ чайной «Сибирскій взваръ» на Мало-Тобольской улицѣ, {N} — сразу за Базарной площадью, мимо не пройдете.', turn: (window.__zaharTurn59e || 0) }; } catch (ePC181a) {}
-      return zaharOut11('Въ чайной «Сибирскій взваръ», {N}: на Мало-Тобольской, у самого края Базарной площади — сахаръ въприкуску, кипятокъ безъ счету.');
+      try {
+        var _cm182b = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.CHAYNAYA_MORE_156 && window.ZAHAR_PHRASES.CHAYNAYA_MORE_156.length) ? window.ZAHAR_PHRASES.CHAYNAYA_MORE_156 : null;
+        var _pick182b = null;
+        try { if (_cm182b && window.zaharDeckPick) _pick182b = window.zaharDeckPick(_cm182b); } catch (eDP182b) { _pick182b = null; }
+        if (!_pick182b && _cm182b) _pick182b = _cm182b[Math.floor(Math.random() * _cm182b.length)];
+        if (_pick182b) window.__zaharPlaceCtx181 = { place: 'chaynaya', ans: _pick182b, turn: (window.__zaharTurn59e || 0) };
+      } catch (ePC182b) {}
+      if (_pick182b) return zaharOut11(_pick182b);
+      return null;
     }
   } catch (eT11) {}
   /* №107: кофе — пулъ кастома съ ротацией (кофей Захаромъ не пробованъ) */
