@@ -1,4 +1,4 @@
-/* === Сборка №174 (27.12.2026) — Самообеспечение клёва + intent-first + отправка полосы газеты в Telegram === */
+/* === Сборка №177 (27.12.2026) — Единый ключ осадков 'prc' + стабильная отправка JPEG-газеты в Telegram === */
 /* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
 /* === №133 (20.12.2026): sendOnUnload(force) — перезагрузка/закрытие уходит всегда (pagehide, beforeunload → force=true);
    переключение вкладки (visibilitychange hidden) остаётся с часовым троттлингом (force=false).
@@ -658,11 +658,11 @@
       }
       var _cntGA = gazetteCounters164();
       var _sess173 = Number(window.__sessTurns173) || 0;
-      if (!_cntGA.inc && !_cntGA.viol && !_cntGA.conf && _sess173 < 3) return false; /* №173: пусто — номеръ не выходитъ, кромѣ сессій отъ 3 ходовъ */
-      var _sigGA = _cntGA.inc + '/' + _cntGA.viol + '/' + _cntGA.conf;
+      if (!_cntGA.inc && !_cntGA.viol && !_cntGA.conf && _sess173 < 2) return false; /* №177: пусто — номеръ не выходитъ, кромѣ сессій отъ 2 ходовъ */
+      var _sigGA = _cntGA.inc + '/' + _cntGA.viol + '/' + _cntGA.conf + '/t' + (window.__zaharTurn59e || 0); /* №177: подпись по ходамъ — каждый новый ходъ есть новій номеръ */
       var _seenGA = null;
       try { _seenGA = JSON.parse(localStorage.getItem('zahar_gazette_sent') || 'null'); } catch (eGA4) { _seenGA = null; }
-      if (_seenGA && _seenGA.sig === _sigGA && (Date.now() - (_seenGA.ts || 0) < 30 * 60000)) return false; /* тотъ же номеръ — не шлемъ второй разъ */
+      if (_seenGA && _seenGA.sig === _sigGA) return false; /* №177: тотъ же номеръ — не шлемъ второй разъ; блокировщика по времени болѣше нѣтъ */
       var _dedupGAsent = false; /* №174: дедупъ — только послѣ рѣальной отправки */
       var _stampDedupGA = function () {
         if (_dedupGAsent) return;

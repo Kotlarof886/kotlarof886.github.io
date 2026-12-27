@@ -1,4 +1,4 @@
-/* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
+/* === Сборка №177 (27.12.2026) — Единый ключ осадков 'prc' + стабильная отправка JPEG-газеты в Telegram === */
 /* === История: №171 (26.12.2026) — семантика восстановлена, Шина 5 охоты, сеттер TopicCtx в chat === */
 /* === История: №163 (25.12.2026) — Закрытие находок большого прогона + вынос теста + авто-газета в Telegram === */
 /* === История: №162 — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
@@ -1914,7 +1914,7 @@ window.zaharLampProcess119 = function (q, ans) {
           (window.__zaharListener125 && String(window.__zaharListener125.sub) === 'temp'); /* №160: подтема temp не перетирается давленіемъ въ прогнозѣ */
         var _pin154 = 2, _route154 = 'chat', _sub154 = null, _ent154 = null, _dt154 = null;
         if (/(?:гигрометр|влажност)/.test(_subPair154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'hum'; }
-        else if (/(?:осадк|снѣг|снег|дожд|измороз)/.test(_subPair154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'prec'; }
+        else if (/(?:осадк|снѣг|снег|дожд|измороз)/.test(_subPair154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'prc'; } /* №177: единый ключъ осадковъ 'prc' */
         else if (/(?:давлен|барометр|гектопаскал|ртутнаго)/.test(_subPair154) && !_tempWin160) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'pr'; }
         else if (/(?:температур|градус|мороз|°с)/.test(_subPair154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'temp'; }
         else if (/(?:вѣтер|ветер|метровъ въ секунду)/.test(_os154)) { _pin154 = 8; _route154 = 'weather'; _sub154 = 'wind'; }
@@ -1945,7 +1945,7 @@ window.zaharLampProcess119 = function (q, ans) {
         if (/(?:^|[^а-яеіѣ])(?:температур|градус)/.test(_qN162)) _qSub162 = 'temp';
         else if (/(?:^|[^а-яеіѣ])(?:давлен|барометр|ртутн)/.test(_qN162)) _qSub162 = 'pr';
         else if (/(?:^|[^а-яеіѣ])(?:влажн|гигрометр)/.test(_qN162)) _qSub162 = 'hum';
-        else if (/(?:^|[^а-яеіѣ])(?:осадк|снег|дожд)/.test(_qN162)) _qSub162 = 'prec';
+        else if (/(?:^|[^а-яеіѣ])(?:осадк|снег|дожд)/.test(_qN162)) _qSub162 = 'prc'; /* №177: единый ключъ осадковъ 'prc' */
         else if (/(?:^|[^а-яеіѣ])в[еѣ]т[её]?р/.test(_qN162)) _qSub162 = 'wind';
         else if (/(?:^|[^а-яеіѣ])погод/.test(_qN162)) _qSub162 = 'general'; /* №163: полная погодная сводка */
         else if (/(?:^|[^а-яеіѣ])(?:магнитн)/.test(_qN162)) _qSub162 = 'mag_storm';
