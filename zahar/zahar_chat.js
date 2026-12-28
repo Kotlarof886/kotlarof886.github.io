@@ -1,5 +1,6 @@
-/* === Сборка №188 (28.12.2026) — Сквозная влажность, река Оби, выравнивание шин MoE и чистый журнал газеты === */
+/* === Сборка №189 (28.12.2026) — Устранение null в погодной сводке + влажность + реестр якорей реле === */
 /* === Сборка №185 (28.12.2026) — Рефакторинг погодного реле zahar_weather_front (давление и влажность с первого хода) === */
+try { zaharWfDeps180(); } catch (eWFD189s) {} /* №189: вызовъ до перваго хода — зависимости погодного модуля на окнѣ съ загрузки страницы */
 function __zDeck156(a, deckKey) {
   try {
     if (window.zaharDeckPick && a && a.length) {
@@ -10354,7 +10355,7 @@ function zaharSkyGuard77(){ /* шимъ №172: движокъ вынесенъ 
 
   /* №180: мостъ deps въ погодный модуль — ставится до перваго вызова g; живая свѣрка подтягивается черезъ окно */
   function zaharWfDeps180() {
-    try { if (window.zaharWeatherFront && typeof window.zaharWeatherFront.setDeps === 'function' && !window.__zaharWfDeps170) { window.__zaharWfDeps170 = true; window.zaharWeatherFront.setDeps({ zaharVerify170: function (mq) { try { return (typeof window.zaharVerify170 === 'function') ? window.zaharVerify170(mq) : null; } catch (eWF170m) { return null; } }, z166dw170: (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.Z166_DW170) || [] }); } } catch (eWF170w) {}
+    try { if (window.zaharWeatherFront && typeof window.zaharWeatherFront.setDeps === 'function' && !window.__zaharWfDeps170) { window.__zaharWfDeps170 = true; window.zaharWeatherFront.setDeps({ z74canon: z74canon, zaharVerify170: function (mq) { try { return (typeof window.zaharVerify170 === 'function') ? window.zaharVerify170(mq) : null; } catch (eWF170m) { return null; } }, z166dw170: (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.Z166_DW170) || [] }); } } catch (eWF170w) {}
   }
   function zaharWrap71() {
     zaharWfDeps180(); /* №180: мостъ deps — до перваго вызова g */
