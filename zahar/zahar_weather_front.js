@@ -1,9 +1,10 @@
-/* === Сборка №187 (28.12.2026) — Канон v1.1: саморегистрация якорей реле в Лампе-1 + безопасные мосты === */
+/* === Сборка №188 (28.12.2026) — Сквозная влажность, река Оби, выравнивание шин MoE и чистый журнал газеты === */
+/* === Сборка №186 (28.12.2026) — Канон v1.1: регистр погодного реле + вынос календаря (Шина 5) и реки (Шина 7) === */
 (function () {
   /* №180: ленивыя мосты на chat-хелперы — ход через окно (setDeps) */
   var _deps180 = {};
   function setDeps(o) { try { for (var k in (o || {})) _deps180[k] = o[k]; } catch (eSD180) {} }
-  function _dp(k) { return function () { var f = _deps180[k]; if (typeof f === 'function') return f.apply(null, arguments); /* №187: безопасный мостъ — строка съ именемъ гостя, никогда не nullъ */ if (k === 'fill' || k === 'femizeOut') return String(arguments[0] || '').replace(/\{N\}|\{A\}/g, window.ZAHAR_USER_NAME || 'сударь'); return null; }; }
+  function _dp(k) { return function () { var f = _deps180[k]; return (typeof f === 'function') ? f.apply(null, arguments) : null; }; }
   var fill = _dp('fill'), pick = _dp('pick'), nmOr = _dp('nmOr'), siteTemp = _dp('siteTemp'),
       degToWind = _dp('degToWind'), precipWord = _dp('precipWord'), wmoDesc = _dp('wmoDesc'),
       climateTail96 = _dp('climateTail96'), wxTailByTemp = _dp('wxTailByTemp'), tempShort101 = _dp('tempShort101'),
@@ -981,6 +982,45 @@ function _humSeason107() {
     /* №185: тема на state-machine — «вчера/завтра/сегодня» продолжаютъ нить штатно */
     try { window.zaharTopicCtxWrite('weather', _isPr185 ? 'pr' : 'hum', 'state-machine'); } catch (eH185b) {}
     try { window.__zaharWxTopic = { k: _isPr185 ? 'pr' : 'hum', ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eH185c) {}
+    /* №188: сквозная влажность — сперва живые источники за сегодня, отказной заглушки цѣнзору не отдаемъ;
+       цѣфры нетъ (первый ход!) — дожидаемся вѣдомости обещаніемъ (какъ давление ждётъ prefetch),
+       при пълной тишинѣ сети — родной пулъ Z75_NOPRES */
+    if (_isHu185) {
+      var _hu188 = null;
+      try {
+        var _fc188 = fullCacheGet();
+        if (_fc188 && typeof _fc188.hu === 'number') _hu188 = _fc188.hu;
+        if (_hu188 === null) { try { var _hl188 = JSON.parse(localStorage.getItem('zahar_hu_last') || 'null'); if (_hl188 && _hl188.ts && (Date.now() - _hl188.ts) < 6 * 3600000 && typeof _hl188.v === 'number') _hu188 = _hl188.v; } catch (eHu188a) {} }
+        if (_hu188 === null && WXN.data && typeof WXN.data.hu === 'number') _hu188 = WXN.data.hu;
+        if (_hu188 === null && W75.data && W75.data.days && W75.data.days[0] && typeof W75.data.days[0].hum === 'number') _hu188 = W75.data.days[0].hum;
+        if (_hu188 === null) { try { var _ar188h = zaharWxArchGet107(zaharWxArchToday107()); if (_ar188h && typeof _ar188h.hum === 'number') _hu188 = _ar188h.hum; } catch (eHu188b) {} }
+        if (_hu188 === null) { try { var _hd188 = JSON.parse(localStorage.getItem('zahar_hu_daily') || 'null'); if (_hd188 && _hd188.ts && (Date.now() - _hd188.ts) < 21600000 && typeof _hd188.v === 'number') _hu188 = _hd188.v; } catch (eHu188c) {} }
+      } catch (eHu188d) { _hu188 = null; }
+      if (_hu188 !== null) {
+        var _hs188 = 'По гигрометру нынчѣ: ' + Math.round(_hu188) + '%.';
+        try {
+          if (_hu188 >= 85 || _hu188 <= 30) { var _hp188 = _humPick107(_hu188 >= 85 ? 'high' : 'low', _humSeason107()); if (_hp188) _hs188 += ' ' + _hp188; }
+        } catch (eHu188e) {}
+        return femizeOut(fill(_hs188));
+      }
+      try {
+        if (typeof fetchFull === 'function') {
+          return fetchFull().then(function (d) {
+            var _hu2 = (d && typeof d.hu === 'number') ? d.hu : null;
+            if (_hu2 === null) { try { var _hd2 = JSON.parse(localStorage.getItem('zahar_hu_daily') || 'null'); if (_hd2 && _hd2.ts && (Date.now() - _hd2.ts) < 21600000 && typeof _hd2.v === 'number') _hu2 = _hd2.v; } catch (eHu188f) {} }
+            if (_hu2 !== null) {
+              var _hs2 = 'По гигрометру нынчѣ: ' + Math.round(_hu2) + '%.';
+              try {
+                if (_hu2 >= 85 || _hu2 <= 30) { var _hp2 = _humPick107(_hu2 >= 85 ? 'high' : 'low', _humSeason107()); if (_hp2) _hs2 += ' ' + _hp2; }
+              } catch (eHu188g) {}
+              return femizeOut(fill(_hs2));
+            }
+            return femizeOut(fill(z75pick(Z75_NOPRES))); /* родной пулъ — последняя ступень, не null */
+          }).catch(function (eHu188h) { return femizeOut(fill(z75pick(Z75_NOPRES))); });
+        }
+      } catch (eHu188i) {}
+      return femizeOut(fill(z75pick(Z75_NOPRES)));
+    }
     /* №185: живой день изъ родныхъ полокъ — полю давленія только ARCH (pressure), полю влажности только hu/hum/humidity */
     var _liveDay185 = function () {
       try {
@@ -1050,12 +1090,5 @@ function _humSeason107() {
     window.zaharGuard75Wx = zaharGuard75Wx;
     window.zaharPhenWrap170 = zaharPhenWrap170;
   } catch (eExp180) {}
-  /* №187: саморегистрація якорей погоды въ Лампѣ-1 (Канонъ v1.1, раздѣлъ V.2) */
-  try {
-    var _pass187 = { id: 'weather_front_187', pin: 8, route: 'weather', anchors: [{ re: /(?:^|[^а-яёіѣ])(?:давлен|барометр|влажност|гигрометр|осадк|температур|градус|погод|мороз|ветер|вѣтер)/i, intent: 'weather_ask', conf: 90 }], exec: (window.zaharWeatherFront && window.zaharWeatherFront.handle) || null };
-    if (window.ZaharRelayRegistry && typeof window.ZaharRelayRegistry.register === 'function') window.ZaharRelayRegistry.register(_pass187);
-    else { window.__zaharPendingRelays = window.__zaharPendingRelays || []; window.__zaharPendingRelays.push(_pass187); }
-  } catch (eRegW187) {}
-
   console.info('[zahar_weather_front] сборка №180 на посту (Фаза 2: движокъ въ модулѣ, замки шинъ 8/9, снѣгъ Барнаула)');
 })();
