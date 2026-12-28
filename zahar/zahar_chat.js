@@ -1,4 +1,4 @@
-/* === Сборка №189 (28.12.2026) — Устранение null в погодной сводке + влажность + реестр якорей реле === */
+/* === Сборка №190 (28.12.2026) — Изоляция речного реле от погоды/луны + нормализация опечаток + выравнивание шин === */
 /* === Сборка №185 (28.12.2026) — Рефакторинг погодного реле zahar_weather_front (давление и влажность с первого хода) === */
 try { zaharWfDeps180(); } catch (eWFD189s) {} /* №189: вызовъ до перваго хода — зависимости погодного модуля на окнѣ съ загрузки страницы */
 function __zDeck156(a, deckKey) {
@@ -1632,9 +1632,10 @@ function zaharOuterPre103(q) {
   /* №188: единый асинхронный вызов речного реле — уровень Оби, вода и лёд; обещаніе разворачивается честно (№174) */
   try {
     var _q188riv = String(q).toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/[?!.,]+/g, '').trim();
-    var _rivAnchor188 = /(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+об|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход)/i;
-    if (typeof window.ZAHAR_RIVER_ASK === 'function' &&
-        ((window.zaharBusOpen && window.zaharBusOpen(7)) || _rivAnchor188.test(_q188riv))) {
+    var _rivAnchor188 = /(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+(?:об|вод|рек|рѣк)|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход|водом[еѣ]рн[а-я]*\s+пост)/i; /* №190: расширена — уровень воды/реки и водомѣрный постъ */
+    var _isRiv188 = _rivAnchor188.test(_q188riv);
+    /* №190: строгое конъюнктивное условіе — якорь рѣки обязателенъ, вѣеръ шинъ не перехватывается */
+    if (_isRiv188 && (!window.zaharBusOpen || window.zaharBusOpen(7)) && typeof window.ZAHAR_RIVER_ASK === 'function') {
       try { if (typeof zaharRiverNote127 === 'function') zaharRiverNote127(null); } catch (eNB188r) {}
       try { if (window.zaharStamp121) window.zaharStamp121('river'); } catch (eSt188r) {}
       var _r188riv = window.ZAHAR_RIVER_ASK(String(q));

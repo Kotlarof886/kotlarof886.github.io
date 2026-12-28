@@ -1,6 +1,4 @@
-/* === Сборка №189 (28.12.2026) — Устранение null в погодной сводке + влажность + реестр якорей реле === */
-/* === Сборка №188 (28.12.2026) — Сквозная влажность, река Оби, выравнивание шин MoE и чистый журнал газеты === */
-/* === Сборка №184 (28.12.2026) — Устранение петли хука zahar_embed / zahar_log === */
+/* === Сборка №190 (28.12.2026) — Изоляция речного реле от погоды/луны + нормализация опечаток + выравнивание шин === */
 /* === История: №171 (26.12.2026) — семантика восстановлена, Шина 5 охоты, сеттер TopicCtx в chat === */
 /* === История: №163 (25.12.2026) — Закрытие находок большого прогона + вынос теста + авто-газета в Telegram === */
 /* === История: №162 — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
@@ -64,7 +62,7 @@
 'use strict';
 
 /* №198 (16.12.2026): блокъ 1 — ножки реле по реестру (zaharPinsForRelay119), полъ аудита снятъ (честная вилка 30–56), щупъ дорожки — только при дежуркѣ наверху и безъ штампа, порогъ словъ 4, якорь «расскажи про X» изъятъ, emitъ: покрытие/входъ */
-const VERSION = 'Сборка №189 (Канонъ v1.1: самодостаточные погодные хелперы безъ null + реестръ якорей реле)'; /* №189: номеръ поднятъ по ТЗ №189 */
+const VERSION = 'Сборка №190 (Канонъ v1.1: изоляция речного реле + нормализация опечатокъ + выравнивание шинъ)'; /* №190: номеръ поднятъ по ТЗ №190 */
 const TAG = '[zahar_embed]';
   /* №82: щупъ семантики — zaharEmbedProbe('депеша') → топ-3 интента с баллами */
   window.zaharEmbedProbeBase118 = function (q82) {
@@ -109,63 +107,63 @@ const TAG = '[zahar_embed]';
       return false;
     } catch (eG119) { return false; }
   }
-
-  /* №189: реестръ саморегистраціи якорей реле — раз. V.2 канона v1.1; реле регистрируются въ любомъ порядкѣ загрузки */
+  /* №189: реестръ саморегистраціи якорей реле (Канонъ v1.1, раздѣлъ V.2) —
+     реле приносятъ якоря въ Лампу-1 сами, въ любомъ порядкѣ загрузки скриптовъ */
   window.__zaharPendingRelays = window.__zaharPendingRelays || [];
   window.ZaharRelayRegistry = {
     list: [],
     register: function (passport) {
       try {
-        if (!passport || !passport.id || !passport.route) return false;
-        var i;
-        for (i = 0; i < this.list.length; i++) { if (this.list[i].id === passport.id) return false; }
-        var q0 = window.__zaharPendingRelays || [];
-        for (i = 0; i < q0.length; i++) { if (q0[i].id === passport.id) return false; }
-        window.__zaharPendingRelays.push(passport);
-        window.__zaharRelaysDrain189();
+        if (!passport || !passport.id) return false;
+        for (var _rr189 = 0; _rr189 < this.list.length; _rr189++) {
+          if (this.list[_rr189].id === passport.id) return false; /* дубль не заводится */
+        }
+        this.list.push(passport);
         return true;
-      } catch (eReg189) { return false; }
+      } catch (eRegB189) {}
+      return false;
     },
     byId: function (id) {
-      var i;
-      for (i = 0; i < this.list.length; i++) { if (this.list[i].id === id) return this.list[i]; }
-      var q1 = window.__zaharPendingRelays || [];
-      for (i = 0; i < q1.length; i++) { if (q1[i].id === id) return q1[i]; }
+      try {
+        for (var _rb189 = 0; _rb189 < this.list.length; _rb189++) {
+          if (this.list[_rb189].id === id) return this.list[_rb189];
+        }
+      } catch (eRegB189b) {}
       return null;
     }
   };
-  window.__zaharRelaysDrain189 = function () {
+  /* №189: очередь разбирается передъ каждымъ проходомъ обеихъ дверей */
+  window.__zaharRelaysDrain190 = function () {
     try {
-      var q = window.__zaharPendingRelays || [];
-      var reg = window.ZaharRelayRegistry;
-      while (q.length) {
-        var p = q.shift();
-        if (!p || !p.id || !p.route) continue;
-        var dup = false;
-        for (var i = 0; i < reg.list.length; i++) { if (reg.list[i].id === p.id) { dup = true; break; } }
-        if (!dup) reg.list.push(p);
+      if (!window.__zaharPendingRelays || !window.__zaharPendingRelays.length) return;
+      var _dr190 = window.__zaharPendingRelays.slice();
+      window.__zaharPendingRelays.length = 0;
+      for (var _di190 = 0; _di190 < _dr190.length; _di190++) {
+        try { window.ZaharRelayRegistry.register(_dr190[_di190]); } catch (eDr190i) {}
       }
-    } catch (eDr189) {}
+    } catch (eDrain190) {}
   };
+
   /* №118 Блок 1: 14 якорныхъ интентовъ — дореформенные опечатки ловятся мгновенно */
   window.zaharEmbedAnchors118 = function (qq) {
     try {
       var _qq118 = String(qq || ''); /* №171: якоря ловятъ дореформенные опечатки */
       try { if (window.ZaharCanonState && typeof window.ZaharCanonState.normalizeInput === 'function') _qq118 = String(window.ZaharCanonState.normalizeInput(_qq118)); } catch (eN118) {}
       var s = _qq118.toLowerCase();
-      /* №189: якоря реле изъ реестра — первымъ шагомъ, прежде родныхъ якорей */
+      /* №189/№190: якоря реле изъ реестра — первымъ шагомъ (Канонъ V.2) */
       try {
-        window.__zaharRelaysDrain189();
-        var _regL189 = (window.ZaharRelayRegistry && window.ZaharRelayRegistry.list) || [];
-        for (var _rp189 = 0; _rp189 < _regL189.length; _rp189++) {
-          var _anch189 = (_regL189[_rp189] && _regL189[_rp189].anchors) || [];
-          for (var _ra189 = 0; _ra189 < _anch189.length; _ra189++) {
-            if (_anch189[_ra189] && _anch189[_ra189].re && _anch189[_ra189].re.test(s)) return { intent: _anch189[_ra189].intent, route: _regL189[_rp189].route, conf: _anch189[_ra189].conf };
+        window.__zaharRelaysDrain190();
+        var _regL190 = (window.ZaharRelayRegistry && window.ZaharRelayRegistry.list) || [];
+        for (var _ri190 = 0; _ri190 < _regL190.length; _ri190++) {
+          var _p190a = _regL190[_ri190];
+          if (_p190a && _p190a.anchors) {
+            for (var _rj190 = 0; _rj190 < _p190a.anchors.length; _rj190++) {
+              var _a190r = _p190a.anchors[_rj190];
+              if (_a190r && _a190r.re && _a190r.re.test(s)) return { intent: _a190r.intent, route: _p190a.route, conf: _a190r.conf };
+            }
           }
         }
-      } catch (eRegA189) {}
-      /* №189: прямой якорь реки Оби — дублированъ въ дверяхъ */
-      if (/(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+об|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход)/i.test(s)) return { intent: 'river_ask', route: 'river', conf: 90 };
+      } catch (eRegDoor190) {}
       var W = function (w) { return '(?:^|[^а-яёіѣ])' + w; };
       /* №180: весточка гостя о погодѣ — прямой маршрутъ, цензоръ не бракуетъ */
       if (/(?:^|[^а-яёіѣ])(?:у\s+нас|у\s+меня).{0,24}(?:[-−+]\s*\d{1,2}|мороз|тепл|холод|потепл|похолод|снег|снѣг|дожд|метел)/i.test(s)) return { intent: 'guest_wx_report', route: 'weather', conf: 88 };
@@ -173,6 +171,8 @@ const TAG = '[zahar_embed]';
       if (/улец/.test(s) && /(?:хорош|добр|тепл|мороз)/.test(s)) return { intent: 'weather_eval', route: 'weather_eval', conf: 92 };
       if (/(?:пошли|пойдем(?:ъ)?|сходимъ?)(?:[^а-яёіѣ]|$)/.test(s) && /(?:рыбалк|оби|удоч)/.test(s)) return { intent: 'fishing_invite', route: 'fishing_invite', conf: 90 };
       if (/(?:^|[^а-яёіѣ])не\s+(?:ходил|ходитъ?|хожу|сходил)/.test(s)) return { intent: 'fishing_denial', route: 'klev', conf: 88 };
+      /* №190: прямой якорь рѣки Оби — прежде клѣвныхъ, чтобъ «ледъ на Оби» не уходилъ къ клѣву */
+      if (/(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+(?:об|вод|рек|рѣк)|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход|водом[еѣ]рн[а-я]*\s+пост)/i.test(s)) return { intent: 'river_ask', route: 'river', conf: 90 };
       if (/кл[еѣё]в/.test(s)) return { intent: 'klev_ask', route: 'klev', conf: 85 };
       if (/л[еѣё]д|льд/.test(s)) return { intent: 'klev_ice_145', route: 'klev', conf: 84 }; /* №145: лѣдъ — къ клѣву (живая цифра льда) */
       if (/(?:влажн|давлен|температур)/.test(s) && /(?:вчера|сегодня|нынче)/.test(s)) return { intent: 'weather_archive', route: 'weather', conf: 82 };
@@ -225,19 +225,22 @@ const TAG = '[zahar_embed]';
   window.zaharBypassRoute118 = function (qq) {
     try {
       var s = String(qq || '').toLowerCase();
-      /* №189: якоря реле изъ реестра — байпасъ отступаетъ, якорная дверь ведетъ */
+      /* №189/№190: якоря реле изъ реестра — первымъ шагомъ; байпасъ отступаетъ */
       try {
-        window.__zaharRelaysDrain189();
-        var _regL189b = (window.ZaharRelayRegistry && window.ZaharRelayRegistry.list) || [];
-        for (var _rp189b = 0; _rp189b < _regL189b.length; _rp189b++) {
-          var _anch189b = (_regL189b[_rp189b] && _regL189b[_rp189b].anchors) || [];
-          for (var _ra189b = 0; _ra189b < _anch189b.length; _ra189b++) {
-            if (_anch189b[_ra189b] && _anch189b[_ra189b].re && _anch189b[_ra189b].re.test(s)) return null;
+        window.__zaharRelaysDrain190();
+        var _regL190b = (window.ZaharRelayRegistry && window.ZaharRelayRegistry.list) || [];
+        for (var _ri190b = 0; _ri190b < _regL190b.length; _ri190b++) {
+          var _p190b = _regL190b[_ri190b];
+          if (_p190b && _p190b.anchors) {
+            for (var _rj190b = 0; _rj190b < _p190b.anchors.length; _rj190b++) {
+              var _a190b = _p190b.anchors[_rj190b];
+              if (_a190b && _a190b.re && _a190b.re.test(s)) return null; /* байпасъ отступаетъ, якорная дверь ведетъ */
+            }
           }
         }
-      } catch (eRegB189) {}
-      /* №189: прямой якорь реки Оби — байпасъ знаетъ маршрутъ */
-      if (/(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+об|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход)/i.test(s)) return 'river';
+      } catch (eRegByp190) {}
+      /* №190: прямой якорь рѣки Оби — прежде клѣва */
+      if (/(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+(?:об|вод|рек|рѣк)|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход|водом[еѣ]рн[а-я]*\s+пост)/i.test(s)) return 'river';
       /* №180: весточка гостя о погодѣ — прямой маршрутъ */
       if (/(?:^|[^а-яёіѣ])(?:у\s+нас|у\s+меня).{0,24}(?:[-−+]\s*\d{1,2}|мороз|тепл|холод|потепл|похолод|снег|снѣг|дожд|метел)/i.test(s)) return 'weather';
       if (/р[уь]ж(?:ь)?[еёюя]/.test(s)) return 'gun'; /* №119.1: все формы */
@@ -668,7 +671,7 @@ const MOE_CLASSES_154 = {
 };
 const MOE_ROUTES_154 = {
   guest_intro: [4], zahar_bio: [4, 8], name_question: [2, 4, 8], dict: [3, 6], fact: [3, 6, 8], weather: [9], fish: [9], /* №154.1, №154.2: маршруты сверены */
-  sky: [6], river: [7], enc: [2, 3, 5, 6, 8], /* №188: выравнено по якорямъ рубрики II */ traktir: [5, 8], chat_general: [4, 8], /* №188: пересекается со Шиной 4 */ emotion: [2, 8], command: [4], /* №154.1: command → ШИНА 4 */
+  sky: [6], river: [7], enc: [2, 3, 5, 6, 8], traktir: [5, 8], chat_general: [2, 4, 8], emotion: [2, 8], command: [4], /* №154.1: command → ШИНА 4 */
   clarification: [2], nonsense: [2, 8, 9]
 };
 
@@ -999,7 +1002,8 @@ window.ZaharCanonState = (function () {
     [/(^|[^а-яеіѣ])аскажи/gi, '$1расскажи'],
     [/(^|[^а-яеіѣ])мегнитн/gi, '$1магнитн'],
     /* №182: опечатка «чде» -> «где» на самом входе */
-    [/(^|[^а-яеіѣ])чде(?=$|[^а-яеіѣ])/gi, '$1где']
+    [/(^|[^а-яеіѣ])чде(?=$|[^а-яеіѣ])/gi, '$1где'],
+    [/(^|[^а-яеіѣ])зевтра(?=$|[^а-яеіѣ])/gi, '$1завтра'] /* №190: опечатка зевтра */
   ];
   function normalizeInput(raw) {
     var s = String(raw == null ? '' : raw);
