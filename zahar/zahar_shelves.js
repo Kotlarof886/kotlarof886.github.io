@@ -1,4 +1,4 @@
-/* === Сборка №186 (28.12.2026) — Канон v1.1: регистр погодного реле + вынос календаря (Шина 5) и реки (Шина 7) === */
+/* === Сборка №187 (28.12.2026) — Канон v1.1: саморегистрация якорей реле в Лампе-1 + безопасные мосты === */
 /* ============================================================
    zahar_shelves.js — сборка №81: полка «казенныя дѣла» (Фаза 2)
    Ядра взяты изъ words.js (1127 статей), 40 статей отобрано:
@@ -1341,7 +1341,7 @@
   _S178.Z73_F = _S178.Z73_F || ['АННА','МАРИЯ','ЕКАТЕРИНА','ЕЛИЗАВЕТА','ОЛЬГА','НАТАЛЬЯ','ЛЮБОВ','ВЕРА','НАДЕЖДА','ТАТЬЯНА','СОФЬЯ','АКСИНЬЯ','ДАРЬЯ','АГРАФЕНА','ПЕЛАГЕЯ','ФЕКЛА','УСТИНЬЯ','ПРОСКОВЬЯ','МАТРЕНА','АННУШКА','АНЮТКА','АНЕЧКА','НАСТЕНЬКА','НАСТЮША','НАСТЯ','МАШЕНЬКА','МАША','ДАШЕНЬКА','ДАША','КАТЕНЬКА','КАТЮША','КАТЯ','ОЛЕЧКА','ОЛЯ','ТАНЕЧКА','ТАНЯ','ИРОЧКА','ИРА','ЛЕНОЧКА','ЛЕНА','СВЕТОЧКА','СВЕТА','ЮЛЕЧКА','ЮЛЯ','ВЕРОЧКА','ЛИЗА','ЛИЗОНЬКА','СОНЕЧКА','СОНЯ'];
   _S178.NEREST11 = _S178.NEREST11 || { 'налим': [12, 1, 2], 'щука': [4, 5], 'окунь': [5, 6], 'судак': [5, 6], 'лещ': [5, 6], 'язь': [5, 6], 'ерш': [4, 5], 'сорога': [4, 5], 'карась': [5, 6], 'елец': [3, 4], 'пелядь': [9, 10], 'хариус': [4, 5], 'таймень': [9, 10], 'муксун': [9, 10], 'нельма': [9, 10], 'стерлядь': [5, 6], 'осетр': [5, 6], 'сазан': [5, 6] };
   /* №186: опоры календарнаго движка — мосты на окна (заполняетъ zahar_chat.js) */
-  function fill() { var f = window.fill; if (typeof f === 'function') return f.apply(null, arguments); return arguments.length ? arguments[0] : ''; }
+  function fill() { var f = window.fill; if (typeof f === 'function') return f.apply(null, arguments); /* №187: фолбэкъ — строка съ именемъ гостя, не nullъ */ var _s187 = arguments.length ? arguments[0] : ''; return String(_s187 || '').replace(/\{N\}|\{A\}/g, window.ZAHAR_USER_NAME || 'сударь'); }
   function nmOr() { var f = window.nmOr; if (typeof f === 'function') return f.apply(null, arguments); return 'сударь'; }
   function norm(x) { var f = window.norm; if (typeof f === 'function') return f.apply(null, arguments); return String(x || '').toLowerCase(); }
   function warn() { var f = window.warn; if (typeof f === 'function') try { return f.apply(null, arguments); } catch (eW186) {} }
@@ -1354,7 +1354,6 @@
   function moonCatAt127() { var f = window.moonCatAt127; if (typeof f === 'function') return f.apply(null, arguments); return null; }
   function moonCatRaw127() { var f = window.moonCatRaw127; if (typeof f === 'function') return f.apply(null, arguments); return null; }
   var ORD = ['первое','второе','третье','четвертое','пятое','шестое','седьмое','восьмое','девятое','десятое','одиннадцатое','двенадцатое','тринадцатое','четырнадцатое','пятнадцатое','шестнадцатое','семнадцатое','восемнадцатое','девятнадцатое','двадцатое','двадцать первое','двадцать второе','двадцать третье','двадцать четвертое','двадцать пятое','двадцать шестое','двадцать седьмое','двадцать восьмое','двадцать девятое','тридцатое','тридцать первое'];
-  function __zDeck156(a, deckKey) { var f = window.__zDeck156; if (typeof f === 'function') return f.apply(null, arguments); return null; } /* №186: мостъ колоды приметъ — глобалъ chat */
   /* №186: календарно-праздничный и приметный движокъ — перенесенъ изъ zahar_chat.js байт въ байт */
   function omen56Phrase(m, d) {
     if (!window.ZAHAR_CHAT_1896) return '';
@@ -1670,4 +1669,11 @@ function holidayOnDate57(q) {
     window.noteHoliday = function (h) { if (!busOk5()) return null; return noteHoliday(h); };
     window.holBy = holBy; window.zaharHolidayHonest123 = zaharHolidayHonest123; window.holidayPlain127 = holidayPlain127; window.holidayNearest45 = holidayNearest45; window.zaharLev99 = zaharLev99; window.zaharMonGuess101 = zaharMonGuess101;
   } catch (eExpS186) {}
+  /* №187: саморегистрація якорей календаря и святцевъ въ Лампѣ-1 (Канонъ v1.1, раздѣлъ V.2) */
+  try {
+    var _pass187 = { id: 'shelves_187', pin: 5, route: 'shelves', anchors: [{ re: /(?:^|[^а-яёіѣ])(?:что\s+за\s+дата|какой\s+сегодня\s+праздник|есть\s+ли\s+праздник|святц|именин|примет[аы]\s+на)/i, intent: 'shelves_ask', conf: 88 }], exec: window.topicAnswer || null };
+    if (window.ZaharRelayRegistry && typeof window.ZaharRelayRegistry.register === 'function') window.ZaharRelayRegistry.register(_pass187);
+    else { window.__zaharPendingRelays = window.__zaharPendingRelays || []; window.__zaharPendingRelays.push(_pass187); }
+  } catch (eRegS187) {}
+
 })();

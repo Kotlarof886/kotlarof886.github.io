@@ -1,4 +1,4 @@
-/* === Сборка №186 (28.12.2026) — Канон v1.1: регистр погодного реле + вынос календаря (Шина 5) и реки (Шина 7) === */
+/* === Сборка №187 (28.12.2026) — Канон v1.1: саморегистрация якорей реле в Лампе-1 + безопасные мосты === */
 /* ============================================================
    zahar_river.js — мостъ рѣки для Захара (уровень Оби въ Барнаулѣ)
    Версія 4: фразологія живётъ въ scripts/zahar_ob.js и приходитъ
@@ -202,4 +202,12 @@ function zaharObFresh129(ob129) {
     return _askRaw7.apply(null, arguments);
   };
   window.ZAHAR_RIVER_ASK = ask;
+  /* №187: саморегистрація якорей рѣки Оби въ Лампѣ-1 (Канонъ v1.1, раздѣлъ V.2) */
+  try {
+    var _pass187 = { id: 'river_187', pin: 7, route: 'river', anchors: [{ re: /(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+об|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход)/i, intent: 'river_ask', conf: 90 }], exec: window.ZAHAR_RIVER_ASK || null };
+    if (window.ZaharRelayRegistry && typeof window.ZaharRelayRegistry.register === 'function') window.ZaharRelayRegistry.register(_pass187);
+    else { window.__zaharPendingRelays = window.__zaharPendingRelays || []; window.__zaharPendingRelays.push(_pass187); }
+  } catch (eRegR187) {}
+
+
 })();

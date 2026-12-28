@@ -1,9 +1,9 @@
-/* === Сборка №186 (28.12.2026) — Канон v1.1: регистр погодного реле + вынос календаря (Шина 5) и реки (Шина 7) === */
+/* === Сборка №187 (28.12.2026) — Канон v1.1: саморегистрация якорей реле в Лампе-1 + безопасные мосты === */
 (function () {
   /* №180: ленивыя мосты на chat-хелперы — ход через окно (setDeps) */
   var _deps180 = {};
   function setDeps(o) { try { for (var k in (o || {})) _deps180[k] = o[k]; } catch (eSD180) {} }
-  function _dp(k) { return function () { var f = _deps180[k]; return (typeof f === 'function') ? f.apply(null, arguments) : null; }; }
+  function _dp(k) { return function () { var f = _deps180[k]; if (typeof f === 'function') return f.apply(null, arguments); /* №187: безопасный мостъ — строка съ именемъ гостя, никогда не nullъ */ if (k === 'fill' || k === 'femizeOut') return String(arguments[0] || '').replace(/\{N\}|\{A\}/g, window.ZAHAR_USER_NAME || 'сударь'); return null; }; }
   var fill = _dp('fill'), pick = _dp('pick'), nmOr = _dp('nmOr'), siteTemp = _dp('siteTemp'),
       degToWind = _dp('degToWind'), precipWord = _dp('precipWord'), wmoDesc = _dp('wmoDesc'),
       climateTail96 = _dp('climateTail96'), wxTailByTemp = _dp('wxTailByTemp'), tempShort101 = _dp('tempShort101'),
@@ -1050,5 +1050,12 @@ function _humSeason107() {
     window.zaharGuard75Wx = zaharGuard75Wx;
     window.zaharPhenWrap170 = zaharPhenWrap170;
   } catch (eExp180) {}
+  /* №187: саморегистрація якорей погоды въ Лампѣ-1 (Канонъ v1.1, раздѣлъ V.2) */
+  try {
+    var _pass187 = { id: 'weather_front_187', pin: 8, route: 'weather', anchors: [{ re: /(?:^|[^а-яёіѣ])(?:давлен|барометр|влажност|гигрометр|осадк|температур|градус|погод|мороз|ветер|вѣтер)/i, intent: 'weather_ask', conf: 90 }], exec: (window.zaharWeatherFront && window.zaharWeatherFront.handle) || null };
+    if (window.ZaharRelayRegistry && typeof window.ZaharRelayRegistry.register === 'function') window.ZaharRelayRegistry.register(_pass187);
+    else { window.__zaharPendingRelays = window.__zaharPendingRelays || []; window.__zaharPendingRelays.push(_pass187); }
+  } catch (eRegW187) {}
+
   console.info('[zahar_weather_front] сборка №180 на посту (Фаза 2: движокъ въ модулѣ, замки шинъ 8/9, снѣгъ Барнаула)');
 })();
