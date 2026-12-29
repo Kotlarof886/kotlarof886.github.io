@@ -3,7 +3,7 @@
    Пишетъ сканеръ tools/zahar_conflict_scan.js (№174 эт.5).
    НЕ ПРАВИТЬ РУКАМИ — перезапишется при слѣдующемъ push.
    Читаетъ словотолковательный слой zahar_lex.js.
-   Хэшъ источниковъ: 0f2e5a4e8441 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
+   Хэшъ источниковъ: 0d9c671750a1 — одинаковые файлы даютъ тот же регистъ, часовъ нетъ.
    Файлы: custom✓, dict✓, chat✓, stars✓, brain✓, tales✓, words✓
    ============================================================ */
 
@@ -2627,14 +2627,14 @@ window.ZAHAR_CONFLICTS = {
   "word": "кульминац",
   "readers": [
    {
+    "f": "chat",
+    "label": "разговорный пулъ",
+    "n": 3
+   },
+   {
     "f": "stars",
     "label": "звездное дѣло",
     "n": 2
-   },
-   {
-    "f": "chat",
-    "label": "разговорный пулъ",
-    "n": 1
    }
   ]
  },
@@ -4786,7 +4786,7 @@ window.ZAHAR_CONFLICTS = {
 };
 
 window.ZAHAR_CONFLICTS_META = {
- "sourceHash": "0f2e5a4e8441",
+ "sourceHash": "0d9c671750a1",
  "conflicts": 296,
  "files": {
   "custom": {
@@ -4800,7 +4800,7 @@ window.ZAHAR_CONFLICTS_META = {
    "file": "zahar/zahar_dict.js"
   },
   "chat": {
-   "stems": 558,
+   "stems": 560,
    "words": 0,
    "file": "zahar/zahar_chat.js",
    "count": null
