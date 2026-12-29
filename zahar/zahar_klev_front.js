@@ -1,4 +1,4 @@
-/* === Сборка №176 (27.12.2026) — Персональный клёв в родном zaharFishReply + зимние осадки + влажность сейчас === */
+/* === Сборка №196 (29.12.2026) — Канон v1.1 (единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154 + __zaharTurn59e) и закрытие 6 пунктов ОТК v8.2 === */
 /* === Сборка №175 (27.12.2026) — Полка клёва + самообеспечение по барометру + запрет хвоста на отбойнике === */
 /* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
 
@@ -170,7 +170,7 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
 
   /* №175: диспетчеръ — полка стоитъ → строимъ сразу; полки нетъ → дожидаемся самоподкачки (отбойника нѣтъ) */
   function zaharKlevReply(s) {
-    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec175 = window.__zaharLamp1Decision154; if (_dec175 && _dec175.turn === window.__zaharTurn59) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
+    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec175 = window.__zaharLamp1Decision154; if (_dec175 && _dec175.turn === window.__zaharTurn59e) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
     var _d175 = K74.data;
     if (_d175 && _d175.days && _d175.days.length) return zaharKlevBuild175(s, _d175);
     return zaharKlevLoad175().then(function (d2) {
@@ -509,7 +509,7 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
   }
 
   function zaharFishReply(s, _fidx189) {
-    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec173 = window.__zaharLamp1Decision154; if (_dec173 && _dec173.turn === window.__zaharTurn59) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
+    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec173 = window.__zaharLamp1Decision154; if (_dec173 && _dec173.turn === window.__zaharTurn59e) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
     try { window.zaharFishReply = zaharFishReply; } catch (eExp190) {} /* №190 эт.7: выносъ на окно — ворота №101 зовутъ съ чужой зоны */
     /* №190 эт.7: согласіе со сговоромъ — прежде всѣхъ дверей свода, по живой рыбьей нитѣ */
     try {
@@ -693,7 +693,7 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
   }
 
   function zaharBiteReply(n) {
-    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec173 = window.__zaharLamp1Decision154; if (_dec173 && _dec173.turn === window.__zaharTurn59) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
+    if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec173 = window.__zaharLamp1Decision154; if (_dec173 && _dec173.turn === window.__zaharTurn59e) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
     var mo = new Date().getMonth();
     var MN = ['январе','феврале','марте','апреле','мае','іюне','іюле','августе','сентябре','октябре','ноябре','декабре'];
     var t = null;
@@ -742,6 +742,8 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
   /* №175: классификація рыбныхъ вопросовъ — 'klev' / 'entity' (нормализація ё/ѣ въ е въ начале) */
   function zaharFishIntent174(s) {
     var q = String(s || '').toLowerCase().replace(/\u0451/g, 'е').replace(/\u0463/g, 'е');
+    /* №192 П.9: маркеры улова — «поймал щуку» не сводка клёва */
+    if (/(?:поймал|уловил|вытащил|клюнул|клюнуло)/i.test(q) && /(?:щук|судак|окун|карас|сазан|лещ|налим|ерш|пеляд|яз|хариус|таймен|стерляд|сорог|чебак|уклейк|густер|пескар|килог|кг|фунт|пуд)/i.test(q)) return null;
     if (/(?:^|[^а-я])(?:клев|клюет|берет|рыбалк|улов)/.test(q)) return 'klev';
     if (/(?:^|[^а-я])(?:кто\s+такой|что\s+за|что\s+такое|расскажи\s+про|опиши|чем\s+питается|где\s+водится)/.test(q)) return 'entity';
     if (/^а?\s*(налим|щук|судак|окун|карас|сазан|лещ|сорог|елец|пескар|яз|нельм|хариус|таймен|стерляд|ерш|пеляд|уклейк|густер|чебак)/.test(q)) return 'entity';
@@ -767,3 +769,4 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
     }; /* №175: контрактъ полки */
   } catch (eExp175d) {}
 })();
+try { window.ZAHAR_BUILD = '№196'; } catch (eB196) {}

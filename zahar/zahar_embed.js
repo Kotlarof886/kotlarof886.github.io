@@ -1,4 +1,4 @@
-/* === Сборка №190 (28.12.2026) — Изоляция речного реле от погоды/луны + нормализация опечаток + выравнивание шин === */
+/* === Сборка №196 (29.12.2026) — Канон v1.1 (единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154 + __zaharTurn59e) и закрытие 6 пунктов ОТК v8.2 === */
 /* === История: №171 (26.12.2026) — семантика восстановлена, Шина 5 охоты, сеттер TopicCtx в chat === */
 /* === История: №163 (25.12.2026) — Закрытие находок большого прогона + вынос теста + авто-газета в Telegram === */
 /* === История: №162 — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
@@ -62,7 +62,7 @@
 'use strict';
 
 /* №198 (16.12.2026): блокъ 1 — ножки реле по реестру (zaharPinsForRelay119), полъ аудита снятъ (честная вилка 30–56), щупъ дорожки — только при дежуркѣ наверху и безъ штампа, порогъ словъ 4, якорь «расскажи про X» изъятъ, emitъ: покрытие/входъ */
-const VERSION = 'Сборка №190 (Канонъ v1.1: изоляция речного реле + нормализация опечатокъ + выравнивание шинъ)'; /* №190: номеръ поднятъ по ТЗ №190 */
+const VERSION = 'Сборка №196 (Канонъ v1.1: единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154)'; /* №191: номеръ поднятъ по ТЗ №191 */
 const TAG = '[zahar_embed]';
   /* №82: щупъ семантики — zaharEmbedProbe('депеша') → топ-3 интента с баллами */
   window.zaharEmbedProbeBase118 = function (q82) {
@@ -164,6 +164,8 @@ const TAG = '[zahar_embed]';
           }
         }
       } catch (eRegDoor190) {}
+      /* №191: якорь весточки гостя о потепленіи/похолоданіи со градусомъ — къ погодѣ, безъ обязательныхъ «у насъ» */
+      if (/(?:^|[^а-яёіѣ])(?:на\s+)?(?:потеплен|похолодан)[а-яёіѣ]*\s+(?:пошло|пошел|идет).*[-−+]\s*\d{1,2}/i.test(s)) return { intent: 'guest_wx_report', route: 'weather', conf: 88 };
       var W = function (w) { return '(?:^|[^а-яёіѣ])' + w; };
       /* №180: весточка гостя о погодѣ — прямой маршрутъ, цензоръ не бракуетъ */
       if (/(?:^|[^а-яёіѣ])(?:у\s+нас|у\s+меня).{0,24}(?:[-−+]\s*\d{1,2}|мороз|тепл|холод|потепл|похолод|снег|снѣг|дожд|метел)/i.test(s)) return { intent: 'guest_wx_report', route: 'weather', conf: 88 };
@@ -221,7 +223,7 @@ const TAG = '[zahar_embed]';
       return null;
     } catch (eA118) { return null; }
   };
-  window.zaharIntentToRoute118 = { fish: 'klev', river: 'klev', hunt: 'gun', weather: 'weather', news: 'news', city: 'news', wire: 'enc', letters: 'enc' };
+  window.zaharIntentToRoute118 = { fish: 'klev', river: 'river', hunt: 'gun', weather: 'weather', news: 'news', city: 'news', wire: 'enc', letters: 'enc' };
   window.zaharBypassRoute118 = function (qq) {
     try {
       var s = String(qq || '').toLowerCase();
@@ -239,6 +241,8 @@ const TAG = '[zahar_embed]';
           }
         }
       } catch (eRegByp190) {}
+      /* №191: весточка о потепленіи — байпасъ отступаетъ, дорога къ погодѣ */
+      if (/(?:^|[^а-яёіѣ])(?:на\s+)?(?:потеплен|похолодан)[а-яёіѣ]*\s+(?:пошло|пошел|идет).*[-−+]\s*\d{1,2}/i.test(s)) return 'weather';
       /* №190: прямой якорь рѣки Оби — прежде клѣва */
       if (/(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+(?:об|вод|рек|рѣк)|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход|водом[еѣ]рн[а-я]*\s+пост)/i.test(s)) return 'river';
       /* №180: весточка гостя о погодѣ — прямой маршрутъ */
@@ -730,7 +734,7 @@ window.zaharMoeClassify154 = async function (q) {
         _pin2_171.forEach(function (p171) { if (!_seen171[p171]) { _pins154.push(p171); _seen171[p171] = true; } });
       }
     }
-    var _route154 = (_cls154 && MOE_ROUTES_154[_cls154]) ? _cls154 : 'неизвѣстно'; /* №154.1: опечатка исправлена */
+    var _route154 = MOE_CLASS_TO_ROUTE_154[_cls154] || 'неизвѣстно'; /* №196: канонический маршрут */
     var _dec154 = { q: _mq154, cls: _cls154, conf: Math.round(_conf154 * 1000) / 1000,
       top3: _top3_154.map(function (t) { return { cls: t.cls, score: Math.round(t.score * 1000) / 1000 }; }),
       route: _route154, pins: _pins154, ts: Date.now() };
@@ -890,6 +894,7 @@ window.zaharEmbedRank = function (q, candidates) {
 window.zaharEmbedStatus = function () {
   return {
     version: VERSION,
+    build: '№196',
     библиотека: state.lib ? 'загружена (import())' : 'не загружена',
     модель: state.ready ? 'на мѣстѣ' : 'не проснулась',
     интентовъ: INTENTS.length,
@@ -1107,7 +1112,7 @@ window.zaharLamp1Entry154 = async function (text) { /* №154.2 Stage 3: async �
           var _moeConf154 = Math.round((_moe154.conf || 0) * 100);
           if (_conf154 < 75) {
             var _profPins155 = window.zaharRoutePins119(_route154); /* №155 Блокъ 2: профильные шины якоря — до замены маршрута */
-            _route154 = String(_moe154.cls);
+            _route154 = MOE_CLASS_TO_ROUTE_154[_moe154.cls] || 'неизвѣстно'; /* №196 */
             _conf154 = _moeConf154;
             if (_conf154 < 38) {
               _pins154 = _moePins154.slice(); /* №155 Блокъ 2: затрудненіе — MoE сужаетъ вееръ */
@@ -1528,6 +1533,19 @@ window.zaharRoutePins119 = function (route) {
     if (r && r.length) return r.slice();
     return (window.ZAHAR_RPIN119 || {})['неизвѣстно'].slice();
   } catch (eR119) { return [2, 3, 4, 5, 6, 7, 8, 9]; }
+};
+/* №196: единственный канонъ релейного ключа — безусловное присвоеніе (алиас-заглушки прочихъ слоевъ изъяты) */
+window.zaharBusOpen = function (pin) {
+  try {
+    var _d196 = window.__zaharLamp1Decision154;
+    var _turn196 = window.__zaharTurn59e || 0;
+    if (!_d196 || Number(_d196.turn) !== _turn196) return true; /* решенья нѣтъ или устарѣло — шины открыты */
+    if (String(_d196.route || '') === 'неизвѣстно') return true; /* вееръ */
+    var _pins196 = (_d196.pins && _d196.pins.indexOf) ? _d196.pins : window.zaharRoutePins119(_d196.route);
+    var _p196 = Number(pin) || 0;
+    if (_p196 === 8 && (_pins196.indexOf(3) >= 0 || _pins196.indexOf(4) >= 0 || _pins196.indexOf(5) >= 0 || _pins196.indexOf(6) >= 0)) return true; /* №196: делегаты 3/4/5/6 открываютъ Шину 8 */
+    return _pins196.indexOf(_p196) >= 0;
+  } catch (eBusOpen196) { return true; }
 };
 window.zaharPinsRelays119 = function (pins) {
   try {
@@ -2307,3 +2325,4 @@ window.zaharLampTurn118 = function (q, r) {
 };
 
 })();
+try { window.ZAHAR_BUILD = '№196'; } catch (eB196) {}

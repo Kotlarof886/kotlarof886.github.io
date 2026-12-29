@@ -1,3 +1,5 @@
+/* === Сборка №196 (29.12.2026) — Канон v1.1 (единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154 + __zaharTurn59e) и закрытие 6 пунктов ОТК v8.2 === */
+/* === Сборка №193 (29.12.2026) — Анкетный движок (имя, пол, возраст) из zahar_chat.js === */
 /* === Сборка №152 (23.12.2026) — см. патч №152. Прежняя метка: Сборка №150 (22.12.2026): реанімація живой тетради (окруженіе по всѣмъ падежамъ, вкусы безъ «я», дѣла и посѣщенія, подтяжка людей изъ zahar_events_139) === */
 /* === Сборка №148 (22.12.2026): аудитъ орфографіи — «ё» въ рѣчи Захара нѣтъ (только нормализация и регэкспы); измененийъ логики нѣтъ. === */
 /* === Сборка №146 (21.12.2026): ежели ружье ужѣ въ тетради — планы покупки («купить РЬЖЬЁ») гасятся въ load/factWeave98/renderNotebook/zaharPlanClean140; орфографія безъ «ё» въ рѣчи; имена «женой/мужем» въ стопѣ капитализаціи памятныхъ сроковъ. === */
@@ -694,6 +696,12 @@ function notePerson(name, patronym, age, gender, station) {
       var _nPm = _nP.match(/^(.+?)\s+([а-яё]+(?:ович|евич|ична|инична|евна|овна|вна|вич|ич)[ъь]?)$/i);
       if (_nPm && !_nPm[2].match(new RegExp('^(?:' + _nPm[1].replace(/\s+.*$/, '') + ')', 'i'))) {}
       if (_nPm) { name = _nPm[1]; if (!patronym) patronym = _nPm[2]; }
+      if (!_nPm && /^(?:[а-яёіѣ]+)(?:ович|евич|ична|инична|евна|овна|вна|вич|ич)[ъь]?$/i.test(_nP)) {
+        /* №196 П.1 ОТК: отчество — не имя: въ p.name не пишемъ, записываемъ въ p.patronym */
+        if (!patronym) patronym = _nP;
+        try { window.__zaharPatTemp15 = String(patronym); } catch (ePt196) {}
+        name = ''; /* пустое имя до представления */
+      }
       if (patronym) {
         var _pP = String(patronym).replace(/[ъь]+$/, '');
         if (/[^аеиоуыэюяё]$/i.test(_pP)) patronym = _pP + 'ъ';
@@ -1381,7 +1389,10 @@ function setTrust(n) {
         try {
           if (nm43.indexOf(' ') < 0) {
             var _pp43 = get();
-            if (_pp43 && _pp43.patronym) nm43 = nm43 + ' ' + String(_pp43.patronym).trim();
+            if (_pp43 && _pp43.patronym) { var _pat43 = String(_pp43.patronym).trim();
+              /* №196 П.1б ОТК: голое отчество не дублируется (сравненіе основъ безъ ъ/ь) */
+              if (nm43.toLowerCase().replace(/[ъь]/g, '') !== _pat43.toLowerCase().replace(/[ъь]/g, '')) nm43 = nm43 + ' ' + _pat43;
+            }
           }
         } catch (ePN43) {}
         nm43 = nm43.replace(/\S+/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1); });
@@ -2744,4 +2755,355 @@ try {
       }
     }
   } catch (eSeed123) {}
+  /* === №193 (29.12.2026): анкетный движок (имя, пол, возраст) изъ zahar_chat.js — мостики опор и состояния === */
+  function _stGet193(k) { try { if (typeof window.zaharStateGet193 === "function") return window.zaharStateGet193(k); } catch (eStG193) {} return undefined; }
+  function _stSet193(k, v) { try { if (typeof window.zaharStateSet193 === "function") window.zaharStateSet193(k, v); } catch (eStS193) {} }
+  function __zaharCT193() { try { var f = _stGet193("counterText"); if (typeof f === "function") return f; } catch (eCT193) {} return function () { return ""; }; }
+  function _stAge193() { try { var a = Number(_stGet193("age")) || 0; if (a) return a; } catch (eAge193) {} try { if (window.ZAHAR87 && window.ZAHAR87.age) return Number(window.ZAHAR87.age) || 0; } catch (eAge193b) {} return 0; }
+  function _zaharMem193() { try { if (typeof window.zaharMemory === "function") return window.zaharMemory(); } catch (eMem193) {} return null; }
+  function _zaharSave193() { try { if (typeof window.zaharSaveNotebook === "function") window.zaharSaveNotebook(); } catch (eSav193) {} }
+  function zaharNorm193(x) { try { if (typeof window.zaharNorm193 === "function") return window.zaharNorm193(x); } catch (eNr193) {} try { return String(x || "").toLowerCase().replace(/ё/g, "е").replace(/ѣ/g, "е").replace(/[ъь]/g, "").trim(); } catch (eNr193b) {} return String(x || ""); }
+  function zaharCap193(x) { try { if (typeof window.zaharCap193 === "function") return window.zaharCap193(x); } catch (eCp193) {} try { var s = String(x || "").trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; } catch (eCp193b) {} return String(x || ""); }
+  function zaharFill193(t, o) { try { if (typeof window.zaharFill193 === "function") return window.zaharFill193(t, o); } catch (eFl193) {} try { var s = String(t || ""); if (o && typeof o === "object") { for (var k193f in o) { if (Object.prototype.hasOwnProperty.call(o, k193f)) s = s.split("{" + k193f + "}").join(String(o[k193f])); } } return s.replace(/\{[A-Z0-9_]+\}/g, ""); } catch (eFl193b) {} return String(t || ""); }
+  function zaharPick193(a) { try { if (typeof window.zaharPick193 === "function") return window.zaharPick193.apply(null, arguments); } catch (ePk193) {} try { if (Array.isArray(a) && a.length) return a[Math.floor(Math.random() * a.length)]; } catch (ePk193b) {} return a; }
+  function zaharAddr193() { try { if (typeof window.zaharAddr193 === "function") return window.zaharAddr193.apply(null, arguments); } catch (eAd193) {} return ""; }
+  function zaharNmOr193(x, y) { try { if (typeof window.zaharNmOr193 === "function") return window.zaharNmOr193(x, y); } catch (eNm193) {} return x || y; }
+  function zaharNumWords193(n) { try { if (typeof window.zaharNumWords193 === "function") return window.zaharNumWords193(n); } catch (eNw193) {} n = Math.round(Math.abs(Number(n) || 0)); return String(n); }
+  function zaharYearWord193(n) { try { if (typeof window.zaharYearWord193 === "function") return window.zaharYearWord193(n); } catch (eYw193) {} n = Math.round(Math.abs(Number(n) || 0)); var m10 = n % 10, m100 = n % 100; if (m10 === 1 && m100 !== 11) return "годъ"; if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "года"; return "летъ"; }
+  /* опоры анкеты — копии изъ zahar_chat.js (въ чате живы свои) */
+  var GENDER_F46 = [
+    'Понялъ, {N}: вы девушка. Отнынѣ по всемъ правиламъ — сударыня.',
+    'Записалъ въ тетрадку, {N}: барышня. Буду звать васъ сударыней.',
+    'Такъ и запишу, {N}: вы девушка. Къ вашимъ услугамъ, сударыня.'
+  ];
+  var GENDER_M46 = [
+    'Понялъ, {N}: вы мужчина. Обращаюсь, какъ положено, — сударь.',
+    'Записалъ въ тетрадку, {N}: сударь мужеска полу. Къ услугамъ.',
+    'Такъ и запишу, {N}: вы мужчина. Слушаю депешу, сударь.'
+  ];
+  function _zaharLev81(a, b) {
+    var m = a.length, n2 = b.length;
+    if (!m) return n2; if (!n2) return m;
+    var prev = [], cur = [];
+    for (var j = 0; j <= n2; j++) prev[j] = j;
+    for (var i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (var j2 = 1; j2 <= n2; j2++) {
+        var c = a.charAt(i - 1) === b.charAt(j2 - 1) ? 0 : 1;
+        cur[j2] = Math.min(prev[j2] + 1, cur[j2 - 1] + 1, prev[j2 - 1] + c);
+      }
+      var t = prev; prev = cur; cur = t;
+    }
+    return prev[n2];
+  }
+  function zaharNameNear81(w) {
+    try {
+      var s = zaharNorm193(String(w || ''));
+      if (s.length < 3) return null;
+      var best = null, bd = 99;
+      for (var k81 in NAME_LIST_SET) {
+        if (Math.abs(k81.length - s.length) > 2) continue;
+        var d81 = _zaharLev81(s, k81);
+        if (d81 < bd) { bd = d81; best = k81; }
+      }
+      return (best && bd <= 2) ? best : null;
+    } catch (e81n) { return null; }
+  }
+  function zaharSetGender74(w) {
+    if (!w) return;
+    var nw = zaharNorm193(String(w).split(/\s+/)[0]);
+    var gu = nw.toUpperCase();
+    var g = NAME_LIST_SET[nw];
+    if (g !== 'f' && g !== 'm' && typeof Z73_COMMON !== 'undefined' && Z73_COMMON.indexOf(gu) >= 0) g = 'm';
+    if (g !== 'f' && g !== 'm' && typeof Z73_F !== 'undefined' && Z73_F.indexOf(gu) >= 0) g = 'f';
+    if (g) {
+      window.ZAHAR_USER_GENDER = g;
+      try { if (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.notePerson) window.ZAHAR_PROFILE.notePerson('', '', 0, g, ''); } catch (eNP46) {}
+    }
+  }
+  function genderStep46(n) {
+    var g = null;
+    if (/(^| )я (прост[оо] )?(девушк|женщин|барышн|дама|девочк)/.test(n)) g = 'f';
+    else if (/(^| )я (прост[оо] )?(парен|мужчин|мужик|юнош|парнишк)/.test(n)) g = 'm';
+    if (!g) return null;
+    var prev = window.ZAHAR_USER_GENDER;
+    window.ZAHAR_USER_GENDER = g;
+    try { if (window.ZAHAR_PROFILE && window.ZAHAR_PROFILE.notePerson) window.ZAHAR_PROFILE.notePerson('', '', 0, g, ''); } catch (eNP46b) {}
+    if (prev === g) return zaharFill193('Помню, {N}: вы ' + (g === 'f' ? 'девушка' : 'мужчина') + ' — обращаюсь по-прежнему.');
+    return zaharFill193(zaharPick193(g === 'f' ? GENDER_F46 : GENDER_M46));
+  }
+  var NAME_STOP = { погорячился: 1, мужчина: 1, женщина: 1, парень: 1, девушка: 1, барышня: 1, белка: 1, чай: 1, обь: 1, нельма: 1, купец: 1, сударь: 1, сударыня: 1,
+    депеша: 1, медведь: 1, телеграф: 1, соболь: 1, тайга: 1, барнаул: 1, волк: 1,
+    лисица: 1, щука: 1, окунь: 1, карась: 1, ерш: 1, муксун: 1, пелядь: 1, налим: 1,
+    хариус: 1, таймень: 1, ленок: 1, язь: 1, елец: 1, пескарь: 1, росомаха: 1,
+    помнишь: 1, помню: 1, помните: 1, меня: 1, зовут: 1, как: 1, что: 1, какое: 1, какой: 1,
+    какая: 1, имя: 1, знаешь: 1, знаете: 1, тебя: 1, вас: 1, тебе: 1, вам: 1, скажи: 1, скажите: 1, домохозяйка: 1, домохозяйки: 1, хозяин: 1, хозяйка: 1, инженер: 1, учитель: 1, учительница: 1, врач: 1, доктор: 1, студент: 1, студентка: 1, рабочий: 1, служащий: 1, пенсионер: 1, пенсионерка: 1, мама: 1, отец: 1, мой: 1, моя: 1, моё: 1, мое: 1, мои: 1, сам: 1, сама: 1, тут: 1, здесь: 1, дома: 1 }
+  var NAME_LIST_SET = (window.ZAHAR_SHELVES && window.ZAHAR_SHELVES.NAME_LIST_SET) || {}
+  var COMP_BADNAME = /(толкован|лексикон|словар|аппарат|трактир|самовар|карас|налим|шуба|пальто|примет|погод|морзе|баромет|априори|констатирован|ламентац|осведоми|неужто|ежели|позвольте|извольте|барнаул|демидов|гость|судар)/;
+  var Z73_COMMON = (window.ZAHAR_SHELVES && window.ZAHAR_SHELVES.Z73_COMMON) || [];
+  var Z73_F = (window.ZAHAR_SHELVES && window.ZAHAR_SHELVES.Z73_F) || [];
+  var TENS_NUM = { 'двадцать': 20, 'тридцать': 30, 'сорок': 40, 'пятьдесят': 50, 'шестьдесят': 60, 'семьдесят': 70, 'восемьдесят': 80, 'девяносто': 90 }
+  var TENS_NUM_NORM = {};
+  Object.keys(TENS_NUM).forEach(function (k193t) { TENS_NUM_NORM[zaharNorm193(k193t)] = TENS_NUM[k193t]; });
+var AGE_REACT = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.AGE_REACT) || []; } catch (eP168) { return []; } })();
+var AGE_SELF46 = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.AGE_SELF46) || []; } catch (eP168) { return []; } })();
+var AGE_KID = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.AGE_KID) || []; } catch (eP168) { return []; } })();
+var OLDER_YOUNGER = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.OLDER_YOUNGER) || []; } catch (eP168) { return []; } })();
+function tryName(raw) {
+    var s = String(raw || '').replace(/[.,!?;:«»"]+$/, '').trim();
+    var m = s.match(/^меня\s+(.+?)\s+(?:звать|зовут)(?![а-яё])/i) ||
+            s.match(/^а?\s*(?:меня\s+зовут|мо[еиё]\s+имя\s*[—–-]*|моя\s+фамилия|(?:звать|зовут)\s+меня)\s+(.+)$/i) ||
+            /* 41: обратный порядок — «имя мое Максим», в том числе с тире */
+            s.match(/^имя\s+мо[еиё]\s*[—–-]?\s*(.+)$/i);
+        /* №59.7в: «меня зовут X» въ серединѣ депеши — «здравствуй меня зовут Анна» */
+    if (!m) {
+      var mz8 = s.match(/(?:^|[^а-яё])меня\s+(?:зовут|звать)\s+(.+?)[\s.!]*$/i) ||
+                s.match(/(?:^|[^а-яё])(?:зовут|звать)\s+меня\s+(.+?)[\s.!]*$/i) ||
+                /* №126: «а меня Максимъ» — уточненіе имени по прогретой шинѣ (живой вопросъ имени на предыдущемъ ходѣ) */
+                (window.__zaharAskedName126 && (Date.now() - window.__zaharAskedName126) < 120000 ? s.match(/(?:^|[^а-яё])(?:а\s+)?меня\s+([а-яёіѣ]{2,12})\s*[.!]*$/i) : null);
+      if (mz8) {
+        var _w8 = zaharNorm193(mz8[1].split(/\s+/)[0]);
+        if (_w8.length >= 3 && !NAME_STOP[_w8] && !/(?:лся|лась|лись|тся|ться)$/i.test(_w8)) m = mz8; /* №195 П.6а: возвратный глаголъ не имя */
+      }
+    }
+/* 44: голое «я X» — только если X из списка имен; иначе имени нет */
+    if (!m) {
+      var mb = s.match(/^я\s+([а-яё]+)[.!]?$/i);
+      /* №59.7г: ранній выход снятъ — хвостовое представленье «привет я Анна» доезжаетъ */
+      /* №59.8: охрана mb — безъ «я X» съ начала mb пустъ, mb[1] не читать, хвостъ живетъ */
+      if (mb) {
+        var _mx50 = zaharNorm193(mb[1]);
+        if (NAME_LIST_SET[_mx50] || (mb[1].charAt(0) === mb[1].charAt(0).toUpperCase() && _mx50.length >= 3 && !NAME_STOP[_mx50] && !/(?:лся|лась|лись|тся|ться)$/i.test(_mx50))) m = mb; /* №195 П.6а */
+      }
+    }
+    /* №59.7: представление не с начала депеши — «привет я Анна», «это Максим» */
+    if (!m) {
+      var mx7 = s.match(/(?:^|[^а-яё])(?:я|это|а\s+я)\s+([а-яё]+)[\s.!]*$/i);
+      if (mx7) {
+        var _vg7 = ' хочу буду был была есть живу служу думаю знаю вижу слышу читаю люблю рыбачу работаю хожу спрашиваю пишу согласен готов устала занята больна согласна свободна рада уверена готова так тут здесь там все все не ну из с на за к в у про и а заболеваю заболел болею болит ломит';
+        var _mx7w = zaharNorm193(mx7[1]);
+        var _ok7 = NAME_LIST_SET[_mx7w] || (_mx7w.length >= 3 && !NAME_STOP[_mx7w] && (' ' + _vg7 + ' ').indexOf(' ' + _mx7w + ' ') < 0);
+        if (_ok7) m = mx7;
+      }
+    }
+    if (!m) return null;
+    var words = m[1].replace(/[.,!?;:«»"]+$/g, '').split(/\s+/).filter(Boolean);
+    /* 41: тире — не имя */
+    words = words.filter(function (w) { return !/^[—–-]+$/.test(w); });
+    /* эт.12з: хвостовое приветствие срезаемъ до проверки имени — «меня зовутъ Кирилл привет» */
+    words = words.filter(function (w) { return !/^(?:привет|приветствую|здравству[а-яё]*|здравия|добры[йяе]\s*(?:ден|день|утро|вечер|ноч[а-яё]*)|доброе\s+утро|доброй\s+ноч[а-яё]*|hello|hi)$/i.test(String(w || '').trim()); });
+    if (!words.length) return null;
+    if (!words.length) return null;
+    /* 19: «меня Максимом звать» — творительный падеж сводим к именительному */
+    if (/звать/i.test(s)) {
+      words = words.map(function (w) {
+        var lw = w.toLowerCase();
+        var nw = lw.replace(/(ом|ем|ым|им)$/, '');
+        if (nw !== lw) return nw.length >= 3 ? nw : lw;
+        nw = lw.replace(/(ою|ею|ой|ей)$/, '');
+        if (nw !== lw && nw.length >= 3) {
+          return /[аяоие]$/.test(nw) ? nw + 'я' : nw + 'а';
+        }
+        return lw;
+      });
+    }
+    var first = zaharNorm193(words[0]);
+    if (first.length < 3 || NAME_STOP[first] || /(?:лся|лась|лись|тся|ться)$/i.test(first)) return null; /* №195 П.6а: возвратный глаголъ не имя */
+    if (/^(как|что|кто|где|когда|почему|зачем|сколько|какой|какая|какие|такой|тихон|семен|захар|кажется|заболел)$/.test(first)) return null;
+    if (/л$/.test(first) && !NAME_LIST_SET[first] && !/^(павел|кирил|кирилл|михаил|даниил|гавриил|ангел|самуил)$/.test(first)) return null;
+    var _g44 = NAME_LIST_SET[first]; /* №75: пол ставится по списку всегда, прежній не переживаетъ смену имени */
+    if (_g44) window.ZAHAR_USER_GENDER = _g44;
+    var out = [];
+    for (var i = 0; i < words.length && i < 2; i++) {
+      var w = words[i].replace(/[.,!?;:«»"]+$/g, '');
+      if (i === 1) {
+        var w2 = zaharNorm193(w);
+        if (w2.length < 4 || NAME_STOP[w2] || /^(работаю|учусь|жив|родил|в|из|лет|года|год)$/.test(w2)) break;
+      }
+      out.push(w);
+    }
+    if (!out.length) return null;
+    var nice = out.map(cap).join(' ');
+    if (!window.ZAHAR_USER_GENDER) {
+      var f1 = zaharNorm193(out[0]), f2 = out[1] ? zaharNorm193(out[1]) : '';
+      if (/вна$|чна$|ична$/.test(f2) || (/ая?$/.test(f1) && !/лья$/.test(f1))) window.ZAHAR_USER_GENDER = 'f';
+      else window.ZAHAR_USER_GENDER = 'm';
+    }
+    return nice;
+  }
+  function recallName() {
+    /* №59.8: тетрадка — первый доводъ, журналъ — запасъ (послѣ перезагрузки имя честно) */
+    try {
+      var _nbR = (window.zaharMemory && window.zaharMemory().notebook.name) || '';
+      /* №59.9о: тетрадка канонична, но сомнительное имя лечится страничнымъ */
+      /* №62: тетрадка канонична — страничная память тетрадку не перебиваетъ */
+      if (_nbR && !COMP_BADNAME.test(zaharNorm193(_nbR))) {
+        if (!window.ZAHAR_USER_NAME || zaharNorm193(window.ZAHAR_USER_NAME) !== zaharNorm193(_nbR)) window.ZAHAR_USER_NAME = zaharCap193(_nbR);
+      } else if (window.ZAHAR_USER_NAME && _nbR && COMP_BADNAME.test(zaharNorm193(_nbR))) {
+        try {
+          if (window.zaharMemory && window.zaharMemory() && window.zaharMemory().notebook) {
+            window.zaharMemory().notebook.name = window.ZAHAR_USER_NAME;
+            if (typeof window.zaharSaveNotebook === 'function') window.zaharSaveNotebook();
+          }
+        } catch (eN59) {}
+      }
+    } catch (eR8) {}
+    if (window.ZAHAR_USER_NAME)
+      return 'Вы изволили представиться: ' + String(window.ZAHAR_USER_NAME).replace(/\S+/g, function (w) { return zaharCap193(w); }) + '. Память у меня казенная — ничего не теряется.'; /* №107 п.5: отчество съ заглавной */
+    return 'Имени вашего я не слыхал, ' + zaharAddr193() + '. Представьтесь — и буду звать по имени.';
+  }
+  function nameReply(name) {
+    /* эт.12б: служебные слова не имена — «ТЕТРАДЬ» не записывается гостем */
+    if (/^(?:тетрад|сводк|роспис|дось|столб|кл[еѣ]в|совет|погод)/.test(String(name || '').toLowerCase())) return null;
+    /* эт.12д: конструкция «меня зовутъ X» / «моё имя X» — имя после конструкции */
+    var _nmEx189 = String(name || '').trim();
+    var _mmName189 = _nmEx189.match(/(?:меня\s+зовут|зовут\s+меня|мо[её]\s+имя|я\s+—|я\s+есть)\s+([а-яёіѣ]+(?:\s+[а-яёіѣ]+(?:вич|евич|ична|инична|евна|овна|вна))?)\s*$/i);
+    if (_mmName189) _nmEx189 = _mmName189[1];
+    /* №72: экзотическое имя переспрашиваю — не оговорка ли; повторенное имя принимаю */
+    var _fN72 = zaharNorm193(String(_nmEx189).split(/\s+/)[0]);
+    /* №113: вопросныя слова не имя — «как меня зовут помнишь» не записывается */
+    if (/^(помнишь|помните|знаешь|знаете|как|что|меня|зовут|тебе|тебя|имя|какое)$/.test(_fN72)) {
+      if (window.ZAHAR_USER_NAME) return 'Вы изволили представиться: ' + String(window.ZAHAR_USER_NAME).replace(/\S+/g, function (w) { return zaharCap193(w); }) + '. Память у меня казенная — ничего не теряется.'; /* №130-3: отчество съ заглавной */
+      return 'Имени вашего я не слыхал, ' + zaharAddr193() + '. Представьтесь — и буду звать по имени.';
+    }
+    /* эт.12в №189а: «Максимъ» при записанном «Максимъ Юръевичъ» — подтверждение, не перезапись */
+    try {
+      var _prevN189 = window.ZAHAR_USER_NAME;
+      if (_prevN189) {
+        var _nN189 = zaharNorm193(String(name).split(/\s+/)[0]);
+        var _nP189 = zaharNorm193(_prevN189);
+        if (_nP189 !== _nN189 && _nP189.indexOf(_nN189 + ' ') === 0) {
+          return 'Такъ въ тетрадкѣ и значится: ' + _prevN189 + '. Память казенная — ничего не теряется.';
+        }
+      }
+    } catch (eN189) {}
+    /* эт.12в №189а: служебныя глаголы не имена */
+    if (/(?:^|\s)(живу|живец|работаю|пью|буду|хочу|пойду|иду|сплю|хожу|сижу|стою)(?:\s|$)/i.test(String(name || '').toLowerCase())) return null;
+    var _seen72 = window.__zaharNamePrev72 === zaharNorm193(name);
+    window.__zaharNamePrev72 = zaharNorm193(name);
+    if (!NAME_LIST_SET[_fN72] && !_seen72) {
+      /* эт.12д: fuzzy-имя — «кирил» → «кириллъ»: принимаетъ безъ переспроса, если рядомъ ходовое */
+      var _near189 = (typeof zaharNameNear81 === 'function') ? zaharNameNear81(_fN72) : null;
+      if (_near189) {
+        name = _near189.charAt(0).toUpperCase() + _near189.slice(1);
+        _fN72 = zaharNorm193(name);
+      } else {
+      /* №74 (П5г): переспросъ ставитъ буферъ — «ДА» на следующий ходъ записываетъ имя */
+      try {
+        var _Gn74 = window.__zahar73 || (window.__zahar73 = { thread: null, left: 0, alt: 0, used: [], tikhN: 0, pending: null, mode: null, age: null });
+        _Gn74.pending = String(_nmEx189).split(/\s+/)[0].charAt(0).toUpperCase() + String(_nmEx189).split(/\s+/)[0].slice(1);
+        _Gn74.mode = 'rare'; _Gn74.pendTick = (window.__zaharTurn59e || 0);
+      } catch (eNP74) {}
+      }
+      return zaharFill193(zaharPick193(['Васъ зовутъ {X}? Позвольте переспросить: имя редкое — не оговорка ли?', 'Не слыхалъ такого имени, {N}... васъ зовутъ {X}? Повторите — и запишу.', 'Переспрошу на всякій случай: {X} — такъ и записать?'])).replace(/\{X\}/g, name);
+    }
+    /* №59.8: прежнее имя — тетрадка первымъ, журналъ запасомъ */
+    var prev45 = window.ZAHAR_USER_NAME;
+    try {
+      var _nbP = (window.zaharMemory && window.zaharMemory().notebook.name) || '';
+      if (!prev45 && _nbP && !COMP_BADNAME.test(zaharNorm193(_nbP))) prev45 = _nbP;
+    } catch (eP8) {}
+    var same45 = prev45 && zaharNorm193(prev45) === zaharNorm193(name);
+    var _capName189 = String(name || '').trim().split(/\s+/).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
+    if (typeof rekeyFrom === 'function') { try { window.ZAHAR_PROFILE.rekeyFrom(prev45); } catch (eRk189) {} }
+    window.ZAHAR_USER_NAME = _capName189;
+    /* №59.7в + №75: при перезаписи имени пол пересобирается помощникомъ — «сударыня» отъ Анны въ Максима не переживаетъ */
+    zaharSetGender74(_capName189);
+    /* 39: имя и в общую тетрадку — переживет перезагрузку */
+    if (typeof window.zaharSetName === 'function') { try { window.zaharSetName(_capName189); } catch (e) {} }
+    try { notePerson(_capName189, '', 0, '', ''); } catch (eNp194) {} /* №194 П.1б: имя въ тетрадь при живой рамке станции */
+    try { window.__zaharNameJustSet = Date.now(); } catch (eNmJust189) {}
+    _stSet193('lastCounter', true);
+    if (same45) return 'Помню: имя въ журнале съ прошлой бесѣды, ' + _capName189 + '! ' + __zaharCT193()();
+    return prev45
+      ? 'Записалъ, ' + _capName189 + ': буду звать васъ ' + _capName189 + ', а прежнее имя (' + prev45 + ') изъ тетрадки выпишу. ' + __zaharCT193()()
+      : 'Приятно познакомиться, ' + _capName189 + '! Записал в тетрадку — память депешная, цепкая. ' + __zaharCT193()();
+  }
+  function detectGender(q) {
+    if (window.ZAHAR_USER_GENDER) return;
+    var low = String(q || '').toLowerCase();
+    if (/слыхала|видела|работала|(?:(?:^|[^а-я])жила)|родилась|проживала|продавала|(?:(?:^|[^а-я])думала)|мечтала|писала|(?:(?:^|[^а-я])говорила)|считала|была(?![а-я])/.test(low))
+      window.ZAHAR_USER_GENDER = 'f';
+    else if (/(?:(?:^|[^а-я])слыхал(?![а-я]))|(?:(?:^|[^а-я])видел(?![а-я]))|работал(?![а-я])|(?:(?:^|[^а-я])жил(?![а-я]))|родился|(?:(?:^|[^а-я])был(?![а-я]))/.test(low))
+      window.ZAHAR_USER_GENDER = 'm';
+  }
+  function ageSet(q, n) { n = String(n || '').toLowerCase().replace(/ё/g, 'е').replace(/[ъ]/g, '');
+    var m = n.match(/(?:^|[^а-я])мне\s+([а-я0-9\s]+?)\s+(?:лет|год)/);
+    if (!m) return null;
+    var toks = m[1].split(' ').filter(Boolean);
+    var T_N = { 'двадцат': 20, 'тридцат': 30, 'сорок': 40, 'пятдесят': 50, 'шестдесят': 60, 'семдесят': 70, 'восемдесят': 80, 'девяност': 90 };
+    var O_N = { 'один': 1, 'одна': 1, 'одну': 1, 'два': 2, 'две': 2, 'три': 3, 'четыре': 4, 'пят': 5, 'пять': 5, 'шест': 6, 'шесть': 6, 'сем': 7, 'семь': 7, 'восем': 8, 'восемь': 8, 'девят': 9, 'девять': 9, 'одиннадцат': 11, 'двенадцат': 12, 'тринадцат': 13, 'четырнадцат': 14, 'пятнадцат': 15, 'шестнадцат': 16, 'семнадцат': 17, 'восемнадцат': 18, 'девятнадцат': 19 };
+    var total = null, ones = null;
+    for (var i = 0; i < toks.length; i++) {
+      var w = toks[i];
+      if (/^\d+$/.test(w)) { total = parseInt(w, 10); continue; }
+      if (T_N[w] != null) total = T_N[w];
+      else if (O_N[w] != null) ones = O_N[w];
+    }
+    if (total == null) return null;
+    if (ones != null && total % 10 === 0) total += ones;
+    if (total < 5 || total > 120) return null;
+    window.ZAHAR_USER_AGE = total;try{var _nb87=(typeof window.zaharMemory==='function')?_zaharMem193():null;if(_nb87&&_nb87.notebook){_nb87.notebook.age=total;if(typeof window.zaharSaveNotebook==='function')_zaharSave193();}}catch(_e87){}
+    return 'Записал в тетрадку, ' + zaharNmOr193() + ': вам ' + total + '. Теперь и вежливость моя по возрасту выправится.';
+  }
+  function ageRun(q, n) {
+    try { window.__zaharAgeAsked = true; } catch (eAgeQ189) {}
+    /* №72: «сколько мне летъ» — вспоминаю тетрадку; голыя цифры («мне 43») — записываю */
+    if (/(скол|какого|какой|каких).{0,16}(мне|у меня)/.test(n) && !/\d/.test(n) && !/тебе|тебя|у тебя|(?:(?:^|[^а-я])тво[йяеимх])|(?:(?:^|[^а-я])вам)|(?:(?:^|[^а-я])ваш)|захар/.test(n)) {
+      var _myA72 = window.ZAHAR_USER_AGE || ((window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.get === 'function') ? (Number(window.ZAHAR_PROFILE.get().age) || 0) : 0);
+      if (_myA72) return zaharFill193(zaharPick193(['Въ тетрадке у меня записано: вамъ {AGE}, {N}. Такъ вы о себѣ докладывали.', 'Помню, {N}: {AGE} вамъ. Тетрадка не врѣтъ.'])).replace(/\{AGE\}/g, zaharNumWords193(_myA72) + ' ' + zaharYearWord193(_myA72));
+      window.__zaharAgeAsked = true;
+      return zaharFill193(zaharPick193(['Не припомню, {N}, чтобы вы о томъ докладывали. Извольте доложить — запишу въ тетрадку.', 'Въ тетрадке о вашемъ возрастѣ пусто, {N}. Извольте доложить — запишу.']));
+    }
+    var m = n.match(/(\d+)\s*(лет|год|года|годов)/);
+    var ageNum = null, age;
+    if (m) { ageNum = +m[1]; }
+    else {
+      var wm = n.match(/(двадцат|тридцат|сорок|пятдесят|шестидесят|семидесят|восемьдесят|девяност)/);
+      if (wm && TENS_NUM_NORM[wm[1]]) ageNum = TENS_NUM_NORM[wm[1]];
+      if (ageNum === null) { var _md72 = n.match(/(?:мне|возраст|уже)?\s*(\d{1,2})\s*$/); if (_md72) { var _an72 = +_md72[1]; if (_an72 >= 5 && _an72 <= 99) ageNum = _an72; } }
+    }
+    if (ageNum !== null) {
+      window.ZAHAR_USER_AGE = ageNum;
+      try { window.__zaharAgeAsked = true; } catch (eAgeF189) {}
+      try { if (window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.notePerson === 'function') window.ZAHAR_PROFILE.notePerson('', '', ageNum, '', ''); } catch (eNB112) {}
+      age = zaharNumWords193(ageNum) + ' ' + zaharYearWord193(ageNum);
+      if (ageNum <= 14) return zaharFill193(zaharPick193(AGE_KID)).replace(/\{AGE\}/g, age);
+      var _r112 = zaharFill193(zaharPick193(AGE_REACT)).replace(/\{AGE\}/g, age);
+      if (ageNum >= 31) _r112 += ' А какъ по отчеству васъ величать? Въ тетрадку запишу.';
+      var _self112 = false; try { _self112 = /тебе|тебя|у тебя|(?:(?:^|[^а-я])тво[йяеимх])/.test(n); } catch (eS112) {}
+      if (_self112) _r112 += ' ' + zaharFill193(zaharPick193(AGE_SELF46));
+      return _r112;
+    }
+    if (/тебе|тебя|у тебя|(?:(?:^|[^а-я])тво[йяеимх])|(?:(?:^|[^а-я])вам)|(?:(?:^|[^а-я])ваш)|захар/.test(n)) return zaharFill193(zaharPick193(AGE_SELF46));
+    /* №125: фолбэк не переспрашиваетъ записанное — тетрадка первенствуетъ */
+    var _myA125 = window.ZAHAR_USER_AGE || _stAge193() || ((window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.get === 'function') ? (Number(window.ZAHAR_PROFILE.get().age) || 0) : 0) || null;
+    if (typeof _myA125 === 'number' && _myA125 > 0) return zaharFill193(zaharPick193(['Въ тетрадке у меня записано: вамъ {AGE}, {N}. Такъ вы о себѣ докладывали.', /* №170: строку «не записалъ» не читаемъ */ 'Помню, {N}: {AGE} вамъ. Тетрадка не врѣтъ.'])).replace(/\{AGE\}/g, zaharNumWords193(_myA125) + ' ' + zaharYearWord193(_myA125));
+    try { window.__zaharAgeAsked = true; } catch (eAgeQ15) {} /* эт.15 №84 */
+    return zaharFill193(zaharPick193(['Коль дѣло о вашемъ возрастѣ, {N}, — доложите: сколько годовъ? Въ тетрадку запишу.', 'О возрастѣ вашемъ въ тетрадкѣ пусто, {N}. Доложите — запишу и вежливость по нему выправлю.']));
+  }
+  function ageCompare(n) {
+    var a = window.ZAHAR_USER_AGE;
+    if (/старше/.test(n)) {
+      if (a && a > 19) return zaharFill193(zaharPick193(OLDER_YOUNGER).split('|')[0]);
+      if (a && a < 19) return 'Старше меня? При девятнадцати годах, {A}, я себя старшим не назначаю — но с вами поспорю не против.';
+      return 'Кто старше — по годам судят, {A}, а я по опыту: аппарату моему два года, и он старше меня нравом.';
+    }
+    if (/младше/.test(n)) {
+      if (a && a < 19) return zaharFill193('Младше меня, значит, {A}? Тогда слушайтесь старшего: чай пейте горячий, а морзянку — по вечерам!');
+      return 'Младше меня? Ну, {A}, лет мне девятнадцать — беру на себя старшинство, но без чванства.';
+    }
+    return zaharFill193(zaharPick193(OLDER_YOUNGER));
+  }
+  try { window.zaharNameNear81 = zaharNameNear81; } catch (eExp193a) {}
+  try { window.zaharSetGender74 = zaharSetGender74; } catch (eExp193b) {}
+  try { window.genderStep46 = genderStep46; } catch (eExp193c) {}
+  try { window.tryName = tryName; } catch (eExp193d) {}
+  try { window.recallName = recallName; } catch (eExp193e) {}
+  try { window.nameReply = nameReply; } catch (eExp193f) {}
+  try { window.detectGender = detectGender; } catch (eExp193g) {}
+  try { window.ageSet = ageSet; } catch (eExp193h) {}
+  try { window.ageRun = ageRun; } catch (eExp193i) {}
+  try { window.ageCompare = ageCompare; } catch (eExp193j) {}
 })();
+try { window.ZAHAR_BUILD = '№196'; } catch (eB196) {}

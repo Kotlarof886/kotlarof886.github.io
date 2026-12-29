@@ -1,5 +1,5 @@
-/* === Сборка №188 (28.12.2026) — Сквозная влажность, река Оби, выравнивание шин MoE и чистый журнал газеты === */
-/* === Сборка №183 (28.12.2026) — Горизонтальный конвейер Канона v1.1 (Лампа-1 наверху) + фикс давления/влажности и колод === */
+/* === Сборка №196 (29.12.2026) — Канон v1.1 (единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154 + __zaharTurn59e) и закрытие 6 пунктов ОТК v8.2 === */
+/* === (было №183) Сборка №183 (28.12.2026) — Горизонтальный конвейер Канона v1.1 (Лампа-1 наверху) + фикс давления/влажности и колод === */
 /* === Сборка №180 (27.12.2026) — Погодный модуль + барнаульский снег + газета с телефона === */
 /* === Сборка №177 (27.12.2026) — Единый ключ осадков 'prc' + стабильная отправка JPEG-газеты в Telegram === */
 /* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
@@ -26,11 +26,9 @@
 
   /* №182: чистая газета — буферъ инцидентовъ прошлой сессии въ Рубрику I не тянемъ */
   try { localStorage.removeItem('zahar_digest_buf_118'); } catch (eClr182) {}
-  /* №188: чистая газета — журналъ нарушеній прошлой сессии въ новыя выпуски «ЯСНОЙ СТЕЗИ» не тянемъ */
-  try { localStorage.removeItem('zahar_sub_violations'); window.zahar_sub_violations = []; } catch (eClr188) {}
 
   var CFG = {
-    idleMs: 60 * 60 * 1000,        // Отправка через час тишины
+    idleMs: 30 * 60 * 1000,        // №191: отправка через полчаса тишины
     minIntervalMs: 60 * 60 * 1000, // Не чаще раза в час (для periodic/idle)
     rateLimitMs: 60 * 60 * 1000,   // Пауза при 429/403 ошибке
     retryNetMs: 2 * 60 * 1000,
@@ -105,20 +103,7 @@
     armIdle();
     /* №180: прогрѣвъ полосы по ответу Захара — служебныя строки съ «(» не считаются */
     if (who === 'zakhar' && !/^\(/.test(text)) { try { gazetteWarmup180(); } catch (eWkA180) {} }
-    /* №180: страховочная отправка по паузѣ въ сессии — отъ 4 ходовъ и 45 сек. молчанія при открытой вкладкѣ */
-    if (who === 'guest') {
-      try {
-        if (_idleGaz180) { try { clearTimeout(_idleGaz180); } catch (eGiC180) {} _idleGaz180 = null; }
-        _idleGaz180 = setTimeout(function () {
-          _idleGaz180 = null;
-          try {
-            if (document.visibilityState === 'visible' && (Number(window.__sessTurns173) || 0) >= 4) {
-              gazetteAutoSend('session-idle', false);
-            }
-          } catch (eGi180) {}
-        }, 45000);
-      } catch (eGi0180) {}
-    }
+    /* №191: страховка 45 сек. снята — газета уходитъ только по 3 правиламъ (уходъ, полчаса тишины, 8 инцидентовъ) */
     if (BUF.length >= CFG.maxBuf) send('лента переполнена', false);
   }
 
@@ -411,7 +396,7 @@
           LOG.lastOk = stamp();
           LOG.lastErr = null;
           console.log('[zahar_log] отправлено реплик: ' + snapshot.length);
-          try { gazetteAutoSend('после отправки ленты', false); } catch (eGA163) {} /* №163: свежий номеръ — до сброса дайджеста */
+          /* №191: автоотправка «после отправки ленты» снята — газета уходитъ только по 3 правиламъ */
           try {
             var _arrD132 = digestRead118();
             if (_arrD132 && _arrD132.length) {
@@ -469,7 +454,10 @@
      force=true — pagehide/beforeunload (перезагрузка/закрытие): шлём всегда, если буфер не пуст.
      force=false — visibilitychange hidden (переключение вкладки): уважаем minIntervalMs. */
   function sendOnUnload(reason, force) {
-    if (!BUF.length || isUnloading) return;
+    /* №191: Случай 1 — уход/скрытіе при хотя бы одном ходѣ или инцидентѣ */
+    var _had191 = false;
+    try { _had191 = !!(BUF.length || (Number(window.__sessTurns173) || 0) > 0 || digestRead118().length); } catch (eH191) { _had191 = !!BUF.length; }
+    if (!_had191 || isUnloading) return;
 
     var blockedUntil = getNum('zahar_log_blocked_until');
     if (blockedUntil > Date.now()) return;
@@ -782,16 +770,18 @@
       var _blockedGA = getNum('zahar_log_blocked_until');
       if (_blockedGA > Date.now()) return false;
       if (typeof window.zaharRenderGazetteBlob === 'function') {
-        window.zaharRenderGazetteBlob().then(function (_blobGA) {
-          if (_blobGA) {
-            fetch(_urlGA, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: _blobGA }) /* №174: безъ keepalive — режетъ тѣло > 64 КБ */
-              .then(function (r) {
-                if (r && r.ok) { _stampDedupGA(); console.log('[zahar_log] полоса «ЯСНАЯ СТЕЗЯ» отправлена (' + reason + ')'); }
-                else if (r && (r.status === 429 || r.status === 403)) { setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs); _sendTextGA(); }
-                else _sendTextGA();
-              })
-              .catch(function () { _sendTextGA(); });
-          } else _sendTextGA();
+        window.zaharRenderGazetteBlob(0.55).then(function (_b55) { /* №196: сжатіе 0.55 — жесткая проверка размера */
+          try {
+            if (_b55 && _b55.size > 0 && _b55.size < 62000) {
+              fetch(_urlGA, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: _b55, keepalive: true }) /* №196: keepalive — уходитъ при скрытии вкладки */
+                .then(function (r) {
+                  if (r && r.ok) { _stampDedupGA(); console.log('[zahar_log] полоса «ЯСНАЯ СТЕЗЯ» отправлена (' + reason + ')'); }
+                  else if (r && (r.status === 429 || r.status === 403)) { setNum('zahar_log_blocked_until', Date.now() + CFG.rateLimitMs); _sendTextGA(); }
+                  else _sendTextGA();
+                })
+                .catch(function () { _sendTextGA(); });
+            } else _sendTextGA(); /* №196: полоса не собралась/крупна — немедленный текстовый путь */
+          } catch (eGA196) { _sendTextGA(); }
         }).catch(function () { _sendTextGA(); });
       } else _sendTextGA();
       return true;
@@ -800,16 +790,16 @@
 
   function armIdle() {
     if (idleTimer) clearTimeout(idleTimer);
-    idleTimer = setTimeout(function () { send('часъ тишины', false); }, CFG.idleMs);
+    idleTimer = setTimeout(function () {
+      /* №191: Случай 2 — полчаса тишины, газета при живой сессии (хотя бы 1 ходъ или инцидентъ) */
+      try {
+        if (BUF.length || (Number(window.__sessTurns173) || 0) > 0 || digestRead118().length) send('полчаса тишины', false);
+      } catch (eAId191) {}
+    }, CFG.idleMs);
   }
 
   function startPeriodic() {
-    if (periodicTimer) clearInterval(periodicTimer);
-    periodicTimer = setInterval(function () {
-      if (document.visibilityState === 'visible' && BUF.length > 0) {
-        send('периодическая (5 минут)', false);
-      }
-    }, CFG.periodicMs);
+    /* №191: периодическія отправки сняты — газета уходитъ только по 3 правиламъ */
   }
 
   /* События (№133: force=true для pagehide/beforeunload, force=false для visibilitychange) */
@@ -820,7 +810,6 @@
       sendOnUnload('hidden', false);
     } else if (document.visibilityState === 'visible') {
       armIdle();
-      startPeriodic();
     }
   });
 
@@ -893,6 +882,19 @@
       });
     } catch (eS120) { window.__zaharDigestSending119 = false; return false; }
   }
+  /* №191: Случай 3 — восемь инцидентовъ на линіи: газета картинкой, счетчикъ сбрасывается */
+  function _gazOn8191() {
+    try {
+      setTimeout(function () {
+        try { gazetteAutoSend('8 инцидентовъ', false); } catch (eGA8191) {}
+        try {
+          setTimeout(function () {
+            try { localStorage.removeItem('zahar_digest_buf_118'); } catch (eClr8191) {}
+          }, 30000);
+        } catch (eClr8b191) {}
+      }, 0);
+    } catch (eGA8c191) {}
+  }
   window.zaharDigestPush118 = function (q, out, kind, route) {
     try {
       if (!kind) return false;
@@ -914,13 +916,9 @@
       window.__zaharDigestSeq118 = Math.max(Number(window.__zaharDigestSeq118 || 0), _maxSeq120, Date.now()) + 1;
       var _e = { k: kind, q: _q, o: _o, r: route || '', ts: Date.now(), seq: window.__zaharDigestSeq118 };
       var _next = arr.concat([_e]);
-      if (digestTotal118(_next) > DIGEST_MAX && arr.length) {
-        digestWrite118(_next);
-        digestFlushArr118(arr);
-        return true;
-      }
       digestWrite118(_next);
-      if (digestTotal118(_next) >= DIGEST_SEND) digestFlushArr118(_next);
+      /* №191: Случай 3 — восемь инцидентовъ: газета картинкой и сбросъ счетчика (промежуточные отправки сняты) */
+      if (_next.length >= 8) { _gazOn8191(); return true; }
       return true;
     } catch (e) { return false; }
   };
@@ -1025,5 +1023,5 @@
   };
   restore();
   try { var _arrI120 = digestRead118(); var _maxI120 = _arrI120.reduce(function (mm, x) { return Math.max(mm, Number(x.seq || 0)); }, 0); window.__zaharDigestSeq118 = Math.max(Number(window.__zaharDigestSeq118 || 0), _maxI120, Date.now()) + 1; } catch (eI120) {}
-  startPeriodic();
 })();
+try { window.ZAHAR_BUILD = '№196'; } catch (eB196) {}

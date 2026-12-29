@@ -1,4 +1,4 @@
-/* === Сборка №190 (28.12.2026) — Изоляция речного реле от погоды/луны + нормализация опечаток + выравнивание шин === */
+/* === Сборка №192 (28.12.2026) — Речное реле: самозащита от чужих вопросов + честный офлайн-фолбэк === */
 /* ============================================================
    zahar_river.js — мостъ рѣки для Захара (уровень Оби въ Барнаулѣ)
    Версія 4: фразологія живётъ въ scripts/zahar_ob.js и приходитъ
@@ -73,18 +73,16 @@
   }
 
   /* главный входъ: Promise со строкой-ответомъ */
-  function ask() {
-    /* №190: самозащита — чужой вопросъ (луна, погода, температура) реле молчитъ */
-    try {
-      var _q190s = (arguments.length && typeof arguments[0] === 'string') ? arguments[0] : '';
-      if (_q190s && !/(?:^|[^а-яёіѣ])(?:уровен|об[ьи]|р[еѣ]к|вод[аыу]|ледостав|ледоход|гидропост|водом[еѣ]р)/i.test(_q190s)) return Promise.resolve(null);
-    } catch (eGR190) {}
+  function ask(q) { /* №192: принимает вопрос — для самозащиты */
+    try { /* №190/№192 П.5: самозащита реле — на чужіе вопросы река молчитъ */
+      if (typeof q === 'string' && q.trim() && !/(?:уровен|об[ьи]|р[еѣ]к|вод[аыу]|ледостав|ледоход|гидропост|водом[еѣ]р)/i.test(q)) return Promise.resolve(null);
+    } catch (eRiv190) {}
     var d = readCache();
     if (d && Date.now() - d.ts < TTL) {   /* кэшъ живой — отвечаемъ сразу */
       return Promise.resolve(serve(d, false));
     }
     return new Promise(function (res) {
-      load(SRC, function (o) {
+      try { load(SRC, function (o) {
         if (o) {
           writeCache(o);
           load(KSRC, function () {}); /* вода прогрѣвается впрокъ для запаса */
@@ -92,9 +90,9 @@
         } else if (d) {   /* источникъ не ответилъ — старый кэшъ лучше пустоты */
           res(serve(d, true));
         } else {
-          res('Про уровень Оби сведеній пока нѣтъ — гляньте на метеорную станцію или спросите черезъ минуту.');
+          res('Погодите чутокъ: вѣсти съ водомѣрнаго поста на Оби еще идутъ по проводу.');
         }
-      });
+      }); } catch (eLoadSync192) { res('Погодите чутокъ: вѣсти съ водомѣрнаго поста на Оби еще идутъ по проводу.'); }
     });
   }
 
@@ -209,7 +207,7 @@ function zaharObFresh129(ob129) {
   window.ZAHAR_RIVER_ASK = ask;
   /* №187: саморегистрація якорей рѣки Оби въ Лампѣ-1 (Канонъ v1.1, раздѣлъ V.2) */
   try {
-    var _pass187 = { id: 'river_187', pin: 7, route: 'river', anchors: [{ re: /(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+(?:об|вод|рек|рѣк)|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход|водом[еѣ]рн[а-я]*\s+пост)/i, intent: 'river_ask', conf: 90 }], exec: window.ZAHAR_RIVER_ASK || null };
+    var _pass187 = { id: 'river_187', pin: 7, route: 'river', anchors: [{ re: /(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+об|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход)/i, intent: 'river_ask', conf: 90 }], exec: window.ZAHAR_RIVER_ASK || null };
     if (window.ZaharRelayRegistry && typeof window.ZaharRelayRegistry.register === 'function') window.ZaharRelayRegistry.register(_pass187);
     else { window.__zaharPendingRelays = window.__zaharPendingRelays || []; window.__zaharPendingRelays.push(_pass187); }
   } catch (eRegR187) {}
