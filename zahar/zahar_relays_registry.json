@@ -1,0 +1,361 @@
+{
+  "build": "№197",
+  "date": "29.12.2026",
+  "canonical": "v1.1",
+  "buses": {
+    "2": [
+      "stars",
+      "words",
+      "fem",
+      "tail",
+      "tape",
+      "packet_prep",
+      "note",
+      "orth",
+      "tales"
+    ],
+    "3": [
+      "dict",
+      "brain"
+    ],
+    "4": [
+      "profile",
+      "phrases"
+    ],
+    "5": [
+      "shelves",
+      "custom",
+      "hunt"
+    ],
+    "6": [
+      "sky",
+      "lex"
+    ],
+    "7": [
+      "river",
+      "memory"
+    ],
+    "8": [
+      "chat",
+      "conflicts"
+    ],
+    "9": [
+      "fix",
+      "klev"
+    ]
+  },
+  "relays": [
+    {
+      "id": "stars",
+      "pin": 2,
+      "role": "звёздная сводка — приметы по небу",
+      "anchors": [
+        "звезд",
+        "созвезд",
+        "небо ночью",
+        "полярная"
+      ],
+      "pools": [
+        "STARS"
+      ],
+      "canArmListener": true,
+      "priority": 10
+    },
+    {
+      "id": "words",
+      "pin": 2,
+      "role": "словесные загадки и полки слов",
+      "anchors": [
+        "слово",
+        "загадк"
+      ],
+      "pools": [
+        "WORDS"
+      ],
+      "canArmListener": false,
+      "priority": 20
+    },
+    {
+      "id": "fem",
+      "pin": 2,
+      "role": "феминизация обращений на выходе",
+      "anchors": [
+        "сударыня",
+        "барышня"
+      ],
+      "pools": [
+        "FEM_MAP"
+      ],
+      "canArmListener": false,
+      "priority": 5
+    },
+    {
+      "id": "tail",
+      "pin": 2,
+      "role": "одноходовые добивки после основной реплики",
+      "anchors": [],
+      "pools": [
+        "TAIL"
+      ],
+      "canArmListener": true,
+      "priority": 30
+    },
+    {
+      "id": "tape",
+      "pin": 2,
+      "role": "лента и штампы",
+      "anchors": [
+        "лент",
+        "штамп"
+      ],
+      "pools": [
+        "TAPE"
+      ],
+      "canArmListener": false,
+      "priority": 40
+    },
+    {
+      "id": "note",
+      "pin": 2,
+      "role": "«запиши» — заметка в тетрадь",
+      "anchors": [
+        "запиш",
+        "помѣть"
+      ],
+      "pools": [
+        "NOTE"
+      ],
+      "canArmListener": false,
+      "priority": 12
+    },
+    {
+      "id": "orth",
+      "pin": 2,
+      "role": "орфография дореформенная (ъ, і, ѣ, без ё)",
+      "anchors": [
+        "еръ",
+        "ять"
+      ],
+      "pools": [
+        "ORTH"
+      ],
+      "canArmListener": false,
+      "priority": 3
+    },
+    {
+      "id": "tales",
+      "pin": 2,
+      "role": "рассказы и быль по сезону",
+      "anchors": [
+        "расскажи",
+        "быль",
+        "байка"
+      ],
+      "pools": [
+        "TALES"
+      ],
+      "canArmListener": true,
+      "priority": 60
+    },
+    {
+      "id": "dict",
+      "pin": 3,
+      "role": "словарная статья (Брокгаузъ)",
+      "anchors": [
+        "что такое",
+        "кто такой",
+        "что за"
+      ],
+      "pools": [
+        "DICT"
+      ],
+      "canArmListener": true,
+      "priority": 15
+    },
+    {
+      "id": "brain",
+      "pin": 3,
+      "role": "мозговая цепочка (последний рубеж ответа)",
+      "anchors": [],
+      "pools": [
+        "BRAIN"
+      ],
+      "canArmListener": false,
+      "priority": 90
+    },
+    {
+      "id": "profile",
+      "pin": 4,
+      "role": "тетрадь гостя: имя, отчество, возраст, пол",
+      "anchors": [
+        "зовут",
+        "мое имя",
+        "мне лет"
+      ],
+      "pools": [
+        "PROFILE"
+      ],
+      "canArmListener": true,
+      "priority": 5
+    },
+    {
+      "id": "phrases",
+      "pin": 4,
+      "role": "фразовые пулы — вариативные реплики",
+      "anchors": [],
+      "pools": [
+        "ZAHAR_PHRASES"
+      ],
+      "canArmListener": false,
+      "priority": 50
+    },
+    {
+      "id": "shelves",
+      "pin": 5,
+      "role": "полки (морзе, приметы, дни)",
+      "anchors": [
+        "морзе",
+        "полка"
+      ],
+      "pools": [
+        "ZAHAR_SHELVES"
+      ],
+      "canArmListener": false,
+      "priority": 20
+    },
+    {
+      "id": "custom",
+      "pin": 5,
+      "role": "кастомные статьи (трактир, медведь, лошадь)",
+      "anchors": [
+        "трактир",
+        "медведь",
+        "лошадь"
+      ],
+      "pools": [
+        "CUSTOM"
+      ],
+      "canArmListener": true,
+      "priority": 25
+    },
+    {
+      "id": "hunt",
+      "pin": 5,
+      "role": "охота: планы, приметы, зверь",
+      "anchors": [
+        "охот",
+        "промысл",
+        "ружь"
+      ],
+      "pools": [
+        "HUNT_PLAN",
+        "HUNT_PLAN_THAW"
+      ],
+      "canArmListener": true,
+      "priority": 35
+    },
+    {
+      "id": "sky",
+      "pin": 6,
+      "role": "погодный фронт (weather)",
+      "anchors": [
+        "погод",
+        "тепл",
+        "мороз"
+      ],
+      "pools": [
+        "WXN"
+      ],
+      "canArmListener": true,
+      "priority": 5
+    },
+    {
+      "id": "lex",
+      "pin": 6,
+      "role": "сводный алфавитный лексикон (Сшив №399)",
+      "anchors": [
+        "лексикон",
+        "в словарях"
+      ],
+      "pools": [
+        "LEX"
+      ],
+      "canArmListener": false,
+      "priority": 30
+    },
+    {
+      "id": "river",
+      "pin": 7,
+      "role": "уровень Оби — гидропост, ледостав/ледоход",
+      "anchors": [
+        "уровен[а-я]*\\s+об",
+        "об[ьи]\\s+уровен",
+        "вода\\s+в\\s+об",
+        "лед\\s+на\\s+об",
+        "ледостав",
+        "ледоход"
+      ],
+      "pools": [],
+      "canArmListener": true,
+      "priority": 20
+    },
+    {
+      "id": "memory",
+      "pin": 7,
+      "role": "журнал памяти — вчерашние темы и архив погоды",
+      "anchors": [
+        "помнишь",
+        "вчера"
+      ],
+      "pools": [],
+      "canArmListener": true,
+      "priority": 40
+    },
+    {
+      "id": "chat",
+      "pin": 8,
+      "role": "чат-конвейер (основной разговорный слой)",
+      "anchors": [],
+      "pools": [
+        "CHAT"
+      ],
+      "canArmListener": false,
+      "priority": 95
+    },
+    {
+      "id": "conflicts",
+      "pin": 8,
+      "role": "разбор конфликтов реле и отказов",
+      "anchors": [],
+      "pools": [
+        "CONFLICTS"
+      ],
+      "canArmListener": false,
+      "priority": 80
+    },
+    {
+      "id": "fix",
+      "pin": 9,
+      "role": "исправления и пост-обработка выхода",
+      "anchors": [],
+      "pools": [],
+      "canArmListener": false,
+      "priority": 99
+    },
+    {
+      "id": "klev",
+      "pin": 9,
+      "role": "сводка клева — рыбный конвейер",
+      "anchors": [
+        "клев",
+        "клюет",
+        "рыба"
+      ],
+      "pools": [
+        "KLEV"
+      ],
+      "canArmListener": true,
+      "priority": 25
+    }
+  ]
+}

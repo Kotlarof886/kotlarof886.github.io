@@ -1,4 +1,4 @@
-/* === Сборка №196 (29.12.2026) — Канон v1.1 (единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154 + __zaharTurn59e) и закрытие 6 пунктов ОТК v8.2 === */
+/* === Сборка №197 (29.12.2026) — Канон v1.1 (реестр zahar_relays_registry.json + контракт сигнала + packet_prep) + закрытие отчёта Наблюдателя (v8.4) === */
 /* === Сборка №175 (27.12.2026) — Полка клёва + самообеспечение по барометру + запрет хвоста на отбойнике === */
 /* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
 
@@ -288,7 +288,7 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
         var _o97g2 = _oSeen97[_oOrd97[_o97f]], _o97ns = _o97g2.names;
         var _o97join = (_o97ns.length > 1) ? (_o97ns.slice(0, -1).join(', ') + ' и ' + _o97ns[_o97ns.length - 1]) : _o97ns[0];
         if (_o97g2.wint) _oth97.push(_o97join + ' — въ ямахъ на зимовкѣ, клева не жди');
-        else _oth97.push(_o97join + ' — ' + _o97g2.why);
+        else { var _ow197c = z74whyClean197(_o97g2.why); if (_ow197c) _oth97.push(_o97join + ' — ' + _ow197c); } /* №197 */
       }
       if (_hasKar113) _oth97.push('Карась да Сазанъ — въ ямахъ на зимовкѣ, клева не жди');
     } /* №113 ч.1: карась да сазанъ — одной строкой въ конце */
@@ -317,7 +317,7 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
         if (/глухолѣд/.test(_c97)) { var _mn113w = new Date().getMonth() + 1, _dd113w = new Date().getDate(); if ((_mn113w === 12) || (_mn113w === 1 && _dd113w <= 15)) continue; }
         var _wm97 = String(day.why[_w97i]).match(/Оби\s*([\d,.]+)\s*°/);
         if (_wm97) { _wtmp74 = _wm97[1]; continue; }
-        _moon97.push(String(day.why[_w97i]));
+        { var _mw197 = z74whyClean197(day.why[_w97i]); if (_mw197) _moon97.push(_mw197); } /* №197 */
       }
     }
     if (_wtmp74 === null && d.days[0] && d.days[0].why && d.days[0].why.length) {
@@ -477,20 +477,28 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
     'погода устойчива — вѣрный выходъ на утренней зорѣ'
   ];
   function _dayReason107() { return __zDeck156(Z74_DAY_REASONS_190); }
+  /* №197: чистка причины — пустота и «— null.» не выходятъ на ленту */
+  function z74whyClean197(x) {
+    try {
+      var s = String(x == null ? '' : x).trim();
+      if (!s || s.toLowerCase() === 'null' || /^—\s*null\.?$/.test(s) || /^null\b/i.test(s)) return '';
+      return s;
+    } catch (eW197) { return ''; }
+  }
   function z74reasonOf(day, stem) {
     var e = z74fishOf(day, stem);
-    if (e && e.why) return (typeof zaharCulmTail136 === 'function') ? zaharCulmTail136(e.why) : e.why; /* №136 */
+    if (e && e.why) { var _w197a = z74whyClean197((typeof zaharCulmTail136 === 'function') ? zaharCulmTail136(e.why) : e.why); if (_w197a) return _w197a; } /* №136 + №197 */
     /* №107 п.2: дневнымъ рыбамъ ночные причины луны не идутъ */
     var _dayFish107 = /(?:окун|щук|сорог|плотв|елец|хари|яз|карас|сазан|уклейк|густер|пеляд)/i.test(String(stem || ''));
     if (day.why && day.why.length) {
       if (_dayFish107) {
         for (var i = 0; i < day.why.length; i++) {
           var _w107 = String(day.why[i] || '');
-          if (z74canon(_w107).indexOf('вода') !== 0 && !/ночью|ночн/i.test(_w107)) return _w107;
+          if (z74canon(_w107).indexOf('вода') !== 0 && !/ночью|ночн/i.test(_w107) && z74whyClean197(_w107)) return z74whyClean197(_w107); /* №197 */
         }
         return _dayReason107();
       }
-      for (var i2 = 0; i2 < day.why.length; i2++) if (z74canon(day.why[i2]).indexOf('вода') !== 0) return (typeof zaharCulmTail136 === 'function') ? zaharCulmTail136(day.why[i2]) : day.why[i2]; /* №136 */
+      for (var i2 = 0; i2 < day.why.length; i2++) if (z74canon(day.why[i2]).indexOf('вода') !== 0) { var _w197b = z74whyClean197((typeof zaharCulmTail136 === 'function') ? zaharCulmTail136(day.why[i2]) : day.why[i2]); if (_w197b) return _w197b; } /* №136 + №197 */
     }
     if (_dayFish107) return _dayReason107();
     return 'причину станція не донесла';
@@ -608,6 +616,7 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
     nameAcc = nameAcc.charAt(0).toUpperCase() + nameAcc.slice(1);
     var girl = (z74genderOf(fi.s) === 'f');
     var reason = z74reasonOf(days3[0], fi.s);
+    var _r197 = z74whyClean197(reason); /* №197 */
     var G = gear ? ' (' + gear + ')' : '';
     var allBad = !states[0].good && !states[1].good && !states[2].good;
     var allSame = (states[0].good === states[1].good) && (states[1].good === states[2].good);
@@ -634,26 +643,26 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
       var _stt74 = states[_tmr74];
       var _kw74 = (_tmr74 === 1) ? 'на завтра' : 'на послезавтра';
       if (!_stt74 || _stt74.sc10 === null) {
-        return femizeOut(fill(_kw74 + ' въ перечнѣ ' + nameAcc + ' свѣдки нѣтъ; а нынчѣ клѣвъ ' + (U || 'средній') + G + ' — ' + reason + '.'));
+        return femizeOut(fill(_kw74 + ' въ перечнѣ ' + nameAcc + ' свѣдки нѣтъ; а нынчѣ клѣвъ ' + (U || 'средній') + G + (_r197 ? ' — ' + _r197 + '.' : '.')));
       }
-      return femizeOut(fill(_kw74 + ', {N}, клѣвъ ' + (girl ? 'у ней' : 'у него') + ' — ' + z74kshort(_stt74.sc10) + ': ' + reason + G + '.'));
+      return femizeOut(fill(_kw74 + ', {N}, клѣвъ ' + (girl ? 'у ней' : 'у него') + ' — ' + z74kshort(_stt74.sc10) + (_r197 ? ': ' + _r197 + G + '.' : '.')));
     }
     var body;
     if (!allBad && allSame) {
       body = [
-        name + ', {N}: нынчѣ клѣвъ ' + U + ', и въ ближніе два-три дня не изменится — ' + reason + G + '.',
-        'Про ' + nameAcc + ' скажу, {N}: клѣвъ ' + U + ' и въ ближніе дни держится' + G + ' — ' + reason + '.',
-        name + ', {N}: два-три дня клѣвъ будетъ ' + U + ' — безъ перемѣнъ, потому что ' + reason + G + '.'
+        name + ', {N}: нынчѣ клѣвъ ' + U + ', и въ ближніе два-три дня не изменится' + (_r197 ? ' — ' + _r197 + G + '.' : '.'),
+        'Про ' + nameAcc + ' скажу, {N}: клѣвъ ' + U + ' и въ ближніе дни держится' + G + (_r197 ? ' — ' + _r197 + '.' : '.'),
+        name + ', {N}: два-три дня клѣвъ будетъ ' + U + ' — безъ перемѣнъ' + (_r197 ? ', потому что ' + _r197 + G + '.' : '.')
       ];
     } else if (allBad) {
       body = (girl ? [
-        name + ', {N}: въ ближніе два-три дня клева не предвидится — ' + reason + '.',
-        name + ' нынчѣ не смотритъ, и завтра съ послезавтра тоже — ' + reason + '.',
-        'Про ' + nameAcc + ' скажу прямо, {N}: два-три дня съ снастью на нее сидѣть зря — ' + reason + '.'
+        name + ', {N}: въ ближніе два-три дня клева не предвидится' + (_r197 ? ' — ' + _r197 + '.' : '.'),
+        name + ' нынчѣ не смотритъ, и завтра съ послезавтра тоже' + (_r197 ? ' — ' + _r197 + '.' : '.'),
+        'Про ' + nameAcc + ' скажу прямо, {N}: два-три дня съ снастью на нее сидѣть зря' + (_r197 ? ' — ' + _r197 + '.' : '.')
       ] : [
-        name + ', {N}: въ ближніе два-три дня клева не предвидится — ' + reason + '.',
-        name + ' нынчѣ не смотритъ, и завтра съ послезавтра тоже — ' + reason + '.',
-        'Про ' + nameAcc + ' скажу прямо, {N}: два-три дня съ снастью на него сидѣть зря — ' + reason + '.'
+        name + ', {N}: въ ближніе два-три дня клева не предвидится' + (_r197 ? ' — ' + _r197 + '.' : '.'),
+        name + ' нынчѣ не смотритъ, и завтра съ послезавтра тоже' + (_r197 ? ' — ' + _r197 + '.' : '.'),
+        'Про ' + nameAcc + ' скажу прямо, {N}: два-три дня съ снастью на него сидѣть зря' + (_r197 ? ' — ' + _r197 + '.' : '.')
       ]);
     } else {
       body = [
@@ -769,4 +778,4 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
     }; /* №175: контрактъ полки */
   } catch (eExp175d) {}
 })();
-try { window.ZAHAR_BUILD = '№196'; } catch (eB196) {}
+try { window.ZAHAR_BUILD = '№197'; } catch (eB196) {}

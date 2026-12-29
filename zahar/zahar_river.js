@@ -1,4 +1,4 @@
-/* === Сборка №192 (28.12.2026) — Речное реле: самозащита от чужих вопросов + честный офлайн-фолбэк === */
+/* === Сборка №197 (29.12.2026) — Канон v1.1 (реестр zahar_relays_registry.json + контракт сигнала + packet_prep) + закрытие отчёта Наблюдателя (v8.4) === */
 /* ============================================================
    zahar_river.js — мостъ рѣки для Захара (уровень Оби въ Барнаулѣ)
    Версія 4: фразологія живётъ въ scripts/zahar_ob.js и приходитъ
@@ -8,6 +8,7 @@
    ============================================================ */
 (function () {
   'use strict';
+  try { window.ZAHAR_BUILD = '№197'; } catch (eB197) {} /* №197 */
 
   var TTL = 30 * 60 * 1000;
   var KEY = 'barnaul-ob-level';
@@ -66,9 +67,19 @@
     return s + '.';
   }
 
+  /* №197: валидация данныхъ гидропоста */
+  function validOb197(o) {
+    try {
+      if (!o || typeof o !== 'object') return false;
+      if (typeof o.level !== 'number' || !isFinite(o.level)) return false;
+      if (typeof o.ts !== 'number' || !isFinite(o.ts)) return false;
+      return true;
+    } catch (eV197) { return false; }
+  }
   function serve(d, stale) {
     var s = d.phrase ? String(d.phrase) : fallbackPhrase(d);
     if (stale) s += ' (Данные могли устарѣть — запрошу свежіе при следующей депешѣ.)';
+    if (!s || !String(s).trim()) s = 'Погодите чутокъ: вѣсти съ водомѣрнаго поста на Оби еще идутъ по проводу.'; /* №197: пустой строки не бываетъ */
     return s;
   }
 
@@ -83,11 +94,11 @@
     }
     return new Promise(function (res) {
       try { load(SRC, function (o) {
-        if (o) {
+        if (validOb197(o)) { /* №197 */
           writeCache(o);
           load(KSRC, function () {}); /* вода прогрѣвается впрокъ для запаса */
           res(serve(o, false));
-        } else if (d) {   /* источникъ не ответилъ — старый кэшъ лучше пустоты */
+        } else if (validOb197(d)) {   /* источникъ не ответилъ — старый кэшъ лучше пустоты */ /* №197 */
           res(serve(d, true));
         } else {
           res('Погодите чутокъ: вѣсти съ водомѣрнаго поста на Оби еще идутъ по проводу.');

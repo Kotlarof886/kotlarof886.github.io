@@ -1,4 +1,4 @@
-/* === Сборка №196 (29.12.2026) — Канон v1.1 (единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154 + __zaharTurn59e) и закрытие 6 пунктов ОТК v8.2 === */
+/* === Сборка №197 (29.12.2026) — Канон v1.1 (реестр zahar_relays_registry.json + контракт сигнала + packet_prep) + закрытие отчёта Наблюдателя (v8.4) === */
 /* === История: №171 (26.12.2026) — семантика восстановлена, Шина 5 охоты, сеттер TopicCtx в chat === */
 /* === История: №163 (25.12.2026) — Закрытие находок большого прогона + вынос теста + авто-газета в Telegram === */
 /* === История: №162 — Контракт владения sub (zaharListener) + чистка «ё» + газета «ЯСНАЯ СТЕЗЯ» === */
@@ -131,6 +131,49 @@ const TAG = '[zahar_embed]';
       } catch (eRegB189b) {}
       return null;
     }
+  };
+  /* №197: загрузка реестра реле изъ JSON (zahar_relays_registry.json) — паспорта черезъ register (дедуп по id) */
+  ZaharRelayRegistry.loadRegistry197 = function (url) {
+    try {
+      var _xhr197 = new XMLHttpRequest();
+      _xhr197.open('GET', url || 'zahar_relays_registry.json', false);
+      _xhr197.timeout = 4000;
+      _xhr197.send();
+      if (_xhr197.status === 200 && _xhr197.responseText) {
+        var _parsed197 = JSON.parse(_xhr197.responseText);
+        if (Array.isArray(_parsed197)) {
+          for (var _pi197 = 0; _pi197 < _parsed197.length; _pi197++) {
+            var _pp197 = _parsed197[_pi197];
+            if (_pp197 && Array.isArray(_pp197.anchors)) {
+              var _anch197 = [];
+              for (var _ai197 = 0; _ai197 < _pp197.anchors.length; _ai197++) {
+                var _a197s = _pp197.anchors[_ai197];
+                try { _anch197.push(typeof _a197s === 'string' ? { re: new RegExp(_a197s, 'i') } : _a197s); } catch (eAn197r) {}
+              }
+              _pp197.anchors = _anch197;
+            }
+            this.register(_pp197);
+          }
+        }
+      }
+    } catch (eLoad197) {}
+    try { window.__zaharRelaysRegistry197 = true; } catch (eReg197f) {}
+  };
+  try { ZaharRelayRegistry.loadRegistry197(); } catch (eLoad197b) {}
+  /* №197: контрактный пакетъ и вызовъ профильного реле */
+  window.ZAHAR_RELAY_PACKET_197 = function (relayId, pin, rawReply, conf) {
+    return { relayId: String(relayId || ''), pin: Number(pin) || 0, rawReply: String(rawReply || ''), localConfidence: (typeof conf === 'number') ? conf : null, requestListener: true, ts: Date.now() };
+  };
+  window.zaharRelayContractCall197 = function (relayId, pin, q, fn) {
+    try {
+      var _pin197 = Number(pin) || 0;
+      var _fn197 = (typeof fn === 'function') ? fn : (_pin197 === 7 ? window.ZAHAR_RIVER_ASK : (_pin197 === 9 ? window.zaharKlevReply : null));
+      if (typeof _fn197 !== 'function') return Promise.resolve(null);
+      var _pk197 = window.ZAHAR_RELAY_PACKET_197(relayId, _pin197, q);
+      try { window.__zaharLastRelayPacket197 = _pk197; } catch (ePk197) {}
+      var _out197 = _fn197(_pk197.rawReply);
+      return Promise.resolve(_out197).then(function (r197) { return (r197 == null) ? null : String(r197); }, function () { return null; });
+    } catch (eCC197) { return Promise.resolve(null); }
   };
   /* №189: очередь разбирается передъ каждымъ проходомъ обеихъ дверей */
   window.__zaharRelaysDrain190 = function () {
@@ -1214,8 +1257,17 @@ window.zaharExecuteListener160 = function (q, lis) {
       _ans160 = (typeof window.zaharTimeFollow102 === 'function') ? window.zaharTimeFollow102(q) : null;
     } else if (_route160 === 'klev') {
       try { window.__zaharTopicCtx102 = { topic: 'klev', sub: _sub160, ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eCtx160b) {}
-      if (typeof window.zaharKlevReply === 'function') { try { _ans160 = window.zaharKlevReply(q); } catch (eK160) { _ans160 = null; } }
+      if (typeof window.zaharBusOpen === 'function' && window.zaharBusOpen(9) && typeof window.zaharRelayContractCall197 === 'function') {
+        try { _ans160 = window.zaharRelayContractCall197('klev', 9, q); } catch (eKlev197c) { _ans160 = null; } /* №197 контракт */
+      }
+      if (!_ans160 && typeof window.zaharKlevReply === 'function') { try { _ans160 = window.zaharKlevReply(q); } catch (eK160) { _ans160 = null; } }
       if (!_ans160 && typeof window.zaharFishReply === 'function') { try { _ans160 = window.zaharFishReply(q); } catch (eF160) { _ans160 = null; } }
+    } else if (_route160 === 'river') {
+      try { window.__zaharTopicCtx102 = { topic: 'river', sub: _sub160, ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eCtx160r) {} /* №197 */
+      if (typeof window.zaharBusOpen === 'function' && window.zaharBusOpen(7) && typeof window.zaharRelayContractCall197 === 'function') {
+        try { _ans160 = window.zaharRelayContractCall197('river', 7, q); } catch (eRiv197c) { _ans160 = null; } /* №197 контракт */
+      }
+      if (!_ans160 && typeof window.ZAHAR_RIVER_ASK === 'function') { try { _ans160 = window.ZAHAR_RIVER_ASK(q); } catch (eRiv160) { _ans160 = null; } }
     } else {
       return null; /* прочіе маршруты — штатный конвейеръ */
     }
@@ -1544,6 +1596,7 @@ window.zaharBusOpen = function (pin) {
     var _pins196 = (_d196.pins && _d196.pins.indexOf) ? _d196.pins : window.zaharRoutePins119(_d196.route);
     var _p196 = Number(pin) || 0;
     if (_p196 === 8 && (_pins196.indexOf(3) >= 0 || _pins196.indexOf(4) >= 0 || _pins196.indexOf(5) >= 0 || _pins196.indexOf(6) >= 0)) return true; /* №196: делегаты 3/4/5/6 открываютъ Шину 8 */
+    if (_p196 === 7) return _pins196.indexOf(7) >= 0; /* №197: речное реле — шина 7 по паспортным ножкамъ */
     return _pins196.indexOf(_p196) >= 0;
   } catch (eBusOpen196) { return true; }
 };
@@ -2325,4 +2378,4 @@ window.zaharLampTurn118 = function (q, r) {
 };
 
 })();
-try { window.ZAHAR_BUILD = '№196'; } catch (eB196) {}
+try { window.ZAHAR_BUILD = '№197'; } catch (eB196) {}
