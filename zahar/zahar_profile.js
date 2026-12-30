@@ -1,3 +1,5 @@
+/* === Сборка №202А (30.12.2026) — Утверждённые пулы Блоков 25–27, починка погоды на file://, тетрадь, Покров и ротация клёва === */
+/* === Сборка №199А (30.12.2026) — Синхронизация тетради, праздники и приметы, анти-повтор клёва и орфография реки === */
 /* === Сборка №196 (29.12.2026) — Канон v1.1 (единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154 + __zaharTurn59e) и закрытие 6 пунктов ОТК v8.2 === */
 /* === Сборка №193 (29.12.2026) — Анкетный движок (имя, пол, возраст) из zahar_chat.js === */
 /* === Сборка №152 (23.12.2026) — см. патч №152. Прежняя метка: Сборка №150 (22.12.2026): реанімація живой тетради (окруженіе по всѣмъ падежамъ, вкусы безъ «я», дѣла и посѣщенія, подтяжка людей изъ zahar_events_139) === */
@@ -651,7 +653,7 @@ function ult98classify98(s) {
 }
 /* №99: стражъ имени — въ тетрадь идутъ только имена */
 var NAME_OK99 = /(?:^|[^а-яеіѣ])(?:павел|кирилл|михаил|даниил|гавриил|самуил|максим|яким|серафим|иоаким|артем|игнат|никита|данила|мила|вася|савва|лев)[ъь]?$/i;
-var NAME_BAD99 = /(?:^|[^а-яеіѣ])(?:привет|здравствуй|здравія|спасибо|пожалуйста|покорно|извольте|позвольте|свиданія|пока|доброе|добрый|добры|хорошо|ладно|ага|да|нет|сейчас|сегодня|вчера|завтра|скоро|быстро|немедленно|погод|мороз|ветер|ветр|дожд|снег|морз|депеш|телеграф|аппарат|ключ|бланк|лент|самовар|трактир|купец|сударь|сударын|барышн|мужчин|женщин|парен|девушк|казенн|станц|заболел|который|которая|которое|которую|такое|такой|такая|вообще|значит|дальше|проголод|заместител|устал|занят|болен|рад|готов|согласен|свободен|уверен|спеш|стуч|принос|пробега|проходит|проходят|сердц|голов|медвед|налив|барнаул|демидов)(?:[ауыеойиюя])?(?:[^а-яеіѣ]|$)/i;
+var NAME_BAD99 = /(?:^|[^а-яеіѣ])(?:привет|здравствуй|здравія|спасибо|пожалуйста|покорно|извольте|позвольте|свиданія|пока|доброе|добрый|добры|хорошо|ладно|ага|да|нет|сейчас|сегодня|вчера|завтра|скоро|быстро|немедленно|погод|мороз|ветер|ветр|дожд|снег|морз|депеш|телеграф|аппарат|ключ|бланк|лент|самовар|трактир|купец|сударь|сударын|барышн|мужчин|женщин|парен|девушк|казенн|станц|заболел|который|которая|которое|которую|такое|такой|такая|вообще|значит|дальше|проголод|заместител|устал|занят|болен|рад|готов|согласен|свободен|уверен|спеш|стуч|принос|пробега|проходит|проходят|сердц|голов|медвед|налив|барнаул|демидов)(?:[ауыеойиюя])?(?:[^а-яеіѣ]|$)|(?:ович|евич|ична|инична|евна|овна|вна|вич|ич)[ъь]?$/i; /* №199Б: отчества въ списке брака */
 function zaharNameGuard98(n) {
   try {
     var s = String(n || '').trim();
@@ -675,7 +677,13 @@ function rekeyFrom(prevName) {
     var pk = prevName ? base(prevName) : null; if (!pk || pk === 'zahar_guest_') return;
     var old = load(pk); if (!old) return;
     var cur = get();
-    ['patronym','age','ageTxt','gender','station','city','topics','subtopics','manner','catches','facts','visits','visitsLog','lastVisit','lastSeen','trust','timing','telegraph','eraPlay','psyche','anchors','tail13','bio','interests','foodLikes','dislikes','people','plans','due','speech','events'].forEach(function (kk) { if (old[kk] !== undefined) cur[kk] = old[kk]; });
+    var _keep201 = { patronym: 1, age: 1, ageTxt: 1, station: 1, city: 1, catches: 1 };
+    var _ptEmpty201 = function (v) { return v === undefined || v === null || v === '' || (Object.prototype.toString.call(v) === '[object Array]' && !v.length); };
+    ['patronym','age','ageTxt','gender','station','city','topics','subtopics','manner','catches','facts','visits','visitsLog','lastVisit','lastSeen','trust','timing','telegraph','eraPlay','psyche','anchors','tail13','bio','interests','foodLikes','dislikes','people','plans','due','speech','events'].forEach(function (kk) {
+      /* №201А: отчество/возрастъ/станція/городъ/уловы — только въ пустыя поля целевой карточки */
+      if (_keep201[kk]) { if (_ptEmpty201(cur[kk]) && old[kk] !== undefined) cur[kk] = old[kk]; }
+      else if (old[kk] !== undefined) cur[kk] = old[kk];
+    });
     save(curKey(), cur);
     try { localStorage.removeItem(pk); } catch (e2) {}
     console.info(TAG + ' тетрадь переложена со старого имени на новое: ' + pk);
@@ -778,6 +786,14 @@ function merge(name) {
         if (pss.lastTone === 'neutral' && ps.lastTone) pss.lastTone = ps.lastTone;
         p.psyche = pss;
       } catch (eM43) {}
+      try { /* №201А: отчество/возрастъ/станція/городъ изъ безымянной тетради — только въ пустыя поля */
+        var _mS201 = ['patronym', 'age', 'ageTxt', 'station', 'city'];
+        for (var _mI201 = 0; _mI201 < _mS201.length; _mI201++) {
+          var _mK201 = _mS201[_mI201], _mV201 = tmp[_mK201];
+          if (_mV201 !== undefined && _mV201 !== null && _mV201 !== '' &&
+              (p[_mK201] === undefined || p[_mK201] === null || p[_mK201] === '')) p[_mK201] = _mV201;
+        }
+      } catch (eMg201) {}
       localStorage.removeItem(KEY_TMP);
       console.info(TAG + ' слияніе: тетрадь безымянного гостя перешла къ «' + n + '»');
     }
@@ -2084,7 +2100,7 @@ function tasteReply15(q) {
     var _lv97 = /(?:^|[^а-яёіѣ])(?:люблю|обожаю|нравится|нравиться)(?=$|[^а-яёіѣ])/.test(_n15);
     var _neg97 = /(?:^|[^а-яёіѣ])не(?:\s+[а-яёіѣ]+){0,2}\s+(?:люблю|обожаю|нравится|нравиться)(?=$|[^а-яёіѣ])/.test(_n15);
     if (!_lv97 || _neg97) return null;
-    var _EATS = ['кофей','кофе','чай','портер','портвейн','сбитень','кисель','мед','сахар','пирог','калач','оладьи','баранки','ватрушк','пряник','щи','каша','гречк','пшено','сало','рыба','икра','огурц','репа','капуст','картофель','квас','морс','молок','сливк','сыр','колбас','ветчин','гриб','яблок','груш','слив','малини','клубни','брусник','клюкв','орех','виноград','арбуз','дын','лимон','варень','конфит','сушк','изюм','хлеб','булк','батон','крендель','пельмен','борщ','окрошк','макарон','крупчатк'];
+    var _EATS = ['кофей','кофе','чай','портер','портвейн','сбитень','кисель','мед','сахар','пирог','калач','оладьи','баранки','ватрушк','пряник','щи','каша','гречк','пшено','сало','рыба','икра','огурц','репа','капуст','картофель','квас','морс','молок','сливк','сыр','колбас','ветчин','гриб','яблок','груш','слив','малини','клубни','брусник','клюкв','орех','виноград','арбуз','дын','лимон','варень','конфит','сушк','изюм','хлеб','булк','батон','крендель','пельмен','борщ','ух','окрошк','макарон','крупчатк'];
     var _found15 = [];
     var _w15 = _n15.split(/[^а-я]+/).filter(Boolean);
     for (var i = 0; i < _w15.length; i++) {
@@ -2101,6 +2117,14 @@ function tasteReply15(q) {
     try { /* №99: запись вкуса — въ тетрадь, не въ легаси-ключъ */
       var _p15r = load(curKey());
       (_found15.slice(0, 3)).forEach(function (x) { if (ult98classify98(x) !== 'interest') ult98push(_p15r.foodLikes, x, 8); });
+      /* №202: графы вкуса гостя (p.taste) — хвостъ фразы за глаголомъ вкуса, еръ у предлоговъ по чину */
+      try {
+        var _tq202 = String(q || '').match(/(?:^|[^а-яёіѣ])(?:люблю|обожаю|нравится|нравиться)\s+(.{1,48})/i);
+        if (_tq202 && _tq202[1]) {
+          var _tv202 = String(_tq202[1]).replace(/(^|[^а-яёіѣ])(из|в|с|к|по|без|у|на|для)(?=\s+[бвгджзклмнпрстфхцчшщ])/g, '$1$2ъ').trim();
+          if (_tv202) _p15r.taste = _tv202;
+        }
+      } catch (eTst202) {}
       save(curKey(), _p15r);
     } catch (ePp15) {}
     var _p15 = window.ZAHAR_MEMORY15;
@@ -2113,6 +2137,80 @@ function tasteReply15(q) {
 function renderNotebook(isFull) {
   try {
     var p = get();
+    /* №199А П.1: синхронизация тетради изъ всѣхъ активныхъ хранилищъ — отчество, возрастъ, станція, городъ, уловы */
+    try {
+      var _nbSync199 = null;
+      try { _nbSync199 = (typeof window.zaharMemory === 'function') ? _zaharMem193() : null; } catch (eSyA199) { _nbSync199 = null; }
+      if (!_nbSync199) { try { var _rawSy199 = localStorage.getItem('zahar_memory_v1'); if (_rawSy199) { var _jSy199 = JSON.parse(_rawSy199); if (_jSy199 && _jSy199.notebook) _nbSync199 = _jSy199; } } catch (eSyB199) {} }
+      var _un199 = String(window.ZAHAR_USER_NAME || '').trim();
+      var _ch199 = false;
+      if (_un199) {
+        var _parts199 = _un199.split(/\s+/);
+        var _fn199 = _parts199[0] || '';
+        var _pt199 = _parts199.slice(1).join(' ') || '';
+        if (!p.name && _fn199) { p.name = _fn199; _ch199 = true; }
+        if (!p.patronym && _pt199) { p.patronym = _pt199; _ch199 = true; }
+        if (!p.patronym && window.ZAHAR87 && window.ZAHAR87.patName) { p.patronym = String(window.ZAHAR87.patName); _ch199 = true; }
+        if (!p.patronym && _nbSync199 && _nbSync199.notebook && _nbSync199.notebook.name) {
+          var _np199 = String(_nbSync199.notebook.name).trim().split(/\s+/);
+          if (_np199.length > 1 && (!_fn199 || _np199[0] === _fn199)) { p.patronym = _np199.slice(1).join(' '); _ch199 = true; }
+        }
+        if (!p.patronym && p.name) {
+          var _pnClean199 = (typeof patClean === 'function') ? patClean(String(p.name)) : String(p.name);
+          if (_pnClean199 && String(p.name).trim() !== _pnClean199) {
+            var _rest199 = String(p.name).trim().slice(_pnClean199.length).trim();
+            if (_rest199) { p.patronym = _rest199; _ch199 = true; }
+          }
+        }
+      }
+      if (!p.age && !p.ageTxt) {
+        var _ag199 = (typeof window.ZAHAR_USER_AGE === 'number') ? window.ZAHAR_USER_AGE : ((window.ZAHAR_USER_AGE && !isNaN(Number(window.ZAHAR_USER_AGE))) ? Number(window.ZAHAR_USER_AGE) : null);
+        if (!_ag199 && window.ZAHAR87 && window.ZAHAR87.age) _ag199 = window.ZAHAR87.age;
+        if (!_ag199 && _nbSync199 && _nbSync199.notebook && _nbSync199.notebook.age) _ag199 = _nbSync199.notebook.age;
+        if (_ag199) { p.age = _ag199; _ch199 = true; }
+      }
+      if (!(p.station && String(p.station).trim()) && window.ZAHAR_USER_STATION && String(window.ZAHAR_USER_STATION).trim()) { p.station = String(window.ZAHAR_USER_STATION).trim(); _ch199 = true; }
+      if (!(p.station && String(p.station).trim()) && _nbSync199 && _nbSync199.notebook && _nbSync199.notebook.station) { p.station = String(_nbSync199.notebook.station); _ch199 = true; }
+      if (!(p.city && String(p.city).trim()) && p.station && String(p.station).trim()) { p.city = String(p.station).trim(); _ch199 = true; }
+      var _cat199 = null;
+      if (window.ZAHAR87 && Array.isArray(window.ZAHAR87.catches) && window.ZAHAR87.catches.length) _cat199 = window.ZAHAR87.catches;
+      if (!_cat199 && _nbSync199 && _nbSync199.notebook && Array.isArray(_nbSync199.notebook.catches) && _nbSync199.notebook.catches.length) _cat199 = _nbSync199.notebook.catches;
+      if (_cat199) {
+        var _have199 = {};
+        (p.catches || []).forEach(function (c) { if (c && c.fish) _have199[String(c.fish) + '|' + (c.kg || 0) + '|' + (c.t || 0)] = 1; });
+        _cat199.slice(-30).forEach(function (c) {
+          if (!c || !c.fish) return;
+          var _k199 = { fish: String(c.fish), kg: (Number(c.kg) || 0), t: (Number(c.t) || Date.now()) };
+          var _sig199 = _k199.fish + '|' + _k199.kg + '|' + _k199.t;
+          if (!_have199[_sig199]) { p.catches = (p.catches || []); p.catches.push(_k199); _have199[_sig199] = 1; _ch199 = true; }
+        });
+        if (p.catches && p.catches.length > 30) p.catches = p.catches.slice(-30);
+      }
+      if (_ch199) { try { save(curKey(), p); } catch (eSyC199) {} }
+    } catch (eSy199) {}
+      try { /* №201А: докрытие пустыхъ полей изъ всѣхъ карточекъ zahar_guest_* (кромѣ текущей и tmp) */
+        var _xF201 = ['patronym', 'age', 'ageTxt', 'station', 'city', 'catches'];
+        var _curK201 = (typeof curKey === 'function') ? curKey() : null;
+        for (var _xFi201 = 0; _xFi201 < _xF201.length; _xFi201++) {
+          var _xFk201 = _xF201[_xFi201];
+          var _xFv201 = p[_xFk201];
+          var _xFe201 = (_xFv201 === undefined || _xFv201 === null || _xFv201 === '' || (Object.prototype.toString.call(_xFv201) === '[object Array]' && !_xFv201.length));
+          if (!_xFe201) continue;
+          for (var _xSi201 = 0; _xSi201 < localStorage.length; _xSi201++) {
+            var _xSk201 = localStorage.key(_xSi201);
+            if (_xSk201 && _xSk201.indexOf('zahar_guest_') === 0 && _xSk201 !== 'zahar_guest__temp' && _xSk201 !== _curK201) {
+              var _xSc201 = null;
+              try { _xSc201 = JSON.parse(localStorage.getItem(_xSk201)); } catch (eXg201) { _xSc201 = null; }
+              var _xSv201 = _xSc201 ? _xSc201[_xFk201] : undefined;
+              if (_xSv201 !== undefined && _xSv201 !== null && _xSv201 !== '' && !(Object.prototype.toString.call(_xSv201) === '[object Array]' && !_xSv201.length)) {
+                p[_xFk201] = (Object.prototype.toString.call(_xSv201) === '[object Array]') ? _xSv201.slice(0, 30) : _xSv201;
+                break;
+              }
+            }
+          }
+        }
+      } catch (eXn201) {}
+
     try { if (zaharPeoplePull150(p)) { try { save(curKey(), p); } catch (eS150r) {} } } catch (ePpl150r) {} /* №150: подтяжка родни */
     if (!p.visits) { try { noteVisitIfNeeded(); p = get(); } catch (eV89) {} } /* №89: первый визитъ — честная единица */
     var _nm14 = (typeof patClean === 'function' && p.name) ? patClean(String(p.name)) : String(p.name || '');
@@ -2151,6 +2249,9 @@ function renderNotebook(isFull) {
     if (p.catches && p.catches.length) {
       L2.push('— уловы (' + p.catches.length + '): ' + p.catches.slice(-6).reverse().map(function (c) { var _k14 = Math.round((Number(c.kg) || 0) * 100) / 100; var _dt98 = (function (t) { var d = new Date(t); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + String(d.getFullYear()).slice(-2) + 'г.'; })(c.t); return c.fish + (_k14 ? ' — ' + String(_k14).replace('.', ',') + ' кг.' : '') + (c.gear ? ' (на ' + c.gear + ')' : '') + ' (' + _dt98 + ')'; }).join('; ') + ';'); /* №98: дата улова по чину (10.12.26г.) */
     } else L2.push('— улововъ покуда не записалъ;');
+    /* №202: питомецъ и вкусъ гостя — графы подробной росписи тетради */
+    L2.push('— питомецъ вашъ: ' + (p.pet ? p.pet : 'не докладывали') + ';');
+    if (p.taste) L2.push('— вкусъ вашъ: ' + p.taste + ';'); /* №202: полная фраза вкуса — базовая графа №100 выше выводит списки */
     var taught = 0;
     try { ['zahar_learned_v1'].forEach(function (kk) { /* №87: только слова гостя */ var tp = JSON.parse(localStorage.getItem(kk) || 'null'); if (Array.isArray(tp)) taught += tp.length; else if (tp) for (var kk2 in tp) if (tp[kk2]) taught++; }); } catch (eTnb) {}
     L2.push('— словъ въ лексиконѣ станціи: 8590; выучено отъ васъ: ' + (taught || 0) + ';');
@@ -2272,7 +2373,7 @@ try {
   }
   function ult98firstPerson(cl) {
     try {
-      return /(?:^|[^а-яеіѣ])(?:я|мне|меня|мной|мой|моя|моё|мои|моих|мы|нам|нас|у\s+меня|у\s+нас)(?=$|[^а-яеіѣ])/i.test(cl);
+      return /(?:^|[^а-яеіѣ])(?:я|мне|меня|мной|мой|моя|моё|мои|моих|мою|моего|моей|моим|моем|мы|нам|нас|у\s+меня|у\s+нас)(?=$|[^а-яеіѣ])/i.test(cl);
     } catch (e) { return false; }
   }
   function ultimativeNote98(q) {
@@ -2393,6 +2494,14 @@ try {
                 if (ULT98_PET_RE.test(_pv98)) changed = ult98push(p.people, _pv98, 10) || changed;
               }
             }
+            /* №202: имя питомца — графы тетради (p.pet): «Мою собаку зовут Шарикъ» → p.pet */
+            try {
+              var _petName202 = null;
+              var _pz202 = cl.match(new RegExp('(?:собак|кот|кошк|лошад|кор[ов]|кур|куриц|гус|утк|свин|овц|козл|кролик)[а-я]*\\s+(?:зовут|звать|имя)\\s+([А-ЯЁ][а-я]+)'));
+              if (_pz202 && _pz202[1]) _petName202 = _pz202[1];
+              else if (_pet150m) { for (var _pq202 = 0; _pq202 < _pet150m.length; _pq202++) { var _pt0202 = String(_pet150m[_pq202]).trim().split(/\s+/); if (_pt0202.length === 2) { _petName202 = _pt0202[1]; break; } } }
+              if (_petName202) { if (/[а-я]$/.test(_petName202) && !/[аеиоуыэюя]$/.test(_petName202)) _petName202 = _petName202 + 'ъ'; p.pet = _petName202; changed = true; }
+            } catch (ePet202) {}
           } catch (eP150) {}
           /* Планы и намерения — в plans */
           try {
@@ -2850,6 +2959,8 @@ var AGE_SELF46 = (function () { try { return (window.ZAHAR_PHRASES && window.ZAH
 var AGE_KID = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.AGE_KID) || []; } catch (eP168) { return []; } })();
 var OLDER_YOUNGER = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.OLDER_YOUNGER) || []; } catch (eP168) { return []; } })();
 function tryName(raw) {
+    /* №198А: ленивый замок горизонтальной изоляции (Шины 4/8) */
+    try { if (window.zaharBusOpen && !window.zaharBusOpen(4) && !window.zaharBusOpen(8)) return null; } catch (eLock198P1) {}
     var s = String(raw || '').replace(/[.,!?;:«»"]+$/, '').trim();
     var m = s.match(/^меня\s+(.+?)\s+(?:звать|зовут)(?![а-яё])/i) ||
             s.match(/^а?\s*(?:меня\s+зовут|мо[еиё]\s+имя\s*[—–-]*|моя\s+фамилия|(?:звать|зовут)\s+меня)\s+(.+)$/i) ||
@@ -3028,6 +3139,8 @@ function tryName(raw) {
       window.ZAHAR_USER_GENDER = 'm';
   }
   function ageSet(q, n) { n = String(n || '').toLowerCase().replace(/ё/g, 'е').replace(/[ъ]/g, '');
+    /* №198А: ленивый замок горизонтальной изоляции (Шины 4/8) */
+    try { if (window.zaharBusOpen && !window.zaharBusOpen(4) && !window.zaharBusOpen(8)) return null; } catch (eLock198P3) {}
     var m = n.match(/(?:^|[^а-я])мне\s+([а-я0-9\s]+?)\s+(?:лет|год)/);
     if (!m) return null;
     var toks = m[1].split(' ').filter(Boolean);
@@ -3047,6 +3160,8 @@ function tryName(raw) {
     return 'Записал в тетрадку, ' + zaharNmOr193() + ': вам ' + total + '. Теперь и вежливость моя по возрасту выправится.';
   }
   function ageRun(q, n) {
+    /* №198А: ленивый замок горизонтальной изоляции (Шины 4/8) */
+    try { if (window.zaharBusOpen && !window.zaharBusOpen(4) && !window.zaharBusOpen(8)) return null; } catch (eLock198P2) {}
     try { window.__zaharAgeAsked = true; } catch (eAgeQ189) {}
     /* №72: «сколько мне летъ» — вспоминаю тетрадку; голыя цифры («мне 43») — записываю */
     if (/(скол|какого|какой|каких).{0,16}(мне|у меня)/.test(n) && !/\d/.test(n) && !/тебе|тебя|у тебя|(?:(?:^|[^а-я])тво[йяеимх])|(?:(?:^|[^а-я])вам)|(?:(?:^|[^а-я])ваш)|захар/.test(n)) {
@@ -3106,4 +3221,5 @@ function tryName(raw) {
   try { window.ageRun = ageRun; } catch (eExp193i) {}
   try { window.ageCompare = ageCompare; } catch (eExp193j) {}
 })();
-try { window.ZAHAR_BUILD = '№196'; } catch (eB196) {}
+try { window.ZAHAR_BUILD = '№199'; } catch (eB199) {}
+try { window.ZAHAR_BUILD = '№202'; window.ZAHAR_VERSION = '№202'; } catch (eB202) {} /* №202А */

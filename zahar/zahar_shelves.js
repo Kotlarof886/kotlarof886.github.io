@@ -1,3 +1,7 @@
+/* === Сборка №202А (30.12.2026) — Утверждённые пулы Блоков 25–27, починка погоды на file://, тетрадь, Покров и ротация клёва === */
+/* === Сборка №200А (30.12.2026) — Починка погоды и ветра, перенос тетради при смене имени, Пасха/приметы и анти-повтор клёва === */
+/* === Сборка №199А (30.12.2026) — Синхронизация тетради, праздники и приметы, анти-повтор клёва и орфография реки === */
+/*    история: №196 (29.12.2026) — Канон v1.1 (единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154 + __zaharTurn59e) и закрытие 6 пунктов ОТК v8.2 === */
 /* === Сборка №196 (29.12.2026) — Канон v1.1 (единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154 + __zaharTurn59e) и закрытие 6 пунктов ОТК v8.2 === */
 /* === Сборка №193 (29.12.2026) — Счетчикъ праздниковъ въ полку (автономный ходъ: местный ротаторъ), замокъ Шинъ 5/8, экспорты календаря === */
 /* ============================================================
@@ -2070,7 +2074,9 @@ if (Array.isArray(_evRead193())) _pEvRep139 = rot139(_evRead193());
       if (_hit139) {
         try {
           if (_hol139 && _hit139 === _hol139) window.__zaharHolidayCtx140 = { t: (_hol139.t === 'Купалы' ? 'Ивана Купалы' : _hol139.t), d: _hol139.d, m: _hol139.m, turn: (window.__zaharTurn59e || 0), ts: Date.now() };
-          try { if (typeof window.noteHoliday === 'function') window.noteHoliday(_hol139.t === 'Пасхи' ? 'Пасха' : _hol139.t); } catch (eNH191) {} /* №191 П.3: статья о празднике — сразу на «А ЧТО ЭТО ЗА ПРАЗДНИК» */
+          var _nomHol199 = ({ 'Пасхи': 'Пасха', 'Рождества': 'Рождество', 'Крещенія': 'Крещеніе Господне', 'Купалы': 'Ивановъ день (Купала)', 'Покрова': 'Покровъ' }[_hol139.t] || _hol139.t);
+          noteHoliday(_nomHol199); /* №199А П.5в: статья о празднике — напрямую въ TOPIC_MEM, независимо отъ busOk5(); статья сразу на «А ЧТО ЭТО ЗА ПРАЗДНИК» */
+          try { window.__zaharHolMem200 = { name: _nomHol199, turn: (window.__zaharTurn59e || 0) }; } catch (eHM200) {} /* №200А П.3: свежесть праздника */
         } catch (eHw140b) {}
         try { /* №152: любая памятная дата — въ HolidayCtx140 и въ контекстъ хода */
           var _t152d = (_hit139 && _hit139.t) ? _hit139.t : null;
@@ -2118,16 +2124,65 @@ if (Array.isArray(_evRead193())) _pEvRep139 = rot139(_evRead193());
     window.holidaysOfMonth55 = function (m) { if (!busOk5()) return null; return holidaysOfMonth55(m); };
     window.zaharHolidayHonest127 = function (off) { if (!busOk5()) return null; return zaharHolidayHonest127(off); };
     window.topicAnswer = function (n) { if (!busOk5()) return null; return topicAnswer(n); };
+    try { window.zaharTopicAnswer200 = topicAnswer; } catch (eTA200) {} /* №200А П.3: прямой вызов статей без замка Шины 5/8 */
     window.noteTopic = function (n) { if (!busOk5()) return null; return noteTopic(n); };
     window.noteHoliday = function (h) { if (!busOk5()) return null; return noteHoliday(h); };
     window.holBy = holBy; window.zaharHolidayHonest123 = zaharHolidayHonest123; window.holidayPlain127 = holidayPlain127; window.holidayNearest45 = holidayNearest45; window.zaharLev99 = zaharLev99; window.zaharMonGuess101 = zaharMonGuess101;
   } catch (eExpS186) {}
+  try { /* №199А П.5г: приметы дня — публичный обработчикъ якоря (текущий день) */
+    window.zaharOmenToday199 = function (q) {
+      try {
+        var _qo201 = String(q || '').toLowerCase().replace(/ё/g, 'е').replace(/ѣ/g, 'е').replace(/і/g, 'и').replace(/[ъь]/g, '');
+        var _fix201 = { 'покров': [10, 14], 'рождеств': [1, 7], 'крещен': [1, 19], 'купал': [7, 7], 'егор': [5, 6], 'никол': [12, 19], 'ильин': [8, 2] };
+        var _hd201 = null, _hk201 = '';
+        for (var _hf201 in _fix201) { if (_qo201.indexOf(_hf201) !== -1) { _hd201 = _fix201[_hf201]; _hk201 = _hf201; break; } }
+        if (!_hd201 && /(?:^|[^а-я])спас(?:а|у|ом|е|ов|ы|[^а-я]|$)/.test(_qo201)) { _hk201 = 'спас'; } /* №201А: «спасибо» не праздникъ */
+        if (!_hk201) {
+          var _fl201 = ['пасх', 'маслениц', 'троиц'];
+          for (var _ff201 = 0; _ff201 < _fl201.length; _ff201++) {
+            if (_qo201.indexOf(_fl201[_ff201]) !== -1) { _hk201 = _fl201[_ff201]; break; }
+          }
+        }
+        if (_hk201) { /* №201А: праздникъ названъ — приметы сегодняшняго дня не выдавать */
+          if (_hk201 === 'покров') { /* №202: полная примета Покрова — строка gen изъ OMEN56['10-14'] целикомъ, безъ обрывковъ */
+            var _omP202 = null;
+            try { var _ov202 = (window.ZAHAR_CHAT_1896 && OMEN56['10-14'] && OMEN56['10-14'].gen) ? OMEN56['10-14'].gen : null; if (_ov202 && _ov202.length) _omP202 = String(_ov202[0]); } catch (eOm202p) {}
+            if (_omP202) return fill(_omP202);
+          }
+          if (_hd201) {
+            var _omH201 = omen56Phrase(_hd201[0], _hd201[1]);
+            if (_omH201) return _omH201;
+          }
+          var _hit201 = null;
+          for (var _hiK201 in HOL_INDEX) { if (_hiK201.indexOf(_hk201) !== -1) { _hit201 = HOL_INDEX[_hiK201]; break; } }
+          if (_hit201) {
+            var _ht201 = Array.isArray(_hit201.t) ? _hit201.t.join(' ') : String(_hit201.t || '');
+            if (_ht201) return fill(_ht201);
+          }
+          if (_hd201) {
+            var _ho201 = holBy(_hd201[0], _hd201[1]);
+            if (_ho201 && typeof _ho201 === 'object' && _ho201.t) {
+              var _ht2201 = Array.isArray(_ho201.t) ? _ho201.t.join(' ') : String(_ho201.t);
+              if (_ht2201) return fill(_ht2201);
+            }
+          }
+          return null;
+        }
+        var _d199 = new Date();
+        var _om199 = omen56Phrase(_d199.getMonth() + 1, _d199.getDate());
+        return _om199 || null;
+      } catch (eOm199b) { return null; }
+    };
+  } catch (eOm199) {}
+
   /* №187: саморегистрація якорей календаря и святцевъ въ Лампѣ-1 (Канонъ v1.1, раздѣлъ V.2) */
   try {
-    var _pass187 = { id: 'shelves_187', pin: 5, route: 'enc', anchors: [{ re: /(?:^|[^а-яёіѣ])(?:что\s+за\s+дата|какой\s+сегодня\s+праздник|есть\s+ли\s+праздник|святц|именин|примет[аы]\s+на)/i, intent: 'shelves_ask', conf: 88 }], exec: window.topicAnswer || null };
+    var _pass187 = { id: 'shelves_187', pin: 5, route: 'enc', anchors: [{ re: /(?:^|[^а-яёіѣ])(?:примет[аы]|народн[а-яёіѣ]*\s+примет)/i, intent: 'omen_today', conf: 92, exec: window.zaharOmenToday199 || null }, { re: /(?:^|[^а-яёіѣ])(?:что\s+за\s+дата|какой\s+сегодня\s+праздник|есть\s+ли\s+праздник|святц|именин|примет[аы]\s+на)/i, intent: 'shelves_ask', conf: 88 }], exec: window.topicAnswer || null };
     if (window.ZaharRelayRegistry && typeof window.ZaharRelayRegistry.register === 'function') window.ZaharRelayRegistry.register(_pass187);
     else { window.__zaharPendingRelays = window.__zaharPendingRelays || []; window.__zaharPendingRelays.push(_pass187); }
   } catch (eRegS187) {}
 
 })();
-try { window.ZAHAR_BUILD = '№196'; } catch (eB196) {}
+try { window.ZAHAR_BUILD = '№199'; } catch (eB199) {}
+try { window.ZAHAR_BUILD = '№200'; window.ZAHAR_VERSION = '№200'; } catch (eB200) {}
+try { window.ZAHAR_BUILD = '№202'; window.ZAHAR_VERSION = '№202'; } catch (eB202) {} /* №202А */

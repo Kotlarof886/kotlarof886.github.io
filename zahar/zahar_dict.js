@@ -1,3 +1,4 @@
+/* === Сборка №198А (29.12.2026) — Канон v1.1: Лампа-1, астрономия на Шине 6 и замки dict/profile === */
 /* === Сборка №196 (29.12.2026) — Канон v1.1 (единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154 + __zaharTurn59e) и закрытие 6 пунктов ОТК v8.2 === */
 // ==================================================================
 // zahar_dict_193.js — сборка №193 (29.12.2026)
@@ -908,6 +909,8 @@ function zaharDictFish103(w) {
   return '';
 }
   function dictAnswer88(nn) {
+    /* №198А: ленивый замок горизонтальной изоляции (Шины 3/8) */
+    try { if (window.zaharBusOpen && !window.zaharBusOpen(3) && !window.zaharBusOpen(8)) return null; } catch (eLock198D1) {}
     try {
 
     /* ==== №194: исключенья изъ словарного перехвата (П.1в, 5б, 5в, 6) ==== */
@@ -1107,6 +1110,8 @@ function zaharDictFish103(w) {
 
   }
   window.zaharDictArticle126 = function (_nq126) {
+    /* №198А: ленивый замок горизонтальной изоляции (Шины 3/8) */
+    try { if (window.zaharBusOpen && !window.zaharBusOpen(3) && !window.zaharBusOpen(8)) return null; } catch (eLock198D2) {}
     try {
 
     /* ==== №194: исключенья изъ словарного перехвата (П.1в, 5б, 5в, 6) ==== */
@@ -1178,4 +1183,4 @@ function zaharDictFish103(w) {
   window.refLookup = refLookup;
   window.zaharDictArticle126 = zaharDictArticle126;
 })();
-try { window.ZAHAR_BUILD = '№196'; } catch (eB196) {}
+try { window.ZAHAR_BUILD = '№198А'; } catch (eB198) {}

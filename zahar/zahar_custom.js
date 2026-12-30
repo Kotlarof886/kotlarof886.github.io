@@ -1,3 +1,4 @@
+/* === Сборка №200Б (30.12.2026) — Вынос охоты и трактира в zahar_custom.js + закрытие ОТК v9.3 === */
 /* === Сборка №157 (24.12.2026) — Приоритет слушателя + снятие перехватов прогона === */
 /* === Сборка №154.2 (23.12.2026) — Stage 3: MoE-роутинг Гибрид C + фикс grabNameFromUser (zahar_custom.js) === */
 /* === Сборка №145 (21.12.2026): стражъ «шефъ/начальникъ» — флагъ chiefAsk145 и охрана въ циклѣ паръ:
@@ -721,4 +722,123 @@ function fullSanitize189(name, patronym) {
   if (document.readyState === 'complete') bBoot();
   else if (window.addEventListener) window.addEventListener('load', bBoot, false);
   else if (window.attachEvent) window.attachEvent('onload', bBoot);
+})();
+
+
+/* ============================================================
+   №200Б (30.12.2026): вынос трактирного и охотничьего движков из zahar_chat.js (фаза 2)
+   Тела перенесены байт-в-байт; на трактирных движках — ленивый замок Шин 5/8;
+   охотничьи детекторы и пулы — без замка (шаги 103/104/115 ОТК не должны умирать при закрытых Шинах).
+   ============================================================ */
+(function () {
+  /* читатели пулов — по прецеденту чата (эт.14 №82, №158) */
+  var IGNAT_REP113 = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.IGNAT_REP113) || []; } catch (eP168) { return []; } })();
+  var TRAKTIR_NEWS190 = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.TRAKTIR_NEWS190) || []; } catch (eP168) { return []; } })();
+  var HUNT_INFO59 = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.HUNT_INFO59) || {};
+  var HUNT_POOLS59 = (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.HUNT_POOLS59) || {};
+
+  function zaharTavernReply112() {
+    if (window.zaharBusOpen && !window.zaharBusOpen(5) && !window.zaharBusOpen(8)) return null; /* №200Б: ленивый замок Шин 5/8 */
+ try { window.ZAHAR_LASTREPL69 = 'трактиръ'; window.__zaharTavernTick194 = (window.__zaharTurn59e || 0); } catch (eTav192c) {} /* №192 П.6 + №195 П.7: шаг 94 */ var _fillT112 = (typeof fill === 'function') ? fill : function (s) { return String(s).replace(/\{N\}/g, String(window.ZAHAR_USER_NAME || 'сударь')); };
+  var _day112 = null;
+  try { if (window.ZAHAR87 && window.ZAHAR87.tripDay) _day112 = window.ZAHAR87.tripDay; } catch (eT112a) {}
+  try {
+    if (_day112 == null) {
+      var _raw112 = localStorage.getItem('ZAHAR_TRIP_DAY');
+      if (_raw112) {
+        var _v112 = _raw112;
+        try { var _j112 = JSON.parse(_raw112); if (_j112 && (_j112.day || _j112.date || _j112.t || _j112.ts)) _v112 = _j112.day || _j112.date || _j112.t || _j112.ts; } catch (eT112b) {}
+        if (/^\d{13}$/.test(String(_v112))) _day112 = +_v112;
+        else if (/^\d{10}$/.test(String(_v112))) _day112 = +_v112 * 1000;
+        else { var _p112 = Date.parse(_v112); if (!isNaN(_p112)) _day112 = _p112; }
+      }
+    }
+  } catch (eT112c) {}
+  if (_day112) {
+    try {
+      var _d112 = new Date(+_day112);
+      if (!isNaN(_d112.getTime())) {
+        var _DW112 = ['воскресенье','понедельникъ','вторникъ','среда','четвергъ','пятница','суббота'];
+        var _MNF112 = ['января','февраля','марта','апреля','мая','іюня','іюля','августа','сентября','октября','ноября','декабря'];
+        return _fillT112('Въ ' + _DW112[_d112.getDay()] + ', ' + _d112.getDate() + '-е ' + _MNF112[_d112.getMonth()] + ', {N}, — какъ договаривались: шулюмъ наваристый да портеръ «Братьевъ Ворсиныхъ».');
+      }
+    } catch (eT112d) {}
+  }
+  return _fillT112('На службѣ я, {N}: смена до вечера, шефъ не отпуститъ. А въ воскресенье, какъ смѣну сдамъ, — извольте: шулюмъ наваристый да портеръ «Братьевъ Ворсиныхъ»!');
+}
+
+  function zaharTraktirPool149() {
+    if (window.zaharBusOpen && !window.zaharBusOpen(5) && !window.zaharBusOpen(8)) return null; /* №200Б: ленивый замок Шин 5/8 */
+
+    try {
+      if (window.ZAHAR_MEMORY15 && typeof window.ZAHAR_MEMORY15.TRAKTIR_NEWS190 === 'function') {
+        var _p149 = window.ZAHAR_MEMORY15.TRAKTIR_NEWS190();
+        if (Array.isArray(_p149) && _p149.length) return _p149;
+      }
+    } catch (eTp149) {}
+    return TRAKTIR_NEWS190;
+  }
+
+  function zaharHuntAnimal59(raw) {
+    var s = String(raw || '').toLowerCase().replace(/ё/g, 'е');
+    var RE = [['зайц[а-я]*','заяц'],['лос[а-я]*','лось'],['медвед[а-я]*','медвѣдь'],['медвѣд[а-я]*','медвѣдь'],
+      ['утк[а-я]*','утка'],['глухар[а-я]*','глухарь'],['глухор[а-я]*','глухарь'],
+['тетерев[а-я]*','тетерев'],['рябчик[а-я]*','рябчик'],
+      ['белк[а-я]*','белка'],['косул[а-я]*','косуля'],['кабарг[а-я]*','кабарга'],['кабан[а-я]*','кабан'],
+      ['лис[уаы]','лиса'],['рыс[ьи]','рысь'],['волк[а-я]*','волк'],['собол[а-я]*','соболь'],['барсук[а-я]*','барсук'],
+      ['росомах[а-я]*','росомаха'],['марал[а-я]*','марал'],['бурундук[а-я]*','бурундук'],['выдр[а-я]*','выдра'],['колонк[а-я]*','колонок']]; /* №122в-4: новыя звѣри въ детекторѣ */
+    var hits = [], re = /(^|[^а-я])на\s+([а-яѣ]+)/g, m;
+    while ((m = re.exec(s))) {
+      var w = m[2];
+      for (var k = 0; k < RE.length; k++) {
+        if (new RegExp('^(' + RE[k][0] + ')$').test(w)) {
+          hits.push({ a: RE[k][1], neg: /не\s+(на\s+)?$/.test(s.slice(0, m.index)) || /не\s+$/.test(s.slice(Math.max(0, m.index - 12), m.index)) });
+          break;
+        }
+      }
+    }
+    if (!hits.length) return null;
+    var good = [];
+    for (var g = 0; g < hits.length; g++) if (!hits[g].neg) good.push(hits[g]);
+    var chosen = good.length ? good[good.length - 1] : hits[hits.length - 1];
+    return chosen.a;
+  }
+
+  function beastWord70(n) {
+    var m = /(^|[^а-я])(ло[сь]|зайц|медвед|медвѣд|волк|лис[ауо]|собол|рыс[ьи]|б[ѣе]лк|глухар|тетерев|кабан|барсук|косул|росомах|марал|бурундук|выдр|колон)/.exec(String(n || ''));
+    if (!m) return null;
+    var w = m[2];
+    if (/^ло[сь]/.test(w)) return 'лось';
+    if (/зайц/.test(w)) return 'заяц';
+    if (/медв/.test(w)) return 'медвѣдь';
+    if (/(?:(?:^|[^а-я])волк)/.test(w)) return 'волк';
+    if (/(?:(?:^|[^а-я])лис)/.test(w)) return 'лиса';
+    if (/собол/.test(w)) return 'соболь';
+    if (/рыс/.test(w)) return 'рысь';
+    if (/б[ѣе]лк/.test(w)) return 'белка';
+    if (/глухар/.test(w)) return 'глухарь';
+    if (/тетерев/.test(w)) return 'тетерев';
+    if (/кабан/.test(w)) return 'кабан';
+    if (/барсук/.test(w)) return 'барсук';
+    if (/косул/.test(w)) return 'косуля';
+    /* №122б-2c: новые звѣри въ распознаваніи */
+    if (/росомах/.test(w)) return 'росомаха';
+    if (/марал/.test(w)) return 'марал';
+    if (/бурундук/.test(w)) return 'бурундук';
+    if (/выдр/.test(w)) return 'выдра';
+    if (/колон/.test(w)) return 'колонок';
+    return null;
+  }
+
+  /* экспорты №200Б */
+  try { window.zaharTavernReply112 = zaharTavernReply112; } catch (eEx200) {}
+  try { window.zaharTraktirPool149 = zaharTraktirPool149; } catch (eEx200b) {}
+  try { window.TRAKTIR_NEWS190 = TRAKTIR_NEWS190; } catch (eEx200c) {}
+  try { window.IGNAT_REP113 = IGNAT_REP113; } catch (eEx200d) {}
+  try { window.HUNT_INFO59 = HUNT_INFO59; } catch (eEx200e) {}
+  try { window.HUNT_POOLS59 = HUNT_POOLS59; } catch (eEx200f) {}
+  try { window.beastWord70 = beastWord70; } catch (eEx200g) {}
+  try { window.zaharHuntAnimal59 = zaharHuntAnimal59; } catch (eEx200h) {}
+
+  try { window.ZAHAR_BUILD = '№200'; window.ZAHAR_VERSION = '№200'; window.ZAHAR_EMBED_VERSION = '№200'; } catch (eB200) {}
 })();

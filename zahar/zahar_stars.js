@@ -1,3 +1,4 @@
+/* === Сборка №198А (29.12.2026) — Канон v1.1: Лампа-1, астрономия на Шине 6 и замки dict/profile === */
 /* === Хотфиксъ №140.1 «Телеграфъ Барнаулъ 1896» (20.12.2026): звѣздная нить — узоръ «А какія сейчас видны» (видн[оыа], якорь на строку) и слушатель строго по счётчику ходовъ __zaharTurn59e; вѣтка «созвѣздія какія» сохранена. === */
 /* ============================================================
    zahar_stars.js — №124 (04.12.2026): звѣздный слой Захара.
@@ -1070,10 +1071,20 @@ var MNT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_S
   }
 
   /* №172: публичные обёртки съ замкомъ Шины 6 — надъ ядрами */
-  function zaharCulmReply136(q) { return ZaharCulmReply136Core(q); }
+  function zaharCulmReply136(q) { /* №198А: паспортный замок Шины 6 */ try { if (window.zaharBusOpen && !window.zaharBusOpen(6)) return null; } catch (eP6198A) {} return ZaharCulmReply136Core(q); }
   function moonFull70() { return moonFull70Core(); }
   function moonNew77() { return moonNew77Core(); }
-  function zaharSkyGuard77(q) { return ZaharSkyGuard77Core(q); }
+  function zaharSkyGuard77(q) { /* №198А: паспортный замок Шины 6 */ try { if (window.zaharBusOpen && !window.zaharBusOpen(6)) return null; } catch (eP6198B) {} return ZaharSkyGuard77Core(q); }
+
+  /* №198А: паспортная саморегистрация реле Шины 6 (stars_198) через очередь __zaharPendingRelays —
+     работает при любом порядке загрузки скриптов; Лампа-1 разбирает очередь перед проходом дверей */
+  window.__zaharPendingRelays = window.__zaharPendingRelays || [];
+  try {
+    window.__zaharPendingRelays.push({
+      id: 'stars_198', pin: 6, route: 'sky',
+      anchors: [{ re: /(?:^|[^а-яёіѣ])(?:кульминац|фаз[аы]\s+лун|новолун|полнолун|рассвет|восход|закат)/i, intent: 'sky_ask', route: 'sky', conf: 90 }]
+    });
+  } catch (eRegStars198) {}
 
   /* №172: экспорты на окно (перезаписываютъ шимы чата настоящими движками) */
   try { window.zaharMoonFrac136 = zaharMoonFrac136; } catch (eE172m1) {}
@@ -1095,3 +1106,4 @@ var MNT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_S
   try { window.moonTail78 = moonTail78; } catch (eE172m17) {}
   try { window.ZAHAR_STARS_172 = true; } catch (eE172f) {} /* маркеръ реле */
 })();
+try { window.ZAHAR_BUILD = '№198А'; } catch (eB198) {}

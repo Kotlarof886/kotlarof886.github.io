@@ -1,3 +1,5 @@
+/* === Сборка №202А (30.12.2026) — Утверждённые пулы Блоков 25–27, починка погоды на file://, тетрадь, Покров и ротация клёва === */
+/* === Сборка №200А (30.12.2026) — Починка погоды и ветра, перенос тетради при смене имени, Пасха/приметы и анти-повтор клёва === */
 /* === Сборка №197 (29.12.2026) — Канон v1.1 (реестр zahar_relays_registry.json + контракт сигнала + packet_prep) + закрытие отчёта Наблюдателя (v8.4) === */
 /* === Сборка №175 (27.12.2026) — Полка клёва + самообеспечение по барометру + запрет хвоста на отбойнике === */
 /* === Сборка №172 (27.12.2026) — Анти-рекурсия (Render process gone) + Модули zahar_klev и zahar_stars с релейными замками === */
@@ -171,6 +173,17 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
   /* №175: диспетчеръ — полка стоитъ → строимъ сразу; полки нетъ → дожидаемся самоподкачки (отбойника нѣтъ) */
   function zaharKlevReply(s) {
     if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec175 = window.__zaharLamp1Decision154; if (_dec175 && _dec175.turn === window.__zaharTurn59e) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
+    /* №200А П.6д: анафора улова — местоименіе + свежій уловъ → сразу пер-рыбный клѣвъ, безъ переспроса */
+    try {
+      var _an200 = String(s || '');
+      if (/(?:у\s+(?:него|ней)|о\s+н[её]м|о\s+ней|по\s+нему)/i.test(_an200) && /кл[её]в/i.test(_an200)) {
+        var _lc200 = window.__zaharLastCatch103;
+        if (_lc200 && (Date.now() - (_lc200.ts || 0)) < 600000) {
+          var _fc200 = (_lc200.w || _lc200.fish || '');
+          if (_fc200) { return zaharFishReply('клёв у ' + _fc200); }
+        }
+      }
+    } catch (eAn200) {}
     var _d175 = K74.data;
     if (_d175 && _d175.days && _d175.days.length) return zaharKlevBuild175(s, _d175);
     return zaharKlevLoad175().then(function (d2) {
@@ -672,6 +685,22 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
       ];
     }
     var out = femizeOut(fill(__zDeck156(body)));
+    /* №200А П.5а: анти-повторъ — два одинаковыхъ вопроса о той же рыбѣ подрядъ не даютъ дословный дубль */
+    try {
+      var _ri200 = -1;
+      for (var _bi200 = 0; _bi200 < body.length; _bi200++) { if (femizeOut(fill(body[_bi200])) === out) { _ri200 = _bi200; break; } }
+      var _lf200 = window.__zaharLastFishOut200;
+      if (_lf200 && _lf200.fish === fi.s && _lf200.text === out && _ri200 >= 0) {
+        if (body.length > 1) {
+          out = femizeOut(fill(body[(_ri200 + 1) % body.length]));
+        } else {
+          /* №201А: одинъ шаблонъ — ротация зачина обращеніемъ по имени (существующее мѣсто {N}) */
+          window.__zaharFishAlt201 = !window.__zaharFishAlt201;
+          if (window.__zaharFishAlt201 && String(body[0]).indexOf('{N}') === -1) out = femizeOut(fill('{N}, ' + body[0]));
+        }
+      }
+      window.__zaharLastFishOut200 = { fish: fi.s, text: out };
+    } catch (eAF200) {}
     if (allBad && d.days[0].top && d.days[0].top.length) {
       var best = d.days[0].top[0];
       var bn = best.n || best.name || '';
@@ -779,3 +808,5 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
   } catch (eExp175d) {}
 })();
 try { window.ZAHAR_BUILD = '№197'; } catch (eB196) {}
+try { window.ZAHAR_BUILD = '№200'; window.ZAHAR_VERSION = '№200'; } catch (eB200) {}
+try { window.ZAHAR_BUILD = '№202'; window.ZAHAR_VERSION = '№202'; } catch (eB202) {} /* №202А */
