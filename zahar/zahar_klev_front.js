@@ -1,3 +1,4 @@
+/* === Сборка №210А (31.12.2026) — Канон v1.2: чистые подтемы погоды без залипания, контракт Брокгауза на входе, тетрадь вкуса/неприязни и ротация клёва === */
 /* === Сборка №202А (30.12.2026) — Утверждённые пулы Блоков 25–27, починка погоды на file://, тетрадь, Покров и ротация клёва === */
 /* === Сборка №200А (30.12.2026) — Починка погоды и ветра, перенос тетради при смене имени, Пасха/приметы и анти-повтор клёва === */
 /* === Сборка №197 (29.12.2026) — Канон v1.1 (реестр zahar_relays_registry.json + контракт сигнала + packet_prep) + закрытие отчёта Наблюдателя (v8.4) === */
@@ -529,7 +530,7 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
     }).join('; ');
   }
 
-  function zaharFishReply(s, _fidx189) {
+  function _zaharFishReplyCore207(s, _fidx189) {
     if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec173 = window.__zaharLamp1Decision154; if (_dec173 && _dec173.turn === window.__zaharTurn59e) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
     try { window.zaharFishReply = zaharFishReply; } catch (eExp190) {} /* №190 эт.7: выносъ на окно — ворота №101 зовутъ съ чужой зоны */
     /* №190 эт.7: согласіе со сговоромъ — прежде всѣхъ дверей свода, по живой рыбьей нитѣ */
@@ -556,7 +557,7 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
         try {
           if (d2 && d2.days && d2.days.length) {
             K74.data = d2; K74.ts = Date.now();
-            var _fr109 = zaharFishReply(s, _fidx189);
+            var _fr109 = zaharFishReply(s, _fidx189, true);
             if (_fr109) return _fr109;
           }
         } catch (eFR109) {}
@@ -592,7 +593,7 @@ try { window.z74kshort74 = z74kshort; } catch (eExpK152) {} /* №152 */
       if (_mids189.length > 1) {
         var _of189 = [];
         for (var _o189 = 0; _o189 < _mids189.length; _o189++) {
-          var _po189 = zaharFishReply(s, _mids189[_o189]);
+          var _po189 = zaharFishReply(s, _mids189[_o189], true);
           if (_po189) _of189.push(_po189);
         }
         /* №190 эт.7: выпавшая рыба — честная строка, а не пропускъ */
@@ -730,6 +731,41 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
     return out;
   }
 
+  /* №207А (шаг 225): страж анти-повтора на самом выходе zaharFishReply — передъ каждымъ return,
+     включая короткія ветки и обещанія полки; повторъ той же рыбы перестраивается (чередование зачина {N}, какъ №201А) */
+  function _zaharFishGuard207(s, _res207) {
+    try {
+      if (_res207 == null) return _res207;
+      if (_res207 && typeof _res207.then === 'function') return _res207;
+      var _t207 = String(_res207);
+      var _tr207 = _t207.trim();
+      if (!_tr207 || _tr207.toLowerCase() === 'null') return _res207;
+      var _fi207 = null;
+      try { for (var _g207 = 0; _g207 < Z74_FISH.length; _g207++) { if (Z74_FISH[_g207].re.test(_tr207)) { _fi207 = Z74_FISH[_g207].s; break; } } } catch (eG207a) {}
+      if (_fi207 == null) { try { _fi207 = (window.__zaharFishTalk114 && window.__zaharFishTalk114.fish) || null; } catch (eG207b) {} }
+      /* №210А: анти-повтор по ключу рыбы fi.s — чередование зачина {N}, без общаго флага */
+      var _fk210 = (_fi207 != null) ? String(_fi207) : null;
+      var _lf210 = (window.__zaharLastFishOut210 && typeof window.__zaharLastFishOut210 === 'object') ? window.__zaharLastFishOut210 : null;
+      var _raw210 = _t207;
+      if (_lf210 && _fk210 != null && String(_lf210.fish) === _fk210 && String(_lf210.raw || '') === _t207) {
+        var _map210 = (window.__zaharFishAlt210 && typeof window.__zaharFishAlt210 === 'object') ? window.__zaharFishAlt210 : {};
+        var _alt210 = _map210[_fk210] ? 1 : 0;
+        if (_alt210 === 0) { var _pr210 = fill('{N}, ' + _t207); if (_pr210 && String(_pr210) !== _t207) _t207 = _pr210; }
+        _map210[_fk210] = (_alt210 === 0) ? 1 : 0;
+        window.__zaharFishAlt210 = _map210;
+      }
+      window.__zaharLastFishOut210 = { fish: _fi207, text: _t207, raw: _raw210 };
+      return _t207;
+    } catch (eG207c) { return _res207; }
+  }
+  function zaharFishReply(s, _fidx189, _inner207) {
+    var _r207 = _zaharFishReplyCore207(s, _fidx189);
+    if (_inner207) return _r207;
+    try {
+      if (_r207 && typeof _r207.then === 'function') return _r207.then(function (_rs207) { return _zaharFishGuard207(s, _rs207); });
+    } catch (eP207) {}
+    return _zaharFishGuard207(s, _r207);
+  }
   function zaharBiteReply(n) {
     if (window.zaharBusOpen && !window.zaharBusOpen(9) && !window.__zaharForceListener157) { /* №173: устарѣвшее рѣшеніе прошлого хода не рѣжетъ */ var _dec173 = window.__zaharLamp1Decision154; if (_dec173 && _dec173.turn === window.__zaharTurn59e) return null; } /* Канонъ VI: релейный замок Шины 9 (KLEV) */
     var mo = new Date().getMonth();
@@ -810,3 +846,7 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
 try { window.ZAHAR_BUILD = '№197'; } catch (eB196) {}
 try { window.ZAHAR_BUILD = '№200'; window.ZAHAR_VERSION = '№200'; } catch (eB200) {}
 try { window.ZAHAR_BUILD = '№202'; window.ZAHAR_VERSION = '№202'; } catch (eB202) {} /* №202А */
+try { window.ZAHAR_BUILD = '№207'; window.ZAHAR_VERSION = '№207'; window.ZAHAR_EMBED_VERSION = '№207'; } catch (eB207) {}
+try { window.ZAHAR_BUILD = '№208'; window.ZAHAR_VERSION = '№208'; window.ZAHAR_EMBED_VERSION = '№208'; } catch (eB208) {}
+
+try { window.ZAHAR_BUILD = '№210'; window.ZAHAR_VERSION = '№210'; window.ZAHAR_EMBED_VERSION = '№210'; } catch (eB210) {}

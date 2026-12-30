@@ -1,3 +1,4 @@
+/* === Сборка №205А (31.12.2026) — Таймаут 1500 мс на file://, обзор звёзд на Шине 6, осадки/метель и профиль питомца === */
 /* === Сборка №198А (29.12.2026) — Канон v1.1: Лампа-1, астрономия на Шине 6 и замки dict/profile === */
 /* === Хотфиксъ №140.1 «Телеграфъ Барнаулъ 1896» (20.12.2026): звѣздная нить — узоръ «А какія сейчас видны» (видн[оыа], якорь на строку) и слушатель строго по счётчику ходовъ __zaharTurn59e; вѣтка «созвѣздія какія» сохранена. === */
 /* ============================================================
@@ -1063,6 +1064,18 @@ var MNT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_S
       if (typeof window.zaharJobOff172 === 'function') window.zaharJobOff172();
       return femizeOut(fill('Луна нынчѣ, {N}, ' + moonPhase77().replace(/^луна\s+/, '') + '. ' + moonTail78(moonCat78(), '')));
     }
+    /* №205А (шаг 108): общий вопрос «какие звёзды видны» безъ имени созвездія — сезонный обзоръ изъ существующихъ пуловъ */
+    var _gq205 = /(?:какие|что\s+за)\s+зв[еёѣ]зд[аы]?\s+(?:видн|на\s+неб|сейчас|нынче|нынѣ)|что\s+на\s+неб[еѣ]\s+(?:видн|сейчас|нынче)/i.test(String(q || ''));
+    if (_gq205 || /(?:какие|что\s+за)\s+зв[е]зд[аы]?\s+(?:видн|на\s+неб|сейчас|ныне)|что\s+на\s+неб[е]\s+(?:видн|сейчас|ныне)/.test(s)) {
+      try {
+        var _sv205 = (typeof surveyReply === 'function') ? surveyReply() : ((typeof window.zaharStarsSurvey139 === 'function') ? window.zaharStarsSurvey139() : null);
+        if (_sv205 && typeof _sv205 === 'string' && _sv205.trim()) {
+          if (typeof window.zaharJobOff172 === 'function') window.zaharJobOff172();
+          return femizeOut(fill(_sv205));
+        }
+      } catch (eSv205) {}
+      /* обзоръ не сошелся — ниже сработаетъ малый пулъ Z77_STARS, пустой строки не будетъ */
+    }
     if (/зв[её]зд/.test(s)) {
       if (typeof window.zaharJobOff172 === 'function') window.zaharJobOff172();
       return femizeOut(fill(__zDeck156(Z77_STARS)));
@@ -1107,3 +1120,4 @@ var MNT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_S
   try { window.ZAHAR_STARS_172 = true; } catch (eE172f) {} /* маркеръ реле */
 })();
 try { window.ZAHAR_BUILD = '№198А'; } catch (eB198) {}
+try { window.ZAHAR_BUILD = '№205'; window.ZAHAR_VERSION = '№205'; window.ZAHAR_EMBED_VERSION = '№205'; } catch (eB205) {}

@@ -1,4 +1,4 @@
-/* === Сборка №200Б (30.12.2026) — Вынос охоты и трактира в zahar_custom.js + закрытие ОТК v9.3 === */
+/* === Сборка №209А (31.12.2026) — Канон v1.2: подтема давления 'pr', профиль вкуса/неприязни и имени, ротация клёва и изоляция custom по Шине 8 === */
 /* === Сборка №157 (24.12.2026) — Приоритет слушателя + снятие перехватов прогона === */
 /* === Сборка №154.2 (23.12.2026) — Stage 3: MoE-роутинг Гибрид C + фикс grabNameFromUser (zahar_custom.js) === */
 /* === Сборка №145 (21.12.2026): стражъ «шефъ/начальникъ» — флагъ chiefAsk145 и охрана въ циклѣ паръ:
@@ -458,7 +458,7 @@ function fullSanitize189(name, patronym) {
     }
     return null;
   }
-  function findPair(q) { return locatePair(q) ? answerFrom(q, locatePair(q), ctx()) : null; }
+  function findPair(q) { try { if (/(?:есть\s+ли\s+(?:у\s+(?:тебя|вас)\s+)?(?:семь[яиюе]|родн|родител)|расскажи\s+про\s+(?:свою|твою|вашу)\s+семь)/i.test(String(q || ''))) return null; /* №209А (шаг 219): семья — мимо кастомных паръ, пулъ PARENTS */ } catch (eFam209) {} return locatePair(q) ? answerFrom(q, locatePair(q), ctx()) : null; }
 
   /* ---------- слова, шаг 1: в память ядра (localStorage) ---------- */
   function wordsToStorage() {
@@ -489,6 +489,8 @@ function fullSanitize189(name, patronym) {
     /* нижняя дверь: слой болтовни + мозг, безъ тетради — для заказа родного пула */
     window.ZAHAR_ASK_INNER = _ask;
     var wrappedBody = function (q) {
+      /* №209А: паспортный замок горизонтальной изоляции Шины 8 */
+      if (typeof window.zaharBusOpen === 'function' && !window.zaharBusOpen(8)) return _ask.apply(this, arguments);
       /* №154 эт.2: диспетчеръ переехалъ во внешнюю обёртку wrapped (async .then) */
       /* №154 эт.1: уваженіе къ решенію Лампы-1 — ШИНА 5 перехватываетъ только открытую шину */
       try {
@@ -842,3 +844,5 @@ function fullSanitize189(name, patronym) {
 
   try { window.ZAHAR_BUILD = '№200'; window.ZAHAR_VERSION = '№200'; window.ZAHAR_EMBED_VERSION = '№200'; } catch (eB200) {}
 })();
+
+try { window.ZAHAR_BUILD = '№209'; window.ZAHAR_VERSION = '№209'; window.ZAHAR_EMBED_VERSION = '№209'; } catch (eB209) {}

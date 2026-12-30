@@ -1,4 +1,6 @@
-/* === Сборка №201Б (30.12.2026) — Закрытие регрессов трактира и ветра, контекст трактира «Ещё», чайная нить, анафора лося и «Забудь слово» === */
+/* === Сборка №210А (31.12.2026) — Канон v1.2: чистые подтемы погоды без залипания, контракт Брокгауза на входе, тетрадь вкуса/неприязни и ротация клёва === */
+/* === Сборка №204А (30.12.2026) — Починка погоды, защита парсера вкусов от 2-го лица, исключения словаря и прямой вызов трактира из Лампы-1 === */
+/* === Сборка №203А (30.12.2026) — Температура воды на Шине 7, погода без NaN и 5 пулов Блоков 25–27 === */
 /* === Сборка №198Б (30.12.2026) — Канон v1.1: удаление шимов астрономии + закрытие 7 пунктов отчёта Наблюдателя === */
 /* === Сборка №197 (29.12.2026) — Канон v1.1 (реестр zahar_relays_registry.json + контракт сигнала + packet_prep) + закрытие отчёта Наблюдателя (v8.4) === */
 /* === История: №171 (26.12.2026) — семантика восстановлена, Шина 5 охоты, сеттер TopicCtx в chat === */
@@ -64,7 +66,7 @@
 'use strict';
 
 /* №198 (16.12.2026): блокъ 1 — ножки реле по реестру (zaharPinsForRelay119), полъ аудита снятъ (честная вилка 30–56), щупъ дорожки — только при дежуркѣ наверху и безъ штампа, порогъ словъ 4, якорь «расскажи про X» изъятъ, emitъ: покрытие/входъ */
-const VERSION = 'Сборка №201Б (Канонъ v1.2: закрытие регрессов №200 и ОТК v9.3)'; /* №198А: номеръ поднятъ по ТЗ №198А */ /* №191: номеръ поднятъ по ТЗ №191 */
+const VERSION = 'Сборка №210А (Канонъ v1.2: чистые подтемы погоды без залипания, контракт Брокгауза на входе и профиль)'; /* №204А: номеръ поднятъ по ТЗ №204А */ /* №198А: номеръ поднятъ по ТЗ №198А */ /* №191: номеръ поднятъ по ТЗ №191 */
 const TAG = '[zahar_embed]';
   /* №82: щупъ семантики — zaharEmbedProbe('депеша') → топ-3 интента с баллами */
   window.zaharEmbedProbeBase118 = function (q82) {
@@ -219,7 +221,7 @@ const TAG = '[zahar_embed]';
       if (/(?:пошли|пойдем(?:ъ)?|сходимъ?)(?:[^а-яёіѣ]|$)/.test(s) && /(?:рыбалк|оби|удоч)/.test(s)) return { intent: 'fishing_invite', route: 'fishing_invite', conf: 90 };
       if (/(?:^|[^а-яёіѣ])не\s+(?:ходил|ходитъ?|хожу|сходил)/.test(s)) return { intent: 'fishing_denial', route: 'klev', conf: 88 };
       /* №190: прямой якорь рѣки Оби — прежде клѣвныхъ, чтобъ «ледъ на Оби» не уходилъ къ клѣву */
-      if (/(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+(?:об|вод|рек|рѣк)|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход|водом[еѣ]рн[а-я]*\s+пост)/i.test(s)) return { intent: 'river_ask', route: 'river', conf: 90 };
+      if (/(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+(?:об|вод|рек|рѣк)|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход|водом[еѣ]рн[а-я]*\s+пост|температур[аыуе]?\s+вод|градус\s+вод)/i.test(s)) return { intent: 'river_ask', route: 'river', conf: 90 }; /* №203А: температура воды — къ рекѣ (выше weather) */
       if (/кл[еѣё]в/.test(s)) return { intent: 'klev_ask', route: 'klev', conf: 85 };
       if (/л[еѣё]д|льд/.test(s)) return { intent: 'klev_ice_145', route: 'klev', conf: 84 }; /* №145: лѣдъ — къ клѣву (живая цифра льда) */
       if (/(?:влажн|давлен|температур)/.test(s) && /(?:вчера|сегодня|нынче)/.test(s)) return { intent: 'weather_archive', route: 'weather', conf: 82 };
@@ -289,7 +291,7 @@ const TAG = '[zahar_embed]';
       /* №191: весточка о потепленіи — байпасъ отступаетъ, дорога къ погодѣ */
       if (/(?:^|[^а-яёіѣ])(?:на\s+)?(?:потеплен|похолодан)[а-яёіѣ]*\s+(?:пошло|пошел|идет).*[-−+]\s*\d{1,2}/i.test(s)) return 'weather';
       /* №190: прямой якорь рѣки Оби — прежде клѣва */
-      if (/(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+(?:об|вод|рек|рѣк)|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход|водом[еѣ]рн[а-я]*\s+пост)/i.test(s)) return 'river';
+      if (/(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+(?:об|вод|рек|рѣк)|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход|водом[еѣ]рн[а-я]*\s+пост|температур[аыуе]?\s+вод|градус\s+вод)/i.test(s)) return 'river'; /* №203А: температура воды — къ рекѣ (выше weather) */
       /* №180: весточка гостя о погодѣ — прямой маршрутъ */
       if (/(?:^|[^а-яёіѣ])(?:у\s+нас|у\s+меня).{0,24}(?:[-−+]\s*\d{1,2}|мороз|тепл|холод|потепл|похолод|снег|снѣг|дожд|метел)/i.test(s)) return 'weather';
       if (/р[уь]ж(?:ь)?[еёюя]/.test(s)) return 'gun'; /* №119.1: все формы */
@@ -381,7 +383,7 @@ const CFG = {
   quantized: true
 };
 
-const state = { lib: null, pipe: null, ready: false, waking: false, index: [] };
+const state = { lib: null, pipe: null, ready: false, waking: false, index: [], indexing: false };
 window.__zaharEmbedReady118 = false; /* №118 Блок 1: страж готовности — пока модель не встала, Лампа-1 работаетъ на байпасе */
 
 /* ---------- память (правка №30) ---------- */
@@ -652,7 +654,24 @@ async function loadLibrary() {
 
 /* ---------- эмбеддинги ---------- */
 async function embed(text) {
-  const out = await state.pipe(text, { pooling: 'mean', normalize: true });
+  /* №208А (шаг 226): отсечка 1500 мс на file:// — редкие слова не держат депешу 4001 мс */
+  if (state.ready !== true) {
+    if (!(state.pipe && state.indexing)) return null;
+  }
+  if (!state.pipe) return null;
+  var _p208 = state.pipe(text, { pooling: 'mean', normalize: true });
+  var _isFile208 = false;
+  try { _isFile208 = (typeof location !== 'undefined' && location.protocol === 'file:'); } catch (eF208) {}
+  if (_isFile208) {
+    var _toDone208 = false;
+    var _r208 = await Promise.race([
+      Promise.resolve(_p208).then(function (_x208) { _toDone208 = true; return _x208; }),
+      new Promise(function (_res208) { setTimeout(function () { _res208(null); }, 1500); })
+    ]);
+    if (!_toDone208) { console.warn('[zahar_embed]', '№208А: file:// — эмбеддинг не ответил за 1500 мс — null, депеша уходит ниже'); return null; }
+    return Array.from(_r208.data);
+  }
+  const out = await _p208;
   return Array.from(out.data);
 }
 
@@ -859,7 +878,7 @@ async function wake() {
       console.warn(TAG, 'env недоступен — возможно, модель не найдется локально');
     }
     state.pipe = await T.pipeline('feature-extraction', CFG.modelName, { dtype: 'q8' });
-    await buildIndex();
+    state.indexing = true; try { await buildIndex(); } finally { state.indexing = false; }
     state.ready = true; window.__zaharEmbedReady118 = true;
     /* №139А п.2: сверка записи самообученія ЛАМПА-1 с обвязкой — распознанную снимаемъ */
     try {
@@ -1360,7 +1379,35 @@ function tryHook() {
         if (typeof cb === 'function') { try { cb(r); } catch (eEmit160) {} }
         return r;
       };
-      var _self154 = this;
+      var _self154 = this;      /* №210А: прямой контрактъ Брокгауза на самом входѣ обёртки — прежде Лампы-1, лексики и звериного отбойника (шаг 228) */
+      try {
+        if (/(?:^|[^а-яёіѣ])брокгауз/i.test(t) && window.ZAHAR_PHRASES && Array.isArray(window.ZAHAR_PHRASES.BROCKHAUS_1896_206) && window.ZAHAR_PHRASES.BROCKHAUS_1896_206.length) {
+          window.__zaharBrkTick208 = ((window.__zaharBrkTick208 || 0) + 1);
+          var _brk210 = window.ZAHAR_PHRASES.BROCKHAUS_1896_206[(window.__zaharBrkTick208 - 1) % window.ZAHAR_PHRASES.BROCKHAUS_1896_206.length];
+          var _ff210 = function (_s) { return (typeof zaharFemFill119 === 'function') ? zaharFemFill119(_s) : _s; };
+          var _we210 = function (_s) { return (typeof withEpilog === 'function') ? withEpilog(_s) : _s; };
+          var _bo210 = _we210(_ff210(String(_brk210 || '')));
+          if (_bo210 && String(_bo210).trim() && String(_bo210).trim().toLowerCase() !== 'null') {
+            try { window.__zaharLastLayer = 'lamp1-brockhaus210'; } catch (eBk210) {}
+            return _emitGW160(_bo210);
+          }
+        }
+      } catch (eBrkIn210) {}
+      /* №210А: односложные «Вчера / Сегодня / Завтра» — всегда сперва zaharTimeFollow102, не пуская въ общий orig */
+      try {
+        var _tT210 = String(t || '').trim();
+        if (_tT210.length <= 22 && /^(?:а\s+)?(?:вчера|сегодня|нынч[еѣ]|завтра|послезавтра)\s*[?!.]*$/i.test(_tT210) && typeof window.zaharTimeFollow102 === 'function') {
+          var _tf210 = window.zaharTimeFollow102(t);
+          if (_tf210 && typeof _tf210.then === 'function') { _tf210 = await _tf210.then(function (rT210) { return rT210; }, function () { return null; }); }
+          var _tfS210 = (_tf210 && typeof _tf210 === 'object') ? (_tf210.text || _tf210.reply || _tf210.message || '') : String(_tf210 || '');
+          if (String(_tfS210).trim()) {
+            var _tfF210 = (typeof zaharFemFill119 === 'function') ? zaharFemFill119(_tfS210) : _tfS210;
+            try { window.__zaharLastLayer = 'lamp1-timefollow210'; } catch (eTf210) {}
+            return _emitGW160(_tfF210);
+          }
+        }
+      } catch (eTw210) {}
+
       /* №171: входъ Лампы-1 — ждемъ решенія и слушателя прежде orig */
       var _entryP154 = (typeof window.zaharLamp1Entry154 === 'function') ? window.zaharLamp1Entry154(t) : null;
       try { if (_entryP154 && typeof _entryP154.then === 'function') { await _entryP154; } } catch (eEntry171) {}
@@ -1387,6 +1434,19 @@ function tryHook() {
         if (_D198A && _D198A.route && String(_D198A.route) !== 'неизвѣстно' && String(_D198A.q) === String(t)) {
           var _rt198A = String(_D198A.route);
           var _busOk198A = function (p) { try { return (typeof window.zaharBusOpen !== 'function') || window.zaharBusOpen(p); } catch (eBus198A) { return true; } };
+          /* №208А: прямой контрактъ пуловъ №206 — метель и Брокгаузъ, прежде профильных шин (до orig) */
+          try {
+            var _qz208 = String(t || '');
+            var _ff208 = function (_s) { return (typeof zaharFemFill119 === 'function') ? zaharFemFill119(_s) : _s; };
+            var _we208 = function (_s) { return (typeof withEpilog === 'function') ? withEpilog(_s) : _s; };
+            if (/(?:метел|вьюг|буран|пург)/i.test(_qz208) && window.ZAHAR_PHRASES && Array.isArray(window.ZAHAR_PHRASES.BLIZZARD_FORECAST_206) && window.ZAHAR_PHRASES.BLIZZARD_FORECAST_206.length) {
+              window.__zaharBlzTick208 = ((window.__zaharBlzTick208 || 0) + 1);
+              var _blz208 = window.ZAHAR_PHRASES.BLIZZARD_FORECAST_206[(window.__zaharBlzTick208 - 1) % window.ZAHAR_PHRASES.BLIZZARD_FORECAST_206.length];
+              var _bo208 = _we208(_ff208(String(_blz208 || '')));
+              if (_bo208 && String(_bo208).trim() && String(_bo208).trim().toLowerCase() !== 'null') return _bo208;
+            }
+
+          } catch (ePl206_208) {}
           if (_rt198A === 'river' && _busOk198A(7) && typeof window.ZAHAR_RIVER_ASK === 'function') {
             var _riv198A = null;
             try { _riv198A = window.ZAHAR_RIVER_ASK(t); } catch (eRiv198A) { _riv198A = null; }
@@ -1394,7 +1454,21 @@ function tryHook() {
             if (_riv198A && typeof _riv198A === 'string' && _riv198A.trim()) {
               console.info(TAG, '№198А: прямой контрактный вызов Шины 7 (river) — ZAHAR_RIVER_ASK ответил, к общему чату не проваливаемся');
               try { window.__zaharLastLayer = 'river-direct-198A'; } catch (eLL198A) {}
-              return withEpilog(_riv198A);
+              return withEpilog(typeof window.zaharFemFill119 === 'function' ? window.zaharFemFill119(_riv198A) : _riv198A); /* №203А: фем-заполнение речного ответа */
+            }
+          }
+          /* №204А (П.5, шаги 93 и 222): прямой контракт трактира из Лампы-1 — прежде общихъ темъ */
+          if ((_rt198A === 'traktir' || /(?:пошли|пойдем|сходим|заглянем|ид[её]м)\s+в\s+трактир/i.test(t)) && _busOk198A(8) && typeof window.zaharTavernReply112 === 'function') {
+            try { window.__zaharTopicCtx102 = null; } catch (eTav204a) {}
+            try { window.ZAHAR_LASTREPL69 = 'трактиръ'; } catch (eTav204b) {}
+            try { window.__zaharTavernTick194 = (window.__zaharTurn59e || 0); } catch (eTav204c) {}
+            var _tav204 = null;
+            try { _tav204 = window.zaharTavernReply112(); } catch (eTav204d) { _tav204 = null; }
+            if (_tav204 && typeof _tav204.then === 'function') { _tav204 = await _tav204.then(function (r204t) { return r204t; }, function () { return null; }); }
+            if (_tav204 && typeof _tav204 === 'string' && _tav204.trim()) {
+              console.info(TAG, '№204А: прямой контракт трактира из Лампы-1 — zaharTavernReply112 ответил, к общему чату не проваливаемся');
+              try { window.__zaharLastLayer = 'tavern-direct-204'; } catch (eLL204t) {}
+              return withEpilog(typeof window.zaharFemFill119 === 'function' ? window.zaharFemFill119(_tav204) : _tav204);
             }
           }
           if (_rt198A === 'sky' && /кульминац/i.test(t) && _busOk198A(6) && typeof window.zaharCulmReply136 === 'function') {
@@ -1405,6 +1479,17 @@ function tryHook() {
               console.info(TAG, '№198А: прямой контрактный вызов Шины 6 (sky/кульминац) — zaharCulmReply136 ответил, к общему чату не проваливаемся');
               try { window.__zaharLastLayer = 'sky-direct-198A'; } catch (eLL198Ab) {}
               return withEpilog(typeof window.zaharFemFill119 === 'function' ? window.zaharFemFill119(_culm198A) : _culm198A);
+            }
+          }
+          /* №205А (шаг 108): прямой контракт Шины 6 (sky) — общий вопрос «какие звёзды видны» */
+          if (_rt198A === 'sky' && _busOk198A(6) && typeof window.zaharSkyGuard77 === 'function') {
+            var _sky205A = null;
+            try { _sky205A = window.zaharSkyGuard77(t); } catch (eSky205A) { _sky205A = null; }
+            if (_sky205A && typeof _sky205A.then === 'function') { _sky205A = await _sky205A.then(function (r205A) { return r205A; }, function () { return null; }); }
+            if (_sky205A && typeof _sky205A === 'string' && _sky205A.trim()) {
+              console.info(TAG, '№205А: прямой контрактный вызов Шины 6 (sky) — zaharSkyGuard77 ответил, к общему чату не проваливаемся');
+              try { window.__zaharLastLayer = 'sky-direct-205A'; } catch (eLL205A) {}
+              return withEpilog(typeof window.zaharFemFill119 === 'function' ? window.zaharFemFill119(_sky205A) : _sky205A);
             }
           }
           if (_rt198A === 'enc' && /примет[аы]/i.test(t) && !/(?:\d)|(?:январ)|(?:феврал)|(?:март)|(?:апрел)|(?:и[ю]н)|(?:и[ю]л)|(?:август)|(?:сентябр)|(?:октябр)|(?:ноябр)|(?:декабр)/i.test(t) && typeof window.zaharOmenToday199 === 'function') {
@@ -1452,6 +1537,7 @@ function tryHook() {
       const q = normalize(zaharEnrichQuery(t));
       const t0 = nowMs();
             const semanticAnswer = function () {
+        if (state.ready !== true) { console.warn(TAG, '№208А: семантика ещё не встала — честный отказ'); return Promise.resolve((typeof window.zaharHonestRefusal119 === 'function') ? window.zaharHonestRefusal119(q) : null); }
         return embed(q).then(vec => {
           console.log(TAG, 'эмбеддингъ за ' + Math.round(nowMs() - t0) + ' мс');
           state.lastVec = vec;
@@ -1507,6 +1593,22 @@ function tryHook() {
           return null;
         });
       };
+      /* №205А: предохранитель таймаута 1500 мс на file:// — семантика и эмбеддингъ embed(q) въ одномъ заборѣ (шаги 226 и 229) */
+      if (location.protocol === 'file:') {
+        var _toDone205 = false;
+        var _sem205A = null;
+        try { _sem205A = (typeof semanticAnswer === 'function') ? semanticAnswer() : Promise.resolve(null); } catch (eSem205) { _sem205A = Promise.resolve(null); }
+        if (_sem205A && typeof _sem205A.then !== 'function') _sem205A = Promise.resolve(_sem205A);
+        var _race205A = Promise.race([
+          _sem205A.then(function (_x205) { _toDone205 = true; return _x205; }),
+          new Promise(function (_res205) { setTimeout(function () { _res205(null); }, 1500); })
+        ]).then(function (_x205) {
+          if (_toDone205) return _x205;
+          console.warn(TAG, '№205А: file:// — семантика/эмбеддингъ не ответили за 1500 мс — честный отказъ');
+          return (typeof window.zaharHonestRefusal119 === 'function') ? window.zaharHonestRefusal119(t) : null;
+        }, function () { return null; });
+        return _race205A.then(function (x) { try { if (x) window.__zaharLastLayer = 'semantic'; } catch (eLS161) {} return withEpilog(x); });
+      }
       return semanticAnswer().then(function (x) { try { if (x) window.__zaharLastLayer = 'semantic'; } catch (eLS161) {} return withEpilog(x); });
       } finally { --_callDepth172; } /* №172: декрементъ на любомъ выходѣ */
     };
@@ -2160,12 +2262,22 @@ window.zaharLampProcess119 = function (q, ans) {
         else if (/(?:^|[^а-яеіѣ])погод/.test(_qN162)) _qSub162 = 'general'; /* №163: полная погодная сводка */
         else if (/(?:^|[^а-яеіѣ])(?:магнитн)/.test(_qN162)) _qSub162 = 'mag_storm';
         else if (/(?:^|[^а-яеіѣ])(?:кульминац)[а-яеіѣ]*\s+лун/.test(_qN162)) _qSub162 = 'moon_culm';
+        /* №210А: полный вопросъ съ общимъ «погода» безъ уточненія — принудительно general (мимо односложных) */
+        try {
+          var _qFull210 = String(_qp154 || '').trim();
+          var _oneF210 = /^(?:а\s+)?(?:вчера|сегодня|нынч[еѣ]|завтра|послезавтра)\s*[?!.]*$/i.test(_qFull210);
+          if (!_oneF210 && _qFull210.length > 22 && /(?:^|[^а-яеіѣ])погод/.test(_qN162) && !/(?:^|[^а-яеіѣ])(?:температур|градус|давлен|барометр|ртутн|влажн|гигрометр|осадк|снег|дожд|в[еѣ]т[её]?р|дует|флюгер|магнитн)/.test(_qN162)) _qSub162 = 'general';
+        } catch (eGF210) {}
         if (_qSub162) {
           try {
             if (window.zaharListener) {
               window.zaharListener.state.topic = (_qSub162 === 'moon_culm') ? 'sky' : 'weather';
               window.zaharListener.state.route = (_qSub162 === 'moon_culm') ? 'sky' : 'weather';
               window.zaharListener.state.pin = (_qSub162 === 'moon_culm') ? 6 : 8;
+              if (_qSub162 === 'general') { /* №210А: перезатираемъ старый lockedSub ('pr') — общая погода не залипаетъ */
+                try { window.zaharListener.state.lockedSub = 'general'; } catch (eLK210a) {}
+                try { window.zaharListener.state.turn_last = (window.__zaharTurn59e || 0); } catch (eLK210b) {}
+              }
               window.zaharListener.state.turn_created = (window.__zaharTurn59e || 0);
               window.zaharListener.setSub(_qSub162, { ownerId: 'state-machine' }); /* №162: правомъ владѣльца */
             }
@@ -2449,4 +2561,8 @@ window.zaharLampTurn118 = function (q, r) {
 })();
 try { window.ZAHAR_BUILD = '№197'; } catch (eB196) {}
 try { window.ZAHAR_BUILD = '№198'; } catch (eB198) {}
-try { window.ZAHAR_BUILD = '№201'; window.ZAHAR_VERSION = '№201'; window.ZAHAR_EMBED_VERSION = '№201'; } catch (eB201) {}
+try { window.ZAHAR_BUILD = '№204'; window.ZAHAR_VERSION = '№204'; window.ZAHAR_EMBED_VERSION = '№204'; } catch (eB204) {} /* №204А */
+try { window.ZAHAR_BUILD = '№205'; window.ZAHAR_VERSION = '№205'; window.ZAHAR_EMBED_VERSION = '№205'; } catch (eB205) {}
+try { window.ZAHAR_BUILD = '№208'; window.ZAHAR_VERSION = '№208'; window.ZAHAR_EMBED_VERSION = '№208'; } catch (eB208) {}
+
+try { window.ZAHAR_BUILD = '№210'; window.ZAHAR_VERSION = '№210'; window.ZAHAR_EMBED_VERSION = '№210'; } catch (eB210) {}

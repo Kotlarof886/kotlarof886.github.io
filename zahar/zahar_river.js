@@ -1,8 +1,8 @@
-/* === Сборка №199А (30.12.2026) — Синхронизация тетради, праздники и приметы, анти-повтор клёва и орфография реки === */
+/* === Сборка №203А (30.12.2026) — Температура воды на Шине 7, погода без NaN и 5 пулов Блоков 25–27 === */
 /* ============================================================
    zahar_river.js — мостъ рѣки для Захара (уровень Оби въ Барнаулѣ)
-   Версія 4: фразологія живётъ въ scripts/zahar_ob.js и приходитъ
-   готовой въ data/ob-level.json (полѣ phrase). Мостъ только несётъ:
+   Версія 4: фразологія живетъ въ scripts/zahar_ob.js и приходитъ
+   готовой въ data/ob-level.json (полѣ phrase). Мостъ только несетъ:
    кэшъ полчаса, запасъ — старая сборка изъ полей, вода въ запасѣ изъ
    data/klev.json. Ничего не дублируемъ.
    ============================================================ */
@@ -59,7 +59,7 @@
   function fallbackPhrase(d) {
     var s;
     var delta = (typeof d.delta === 'number') ? d.delta : 0;
-    if (delta > 0) s = 'Уровень Оби въ Барнаулѣ нынче ' + d.level + ' смъ, идетъ на подъёмъ (+' + delta + ' смъ за сутки)';
+    if (delta > 0) s = 'Уровень Оби въ Барнаулѣ нынче ' + d.level + ' смъ, идетъ на подъемъ (+' + delta + ' смъ за сутки)';
     else if (delta < 0) s = 'Уровень Оби въ Барнаулѣ нынче ' + d.level + ' смъ, идетъ на спадъ (−' + Math.abs(delta) + ' смъ за сутки)';
     else s = 'Уровень Оби въ Барнаулѣ нынче ' + d.level + ' смъ, за сутки — безъ перемѣнъ';
     var tw = waterNow();
@@ -86,8 +86,19 @@
   /* главный входъ: Promise со строкой-ответомъ */
   function ask(q) { /* №192: принимает вопрос — для самозащиты */
     try { /* №190/№192 П.5: самозащита реле — на чужіе вопросы река молчитъ */
-      if (typeof q === 'string' && q.trim() && !/(?:уровен|об[ьи]|р[еѣ]к|вод[аыу]|ледостав|ледоход|гидропост|водом[еѣ]р)/i.test(q)) return Promise.resolve(null);
+      if (typeof q === 'string' && q.trim() && !/(?:уровен|об[ьи]|р[еѣ]к|вод[аыу]|ледостав|ледоход|гидропост|водом[еѣ]р|температур[аыуе]?\s+вод|градус\s+вод)/i.test(q)) return Promise.resolve(null); /* №203А */
     } catch (eRiv190) {}
+    /* №203А: температура воды Оби — гидропостъ (ТЗ №203А п.1.3) */
+    try {
+      var _tw203 = (typeof q === 'string' && /(?:температур[аыуе]?\s+вод|вод[аы]\s+в\s+об|градус\s+вод)/i.test(String(q)));
+      if (_tw203) {
+        var _ob203 = readCache();
+        if (_ob203 && typeof _ob203.temp === 'number' && isFinite(_ob203.temp) && Date.now() - _ob203.ts < TTL) {
+          return Promise.resolve('Вода въ Оби въ Барнаулѣ нынче ' + String(_ob203.temp).replace('.', ',') + '°С, {N}.');
+        }
+        return Promise.resolve('Погодите чутокъ: вѣсти съ водомѣрнаго поста на Оби еще идутъ по проводу.');
+      }
+    } catch (eTW203) {}
     var d = readCache();
     if (d && Date.now() - d.ts < TTL) {   /* кэшъ живой — отвечаемъ сразу */
       return Promise.resolve(serve(d, false));
@@ -185,7 +196,7 @@ function zaharWater110(){
 }
 
 /* №129 (18.12.2026): свежесть тетради гидропоста — штампъ не старше 6 часовъ, дата замера не старше 48 часовъ;
-   тихое паденіе на старую вёдомость (пусто — считаемъ устарѣвшей) */
+   тихое паденіе на старую ведомость (пусто — считаемъ устарѣвшей) */
 function zaharObFresh129(ob129) {
   try {
     if (!ob129 || typeof ob129 !== 'object') return false;
@@ -218,10 +229,11 @@ function zaharObFresh129(ob129) {
   window.ZAHAR_RIVER_ASK = ask;
   /* №187: саморегистрація якорей рѣки Оби въ Лампѣ-1 (Канонъ v1.1, раздѣлъ V.2) */
   try {
-    var _pass187 = { id: 'river_187', pin: 7, route: 'river', anchors: [{ re: /(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+об|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход)/i, intent: 'river_ask', conf: 90 }], exec: window.ZAHAR_RIVER_ASK || null };
+    var _pass187 = { id: 'river_187', pin: 7, route: 'river', anchors: [{ re: /(?:^|[^а-яёіѣ])(?:уровен[а-я]*\s+об|об[ьи]\s+уровен|вода\s+в\s+об|лед\s+на\s+об|ледостав|ледоход)/i, intent: 'river_ask', conf: 90 }, { re: /(?:^|[^а-яёіѣ])температур[аыуе]?\s+вод/i, intent: 'river_ask', conf: 95 }], exec: window.ZAHAR_RIVER_ASK || null }; /* №203А: якорь температуры воды */
     if (window.ZaharRelayRegistry && typeof window.ZaharRelayRegistry.register === 'function') window.ZaharRelayRegistry.register(_pass187);
     else { window.__zaharPendingRelays = window.__zaharPendingRelays || []; window.__zaharPendingRelays.push(_pass187); }
   } catch (eRegR187) {}
 
 
+  try { window.ZAHAR_BUILD = '№203'; window.ZAHAR_VERSION = '№203'; window.ZAHAR_EMBED_VERSION = '№203'; } catch (eB203) {} /* №203А */
 })();
