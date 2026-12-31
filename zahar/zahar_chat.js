@@ -1,4 +1,4 @@
-/* === Сборка №211Б (31.12.2026) — Железный контракт погоды, «рожденья», даты друзей и стыки ОТК === */
+/* === Сборка №213Б (31.12.2026) — Сводка «Сегодня» после погоды, отсечка 1500 мс на file://, неприязнь в погоде и 6 стыков ОТК === */
 /* === Сборка №210Б (31.12.2026) — Железный контракт 6 погодных цепочек, словарь барометра и стыки ОТК === */
 /* === Сборка №208Б (31.12.2026) — Полный комплект ОТК 208Б === */
 /* === Сборка №198Б (30.12.2026) — Канон v1.1: удаление шимов астрономии + закрытие 7 пунктов отчёта Наблюдателя === */
@@ -1716,6 +1716,29 @@ function zaharOuterPre103(q) {
           } catch (eK210) {}
         }
       } catch (eW210) {}
+      /* №213Б шаг 134: файловые хранилища — ZAHAR_DICT_FILE и ZAHAR_MEMORY_FILE */
+      try {
+        var _wF213 = String(_w134c || '');
+        if (_wF213) {
+          var _lowW213 = _wF213.toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '');
+          var _hitF213 = 0;
+          var _cleanArr213 = function (arrName213) {
+            try {
+              var _arr213 = window[arrName213];
+              if (Array.isArray(_arr213)) {
+                var _kept213 = _arr213.filter(function (it213) {
+                  var _q213 = String((it213 && ((it213.qs && it213.qs.join(' ')) || it213.q || it213.w || it213.word || '')) || '').toLowerCase().replace(/ё/g, 'е').replace(/[ъь]/g, '');
+                  if (_q213 && (_q213.indexOf(_lowW213) >= 0 || _lowW213.indexOf(_q213) >= 0)) { _hitF213++; return false; }
+                  return true;
+                });
+                if (_kept213.length !== _arr213.length) { _arr213.length = 0; Array.prototype.push.apply(_arr213, _kept213); try { window[arrName213] = _kept213; } catch (eRe213) {} }
+              }
+            } catch (eCA213) {}
+          };
+          _cleanArr213('ZAHAR_DICT_FILE'); _cleanArr213('ZAHAR_MEMORY_FILE');
+          _cnt134 += _hitF213;
+        }
+      } catch (eF213) {}
       if (_cnt134) return femizeOut(fill('Удалилъ изъ тетрадки, {N} — болѣе эта запись не числится.'));
       return femizeOut(fill('Въ тетрадке такой записи не нашлось, {N}. Покажите депешу — поищу точнее.'));
     }
@@ -1816,6 +1839,7 @@ function zaharOuterPre103(q) {
         if (_pD257.dislike && String(_pD257.dislike).trim()) _dis257 = String(_pD257.dislike).trim();
         else if (_pD257.dislikes && _pD257.dislikes[0] && _pD257.dislikes[0].val && String(_pD257.dislikes[0].val).trim()) _dis257 = String(_pD257.dislikes[0].val).trim();
       }
+      if (!_dis257) { try { var _rk213 = String(localStorage.getItem('zahar_guest_dislike_213') || '').trim(); if (_rk213) _dis257 = _rk213; } catch (eRK213) {} } /* №213Б шаг 257: резервный ключъ изъ тетради №213А */
       window.__zaharTail11 = true;
       try { window.zaharStamp121('chat'); } catch (eD257s) {}
       if (_dis257) return femizeOut(fillN11('Въ тетрадкѣ у меня записано, {N}, что не по душѣ вамъ ' + _dis257 + '.'));
@@ -7031,6 +7055,15 @@ if (_bb59s) return femizeOut(fill(_bb59s));
     if (/(чебак|чабак)/.test(_shM) && /(что за ры|какая ры|про че|растолк|расскаж|разскаж|раскаж|рассаж)/.test(_shM)) {
       lastTopic59 = 'fish'; window.__zaharLastTopic97 = 'fish'; lastTopicTick59 = (window.__zaharTurn59e || 0); try { window.__zaharInvite59 = { t: 'fish', tick: (window.__zaharTurn59e || 0) }; } catch (eInvF59) {}
       return femizeOut(fill('Чебакъ, {N} — то сорога здѣшняя, плотва сибирская: стаями у дна ходитъ, на мякишъ да опарыша беретъ. Промысловики въ неводахъ постоянно таскаютъ.'));
+    }
+        /* №213Б шаг 55: «когда пойдём» на живой охотничьей нити — сговоръ на воскресенье, не советъ Морозова */
+    if (/(?:^|[^а-я])когда/i.test(_shM) && /(?:пойд|отправ|выход|собир)/i.test(_shM)) {
+      var _hLive213 = (lastTopic59 === 'hunt');
+      try { if (window.__zaharHuntInvite209 && ((window.__zaharTurn59e || 0) - window.__zaharHuntInvite209) <= 2) _hLive213 = true; } catch (eHL213) {}
+      if (_hLive213 && typeof window.zaharHuntSunday209 === 'function') {
+        try { window.__zaharHuntInvite209 = (window.__zaharTurn59e || 0); window.__zaharLastTopic97 = 'hunt'; } catch (eIH213) {}
+        awaitingJob = false; return window.zaharHuntSunday209(femizeOut);
+      }
     }
     /* №111: «когда на охоту пойдем» — охота, не рыбалка */
     if (/(?:(?:^|[^а-я])когда)/.test(_shM) && /(?:(?:^|[^а-я])(охот|ружь|дроб))/.test(_shM)) {
@@ -12467,3 +12500,4 @@ try { window.ZAHAR_BUILD = '№207'; window.ZAHAR_VERSION = '№207'; window.ZAH
 try { window.ZAHAR_BUILD = '№208'; window.ZAHAR_VERSION = '№208'; window.ZAHAR_EMBED_VERSION = '№208'; } catch (eB208) {}
 try { window.ZAHAR_BUILD = '№210'; window.ZAHAR_VERSION = '№210'; window.ZAHAR_EMBED_VERSION = '№210'; } catch (eB210) {} /* №210Б */
 try { window.ZAHAR_BUILD = '№211'; window.ZAHAR_VERSION = '№211'; window.ZAHAR_EMBED_VERSION = '№211'; } catch (eB211) {} /* №211Б */
+try { window.ZAHAR_BUILD = '№213'; window.ZAHAR_VERSION = '№213'; window.ZAHAR_EMBED_VERSION = '№213'; } catch (eB213) {}

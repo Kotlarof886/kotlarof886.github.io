@@ -1,3 +1,4 @@
+/* === Сборка №212А (31.12.2026) — Канон v1.2: тетрадь без {N} и даты друзей, погода «на мороз потянуло», клёв и счётчик рожденья === */
 /* === Сборка №203Б (30.12.2026) — Вшивка 5 пулов Блоков 25–27, парсер вкуса/питомца, приоритет трактира и закрытие ОТК === */
 /* === Сборка №200А (30.12.2026) — Починка погоды и ветра, перенос тетради при смене имени, Пасха/приметы и анти-повтор клёва === */
 /* === Сборка №199А (30.12.2026) — Синхронизация тетради, праздники и приметы, анти-повтор клёва и орфография реки === */
@@ -1656,6 +1657,8 @@ function holidayOnDate57(q) {
   var low = env.low, q = env.q, femizeOut = env.femizeOut || function(x){return x;}, fillN11 = env.fillN11 || fill, zaharCapName146 = env.zaharCapName146 || function(x){return x;}, rot139 = env.rot139; /* №193: распаковка env; rot139 объявлена — иначе strict ронялъ бы присваиваніе */
       /* №193 fix: распаковка env — низъ, вопросъ и опоры (ранѣе бросало ReferenceError: low is not defined) */
       var low = env.low, q = env.q, femizeOut = env.femizeOut || function(x){return x;}, fillN11 = env.fillN11 || fill, zaharCapName146 = env.zaharCapName146 || function(x){return x;}, rot139 = env.rot139;
+      /* №212А: разговорная форма «др» — нормализую къ «день рожденья» до вратъ счётчика (шаг 262) */
+      try { var _drFix212 = function (x) { return String(x || '').replace(/(?:^|[^а-яёіѣ])др(?=$|[^а-яёіѣ])/gi, ' день рожденья '); }; q = _drFix212(q); low = _drFix212(low); } catch (eDr212) {}
       /* №193: автономный ходъ полки — местный ротаторъ пуловъ и читатель вёдомости событий (чатовые опоры не обязательны) */
       var _evRead193 = function () { try { var _e = window.EVENT_DATE_SAVED_139; return Array.isArray(_e) ? _e : String(_e || ''); } catch (eEvR193) { return ''; } };
       var _rot139L193 = function (pool, fb) {
@@ -2186,3 +2189,5 @@ if (Array.isArray(_evRead193())) _pEvRep139 = rot139(_evRead193());
 try { window.ZAHAR_BUILD = '№199'; } catch (eB199) {}
 try { window.ZAHAR_BUILD = '№200'; window.ZAHAR_VERSION = '№200'; } catch (eB200) {}
 try { window.ZAHAR_BUILD = '№203'; window.ZAHAR_VERSION = '№203'; window.ZAHAR_EMBED_VERSION = '№203'; } catch (eB203) {} /* №203Б */
+
+try { window.ZAHAR_BUILD = '№212'; window.ZAHAR_VERSION = '№212'; window.ZAHAR_EMBED_VERSION = '№212'; } catch (eB212) {}

@@ -1,3 +1,4 @@
+/* === Сборка №213А (31.12.2026) — Тетрадь имени и неприязни, анти-повтор клёва щуки, экспорт словаря и защита от баек === */
 /* === Сборка №205Б (31.12.2026) — Приоритет 12 пулов Блоков 25–27, экспорт zaharTavernReply112, словарь барометра и стыки ОТК === */
 /* === Сборка №198А (29.12.2026) — Канон v1.1: Лампа-1, астрономия на Шине 6 и замки dict/profile === */
 /* === Сборка №196 (29.12.2026) — Канон v1.1 (единый zaharBusOpen + MOE_CLASS_TO_ROUTE_154 + __zaharTurn59e) и закрытие 6 пунктов ОТК v8.2 === */
@@ -1196,3 +1197,4 @@ function zaharDictFish103(w) {
 })();
 try { window.ZAHAR_BUILD = '№204'; window.ZAHAR_VERSION = '№204'; window.ZAHAR_EMBED_VERSION = '№204'; } catch (eB204) {} /* №204А */
 try { window.ZAHAR_BUILD = '№205'; window.ZAHAR_VERSION = '№205'; window.ZAHAR_EMBED_VERSION = '№205'; } catch (eB205) {}
+try { window.ZAHAR_BUILD = '№213'; window.ZAHAR_VERSION = '№213'; window.ZAHAR_EMBED_VERSION = '№213'; } catch (eB213) {}

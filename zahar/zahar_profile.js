@@ -1,3 +1,4 @@
+/* === Сборка №213А (31.12.2026) — Тетрадь имени и неприязни, анти-повтор клёва щуки, экспорт словаря и защита от баек === */
 /* === Сборка №211А (31.12.2026) — Канон v1.2: горизонтальный контракт погоды, фазы луны, даты друзей и профиль === */
 /* === Сборка №209А (31.12.2026) — Канон v1.2: подтема давления 'pr', профиль вкуса/неприязни и имени, ротация клёва и изоляция custom по Шине 8 === */
 /* === Сборка №204А (30.12.2026) — Починка погоды, защита парсера вкусов от 2-го лица, исключения словаря и прямой вызов трактира из Лампы-1 === */
@@ -2299,6 +2300,28 @@ function renderNotebook(isFull) {
     var city = p.city || '';
     var vis = String(p.visits || 0);
     /* №93: имя объявляем до росписи — въ подробной не undefined */
+    /* №213А (шаг 138): имя въ тетради всегда заполнено — не пусто и не отчество */
+    try {
+      var _pm213 = /(?:ович|евич|овна|евна)$/i;
+      var _un213 = String(p.name || '').trim();
+      var _ptr213 = String(p.patronym || '').trim();
+      if (!_un213 || (_ptr213 && _un213.toLowerCase() === _ptr213.toLowerCase()) || _pm213.test(_un213)) {
+        var _cand213 = '';
+        try {
+          var _ru213 = String(window.ZAHAR_USER_NAME || '').trim();
+          if (_ru213) { var _rw213 = _ru213.split(/\s+/); _cand213 = String(_rw213[0] || ''); }
+          if (!_cand213) { var _gk213 = String(window.__zaharGuestName || '').trim(); if (_gk213) { var _gw213 = _gk213.split(/\s+/); _cand213 = String(_gw213[0] || ''); } }
+        } catch (eG213) { _cand213 = ''; }
+        _cand213 = String(_cand213 || '').replace(/[^\sа-яеіѣА-ЯЕІѢ-]/g, '').replace(/ё/g, 'е').trim();
+        if (_cand213 && !_pm213.test(_cand213)) {
+          var _lc213 = _cand213.toLowerCase();
+          var _lt213 = _lc213.charAt(_lc213.length - 1);
+          if (!/[аеіѣоуыэюяьйъ]/.test(_lt213)) _cand213 = _cand213 + 'ъ';
+          p.name = _cand213;
+          try { save(curKey(), p); } catch (eS213a) {}
+        }
+      }
+    } catch (eN213) {}
     var _nm14b = (typeof patClean === 'function' && p.name) ? patClean(String(p.name)) : String(p.name || '');
     if (!isFull) {
       var tops3 = ['—', '—', '—'];
@@ -2330,7 +2353,16 @@ function renderNotebook(isFull) {
     /* №202: питомецъ и вкусъ гостя — графы подробной росписи тетради */
     L2.push('— питомецъ вашъ: ' + (p.pet ? p.pet : 'не докладывали') + ';');
     if (p.taste) L2.push('— вкусъ вашъ: ' + p.taste + ';'); /* №202: полная фраза вкуса — базовая графа №100 выше выводит списки */
-    if (p.dislike) L2.push('— не вкушаетъ: ' + (String(p.dislike) || (p.dislikes || []).join(', ')) + ';'); /* №203Б: графа неприязни */
+    try { /* №213А (шаги 139/257): слияніе скаляра, массива и резервного ключа — «покуда пусто» не встанет послѣ записи */
+      var _dsc213 = String(p.dislike || '');
+      var _dky213 = '';
+      try { if (typeof localStorage !== 'undefined') _dky213 = String(localStorage.getItem('zahar_guest_dislike_213') || ''); } catch (eDkR213) {}
+      var _mrg213 = [];
+      if (_dsc213 && _mrg213.indexOf(_dsc213) < 0) _mrg213.push(_dsc213);
+      ((p.dislikes && p.dislikes.length) ? p.dislikes : []).forEach(function (f213) { var v213 = String((f213 && f213.val) || f213 || ''); if (v213 && _mrg213.indexOf(v213) < 0) _mrg213.push(v213); });
+      if (_dky213 && _mrg213.indexOf(_dky213) < 0) _mrg213.push(_dky213);
+      if (_mrg213.length) L2.push('— не вкушаетъ: ' + _mrg213.join(', ') + ';');
+    } catch (eDL213) {}
     var taught = 0;
     try { ['zahar_learned_v1'].forEach(function (kk) { /* №87: только слова гостя */ var tp = JSON.parse(localStorage.getItem(kk) || 'null'); if (Array.isArray(tp)) taught += tp.length; else if (tp) for (var kk2 in tp) if (tp[kk2]) taught++; }); } catch (eTnb) {}
     L2.push('— словъ въ лексиконѣ станціи: 8590; выучено отъ васъ: ' + (taught || 0) + ';');
@@ -2352,7 +2384,16 @@ try {
         try { L2.push('— дѣла и личность: ' + ((p.bio && p.bio.length) ? p.bio.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100a) {}
         try { var _int100 = ((p.interests || []).map(function (f) { return f.val; })).concat((p.foodLikes || []).filter(function (f) { return ult98classify98(f.val) === 'interest'; }).map(function (f) { return f.val; })); L2.push('— увлеченія: ' + (_int100.length ? _int100.join(', ') : 'покуда пусто') + ';'); } catch (eP100b) {}
         try { var _fl100 = (p.foodLikes || []).filter(function (f) { return ult98classify98(f.val) !== 'interest'; }).map(function (f) { return f.val; }); L2.push('— вкусъ вашъ: ' + (_fl100.length ? _fl100.join(', ') : 'покуда пусто') + ';'); } catch (eP100c) {}
-        try { L2.push('— не вкушаетъ: ' + ((p.dislikes && p.dislikes.length) ? p.dislikes.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100d) {}
+        try {
+          var _dsc213b = String(p.dislike || '');
+          var _dky213b = '';
+          try { if (typeof localStorage !== 'undefined') _dky213b = String(localStorage.getItem('zahar_guest_dislike_213') || ''); } catch (eDkR213b) {}
+          var _mrg213b = [];
+          if (_dsc213b && _mrg213b.indexOf(_dsc213b) < 0) _mrg213b.push(_dsc213b);
+          ((p.dislikes && p.dislikes.length) ? p.dislikes : []).forEach(function (f213b) { var v213b = String((f213b && f213b.val) || f213b || ''); if (v213b && _mrg213b.indexOf(v213b) < 0) _mrg213b.push(v213b); });
+          if (_dky213b && _mrg213b.indexOf(_dky213b) < 0) _mrg213b.push(_dky213b);
+          L2.push('— не вкушаетъ: ' + (_mrg213b.length ? _mrg213b.join(', ') : 'покуда пусто') + ';');
+        } catch (eP100d) {}
         try { L2.push('— окруженіе: ' + ((p.people && p.people.length) ? p.people.map(function (f) { return f.val; }).join(', ') : 'покуда пусто') + ';'); } catch (eP100e) {}
         try { if (zaharGunRecorded146(p) && p.plans && p.plans.length) { var _pl146n = p.plans.filter(function (f) { var v = String((f && f.val) || f || ''); return !/(?:рьж|ржь|ружь|бердан|тулк)/i.test(v); }); if (_pl146n.length !== p.plans.length) p.plans = _pl146n; } /* №146: ружье ужѣ въ тетради — планы покупки мимо */
         var _pl122 = ((p.plans && p.plans.length) ? p.plans.map(function (f) { return String((f && f.val) || f || ''); }).filter(function (v) { return v.indexOf('?') < 0 && v.indexOf('.') < 0; }) : []); /* №122в-5d: битые старыя записи съ «?» и «.» — мимо */ L2.push('— планы и намѣренія: ' + (_pl122.length ? _pl122.join(', ') : 'покуда пусто') + ';'); } catch (eP100f) {}
@@ -2510,7 +2551,7 @@ try {
           try {
             /* №100: отвращеніе — «терпеть не могу / не переношу / ненавижу», объектъ до и после глагола */
             var _tv98 = '';
-            var _negA98 = clLow.match(/(?:^|[^а-яеіѣ])(?:терпеть\s+не\s+могу|не\s+могу\s+терпеть|не\s+переношу|ненавижу)(?:ъ|[^а-яеіѣ])?[^а-яеіѣ]{0,12}((?:[а-яе]+\s+){0,2}[а-яе]+)/i);
+            var _negA98 = clLow.match(/(?:^|[^а-яеіѣ])(?:терпеть\s+не\s+могу|не\s+могу\s+терпеть|не\s+переношу|ненавижу|не\s+люблю)(?:ъ|[^а-яеіѣ])?[^а-яеіѣ]{0,12}((?:[а-яе]+\s+){0,2}[а-яе]+)/i);
             var _negB98 = clLow.match(/((?:[а-яе]+\s+){0,2}[а-яе]+)\s+(?:терпеть\s+не\s+могу|не\s+могу\s+терпеть|не\s+переношу|ненавижу)/i);
             if (_negA98) _tv98 = _negA98[1]; else if (_negB98) _tv98 = _negB98[1];
             _tv98 = (_tv98 || '').replace(/^(?:а\s+)?(?:вот|но|да|и|же|я)\s+/i, '').replace(/(?:\s+(?:и|да))$/i, '').trim();
@@ -2522,7 +2563,8 @@ try {
               var _tv98w = _tv98.split(/\s+/)[0];
               for (var fl = (p.foodLikes || []).length - 1; fl >= 0; fl--) { if (String(p.foodLikes[fl].val || '').toLowerCase().indexOf(_tv98w) >= 0) { p.foodLikes.splice(fl, 1); changed = true; } }
               changed = ult98push(p.dislikes, _tv98, 8) || changed;
-              if (_tv98 && !p.dislike) { p.dislike = _tv98; changed = true; } /* №208А (шаг 251) */
+              if (_tv98) { p.dislike = _tv98; changed = true; } /* №213А (шаг 251): запись неприязни безусловная */
+              try { if (typeof localStorage !== 'undefined') localStorage.setItem('zahar_guest_dislike_213', String(_tv98)); } catch (eDk213b) {} /* №213А: резервный ключъ неприязни */
             }
           } catch (eTn98) {}
           /* Отрицание действия — не в вкусы/увлечения */
@@ -2865,6 +2907,7 @@ try {
           if (!_dup211) { p.dislikes.push({ val: _dv203, ts: Date.now() }); out.saved.push('dislike'); } /* №211А: безусловная запись съ дедупликаціей */
           p.dislike = _dv203;
           out.dislike = _dv203; _changed203 = true; _changed203 = true;
+          try { if (typeof localStorage !== 'undefined') localStorage.setItem('zahar_guest_dislike_213', String(_dv203)); } catch (eDk213a) {} /* №213А: резервный ключъ неприязни */
         }
       }
       if (_hl203) {
@@ -3433,3 +3476,4 @@ try { window.ZAHAR_BUILD = '№208'; window.ZAHAR_VERSION = '№208'; window.ZAH
 
 try { window.ZAHAR_BUILD = '№209'; window.ZAHAR_VERSION = '№209'; window.ZAHAR_EMBED_VERSION = '№209'; } catch (eB209) {}
 try { window.ZAHAR_BUILD = '№211'; window.ZAHAR_VERSION = '№211'; window.ZAHAR_EMBED_VERSION = '№211'; } catch (eB211) {}
+try { window.ZAHAR_BUILD = '№213'; window.ZAHAR_VERSION = '№213'; window.ZAHAR_EMBED_VERSION = '№213'; } catch (eB213) {}

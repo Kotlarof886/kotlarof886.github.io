@@ -1,3 +1,4 @@
+/* === Сборка №213Б (31.12.2026) — Сводка «Сегодня» после погоды, отсечка 1500 мс на file://, неприязнь в погоде и 6 стыков ОТК === */
 /* === Сборка №211А (31.12.2026) — Канон v1.2: горизонтальный контракт погоды, фазы луны, даты друзей и профиль === */
 /* (преждняя шапка) === Сборка №210А (31.12.2026) — Канон v1.2: чистые подтемы погоды без залипания, контракт Брокгауза на входе, тетрадь вкуса/неприязни и ротация клёва === */
 /* === Сборка №204А (30.12.2026) — Починка погоды, защита парсера вкусов от 2-го лица, исключения словаря и прямой вызов трактира из Лампы-1 === */
@@ -67,7 +68,7 @@
 'use strict';
 
 /* №198 (16.12.2026): блокъ 1 — ножки реле по реестру (zaharPinsForRelay119), полъ аудита снятъ (честная вилка 30–56), щупъ дорожки — только при дежуркѣ наверху и безъ штампа, порогъ словъ 4, якорь «расскажи про X» изъятъ, emitъ: покрытие/входъ */
-const VERSION = 'Сборка №211А (Канонъ v1.2: горизонтальные контракты погоды, фаз луны и мечты)'; /* №204А: номеръ поднятъ по ТЗ №204А */ /* №198А: номеръ поднятъ по ТЗ №198А */ /* №191: номеръ поднятъ по ТЗ №191 */
+const VERSION = 'Сборка №213Б (Канонъ v1.2: сводка «Сегодня», отсечка 1500 мс на file://, барометр и счётчик рожденья)'; /* №204А: номеръ поднятъ по ТЗ №204А */ /* №198А: номеръ поднятъ по ТЗ №198А */ /* №191: номеръ поднятъ по ТЗ №191 */
 const TAG = '[zahar_embed]';
   /* №82: щупъ семантики — zaharEmbedProbe('депеша') → топ-3 интента с баллами */
   window.zaharEmbedProbeBase118 = function (q82) {
@@ -1438,10 +1439,173 @@ function tryHook() {
           /* пул мечты не найденъ — честный провалъ внизъ, Законъ №0 не нарушенъ */
         }
       } catch (eDr211) {}
+      /* №212Б: прямые контракты Лампы-1 — даты друзей, рожденья, барометръ, трактиръ, рыба, «как дела», «на мороз потянуло» (до orig/custom/tales/lex) */
+      var _put212 = function (ans) {
+        var _f212 = (typeof zaharFemFill119 === 'function') ? zaharFemFill119(ans) : ans;
+        var _w212 = (typeof withEpilog === 'function') ? withEpilog(_f212) : _f212;
+        try { window.__zaharLastLayer = 'lamp1-direct212'; } catch (ePut212) {}
+        return _emitGW160(_w212);
+      };
+      /* шаг 264: запись и вывод дат друзей и родных — выше tales и святцев */
+      try {
+        var _qFd212 = String(t || '');
+        var _fd212 = '';
+        if (typeof window.zaharFriendsDates212 === 'function') {
+          try { _fd212 = window.zaharFriendsDates212(_qFd212) || ''; } catch (eFd212) { _fd212 = ''; }
+        }
+        if (String(_fd212).trim()) { return _put212(_fd212); }
+      } catch (eDirect212a) {}
+      /* шаг 262: разговорное «рожденья»/«др» — счётчик дней, не байка про печёные яблоки */
+      try {
+        var _qBd212 = String(t || '');
+        var _bdRe212 = /рожден[иіьяею]|(?:^|[^а-яёіѣ])др(?=$|[^а-яёіѣ])/i;
+        var _bdRe213 = /(?:сколько\s+(?:осталось\s+)?дней\s+до.*рожден[иьяею]|когда\s+(?:мой\s+)?день\s+рожден[иьяею])/i;
+        if ((_bdRe212.test(_qBd212) && /сколько|остал|до\s+моего|до\s+моей/i.test(_qBd212)) || _bdRe213.test(_qBd212)) {
+          var _bd212 = '';
+          if (typeof window.zaharHolidayCount192 === 'function') {
+            try { _bd212 = window.zaharHolidayCount192(_qBd212) || ''; } catch (eHc212) { _bd212 = ''; }
+            if (_bd212 && typeof _bd212.then === 'function') { _bd212 = await _bd212.then(function (rH212) { return rH212; }, function () { return ''; }); }
+          }
+          if (String(_bd212).trim()) { return _put212(_bd212); }
+          try { window.__zaharLamp1Decision154 = { q: _qBd212, route: 'enc', conf: 100, pins: [8], warm: window.__zaharActiveThread154, turn: (window.__zaharTurn59e || 0) }; } catch (eEnc212) {}
+        }
+      } catch (eDirect212b) {}
+      /* шаг 79: барометръ/гигрометръ/термометръ/флюгеръ — словарь, не погода */
+      try {
+        var _qBar212 = String(t || '');
+        if (/^(?:что\s+такое|что\s+за|что\s+значит|как\s+устроен)\s+барометр(?![а-яёіѣ])/i.test(_qBar212)) {
+          var _bar212 = '';
+          if (typeof window.dictAnswer88 === 'function') {
+            try {
+              _bar212 = window.dictAnswer88('что такое барометр');
+              if (_bar212 && typeof _bar212.then === 'function') { _bar212 = await _bar212.then(function (rB212) { return rB212; }, function () { return ''; }); }
+            } catch (eBar88212) { _bar212 = ''; }
+          }
+          if (!String(_bar212 || '').trim() && typeof window.zaharDictArticle126 === 'function') {
+            try {
+              _bar212 = window.zaharDictArticle126('барометр');
+              if (_bar212 && typeof _bar212.then === 'function') { _bar212 = await _bar212.then(function (rB212) { return rB212; }, function () { return ''; }); }
+            } catch (eBar212) { _bar212 = ''; }
+          }
+          if (_bar212 && typeof _bar212 === 'object') { _bar212 = _bar212.text || _bar212.reply || _bar212.message || ''; }
+          if (String(_bar212 || '').trim()) { return _put212(_bar212); }
+          try { window.__zaharLamp1Decision154 = { q: _qBar212, route: 'enc', conf: 100, pins: [8], warm: window.__zaharActiveThread154, turn: (window.__zaharTurn59e || 0) }; } catch (eBarEnc212) {}
+        }
+      } catch (eDirect212c) {}
+      /* шаги 50 и 96: новости трактира — прямой пул, не приглашение на воскресенье */
+      try {
+        var _qTr212 = String(t || '');
+        if (/новост[а-яёіѣ]+\s+в\s+трактир|что\s+нового\s+в\s+трактир/i.test(_qTr212)) {
+          var _pool212 = null;
+          try { if (typeof window.zaharTraktirPool149 === 'function') { _pool212 = window.zaharTraktirPool149(); } } catch (eTrP212) { _pool212 = null; }
+          if (_pool212 == null) {
+            try { _pool212 = window.TRAKTIR_NEWS190 || (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.TRAKTIR_NEWS190) || null; } catch (eTrP212b) { _pool212 = null; }
+          }
+          if (_pool212 && _pool212.length) {
+            var _tPrev212 = window.__zaharTraktirCtx148 || null;
+            var _idx212 = (_tPrev212 && typeof _tPrev212.idx === 'number' && ((window.__zaharTurn59e || 0) - (_tPrev212.turn || 0)) <= 1) ? ((_tPrev212.idx + 1) % _pool212.length) : 0;
+            var _rep212 = String(_pool212[_idx212] || '');
+            if (_rep212.trim()) {
+              try { window.__zaharTraktirCtx148 = { turn: (window.__zaharTurn59e || 0), ts: Date.now(), idx: _idx212 }; } catch (eTrCtx212) {}
+              return _put212(_rep212);
+            }
+          }
+        }
+      } catch (eDirect212d) {}
+      /* шаг 97: «ещё» — следующая реплика трактирных новостей по свежему следу */
+      try {
+        var _qMore212 = String(t || '').trim();
+        if (/^ещ[её]\s*[?!.]*$/i.test(_qMore212)) {
+          var _tCtxM212 = window.__zaharTraktirCtx148;
+          if (_tCtxM212 && ((window.__zaharTurn59e || 0) - (_tCtxM212.turn || 0)) <= 1) {
+            var _poolM212 = null;
+            try { if (typeof window.zaharTraktirPool149 === 'function') { _poolM212 = window.zaharTraktirPool149(); } } catch (eTrPm212) { _poolM212 = null; }
+            if (_poolM212 == null) {
+              try { _poolM212 = window.TRAKTIR_NEWS190 || (window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.TRAKTIR_NEWS190) || null; } catch (eTrPm212b) { _poolM212 = null; }
+            }
+            if (_poolM212 && _poolM212.length) {
+              var _iM212 = (_tCtxM212.idx + 1) % _poolM212.length;
+              var _rM212 = String(_poolM212[_iM212] || '');
+              if (_rM212.trim()) {
+                try { window.__zaharTraktirCtx148 = { turn: (window.__zaharTurn59e || 0), ts: Date.now(), idx: _iM212 }; } catch (eTrCtxM212) {}
+                return _put212(_rM212);
+              }
+            }
+          }
+        }
+      } catch (eDirect212e) {}
+      /* шаг 99: «а у судака/щуки/…» — рыбная цепочка, словарная статья о рыбе исключена */
+      try {
+        var _qFish212 = String(t || '').trim();
+        if (/^а\s+у\s+(?:судак|щук|налим|окун|лещ|сорог|карас|ерш|нельм|хариус|таймен|стерляд|пеляд|яз|елц)/i.test(_qFish212) && typeof window.zaharFishReply === 'function') {
+          try {
+            var _fr212 = window.zaharFishReply('клёв ' + _qFish212);
+            if (_fr212 && typeof _fr212.then === 'function') { _fr212 = await _fr212.then(function (rF212) { return rF212; }, function () { return null; }); }
+            var _fs212 = (_fr212 && typeof _fr212 === 'object') ? (_fr212.text || _fr212.reply || _fr212.message || '') : String(_fr212 || '');
+            if (String(_fs212).trim()) { return _put212(_fs212); }
+          } catch (eFish212) {}
+        }
+      } catch (eDirect212f) {}
+      /* шаг 207: «стоит ли сегодня идти с удочкой» — сводка клёва, не похвала снасти */
+      try {
+        var _qRod212 = String(t || '');
+        if (/стоит\s+ли\s+(?:сегодня\s+)?идти\s+с\s+удочк/i.test(_qRod212) && typeof window.zaharKlevReply === 'function') {
+          try {
+            var _kr212 = window.zaharKlevReply('какой сегодня клёв');
+            if (_kr212 && typeof _kr212.then === 'function') { _kr212 = await _kr212.then(function (rK212) { return rK212; }, function () { return null; }); }
+            var _ks212 = (_kr212 && typeof _kr212 === 'object') ? (_kr212.text || _kr212.reply || _kr212.message || '') : String(_kr212 || '');
+            if (String(_ks212).trim()) { return _put212(_ks212); }
+          } catch (eRod212) {}
+        }
+      } catch (eDirect212g) {}
+      /* шаг 155: «как дела» — пул HOW_ARE до custom (не механика аппарата Юза) */
+      try {
+        var _qHow212 = String(t || '').trim();
+        if (/^(?:как\s+дела|как\s+жизнь|как\s+служба|как\s+поживаешь)[?!.]*$/i.test(_qHow212)) {
+          var _howP212 = null;
+          try { _howP212 = (window.ZAHAR_PHRASES && (window.ZAHAR_PHRASES.HOW_ARE || window.ZAHAR_PHRASES.HOW_ARE_YOU)) || null; } catch (eHow212) { _howP212 = null; }
+          if (_howP212 && _howP212.length) {
+            try { window.__zaharHowTick212 = ((window.__zaharHowTick212 || 0) + 1); } catch (eHowT212) {}
+            var _howS212 = String(_howP212[(window.__zaharHowTick212 - 1) % _howP212.length] || '');
+            if (_howS212.trim()) { return _put212(_howS212); }
+          }
+        }
+      } catch (eDirect212h) {}
+      /* шаг 265: «на мороз потянуло» — фронт погоды по приборам станции */
+      try {
+        var _qMor212 = String(t || '');
+        if (/(?:на\s+мороз\s+потянул|морозом\s+потянул|морозец\s+прижал|стужей\s+потянул|холодом\s+потянул|подмораживает)/i.test(_qMor212) && window.zaharWeatherFront && typeof window.zaharWeatherFront.handle === 'function') {
+          try {
+            var _mor212 = window.zaharWeatherFront.handle(_qMor212);
+            if (_mor212 && typeof _mor212.then === 'function') { _mor212 = await _mor212.then(function (rM212) { return rM212; }, function () { return null; }); }
+            var _morS212 = (_mor212 && typeof _mor212 === 'object') ? (_mor212.text || _mor212.reply || _mor212.message || '') : String(_mor212 || '');
+            if (String(_morS212).trim()) { return _put212(_morS212); }
+          } catch (eMor212) {}
+        }
+      } catch (eDirect212i) {}
+
       /* №210А: односложные «Вчера / Сегодня / Завтра» — всегда сперва zaharTimeFollow102, не пуская въ общий orig */
       try {
         var _tT210 = String(t || '').trim();
         if (_tT210.length <= 22 && /^(?:а\s+)?(?:вчера|сегодня|нынч[еѣ]|завтра|послезавтра)\s*[?!.]*$/i.test(_tT210) && typeof window.zaharTimeFollow102 === 'function') {
+          /* №213Б, шаг 25: «Сегодня/Нынче» после погоды — живая сводка со станціи, не отбойник */
+          try {
+            if (/^(?:а\s+)?(?:сегодня|нынч[еѣ])\s*[?!.]*$/i.test(_tT210)) {
+              var _wxOff213 = null;
+              try { _wxOff213 = window.__zaharTopicCtx102 || null; } catch (eTC213a) { _wxOff213 = null; }
+              if (!_wxOff213 && window.ZaharCanonState && window.ZaharCanonState.topicCtx) { try { _wxOff213 = window.ZaharCanonState.topicCtx; } catch (eTC213b) { _wxOff213 = null; } }
+              if (_wxOff213 && String(_wxOff213.topic || '') === 'weather' && (!String(_wxOff213.sub || '') || String(_wxOff213.sub) === 'general') && window.zaharWeatherFront && typeof window.zaharWeatherFront.answerWeather === 'function') {
+                var _aw213 = window.zaharWeatherFront.answerWeather();
+                var _awR213 = await Promise.resolve(_aw213).then(function (rA213) { return rA213; }, function () { return null; });
+                var _awS213 = (_awR213 && typeof _awR213 === 'object') ? (_awR213.text || _awR213.reply || _awR213.message || '') : String(_awR213 || '');
+                if (String(_awS213).trim()) {
+                  var _awF213 = (typeof zaharFemFill119 === 'function') ? zaharFemFill119(_awS213) : _awS213;
+                  try { window.__zaharLastLayer = 'lamp1-weather-today213'; } catch (eAw213) {}
+                  return _emitGW160(_awF213);
+                }
+              }
+            }
+          } catch (eAwOuter213) {}
           var _tf210 = window.zaharTimeFollow102(t);
           if (_tf210 && typeof _tf210.then === 'function') { _tf210 = await _tf210.then(function (rT210) { return rT210; }, function () { return null; }); }
           var _tfS210 = (_tf210 && typeof _tf210 === 'object') ? (_tf210.text || _tf210.reply || _tf210.message || '') : String(_tf210 || '');
@@ -1562,7 +1726,23 @@ function tryHook() {
       /* №171: orig — дожидаемся слоя (Promise или сразу) */
       /* №172: orig не есть наша же обёртка */
       var layered = (orig !== wrapped && orig !== window.ZAHAR_ASK) ? orig.call(_self154, text) : null;
-      if (layered && typeof layered.then === 'function') {
+      /* №213Б, шаг 226: отсечка 1500 мс на file:// — редкие слова вроде «глуздъ» не висят 4017 мс */
+      if (typeof location !== 'undefined' && location.protocol === 'file:' && layered && typeof layered.then === 'function') {
+        var _race213 = null;
+        try {
+          _race213 = await Promise.race([
+            layered.then(function (r226) { return r226; }, function (e226) { console.warn(TAG, 'слой споткнулся:', e226 && e226.message ? e226.message : e226); return null; }),
+            new Promise(function (res226) { setTimeout(function () { res226('__zaharTimeout213__'); }, 1500); })
+          ]);
+        } catch (eR226) { _race213 = null; }
+        if (_race213 === '__zaharTimeout213__') {
+          var _hr226 = (typeof window.zaharHonestRefusal119 === 'function') ? window.zaharHonestRefusal119(text) : '';
+          if (_hr226 && typeof _hr226.then === 'function') { _hr226 = await _hr226.then(function (r226b) { return r226b; }, function () { return ''; }); }
+          var _hrS226 = (_hr226 && typeof _hr226 === 'object') ? (_hr226.text || _hr226.reply || _hr226.message || '') : String(_hr226 || '');
+          return withEpilog((typeof zaharFemFill119 === 'function') ? zaharFemFill119(_hrS226) : _hrS226);
+        }
+        layered = _race213;
+      } else if (layered && typeof layered.then === 'function') {
         layered = await layered.then(function (rL171) { return rL171; }, function (eL171) {
           console.warn(TAG, 'слой споткнулся:', eL171 && eL171.message ? eL171.message : eL171);
           return null;
@@ -2226,6 +2406,25 @@ window.zaharListener = (function () {
 })();
 /* конвейеръ Лампъ на ходѣ: ЛАМПА-1 → РЕЛЕ → ЛАМПА-2 → АУДИТ → отборъ/подмена */
 window.zaharLampProcess119 = function (q, ans) {
+  /* №212Б, шаг 79: барометръ — словарный поиск прежде конвейера Лампъ */
+  try {
+    var _qBarL212 = String(q || '');
+    if (/^(?:что\s+такое|что\s+за|что\s+значит|как\s+устроен)\s+барометр(?![а-яёіѣ])/i.test(_qBarL212) && typeof window.zaharDictArticle126 === 'function') {
+      var _barL212 = '';
+      try { if (typeof window.dictAnswer88 === 'function') _barL212 = window.dictAnswer88('что такое барометр'); } catch (eBarL88212) { _barL212 = ''; }
+      if (_barL212 && typeof _barL212.then === 'function') { _barL212 = ''; }
+      if (!String(_barL212 || '').trim()) {
+        try { _barL212 = window.zaharDictArticle126('барометр'); } catch (eBarL212) { _barL212 = ''; }
+        if (_barL212 && typeof _barL212.then === 'function') { _barL212 = ''; }
+      }
+      if (_barL212 && typeof _barL212 === 'object') { _barL212 = _barL212.text || _barL212.reply || _barL212.message || ''; }
+      if (String(_barL212 || '').trim()) {
+        return (typeof window.zaharFemFill119 === 'function') ? window.zaharFemFill119(_barL212) : _barL212;
+      }
+      try { window.__zaharLamp1Decision154 = { q: _qBarL212, route: 'enc', conf: 100, pins: [8], warm: window.__zaharActiveThread154, turn: (window.__zaharTurn59e || 0) }; } catch (eBarLEnc212) {}
+    }
+  } catch (eBarGate212) {}
+
   /* №157: приоритет прогретой шины — депеша «(а) завтра» при живом слушателе
      (mag_storm/moon_culm) или при флаге — идет через TimeFollow102 (MAG/кульминация)
      прежде раннего мозга, что глотает «а завтра?» репликой прощания */
@@ -2613,3 +2812,7 @@ try { window.ZAHAR_BUILD = '№208'; window.ZAHAR_VERSION = '№208'; window.ZAH
 
 try { window.ZAHAR_BUILD = '№210'; window.ZAHAR_VERSION = '№210'; window.ZAHAR_EMBED_VERSION = '№210'; } catch (eB210) {}
 try { window.ZAHAR_BUILD = '№211'; window.ZAHAR_VERSION = '№211'; window.ZAHAR_EMBED_VERSION = '№211'; } catch (eB211) {}
+
+try { window.ZAHAR_BUILD = '№212'; window.ZAHAR_VERSION = '№212'; window.ZAHAR_EMBED_VERSION = '№212'; } catch (eB212) {}
+
+try { window.ZAHAR_BUILD = '№213'; window.ZAHAR_VERSION = '№213'; window.ZAHAR_EMBED_VERSION = '№213'; } catch (eB213) {}

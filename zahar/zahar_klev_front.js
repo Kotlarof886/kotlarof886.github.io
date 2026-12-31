@@ -1,3 +1,4 @@
+/* === Сборка №213А (31.12.2026) — Тетрадь имени и неприязни, анти-повтор клёва щуки, экспорт словаря и защита от баек === */
 /* === Сборка №211Б (31.12.2026) — Закрытіе короткой ветки клѣва щуки: контроль по полному итоговому тексту === */
 /* === Сборка №202А (30.12.2026) — Утверждённые пулы Блоков 25–27, починка погоды на file://, тетрадь, Покров и ротация клёва === */
 /* === Сборка №200А (30.12.2026) — Починка погоды и ветра, перенос тетради при смене имени, Пасха/приметы и анти-повтор клёва === */
@@ -764,7 +765,7 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
       if (_lf210 && _fk210 != null && String(_lf210.fish) === _fk210 && (String(_lf210.raw || '') === _t207 || String(_lf210.text || '') === _t207)) { /* №211Б: и по полному итогу */
         var _map210 = (window.__zaharFishAlt210 && typeof window.__zaharFishAlt210 === 'object') ? window.__zaharFishAlt210 : {};
         var _alt210 = _map210[_fk210] ? 1 : 0;
-        if (_alt210 === 0) { var _pr210 = fill('{N}, ' + _t207); if (_pr210 && String(_pr210) !== _t207) { _t207 = _pr210; _map210[_fk210] = 1; } else { _map210[_fk210] = 0; } } /* №211Б: флагъ двигается лишь при дѣйствительной сменѣ */
+        if (_alt210 === 0) { var _pr210 = fill('{N}, ' + _t207); if (_pr210 && String(_pr210) !== _t207) { _t207 = _pr210; _map210[_fk210] = 1; } else { /* №213А (шаг 225): фолбэк — обороты ТЗ, посимвольнаго совпаденія двухъ сосѣднихъ репликъ нѣтъ */ var _rx213 = (window.__zaharFishRot213 || 0) + 1; window.__zaharFishRot213 = _rx213; var _pa213 = 'По сводкѣ на Оби скажу: ', _pb213 = 'По вѣдомости станціи: '; var _px213 = (_rx213 % 2 === 1) ? _pa213 : _pb213; var _tx213 = _px213 + _t207; if (String(_tx213) === String(_lf210.text || '')) { _px213 = (_px213 === _pa213) ? _pb213 : _pa213; _tx213 = _px213 + _t207; } _t207 = _tx213; _map210[_fk210] = 0; } } /* №211Б: флагъ двигается лишь при дѣйствительной сменѣ */
         else { _map210[_fk210] = 0; }
         window.__zaharFishAlt210 = _map210;
       }
@@ -865,3 +866,4 @@ try { window.ZAHAR_BUILD = '№208'; window.ZAHAR_VERSION = '№208'; window.ZAH
 
 try { window.ZAHAR_BUILD = '№210'; window.ZAHAR_VERSION = '№210'; window.ZAHAR_EMBED_VERSION = '№210'; } catch (eB210) {}
 try { window.ZAHAR_BUILD = '№211'; window.ZAHAR_VERSION = '№211'; window.ZAHAR_EMBED_VERSION = '№211'; } catch (eB211) {}
+try { window.ZAHAR_BUILD = '№213'; window.ZAHAR_VERSION = '№213'; window.ZAHAR_EMBED_VERSION = '№213'; } catch (eB213) {}
