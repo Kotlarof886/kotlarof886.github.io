@@ -1,3 +1,4 @@
+/* === Сборка №211Б (31.12.2026) — Железный контракт погоды, «рожденья», даты друзей и стыки ОТК === */
 /* === Сборка №210Б (31.12.2026) — Железный контракт 6 погодных цепочек, словарь барометра и стыки ОТК === */
 /* === Сборка №208Б (31.12.2026) — Полный комплект ОТК 208Б === */
 /* === Сборка №198Б (30.12.2026) — Канон v1.1: удаление шимов астрономии + закрытие 7 пунктов отчёта Наблюдателя === */
@@ -1507,10 +1508,44 @@ var Z120_BEAST_MINI120 = {
 var SALARY_MODEST_147_FB = [ /* №169: резервъ очищенъ — живой текстъ въ zahar_phrases.js (SALARY_MODEST_147) */
   '[Резервъ пула — см. zahar_phrases.js]'
 ];
+/* №211Б П.1: гейт односложных вчера/сегодня/завтра при погодном/геомагнитном контексте — не в календарь */
+window.__zaharWeatherGate211 = function (q211) {
+  try {
+    var _qg211 = String(q211 || '').toLowerCase();
+    if (!/(?:^|[^а-яёіѣ])(?:а\s+)?(?:вчера|сегодня|завтра)(?![а-яёіѣ])/.test(_qg211)) return null;
+    var _tc211 = window.__zaharTopicCtx102;
+    var _wt211 = window.__zaharWxTopic;
+    var _tn211 = (window.__zaharTurn59e || 0);
+    var _on211 = (_tc211 && _tc211.topic === 'weather') || (_wt211 && (_tn211 - Number(_wt211.turn || 0)) <= 1);
+    if (!_on211) return null;
+    if (typeof window.zaharTimeFollow102 === 'function') {
+      try { var _o211 = window.zaharTimeFollow102(q211); if (_o211) return String(_o211); } catch (eTF211g) {}
+    }
+    return null;
+  } catch (eG211) { return null; }
+};
 function zaharOuterPre103(q) {
   window.__zaharChatHandled155 = true; /* №155.2: отвѣтъ выдалъ chat — не brain */
   try { if (window.ZaharCanonState && window.ZaharCanonState.normalizeInput) q = window.ZaharCanonState.normalizeInput(q); } catch (eNz166b) {} /* №166: единый входъ */
   /* №203Б: приоритет нити трактира — уже въ базѣ №201Б (ОТК шагъ 93, ветка съ роднымъ ответчикомъ въ самом верху pre103) — дубль не ставим */
+  /* №211Б П.3: даты друзей — ВЫШЕ святцев (Крещеніе 19 января не перехватывает) */
+  try {
+    if (typeof window.zaharFriendsDates211 === 'function') { try { window.zaharFriendsDates211(q); } catch (eFD211i) {} }
+    if (window.__zaharFriendsReply211) return String(window.__zaharFriendsReply211);
+  } catch (eFr211) {}
+  /* №211Б П.4: стужа-реакция — гость о морозе на улице, станція ниже -10°С */
+  try {
+    if (!/\?/.test(String(q)) &&
+        /(?:^|[^а-яёіѣ])(?:на\s+улиц[ѣе]|за\s+окномъ|на\s+двор[ѣе]|нынче)(?![а-яёіѣ]).*(?:морозн|холодн|стуж|лют)/i.test(String(q)) &&
+        window.zaharWeatherFront && typeof window.zaharWeatherFront.z75tempValue === 'function') {
+      var _t211f = window.zaharWeatherFront.z75tempValue();
+      if (typeof _t211f === 'number' && !isNaN(_t211f) && _t211f < -10) {
+        return 'Истинно такъ, {N}: на станціи нашей сейчасъ ' + Math.round(_t211f) + '°С — морозъ крѣпкій, самый сибирскій!';
+      }
+    }
+  } catch (eFs211) {}
+  /* №211Б П.1: односложные вчера/сегодня/завтра — при погодном контексте не в календарь */
+  try { var _wg211 = window.__zaharWeatherGate211(q); if (_wg211) return _wg211; } catch (eWg211) {}
   /* №203Б: разбор вкуса, неприязни и питомца — прежде словарнаго поиска и погоднаго стража */
   var _grab203 = null;
   try { _grab203 = (!/\?/.test(String(q)) && !/(?:^|[^а-яёіѣ])(?:чего|что|какой|какая)(?![а-яёіѣ])/i.test(String(q)) && typeof window.zaharProfileGrab203 === 'function') ? window.zaharProfileGrab203(q) : null; } catch (eGrab203) { _grab203 = null; } /* №204Б шаги 250-251: въ вопросахъ вкуса grabъ не переписываетъ неприязнь словомъ «чего» */
@@ -2676,7 +2711,7 @@ try {
       } catch (eBR138) {}
       return d138;
     };
-    var _bq138 = /(?:когда|какого\s+числа|помниш[ьъ]?\s+ли)\s+(?:у\s+меня\s+|мой\s+)?день\s+рожден[иіяе]/i.test(low);
+    var _bq138 = /(?:когда|какого\s+числа|помниш[ьъ]?\s+ли)\s+(?:у\s+меня\s+|мой\s+)?(?:день\s+рожден[иіьяею]|(?:^|[^а-яёіѣ])др(?=$|[^а-яёіѣ]))/i.test(low);
     var _bctx138 = window.__zaharTopicCtx102;
     var _bNum138 = !!(_bctx138 && _bctx138.topic === 'birthday' && ((window.__zaharTurn59e || 0) - (_bctx138.turn || 0)) <= 1 && /(?:^|[^а-я])какого\s+числа/i.test(low));
     var _kinB165 = /(?:жены?|муж|сын|доч|брат|сестр)/.test(low) || /(?:^|[^а-яёіѣ])(?:анн|андре|виктор|мари|петр|олег|ирин|ельен)/i.test(low); /* №165: имя/родня — не личный день рождения */
@@ -5819,7 +5854,7 @@ var STAZH190 = (function () { try { return (window.ZAHAR_PHRASES && window.ZAHAR
         if (/что\s+такое/.test(nn || '')) return null;
         if (/(?:^|[^а-я])(?:пью|пил|попил|попивал|люблю|нрав|отведал)/.test(nn || '')) { try { window.__zaharTeaCtx193 = (window.__zaharTurn59e || 0); } catch (eTea193b) {} return fill(pick(TEA)); }
         return fill(zaharTeaPick189()); } },
-    { re: /(день|числ|дат|календар|какой год|какой месяц)/, run: answerDate },
+    { re: /(день|числ|дат|календар|какой год|какой месяц)/, run: function (qAd211, nAd211) { try { var _gAd211 = window.__zaharWeatherGate211(qAd211); if (_gAd211) return _gAd211; } catch (eAd211) {} return answerDate(); } },
     { re: /(?:^|[^а-я])(?:как\s+(?:тебя|вас)\s+по\s+отчеству|какое\s+(?:твое|ваше)\s+отчество|по\s+отчеству\s+(?:ты|вы))/i, run: function () { awaitingJob = false; return fill(window.ZAHAR_PHRASES && window.ZAHAR_PHRASES.myPatronymic15 ? window.ZAHAR_PHRASES.myPatronymic15() : 'Захаръ Давыдовичъ, сударь — такъ въ казенныхъ бумагахъ и записано.'); } }, /* №93 */
     { re: /(кто ты|кто вы|ты кто|(тебя|вас)\s+(?:как[ъь]?\s+)?[зз]ову?т[а-я]*|зову?[ть]?\s+(тебя|вас)|твое имя|как твое имя|как фамилия|твоя фамилия|представ)/,
       run: function () {
@@ -7282,7 +7317,7 @@ var _k74t = null; try { _k74t = zaharKlevReply(_shM); } catch (eK74t) { _k74t = 
     }
     /* №60.0а: «а завтра?» — завтрашній день недели, дата и святцы */
     if (/((что|какой|какое|какого|какая|какова|какои|какія)\s+завтра|завтра\s+(что|какой|какое|какого|какая|какои|какія|число|день|дата)|(^|[^а-я])завтра\s*\?|(^|[^а-я])(а\s+)?завтра\s*[?!]?$)/.test(_shM) && !/праздник|до завтра|на завтра|пойдем|пойдемъ|сходим|пошли|(?:(?:^|[^а-я])охот)|на лос|на за[йя]|(?:(?:^|[^а-я])(рыбачит|рыбалк|удочк|кл[еѣ]в|клев|совет))|завтрак|давлен|барометр|влажн|сырост/.test(_shM) /* №104 п.3: влажность на завтра — къ zaharGuard75Wx, не къ календарю завтра */
-        && !(window.__zaharWxTopic && window.zaharFresh125(window.__zaharWxTopic, 180000) && /^(?:hum|pr|prc|press|osad|wind)$/.test(String(window.__zaharWxTopic.k || ''))) /* №130-3: свежая погодная тема — не календарёмъ */
+        && !(window.__zaharWxTopic && window.zaharFresh125(window.__zaharWxTopic, 180000) && /^(?:hum|pr|prc|press|osad|wind|temp|general|mag_storm|magnit)$/.test(String(window.__zaharWxTopic.k || ''))) /* №130-3: свежая погодная тема — не календарёмъ */
         && !(window.__zaharForceListener157 === true || (window.__zaharListener125 && window.__zaharListener125.sub && ['mag_storm','moon_culm','hum','prec','pr'].indexOf(String(window.__zaharListener125.sub)) >= 0)) /* №157: приоритет слушателя — депеша не глотается датником */
 ) {
       var _tm59 = new Date(); _tm59.setDate(_tm59.getDate() + 1);
@@ -7610,7 +7645,7 @@ var _dC101 = new Date();
         } else {
           /* №100 блокъ 6: день рождения — не весточка: въ полку due (ultimativeNote98) */
           try {
-            if (/(?:^|[^а-яё])(?:день\s+рожден[иіяе]|родил[аи]сь?)/.test(_s136)) {
+            if (/(?:^|[^а-яё])(?:день\s+рожден[иіьяею]|(?:^|[^а-яёіѣ])др(?=$|[^а-яёіѣ])|родил[аи]сь?)/.test(_s136)) {
               try { if (window.ZAHAR_PROFILE && typeof window.ZAHAR_PROFILE.noteUltimate98 === 'function') window.ZAHAR_PROFILE.noteUltimate98(q); } catch (eBD136a) {}
               var _bdm136 = _s136.match(/(\d{1,2})\s*([а-яё]+)/);
               var _bdTxt136 = 'Въ тетрадку вписалъ, {N} — поздравить не забуду.';
@@ -12431,3 +12466,4 @@ try { window.ZAHAR_BUILD = '№206'; window.ZAHAR_VERSION = '№206'; window.ZAH
 try { window.ZAHAR_BUILD = '№207'; window.ZAHAR_VERSION = '№207'; window.ZAHAR_EMBED_VERSION = '№207'; } catch (eB207) {}
 try { window.ZAHAR_BUILD = '№208'; window.ZAHAR_VERSION = '№208'; window.ZAHAR_EMBED_VERSION = '№208'; } catch (eB208) {}
 try { window.ZAHAR_BUILD = '№210'; window.ZAHAR_VERSION = '№210'; window.ZAHAR_EMBED_VERSION = '№210'; } catch (eB210) {} /* №210Б */
+try { window.ZAHAR_BUILD = '№211'; window.ZAHAR_VERSION = '№211'; window.ZAHAR_EMBED_VERSION = '№211'; } catch (eB211) {} /* №211Б */

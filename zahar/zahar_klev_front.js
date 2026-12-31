@@ -1,4 +1,4 @@
-/* === Сборка №210А (31.12.2026) — Канон v1.2: чистые подтемы погоды без залипания, контракт Брокгауза на входе, тетрадь вкуса/неприязни и ротация клёва === */
+/* === Сборка №211Б (31.12.2026) — Закрытіе короткой ветки клѣва щуки: контроль по полному итоговому тексту === */
 /* === Сборка №202А (30.12.2026) — Утверждённые пулы Блоков 25–27, починка погоды на file://, тетрадь, Покров и ротация клёва === */
 /* === Сборка №200А (30.12.2026) — Починка погоды и ветра, перенос тетради при смене имени, Пасха/приметы и анти-повтор клёва === */
 /* === Сборка №197 (29.12.2026) — Канон v1.1 (реестр zahar_relays_registry.json + контракт сигнала + packet_prep) + закрытие отчёта Наблюдателя (v8.4) === */
@@ -702,6 +702,7 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
       }
       window.__zaharLastFishOut200 = { fish: fi.s, text: out };
     } catch (eAF200) {}
+    var _preTailLen211 = out.length; /* №211Б (шаг 225): граница хвоста-совета для контроля по полному итогу */
     if (allBad && d.days[0].top && d.days[0].top.length) {
       var best = d.days[0].top[0];
       var bn = best.n || best.name || '';
@@ -728,6 +729,19 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
         }
       }
     }
+    /* №211Б (шаг 225): контроль по полному итоговому тексту (включая хвост-совет) —
+       два вопроса о той же рыбѣ подрядъ никогда не даютъ идентичную строку */
+    try {
+      var _tail211 = out.slice(_preTailLen211 || 0);
+      var _lf211 = (window.__zaharLastFishOut211 && typeof window.__zaharLastFishOut211 === 'object') ? window.__zaharLastFishOut211 : null;
+      if (_lf211 && String(_lf211.fish) === fi.s && _lf211.text === out) {
+        if (_ri200 >= 0 && body.length > 1) {
+          var _out211 = femizeOut(fill(body[(_ri200 + 1) % body.length]));
+          if (_out211 && _out211 !== out) out = _out211 + _tail211; /* перестройка зачина, хвостъ съхранёнъ */
+        }
+      }
+      window.__zaharLastFishOut211 = { fish: fi.s, text: out };
+    } catch (eAF211) {}
     return out;
   }
 
@@ -747,11 +761,11 @@ var _tmr74 = /(?:^|[^а-я])послезавтра/.test(s) ? 2 : (/(?:^|[^а-я
       var _fk210 = (_fi207 != null) ? String(_fi207) : null;
       var _lf210 = (window.__zaharLastFishOut210 && typeof window.__zaharLastFishOut210 === 'object') ? window.__zaharLastFishOut210 : null;
       var _raw210 = _t207;
-      if (_lf210 && _fk210 != null && String(_lf210.fish) === _fk210 && String(_lf210.raw || '') === _t207) {
+      if (_lf210 && _fk210 != null && String(_lf210.fish) === _fk210 && (String(_lf210.raw || '') === _t207 || String(_lf210.text || '') === _t207)) { /* №211Б: и по полному итогу */
         var _map210 = (window.__zaharFishAlt210 && typeof window.__zaharFishAlt210 === 'object') ? window.__zaharFishAlt210 : {};
         var _alt210 = _map210[_fk210] ? 1 : 0;
-        if (_alt210 === 0) { var _pr210 = fill('{N}, ' + _t207); if (_pr210 && String(_pr210) !== _t207) _t207 = _pr210; }
-        _map210[_fk210] = (_alt210 === 0) ? 1 : 0;
+        if (_alt210 === 0) { var _pr210 = fill('{N}, ' + _t207); if (_pr210 && String(_pr210) !== _t207) { _t207 = _pr210; _map210[_fk210] = 1; } else { _map210[_fk210] = 0; } } /* №211Б: флагъ двигается лишь при дѣйствительной сменѣ */
+        else { _map210[_fk210] = 0; }
         window.__zaharFishAlt210 = _map210;
       }
       window.__zaharLastFishOut210 = { fish: _fi207, text: _t207, raw: _raw210 };
@@ -850,3 +864,4 @@ try { window.ZAHAR_BUILD = '№207'; window.ZAHAR_VERSION = '№207'; window.ZAH
 try { window.ZAHAR_BUILD = '№208'; window.ZAHAR_VERSION = '№208'; window.ZAHAR_EMBED_VERSION = '№208'; } catch (eB208) {}
 
 try { window.ZAHAR_BUILD = '№210'; window.ZAHAR_VERSION = '№210'; window.ZAHAR_EMBED_VERSION = '№210'; } catch (eB210) {}
+try { window.ZAHAR_BUILD = '№211'; window.ZAHAR_VERSION = '№211'; window.ZAHAR_EMBED_VERSION = '№211'; } catch (eB211) {}

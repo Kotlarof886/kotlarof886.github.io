@@ -1,4 +1,4 @@
-/* === Сборка №205А (31.12.2026) — Таймаут 1500 мс на file://, обзор звёзд на Шине 6, осадки/метель и профиль питомца === */
+/* === Сборка №211А (31.12.2026) — Канон v1.2: горизонтальный контракт погоды, фазы луны, даты друзей и профиль === */
 /* === Сборка №198А (29.12.2026) — Канон v1.1: Лампа-1, астрономия на Шине 6 и замки dict/profile === */
 /* === Хотфиксъ №140.1 «Телеграфъ Барнаулъ 1896» (20.12.2026): звѣздная нить — узоръ «А какія сейчас видны» (видн[оыа], якорь на строку) и слушатель строго по счётчику ходовъ __zaharTurn59e; вѣтка «созвѣздія какія» сохранена. === */
 /* ============================================================
@@ -1087,7 +1087,52 @@ var MNT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_S
   function zaharCulmReply136(q) { /* №198А: паспортный замок Шины 6 */ try { if (window.zaharBusOpen && !window.zaharBusOpen(6)) return null; } catch (eP6198A) {} return ZaharCulmReply136Core(q); }
   function moonFull70() { return moonFull70Core(); }
   function moonNew77() { return moonNew77Core(); }
-  function zaharSkyGuard77(q) { /* №198А: паспортный замок Шины 6 */ try { if (window.zaharBusOpen && !window.zaharBusOpen(6)) return null; } catch (eP6198B) {} return ZaharSkyGuard77Core(q); }
+    /* №211А (Раздел II П.1): ближайшее будущее новолуніе и полнолуніе по синодическому мѣсяцу (формула ТЗ) */
+  function zaharMoonDates211Core(q) {
+    try {
+      var _syn211 = 29.53058867;
+      var _ref211 = Date.UTC(2000, 0, 6, 18, 14, 0);
+      var _now211 = new Date();
+      var _nowMs211 = _now211.getTime();
+      var _d211 = (_nowMs211 - _ref211) / 86400000;
+      var _k211 = Math.floor(_d211 / _syn211);
+      var _f211 = _d211 / _syn211 - _k211;
+      function _next211(_phase211) {
+        var _to211 = (_phase211 - _f211 + 1) % 1;
+        if (_to211 < 1 / _syn211) _to211 += 1; /* строго будущійе даты */
+        var _res211 = new Date(_nowMs211 + Math.round(_to211 * _syn211 * 86400000));
+        return { d: _res211, days: Math.round(_to211 * _syn211) };
+      }
+      var _new211 = _next211(0);
+      var _full211 = _next211(0.5);
+      var _MN211 = ['января','февраля','марта','апрѣля','мая','іюня','іюля','августа','сентября','октября','ноября','декабря'];
+      var _fmt211 = function (_r211) {
+        return _r211.d.getDate() + '-го ' + _MN211[_r211.d.getMonth()];
+      };
+      var _q211 = String(q || '').toLowerCase();
+      var _askNew211 = /новолун/i.test(_q211);
+      var _days211 = function (_n211) {
+        var _w211 = _n211 === 1 ? 'день' : (_n211 < 5 ? 'дня' : 'дней');
+        return 'черезъ ' + _n211 + ' ' + _w211;
+      };
+      var _out211;
+      if (_askNew211) {
+        _out211 = 'По астрономическому мѣсяцеслову, {N}, ближайшее новолуніе ожидается ' + _fmt211(_new211) + ' (' + _days211(_new211.days) + '), а полнолуніе — ' + _fmt211(_full211) + '.';
+      } else {
+        _out211 = 'По астрономическому мѣсяцеслову, {N}, ближайшее полнолуніе ожидается ' + _fmt211(_full211) + ' (' + _days211(_full211.days) + '), а новолуніе — ' + _fmt211(_new211) + '.';
+      }
+      return _out211;
+    } catch (eMoon211) { return null; }
+  }
+  var zaharMoonDates211Fill = (typeof window.zaharFemFill119 === 'function') ? window.zaharFemFill119 : null;
+  window.zaharMoonDates211 = function (q) {
+    var _raw211 = zaharMoonDates211Core(q);
+    if (_raw211 == null) return null;
+    try { if (zaharMoonDates211Fill) return zaharMoonDates211Fill(_raw211); } catch (eMf211) {}
+    return String(_raw211).replace('{N}', '');
+  };
+
+function zaharSkyGuard77(q) { /* №198А: паспортный замок Шины 6 */ try { if (window.zaharBusOpen && !window.zaharBusOpen(6)) return null; } catch (eP6198B) {} if (/(?:^|[^а-яёіѣ])(?:новолун|полнолун)/i.test(String(q || ''))) { var _md211 = window.zaharMoonDates211(q); if (_md211) return _md211; } return ZaharSkyGuard77Core(q); }
 
   /* №198А: паспортная саморегистрация реле Шины 6 (stars_198) через очередь __zaharPendingRelays —
      работает при любом порядке загрузки скриптов; Лампа-1 разбирает очередь перед проходом дверей */
@@ -1120,4 +1165,4 @@ var MNT111 = (function () { try { return (window.ZAHAR_SHELVES && window.ZAHAR_S
   try { window.ZAHAR_STARS_172 = true; } catch (eE172f) {} /* маркеръ реле */
 })();
 try { window.ZAHAR_BUILD = '№198А'; } catch (eB198) {}
-try { window.ZAHAR_BUILD = '№205'; window.ZAHAR_VERSION = '№205'; window.ZAHAR_EMBED_VERSION = '№205'; } catch (eB205) {}
+try { window.ZAHAR_BUILD = '№205'; window.ZAHAR_VERSION = '№205'; window.ZAHAR_EMBED_VERSION = '№205'; } catch (eB205) {} try { window.ZAHAR_BUILD = '№211'; window.ZAHAR_VERSION = '№211'; window.ZAHAR_EMBED_VERSION = '№211'; } catch (eB211) {}

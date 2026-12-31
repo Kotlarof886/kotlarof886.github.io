@@ -1,4 +1,5 @@
-/* === Сборка №210А (31.12.2026) — Канон v1.2: чистые подтемы погоды без залипания, контракт Брокгауза на входе, тетрадь вкуса/неприязни и ротация клёва === */
+/* === Сборка №211А (31.12.2026) — Канон v1.2: горизонтальный контракт погоды, фазы луны, даты друзей и профиль === */
+/* === Сборка №209А (31.12.2026) — Канон v1.2: подтема давления 'pr', профиль вкуса/неприязни и имени, ротация клёва и изоляция custom по Шине 8 === */
 /* === Сборка №204А (30.12.2026) — Починка погоды, защита парсера вкусов от 2-го лица, исключения словаря и прямой вызов трактира из Лампы-1 === */
 /* === Сборка №203Б (30.12.2026) — Вшивка 5 пулов Блоков 25–27, парсер вкуса/питомца, приоритет трактира и закрытие ОТК === */
 /* === Сборка №199А (30.12.2026) — Синхронизация тетради, праздники и приметы, анти-повтор клёва и орфография реки === */
@@ -2551,7 +2552,7 @@ try {
           } catch (eJ150) {}
           /* День рождения — в due */
           try {
-            var _b98m = clLow.match(/(?:родился|родилась|день\s+рождения)\s+(\d{1,2})\s+(январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр)/i);
+            var _b98m = clLow.match(/(?:родился|родилась|день\s+рожден[иьяею]|(?:^|[^а-яеёіѣ])др(?=$|[^а-яеёіѣ]))\s+(\d{1,2})\s+(январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр)/i);
             if (_b98m) {
               var _bm98n = ULT98_MONTH_NUM[_b98m[2].replace(/[йя]$/, '')];
               if (_bm98n) {
@@ -2825,15 +2826,45 @@ try {
         if (!_w) return _w;
         return _w.replace(/(^|[^а-яеіѣ])(из|в|с|к|по|без|у|на|для)(\s)/g, '$1$2ъ$3');
       };
-      if (_hd203) {
+      /* №211А (Раздел II П.3): памятныя даты друзей и близких — прежде вкусо-неприязни, приоритет выше святцев */
+      try {
+        var _fdT211 = String(_s203).replace(/(?:^|[^а-яёіѣ])др(?=$|[^а-яёіѣ])/i, ' день рожденья ');
+        var _fdA211 = _fdT211.match(/(?:запиши(?:\s+что)?\s+)?у\s+(?:моего\s+друга\s+|моей\s+подруги\s+|моего\s+|моей\s+)?([А-ЯЁІѢа-яёіѣ-]{2,24})\s+(\d{1,2})\s+(январ[яь]|феврал[яь]|март[а]?|апрел[яь]|ма[яй]|июн[яь]|июл[яь]|август[а]?|сентябр[яь]|октябр[яь]|ноябр[яь]|декабр[яь])\s+(?:день\s+рожден[иьяею]|именин[ы]?)/i);
+        var _fdB211 = _fdT211.match(/(?:запиши(?:\s+что)?\s+)?у\s+(?:моего\s+друга\s+|моей\s+подруги\s+|моего\s+|моей\s+)?([А-ЯЁІѢа-яёіѣ-]{2,24})\s+(?:день\s+рожден[иьяею]|именин[ы]?)\s+(\d{1,2})\s+(январ[яь]|феврал[яь]|март[а]?|апрел[яь]|ма[яй]|июн[яь]|июл[яь]|август[а]?|сентябр[яь]|октябр[яь]|ноябр[яь]|декабр[яь])/i);
+        var _fdm211 = _fdA211 || _fdB211;
+        if (_fdm211 && _fdm211[1] && _fdm211[2] && _fdm211[3]) {
+          var _fdWho211 = _jz203(_cz203(_fdm211[1]));
+          var _fdDay211 = parseInt(_fdm211[2], 10);
+          var _fdKind211 = /рожден/.test(_fdm211[0]) ? 'день рожденія' : 'именіны';
+          var _FDG211 = { 'январ': 'января', 'феврал': 'февраля', 'март': 'марта', 'апрел': 'апрѣля', 'ма': 'мая', 'июн': 'іюня', 'июл': 'іюля', 'август': 'августа', 'сентябр': 'сентября', 'октябр': 'октября', 'ноябр': 'ноября', 'декабр': 'декабря' };
+          var _fdMoRaw211 = String(_fdm211[3]).toLowerCase().replace(/[яь]$/, '');
+          var _fdMonth211 = _FDG211[_fdMoRaw211] || (_fdMoRaw211 + 'а');
+          if (_fdWho211 && _fdDay211 >= 1 && _fdDay211 <= 31 && _fdMonth211) {
+            if (!p.friendsDates || !p.friendsDates.push) p.friendsDates = [];
+            var _fdDup211 = false;
+            for (var _fdi211 = 0; _fdi211 < p.friendsDates.length; _fdi211++) {
+              var _fde211 = p.friendsDates[_fdi211];
+              if (_fde211 && String(_fde211.who || '').toLowerCase() === String(_fdWho211).toLowerCase() && Number(_fde211.day) === _fdDay211 && String(_fde211.month || '') === _fdMonth211) { _fdDup211 = true; break; }
+            }
+            if (!_fdDup211) {
+              p.friendsDates.push({ who: _fdWho211, day: _fdDay211, month: _fdMonth211, kind: _fdKind211, ts: Date.now() });
+              out.saved.push('friendsDates'); _changed203 = true;
+              window.__zaharFriendsReply211 = 'Записалъ въ тетрадку на строгомъ учетѣ, {N}: у ' + _fdWho211 + ' ' + _fdDay211 + '-го ' + _fdMonth211 + ' — ' + _fdKind211 + '!';
+            }
+          }
+        }
+      } catch (eFd211) {}
+      if (_hd203) { /* №211А: запись неприязни безусловная — шаги 251/256-257 */
         var _dv203 = _tailAfter(/(?:терпеть\s+не\s+могу|не\s+могу\s+терпеть|не\s+переношу|ненавижу|не\s+люблю)[^а-яе]{0,12}((?:[а-яе]+\s+){0,2}[а-яе]+)/);
         if (_dv203 && !/^(?:и|да|но|а|что|это|такое|очень|просто|сильно|не|ничего|вот|же|тоже|ну)$/i.test(_dv203)) {
           if (!p.dislikes || !p.dislikes.push) p.dislikes = [];
-          var _dd210 = false;
-          for (var _di210 = 0; _di210 < p.dislikes.length; _di210++) { if (String((p.dislikes[_di210] && p.dislikes[_di210].val) || '') === String(_dv203)) { _dd210 = true; break; } }
-          if (!_dd210) p.dislikes.push({ val: _dv203, ts: Date.now() });
+          var _dup211 = false;
+          for (var _di211 = 0; _di211 < p.dislikes.length; _di211++) {
+            if (String((p.dislikes[_di211] && p.dislikes[_di211].val) || '').toLowerCase() === String(_dv203).toLowerCase()) { _dup211 = true; break; }
+          }
+          if (!_dup211) { p.dislikes.push({ val: _dv203, ts: Date.now() }); out.saved.push('dislike'); } /* №211А: безусловная запись съ дедупликаціей */
           p.dislike = _dv203;
-          out.dislike = _dv203; out.saved.push('dislike'); _changed203 = true;
+          out.dislike = _dv203; _changed203 = true; _changed203 = true;
         }
       }
       if (_hl203) {
@@ -2912,7 +2943,23 @@ function hookAsk() {
     var th = '';
     try { noteVisitIfNeeded(); noteManner(String(q || '')); th = noteTheme(String(q || '')); } catch (e) {}
     try { ZaharAnchors13(String(q || '')); } catch (eAnc13) {}
+    try { window.__zaharFriendsReply211 = null; } catch (eFrC211) {} /* №211А: очистка флага подъ ходомъ */
     var res = orig.apply(this, arguments);
+    /* №211А (Раздел II П.3): подтверждение памяти датъ друзей — выше всякихъ репликъ Лампы-1 */
+    try {
+      if (window.__zaharFriendsReply211) {
+        var _fr211 = String(window.__zaharFriendsReply211);
+        window.__zaharFriendsReply211 = null;
+        if (_fr211) {
+          var _pn211 = (function () { try { var _p211 = get(); var _w211 = (_p211 && _p211.name && String(_p211.name).trim()) || String(window.ZAHAR_USER_NAME || '').trim(); return _w211 ? String(_w211).trim().split(/\s+/)[0] : '{N}'; } catch (eFrN211) { return '{N}'; } })();
+          var _ft211 = _fr211.split('{N}').join(_pn211);
+          if (res && typeof res.then === 'function') {
+            return res.then(function (out211) { try { return String(out211 || '').trim() ? _ft211 : _ft211; } catch (eFrO211) { return _ft211; } }, function () { return _ft211; });
+          }
+          return _ft211;
+        }
+      }
+    } catch (eFr211) {}
     if (!th && res && typeof res.then === 'function') {
       res.then(function () { try { semanticTheme(q); } catch (e3) {} }, function () {});
     }
@@ -3385,5 +3432,4 @@ try { window.ZAHAR_BUILD = '№205'; window.ZAHAR_VERSION = '№205'; window.ZAH
 try { window.ZAHAR_BUILD = '№208'; window.ZAHAR_VERSION = '№208'; window.ZAHAR_EMBED_VERSION = '№208'; } catch (eB208) {}
 
 try { window.ZAHAR_BUILD = '№209'; window.ZAHAR_VERSION = '№209'; window.ZAHAR_EMBED_VERSION = '№209'; } catch (eB209) {}
-
-try { window.ZAHAR_BUILD = '№210'; window.ZAHAR_VERSION = '№210'; window.ZAHAR_EMBED_VERSION = '№210'; } catch (eB210) {}
+try { window.ZAHAR_BUILD = '№211'; window.ZAHAR_VERSION = '№211'; window.ZAHAR_EMBED_VERSION = '№211'; } catch (eB211) {}

@@ -1,4 +1,5 @@
-/* === Сборка №210А (31.12.2026) — Канон v1.2: чистые подтемы погоды без залипания, контракт Брокгауза на входе, тетрадь вкуса/неприязни и ротация клёва === */
+/* === Сборка №211А (31.12.2026) — Канон v1.2: горизонтальный контракт погоды, фазы луны, даты друзей и профиль === */
+/* (преждняя шапка) === Сборка №210А (31.12.2026) — Канон v1.2: чистые подтемы погоды без залипания, контракт Брокгауза на входе, тетрадь вкуса/неприязни и ротация клёва === */
 /* === Сборка №204А (30.12.2026) — Починка погоды, защита парсера вкусов от 2-го лица, исключения словаря и прямой вызов трактира из Лампы-1 === */
 /* === Сборка №203А (30.12.2026) — Температура воды на Шине 7, погода без NaN и 5 пулов Блоков 25–27 === */
 /* === Сборка №198Б (30.12.2026) — Канон v1.1: удаление шимов астрономии + закрытие 7 пунктов отчёта Наблюдателя === */
@@ -66,7 +67,7 @@
 'use strict';
 
 /* №198 (16.12.2026): блокъ 1 — ножки реле по реестру (zaharPinsForRelay119), полъ аудита снятъ (честная вилка 30–56), щупъ дорожки — только при дежуркѣ наверху и безъ штампа, порогъ словъ 4, якорь «расскажи про X» изъятъ, emitъ: покрытие/входъ */
-const VERSION = 'Сборка №210А (Канонъ v1.2: чистые подтемы погоды без залипания, контракт Брокгауза на входе и профиль)'; /* №204А: номеръ поднятъ по ТЗ №204А */ /* №198А: номеръ поднятъ по ТЗ №198А */ /* №191: номеръ поднятъ по ТЗ №191 */
+const VERSION = 'Сборка №211А (Канонъ v1.2: горизонтальные контракты погоды, фаз луны и мечты)'; /* №204А: номеръ поднятъ по ТЗ №204А */ /* №198А: номеръ поднятъ по ТЗ №198А */ /* №191: номеръ поднятъ по ТЗ №191 */
 const TAG = '[zahar_embed]';
   /* №82: щупъ семантики — zaharEmbedProbe('депеша') → топ-3 интента с баллами */
   window.zaharEmbedProbeBase118 = function (q82) {
@@ -1279,6 +1280,7 @@ window.zaharExecuteListener160 = function (q, lis) {
     var _ans160 = null;
     if (_route160 === 'weather' || _route160 === 'sky') {
       try { window.__zaharTopicCtx102 = { topic: lis.route, sub: _sub160, ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eCtx160) {}
+      try { /* №211А: железный контекст погоды — ZaharCanonState и слушатель */ if (lis.route === 'weather') { if (window.ZaharCanonState) window.ZaharCanonState.topicCtx = { topic: 'weather', sub: _sub160, turn: (window.__zaharTurn59e || 0) }; if (window.zaharListener && typeof window.zaharListener.setSub === 'function' && _sub160) window.zaharListener.setSub(_sub160, { ownerId: 'state-machine' }); } } catch (eCtx211b) {}
       _ans160 = (typeof window.zaharTimeFollow102 === 'function') ? window.zaharTimeFollow102(q) : null;
     } else if (_route160 === 'klev') {
       try { window.__zaharTopicCtx102 = { topic: 'klev', sub: _sub160, ts: Date.now(), turn: (window.__zaharTurn59e || 0) }; } catch (eCtx160b) {}
@@ -1393,6 +1395,49 @@ function tryHook() {
           }
         }
       } catch (eBrkIn210) {}
+      /* №211А: новолуніе/полнолуніе — Шина 6 на входѣ диспетчера, ДО MoE и словаря */
+      try {
+        if (/(?:^|[^а-яёіѣ])(?:новолун|полнолун)/i.test(t) && typeof window.zaharMoonDates211 === 'function') {
+          try { if (typeof window.zaharBusOpen === 'function') window.zaharBusOpen(6); } catch (eBus6211) {}
+          try { window.__zaharLastLayer = 'lamp1-moondates211'; } catch (eMdL211) {}
+          try {
+            window.__zaharTopicCtx102 = { topic: 'sky', sub: 'moon_dates', ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
+          } catch (eMdC211) {}
+          var _md211 = window.zaharMoonDates211(t);
+          if (_md211 && typeof _md211.then === 'function') { _md211 = await _md211.then(function (rM211) { return rM211; }, function () { return null; }); }
+          var _mdS211 = (_md211 && typeof _md211 === 'object') ? (_md211.text || _md211.reply || _md211.message || '') : String(_md211 || '');
+          if (String(_mdS211).trim()) {
+            var _mdF211 = (typeof zaharFemFill119 === 'function') ? zaharFemFill119(_mdS211) : _mdS211;
+            var _mdW211 = (typeof withEpilog === 'function') ? withEpilog(_mdF211) : _mdF211;
+            return _emitGW160(_mdW211);
+          }
+        }
+      } catch (eMd211) {}
+      /* №211А: мечта Захара — прямой контракт до custom (шаг 196) */
+      try {
+        if (/(?:о\s+ч[её]м\s+(?:ты\s+)?мечта|какая\s+у\s+(?:тебя|вас)\s+мечта|твоя\s+мечта)/i.test(t)) {
+          var _drP211 = null;
+          try {
+            if (window.ZAHAR_PHRASES) {
+              if (Array.isArray(window.ZAHAR_PHRASES.DREAM) && window.ZAHAR_PHRASES.DREAM.length) _drP211 = window.ZAHAR_PHRASES.DREAM;
+              else if (Array.isArray(window.ZAHAR_PHRASES.DREAMS) && window.ZAHAR_PHRASES.DREAMS.length) _drP211 = window.ZAHAR_PHRASES.DREAMS;
+              else if (Array.isArray(window.ZAHAR_PHRASES.ZAHAR_DREAM) && window.ZAHAR_PHRASES.ZAHAR_DREAM.length) _drP211 = window.ZAHAR_PHRASES.ZAHAR_DREAM;
+              else if (typeof window.ZAHAR_PHRASES.DREAM === 'string' && window.ZAHAR_PHRASES.DREAM.trim()) _drP211 = [window.ZAHAR_PHRASES.DREAM];
+            }
+          } catch (eDrP211) {}
+          if (_drP211 && _drP211.length) {
+            window.__zaharDrTick211 = ((window.__zaharDrTick211 || 0) + 1);
+            var _drS211 = String(_drP211[(window.__zaharDrTick211 - 1) % _drP211.length] || '');
+            if (_drS211.trim()) {
+              var _drF211 = (typeof zaharFemFill119 === 'function') ? zaharFemFill119(_drS211) : _drS211;
+              var _drW211 = (typeof withEpilog === 'function') ? withEpilog(_drF211) : _drF211;
+              try { window.__zaharLastLayer = 'lamp1-dream211'; } catch (eDrL211) {}
+              return _emitGW160(_drW211);
+            }
+          }
+          /* пул мечты не найденъ — честный провалъ внизъ, Законъ №0 не нарушенъ */
+        }
+      } catch (eDr211) {}
       /* №210А: односложные «Вчера / Сегодня / Завтра» — всегда сперва zaharTimeFollow102, не пуская въ общий orig */
       try {
         var _tT210 = String(t || '').trim();
@@ -2310,6 +2355,7 @@ window.zaharLampProcess119 = function (q, ans) {
         try { /* №162: TopicCtx получаетъ строгій sub — замокъ, а иначе выведенную подтему */
           window.__zaharTopicCtx102 = { topic: _route154, sub: (_lk162 || _sub154), ts: Date.now(), turn: (window.__zaharTurn59e || 0) };
         } catch (eTC162) {}
+        try { /* №211А: железный контекст погоды — ZaharCanonState и слушатель */ if (_route154 === 'weather') { if (window.ZaharCanonState) window.ZaharCanonState.topicCtx = { topic: 'weather', sub: (_lk162 || _sub154), turn: (window.__zaharTurn59e || 0) }; if (window.zaharListener && typeof window.zaharListener.setSub === 'function' && (_lk162 || _sub154)) window.zaharListener.setSub((_lk162 || _sub154), { ownerId: 'state-machine' }); } } catch (eCtx211a) {}
       }
     } catch (eLS154) {}
     /* №125-блок2: прямой трактъ — уточненіе на прогретой дорожкѣ возвращаетъ отвѣтъ мимо повторного конвейера */
@@ -2566,3 +2612,4 @@ try { window.ZAHAR_BUILD = '№205'; window.ZAHAR_VERSION = '№205'; window.ZAH
 try { window.ZAHAR_BUILD = '№208'; window.ZAHAR_VERSION = '№208'; window.ZAHAR_EMBED_VERSION = '№208'; } catch (eB208) {}
 
 try { window.ZAHAR_BUILD = '№210'; window.ZAHAR_VERSION = '№210'; window.ZAHAR_EMBED_VERSION = '№210'; } catch (eB210) {}
+try { window.ZAHAR_BUILD = '№211'; window.ZAHAR_VERSION = '№211'; window.ZAHAR_EMBED_VERSION = '№211'; } catch (eB211) {}
