@@ -1,5 +1,5 @@
 {
-  "ts": 1798822847296,
+  "ts": 1798833341026,
   "source": "open-meteo.com",
   "hours": {
     "2027-01-01": [
@@ -195,295 +195,295 @@
       },
       {
         "h": 19,
-        "t": -17.1,
+        "t": -18.6,
         "wind": 4,
-        "wdir": 25,
+        "wdir": 43,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1050.3,
+        "pressure": 1051.1,
         "rh": 84
       },
       {
         "h": 20,
-        "t": -17,
+        "t": -18,
         "wind": 4,
-        "wdir": 357,
+        "wdir": 49,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1050,
-        "rh": 85
+        "pressure": 1050.6,
+        "rh": 84
       },
       {
         "h": 21,
-        "t": -16.8,
-        "wind": 4,
-        "wdir": 338,
+        "t": -17.7,
+        "wind": 3,
+        "wdir": 13,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1049.4,
-        "rh": 86
+        "pressure": 1050.1,
+        "rh": 84
       },
       {
         "h": 22,
-        "t": -16.6,
+        "t": -17.4,
         "wind": 4,
-        "wdir": 349,
+        "wdir": 10,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1049.1,
-        "rh": 85
+        "pressure": 1049.7,
+        "rh": 84
       },
       {
         "h": 23,
-        "t": -16.5,
+        "t": -17.1,
         "wind": 5,
-        "wdir": 2,
+        "wdir": 13,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1048.5,
-        "rh": 85
+        "pressure": 1049.1,
+        "rh": 84
       }
     ],
     "2027-01-02": [
       {
         "h": 0,
-        "t": -16.4,
-        "wind": 5,
-        "wdir": 11,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1048.2,
-        "rh": 85
-      },
-      {
-        "h": 1,
-        "t": -16.1,
-        "wind": 5,
+        "t": -16.7,
+        "wind": 6,
         "wdir": 19,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1048.1,
+        "pressure": 1048.6,
         "rh": 84
       },
       {
-        "h": 2,
-        "t": -15.7,
+        "h": 1,
+        "t": -16.7,
         "wind": 5,
         "wdir": 26,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1047.8,
-        "rh": 84
+        "pressure": 1048.4,
+        "rh": 83
+      },
+      {
+        "h": 2,
+        "t": -16.5,
+        "wind": 5,
+        "wdir": 28,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1048,
+        "rh": 83
       },
       {
         "h": 3,
-        "t": -15.6,
+        "t": -16.2,
         "wind": 5,
-        "wdir": 30,
+        "wdir": 29,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1047.3,
-        "rh": 85
+        "pressure": 1047.6,
+        "rh": 83
       },
       {
         "h": 4,
-        "t": -15.4,
+        "t": -16.4,
         "wind": 5,
-        "wdir": 31,
+        "wdir": 37,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1047.2,
-        "rh": 85
+        "pressure": 1047.3,
+        "rh": 84
       },
       {
         "h": 5,
-        "t": -15.7,
-        "wind": 4,
-        "wdir": 23,
+        "t": -16.9,
+        "wind": 5,
+        "wdir": 34,
         "precip": 0,
-        "wcode": 3,
-        "pressure": 1047,
-        "rh": 86
+        "wcode": 2,
+        "pressure": 1046.9,
+        "rh": 84
       },
       {
         "h": 6,
-        "t": -16.6,
+        "t": -17.8,
         "wind": 5,
-        "wdir": 13,
+        "wdir": 27,
         "precip": 0,
-        "wcode": 1,
+        "wcode": 0,
         "pressure": 1046.8,
-        "rh": 86
+        "rh": 85
       },
       {
         "h": 7,
-        "t": -17,
+        "t": -18.4,
         "wind": 5,
-        "wdir": 17,
+        "wdir": 26,
         "precip": 0,
         "wcode": 0,
         "pressure": 1046.4,
-        "rh": 86
+        "rh": 85
       },
       {
         "h": 8,
-        "t": -18,
+        "t": -18.9,
         "wind": 6,
-        "wdir": 25,
+        "wdir": 28,
         "precip": 0,
         "wcode": 0,
         "pressure": 1046.1,
-        "rh": 86
+        "rh": 85
       },
       {
         "h": 9,
-        "t": -18.5,
-        "wind": 6,
-        "wdir": 33,
+        "t": -19.1,
+        "wind": 5,
+        "wdir": 30,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1045.7,
+        "pressure": 1045.9,
         "rh": 85
       },
       {
         "h": 10,
-        "t": -18.8,
+        "t": -19.3,
         "wind": 5,
-        "wdir": 42,
+        "wdir": 37,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1045.7,
+        "pressure": 1045.8,
         "rh": 85
       },
       {
         "h": 11,
-        "t": -17.7,
+        "t": -18.1,
+        "wind": 5,
+        "wdir": 41,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1045.6,
+        "rh": 82
+      },
+      {
+        "h": 12,
+        "t": -16.4,
         "wind": 5,
         "wdir": 42,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1045.5,
-        "rh": 83
-      },
-      {
-        "h": 12,
-        "t": -16,
-        "wind": 5,
-        "wdir": 39,
-        "precip": 0,
-        "wcode": 0,
         "pressure": 1045.1,
-        "rh": 79
+        "rh": 78
       },
       {
         "h": 13,
-        "t": -14.6,
+        "t": -14.8,
         "wind": 5,
-        "wdir": 37,
+        "wdir": 26,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1044.3,
-        "rh": 76
+        "pressure": 1044.5,
+        "rh": 75
       },
       {
         "h": 14,
-        "t": -13.3,
-        "wind": 5,
+        "t": -13.5,
+        "wind": 6,
         "wdir": 21,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1043.7,
+        "pressure": 1043.9,
         "rh": 75
       },
       {
         "h": 15,
-        "t": -12.5,
+        "t": -12.3,
         "wind": 6,
-        "wdir": 25,
+        "wdir": 31,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1043.3,
-        "rh": 74
-      },
-      {
-        "h": 16,
-        "t": -12.2,
-        "wind": 6,
-        "wdir": 29,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1043.1,
-        "rh": 75
-      },
-      {
-        "h": 17,
-        "t": -12.9,
-        "wind": 6,
-        "wdir": 29,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1042.9,
-        "rh": 77
-      },
-      {
-        "h": 18,
-        "t": -13.7,
-        "wind": 7,
-        "wdir": 37,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1042.6,
-        "rh": 76
-      },
-      {
-        "h": 19,
-        "t": -14.1,
-        "wind": 7,
-        "wdir": 43,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1042.3,
-        "rh": 76
-      },
-      {
-        "h": 20,
-        "t": -14.4,
-        "wind": 6,
-        "wdir": 41,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1042,
-        "rh": 75
-      },
-      {
-        "h": 21,
-        "t": -14.3,
-        "wind": 4,
-        "wdir": 37,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.7,
-        "rh": 74
-      },
-      {
-        "h": 22,
-        "t": -14.1,
-        "wind": 5,
-        "wdir": 33,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.5,
+        "pressure": 1043.5,
         "rh": 73
       },
       {
-        "h": 23,
+        "h": 16,
+        "t": -12.1,
+        "wind": 6,
+        "wdir": 40,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1043.2,
+        "rh": 73
+      },
+      {
+        "h": 17,
+        "t": -13.1,
+        "wind": 6,
+        "wdir": 32,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.8,
+        "rh": 76
+      },
+      {
+        "h": 18,
         "t": -13.8,
         "wind": 6,
         "wdir": 38,
         "precip": 0,
         "wcode": 0,
+        "pressure": 1042.4,
+        "rh": 77
+      },
+      {
+        "h": 19,
+        "t": -14.3,
+        "wind": 7,
+        "wdir": 42,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042,
+        "rh": 77
+      },
+      {
+        "h": 20,
+        "t": -14.8,
+        "wind": 6,
+        "wdir": 35,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1041.8,
+        "rh": 77
+      },
+      {
+        "h": 21,
+        "t": -14.8,
+        "wind": 5,
+        "wdir": 29,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1041.6,
+        "rh": 76
+      },
+      {
+        "h": 22,
+        "t": -14.5,
+        "wind": 5,
+        "wdir": 31,
+        "precip": 0,
+        "wcode": 0,
         "pressure": 1041.2,
-        "rh": 74
+        "rh": 75
+      },
+      {
+        "h": 23,
+        "t": -14.1,
+        "wind": 6,
+        "wdir": 34,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1041,
+        "rh": 76
       }
     ],
     "2027-01-03": [
@@ -491,11 +491,11 @@
         "h": 0,
         "t": -13.5,
         "wind": 7,
-        "wdir": 42,
+        "wdir": 41,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1041,
-        "rh": 76
+        "pressure": 1040.8,
+        "rh": 77
       },
       {
         "h": 1,
@@ -504,587 +504,587 @@
         "wdir": 43,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1040.8,
-        "rh": 75
+        "pressure": 1040.6,
+        "rh": 78
       },
       {
         "h": 2,
         "t": -12.5,
-        "wind": 7,
-        "wdir": 47,
+        "wind": 8,
+        "wdir": 49,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1040.6,
-        "rh": 74
+        "pressure": 1040.4,
+        "rh": 77
       },
       {
         "h": 3,
         "t": -12.1,
-        "wind": 7,
-        "wdir": 56,
+        "wind": 8,
+        "wdir": 51,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1040.4,
-        "rh": 73
+        "pressure": 1040.3,
+        "rh": 77
       },
       {
         "h": 4,
-        "t": -11.8,
-        "wind": 7,
-        "wdir": 60,
+        "t": -11.7,
+        "wind": 8,
+        "wdir": 56,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1040.1,
-        "rh": 73
+        "pressure": 1040.2,
+        "rh": 76
       },
       {
         "h": 5,
-        "t": -11.7,
-        "wind": 7,
-        "wdir": 55,
+        "t": -11.4,
+        "wind": 8,
+        "wdir": 57,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1039.8,
-        "rh": 74
+        "pressure": 1039.9,
+        "rh": 76
       },
       {
         "h": 6,
-        "t": -11.6,
+        "t": -11.1,
         "wind": 8,
-        "wdir": 54,
+        "wdir": 56,
         "precip": 0,
         "wcode": 0,
         "pressure": 1039.6,
-        "rh": 73
+        "rh": 75
       },
       {
         "h": 7,
-        "t": -11.4,
+        "t": -11.2,
         "wind": 8,
         "wdir": 55,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1039.4,
-        "rh": 73
+        "pressure": 1039.7,
+        "rh": 75
       },
       {
         "h": 8,
         "t": -11.3,
         "wind": 8,
-        "wdir": 54,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1039.6,
-        "rh": 73
-      },
-      {
-        "h": 9,
-        "t": -11.4,
-        "wind": 8,
-        "wdir": 52,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1039.7,
-        "rh": 73
-      },
-      {
-        "h": 10,
-        "t": -11.4,
-        "wind": 8,
-        "wdir": 52,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1039.7,
-        "rh": 73
-      },
-      {
-        "h": 11,
-        "t": -10.3,
-        "wind": 8,
-        "wdir": 48,
+        "wdir": 53,
         "precip": 0,
         "wcode": 0,
         "pressure": 1039.8,
-        "rh": 73
+        "rh": 75
+      },
+      {
+        "h": 9,
+        "t": -11.6,
+        "wind": 7,
+        "wdir": 49,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1040,
+        "rh": 75
+      },
+      {
+        "h": 10,
+        "t": -12,
+        "wind": 7,
+        "wdir": 45,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1040.3,
+        "rh": 76
+      },
+      {
+        "h": 11,
+        "t": -11,
+        "wind": 7,
+        "wdir": 45,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1040.3,
+        "rh": 76
       },
       {
         "h": 12,
-        "t": -8.2,
+        "t": -9,
+        "wind": 6,
+        "wdir": 41,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1040.2,
+        "rh": 72
+      },
+      {
+        "h": 13,
+        "t": -7.2,
+        "wind": 6,
+        "wdir": 40,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1039.9,
+        "rh": 71
+      },
+      {
+        "h": 14,
+        "t": -6,
+        "wind": 6,
+        "wdir": 43,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1039.5,
+        "rh": 71
+      },
+      {
+        "h": 15,
+        "t": -5.4,
         "wind": 7,
         "wdir": 47,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1039.7,
-        "rh": 70
-      },
-      {
-        "h": 13,
-        "t": -6.7,
-        "wind": 6,
-        "wdir": 44,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1039.5,
-        "rh": 69
-      },
-      {
-        "h": 14,
-        "t": -5.3,
-        "wind": 7,
-        "wdir": 42,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1039.3,
-        "rh": 68
-      },
-      {
-        "h": 15,
-        "t": -4.7,
-        "wind": 7,
-        "wdir": 46,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1039.3,
-        "rh": 69
-      },
-      {
-        "h": 16,
-        "t": -5.3,
-        "wind": 7,
-        "wdir": 46,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1039.3,
+        "pressure": 1039.4,
         "rh": 71
       },
       {
-        "h": 17,
-        "t": -6.9,
+        "h": 16,
+        "t": -5.9,
         "wind": 7,
-        "wdir": 48,
+        "wdir": 50,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1039.6,
-        "rh": 74
-      },
-      {
-        "h": 18,
-        "t": -8.1,
-        "wind": 8,
-        "wdir": 53,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1039.9,
-        "rh": 74
-      },
-      {
-        "h": 19,
-        "t": -8.6,
-        "wind": 8,
-        "wdir": 52,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1040.1,
-        "rh": 73
-      },
-      {
-        "h": 20,
-        "t": -8.9,
-        "wind": 8,
-        "wdir": 53,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1040.2,
-        "rh": 74
-      },
-      {
-        "h": 21,
-        "t": -9.3,
-        "wind": 8,
-        "wdir": 57,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1040.2,
-        "rh": 74
-      },
-      {
-        "h": 22,
-        "t": -9.9,
-        "wind": 7,
-        "wdir": 58,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1040.2,
+        "pressure": 1039.5,
         "rh": 75
       },
       {
-        "h": 23,
-        "t": -10.7,
-        "wind": 6,
-        "wdir": 54,
+        "h": 17,
+        "t": -7.7,
+        "wind": 7,
+        "wdir": 55,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1040.2,
-        "rh": 76
+        "pressure": 1039.8,
+        "rh": 78
+      },
+      {
+        "h": 18,
+        "t": -9.4,
+        "wind": 7,
+        "wdir": 56,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1040.1,
+        "rh": 79
+      },
+      {
+        "h": 19,
+        "t": -10.3,
+        "wind": 7,
+        "wdir": 52,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1040.4,
+        "rh": 80
+      },
+      {
+        "h": 20,
+        "t": -10.7,
+        "wind": 8,
+        "wdir": 50,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1040.5,
+        "rh": 80
+      },
+      {
+        "h": 21,
+        "t": -11.2,
+        "wind": 8,
+        "wdir": 49,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1040.6,
+        "rh": 81
+      },
+      {
+        "h": 22,
+        "t": -11.7,
+        "wind": 8,
+        "wdir": 49,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1040.6,
+        "rh": 80
+      },
+      {
+        "h": 23,
+        "t": -12.4,
+        "wind": 7,
+        "wdir": 49,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1040.6,
+        "rh": 81
       }
     ],
     "2027-01-04": [
       {
         "h": 0,
-        "t": -11.6,
-        "wind": 7,
-        "wdir": 45,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1040.5,
-        "rh": 77
-      },
-      {
-        "h": 1,
-        "t": -12.2,
-        "wind": 7,
-        "wdir": 41,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1040.8,
-        "rh": 78
-      },
-      {
-        "h": 2,
-        "t": -12.7,
-        "wind": 7,
-        "wdir": 39,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1040.9,
-        "rh": 78
-      },
-      {
-        "h": 3,
         "t": -13.1,
         "wind": 7,
-        "wdir": 36,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.1,
-        "rh": 78
-      },
-      {
-        "h": 4,
-        "t": -13.4,
-        "wind": 8,
-        "wdir": 37,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.1,
-        "rh": 78
-      },
-      {
-        "h": 5,
-        "t": -13.6,
-        "wind": 8,
-        "wdir": 42,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041,
-        "rh": 78
-      },
-      {
-        "h": 6,
-        "t": -13.7,
-        "wind": 8,
         "wdir": 47,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1041,
-        "rh": 77
+        "pressure": 1040.9,
+        "rh": 81
       },
       {
-        "h": 7,
-        "t": -14.2,
-        "wind": 8,
-        "wdir": 53,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041,
-        "rh": 78
-      },
-      {
-        "h": 8,
-        "t": -14.8,
+        "h": 1,
+        "t": -13.6,
         "wind": 7,
-        "wdir": 53,
+        "wdir": 43,
         "precip": 0,
         "wcode": 0,
         "pressure": 1041.2,
-        "rh": 80
+        "rh": 81
       },
       {
-        "h": 9,
-        "t": -15.4,
-        "wind": 6,
-        "wdir": 53,
+        "h": 2,
+        "t": -14.1,
+        "wind": 7,
+        "wdir": 41,
         "precip": 0,
         "wcode": 0,
         "pressure": 1041.4,
         "rh": 81
       },
       {
-        "h": 10,
-        "t": -16,
-        "wind": 6,
-        "wdir": 53,
+        "h": 3,
+        "t": -14.5,
+        "wind": 8,
+        "wdir": 43,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1041.5,
+        "rh": 81
+      },
+      {
+        "h": 4,
+        "t": -14.9,
+        "wind": 7,
+        "wdir": 47,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1041.7,
+        "rh": 80
+      },
+      {
+        "h": 5,
+        "t": -15.3,
+        "wind": 7,
+        "wdir": 48,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1041.6,
+        "rh": 80
+      },
+      {
+        "h": 6,
+        "t": -15.8,
+        "wind": 7,
+        "wdir": 47,
         "precip": 0,
         "wcode": 0,
         "pressure": 1041.7,
         "rh": 81
       },
       {
-        "h": 11,
-        "t": -15.2,
-        "wind": 6,
-        "wdir": 52,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.9,
-        "rh": 80
-      },
-      {
-        "h": 12,
-        "t": -13.2,
-        "wind": 5,
-        "wdir": 45,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.9,
-        "rh": 74
-      },
-      {
-        "h": 13,
-        "t": -11.5,
-        "wind": 6,
-        "wdir": 41,
+        "h": 7,
+        "t": -16.3,
+        "wind": 7,
+        "wdir": 46,
         "precip": 0,
         "wcode": 0,
         "pressure": 1041.8,
-        "rh": 72
+        "rh": 81
       },
       {
-        "h": 14,
-        "t": -10.3,
-        "wind": 5,
-        "wdir": 42,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.5,
-        "rh": 71
-      },
-      {
-        "h": 15,
-        "t": -9.7,
-        "wind": 6,
-        "wdir": 39,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.2,
-        "rh": 72
-      },
-      {
-        "h": 16,
-        "t": -9.9,
-        "wind": 6,
-        "wdir": 58,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.3,
-        "rh": 72
-      },
-      {
-        "h": 17,
-        "t": -11.5,
-        "wind": 5,
-        "wdir": 67,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.6,
-        "rh": 74
-      },
-      {
-        "h": 18,
-        "t": -12.9,
-        "wind": 5,
-        "wdir": 77,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.9,
-        "rh": 77
-      },
-      {
-        "h": 19,
-        "t": -14.4,
-        "wind": 6,
-        "wdir": 79,
+        "h": 8,
+        "t": -16.7,
+        "wind": 7,
+        "wdir": 47,
         "precip": 0,
         "wcode": 0,
         "pressure": 1042.1,
         "rh": 81
       },
       {
-        "h": 20,
-        "t": -15.2,
+        "h": 9,
+        "t": -17.2,
         "wind": 7,
-        "wdir": 77,
+        "wdir": 46,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.4,
+        "rh": 82
+      },
+      {
+        "h": 10,
+        "t": -17.5,
+        "wind": 7,
+        "wdir": 47,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.7,
+        "rh": 82
+      },
+      {
+        "h": 11,
+        "t": -16,
+        "wind": 7,
+        "wdir": 46,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.6,
+        "rh": 80
+      },
+      {
+        "h": 12,
+        "t": -14.2,
+        "wind": 7,
+        "wdir": 42,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.5,
+        "rh": 76
+      },
+      {
+        "h": 13,
+        "t": -12.4,
+        "wind": 7,
+        "wdir": 45,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.4,
+        "rh": 72
+      },
+      {
+        "h": 14,
+        "t": -11.1,
+        "wind": 7,
+        "wdir": 42,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.2,
+        "rh": 71
+      },
+      {
+        "h": 15,
+        "t": -10.2,
+        "wind": 6,
+        "wdir": 40,
         "precip": 0,
         "wcode": 0,
         "pressure": 1042,
+        "rh": 71
+      },
+      {
+        "h": 16,
+        "t": -10.5,
+        "wind": 6,
+        "wdir": 39,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042,
+        "rh": 72
+      },
+      {
+        "h": 17,
+        "t": -11.9,
+        "wind": 7,
+        "wdir": 47,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.1,
+        "rh": 76
+      },
+      {
+        "h": 18,
+        "t": -13.5,
+        "wind": 6,
+        "wdir": 65,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.3,
+        "rh": 78
+      },
+      {
+        "h": 19,
+        "t": -14.7,
+        "wind": 5,
+        "wdir": 80,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.5,
+        "rh": 80
+      },
+      {
+        "h": 20,
+        "t": -15.7,
+        "wind": 4,
+        "wdir": 81,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.6,
         "rh": 82
       },
       {
         "h": 21,
-        "t": -15.8,
-        "wind": 7,
-        "wdir": 79,
+        "t": -16.5,
+        "wind": 5,
+        "wdir": 81,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1041.8,
+        "pressure": 1042.5,
         "rh": 82
       },
       {
         "h": 22,
-        "t": -16.4,
-        "wind": 6,
-        "wdir": 80,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.6,
-        "rh": 83
-      },
-      {
-        "h": 23,
-        "t": -16.7,
-        "wind": 6,
+        "t": -17.1,
+        "wind": 5,
         "wdir": 78,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1041.5,
-        "rh": 84
+        "pressure": 1042.1,
+        "rh": 81
+      },
+      {
+        "h": 23,
+        "t": -17.5,
+        "wind": 5,
+        "wdir": 76,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042,
+        "rh": 81
       }
     ],
     "2027-01-05": [
       {
         "h": 0,
-        "t": -16.9,
+        "t": -17.7,
         "wind": 5,
-        "wdir": 82,
+        "wdir": 72,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1041.5,
-        "rh": 83
+        "pressure": 1042,
+        "rh": 81
       },
       {
         "h": 1,
-        "t": -17,
-        "wind": 2,
-        "wdir": 112,
+        "t": -18,
+        "wind": 6,
+        "wdir": 67,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1041.9,
-        "rh": 84
+        "pressure": 1042.1,
+        "rh": 82
       },
       {
         "h": 2,
-        "t": -17.5,
+        "t": -18,
+        "wind": 5,
+        "wdir": 72,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.2,
+        "rh": 82
+      },
+      {
+        "h": 3,
+        "t": -18,
+        "wind": 3,
+        "wdir": 87,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.3,
+        "rh": 81
+      },
+      {
+        "h": 4,
+        "t": -18.2,
+        "wind": 3,
+        "wdir": 94,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.3,
+        "rh": 81
+      },
+      {
+        "h": 5,
+        "t": -18.6,
         "wind": 2,
         "wdir": 90,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1042.2,
-        "rh": 85
-      },
-      {
-        "h": 3,
-        "t": -18.3,
-        "wind": 5,
-        "wdir": 88,
-        "precip": 0,
-        "wcode": 0,
         "pressure": 1042.1,
-        "rh": 86
-      },
-      {
-        "h": 4,
-        "t": -18.5,
-        "wind": 4,
-        "wdir": 95,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1042.1,
-        "rh": 86
-      },
-      {
-        "h": 5,
-        "t": -18.8,
-        "wind": 3,
-        "wdir": 94,
-        "precip": 0,
-        "wcode": 1,
-        "pressure": 1041.9,
-        "rh": 86
+        "rh": 82
       },
       {
         "h": 6,
         "t": -19.1,
-        "wind": 2,
-        "wdir": 101,
+        "wind": 3,
+        "wdir": 82,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1042.1,
-        "rh": 87
+        "pressure": 1042.2,
+        "rh": 83
       },
       {
         "h": 7,
-        "t": -19.6,
-        "wind": 2,
-        "wdir": 111,
+        "t": -19.5,
+        "wind": 3,
+        "wdir": 84,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1042.4,
-        "rh": 89
+        "pressure": 1042.3,
+        "rh": 83
       },
       {
         "h": 8,
-        "t": -20.1,
-        "wind": 2,
-        "wdir": 126,
+        "t": -19.9,
+        "wind": 3,
+        "wdir": 101,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1042.5,
-        "rh": 89
+        "pressure": 1042.4,
+        "rh": 84
       },
       {
         "h": 9,
-        "t": -20.6,
+        "t": -20.3,
         "wind": 2,
-        "wdir": 139,
+        "wdir": 119,
         "precip": 0,
         "wcode": 0,
         "pressure": 1042.5,
-        "rh": 89
+        "rh": 86
       },
       {
         "h": 10,
         "t": -20.7,
-        "wind": 2,
-        "wdir": 141,
+        "wind": 3,
+        "wdir": 120,
         "precip": 0,
         "wcode": 0,
         "pressure": 1042.6,
-        "rh": 88
+        "rh": 86
       },
       {
         "h": 11,
-        "t": -19.8,
-        "wind": 2,
+        "t": -19.9,
+        "wind": 3,
         "wdir": 135,
         "precip": 0,
         "wcode": 0,
@@ -1093,161 +1093,161 @@
       },
       {
         "h": 12,
-        "t": -18.5,
-        "wind": 2,
-        "wdir": 129,
+        "t": -18.4,
+        "wind": 4,
+        "wdir": 145,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1042.7,
-        "rh": 82
-      },
-      {
-        "h": 13,
-        "t": -17.4,
-        "wind": 2,
-        "wdir": 121,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1042.7,
-        "rh": 79
-      },
-      {
-        "h": 14,
-        "t": -16.6,
-        "wind": 2,
-        "wdir": 120,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1042.6,
-        "rh": 79
-      },
-      {
-        "h": 15,
-        "t": -16.1,
-        "wind": 1,
-        "wdir": 127,
-        "precip": 0,
-        "wcode": 1,
-        "pressure": 1042.4,
-        "rh": 79
-      },
-      {
-        "h": 16,
-        "t": -16,
-        "wind": 0,
-        "wdir": 153,
-        "precip": 0,
-        "wcode": 1,
-        "pressure": 1042.2,
+        "pressure": 1042.9,
         "rh": 80
       },
       {
-        "h": 17,
-        "t": -16.6,
-        "wind": 1,
-        "wdir": 166,
+        "h": 13,
+        "t": -17.2,
+        "wind": 2,
+        "wdir": 149,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1042.1,
-        "rh": 81
+        "pressure": 1042.8,
+        "rh": 77
+      },
+      {
+        "h": 14,
+        "t": -16.4,
+        "wind": 2,
+        "wdir": 144,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.7,
+        "rh": 77
+      },
+      {
+        "h": 15,
+        "t": -15.8,
+        "wind": 1,
+        "wdir": 127,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.5,
+        "rh": 77
+      },
+      {
+        "h": 16,
+        "t": -15.7,
+        "wind": 1,
+        "wdir": 108,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.3,
+        "rh": 78
+      },
+      {
+        "h": 17,
+        "t": -16.4,
+        "wind": 1,
+        "wdir": 135,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.3,
+        "rh": 80
       },
       {
         "h": 18,
         "t": -17.5,
         "wind": 1,
-        "wdir": 172,
+        "wdir": 180,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1041.9,
-        "rh": 84
+        "pressure": 1042.2,
+        "rh": 83
       },
       {
         "h": 19,
-        "t": -18.4,
-        "wind": 2,
-        "wdir": 174,
+        "t": -18.5,
+        "wind": 1,
+        "wdir": 188,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1041.8,
+        "pressure": 1042.2,
         "rh": 86
       },
       {
         "h": 20,
-        "t": -19,
+        "t": -19.3,
         "wind": 2,
-        "wdir": 186,
+        "wdir": 191,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1042.1,
+        "rh": 87
+      },
+      {
+        "h": 21,
+        "t": -19.9,
+        "wind": 3,
+        "wdir": 188,
+        "precip": 0,
+        "wcode": 0,
+        "pressure": 1041.9,
+        "rh": 86
+      },
+      {
+        "h": 22,
+        "t": -20.5,
+        "wind": 3,
+        "wdir": 184,
         "precip": 0,
         "wcode": 0,
         "pressure": 1041.7,
         "rh": 86
       },
       {
-        "h": 21,
-        "t": -19.6,
-        "wind": 2,
-        "wdir": 204,
-        "precip": 0,
-        "wcode": 0,
-        "pressure": 1041.5,
-        "rh": 86
-      },
-      {
-        "h": 22,
-        "t": -20.1,
-        "wind": 2,
-        "wdir": 209,
-        "precip": 0,
-        "wcode": 1,
-        "pressure": 1041.4,
-        "rh": 86
-      },
-      {
         "h": 23,
-        "t": -20.6,
-        "wind": 2,
-        "wdir": 194,
+        "t": -21,
+        "wind": 3,
+        "wdir": 172,
         "precip": 0,
         "wcode": 1,
-        "pressure": 1041.3,
+        "pressure": 1041.5,
         "rh": 87
       }
     ],
     "2027-01-06": [
       {
         "h": 0,
-        "t": -21.1,
-        "wind": 1,
-        "wdir": 157,
+        "t": -21.6,
+        "wind": 2,
+        "wdir": 142,
         "precip": 0,
         "wcode": 2,
-        "pressure": 1041.2,
+        "pressure": 1041.3,
         "rh": 88
       },
       {
         "h": 1,
-        "t": -21.6,
+        "t": -22.1,
         "wind": 2,
-        "wdir": 135,
+        "wdir": 125,
         "precip": 0,
-        "wcode": 3,
+        "wcode": 2,
         "pressure": 1041.1,
-        "rh": 89
+        "rh": 88
       },
       {
         "h": 2,
-        "t": -22.2,
-        "wind": 2,
-        "wdir": 144,
+        "t": -22.5,
+        "wind": 3,
+        "wdir": 141,
         "precip": 0,
         "wcode": 3,
         "pressure": 1041,
-        "rh": 87
+        "rh": 86
       },
       {
         "h": 3,
-        "t": -22.8,
+        "t": -23,
         "wind": 3,
-        "wdir": 156,
+        "wdir": 158,
         "precip": 0,
         "wcode": 3,
         "pressure": 1041,
@@ -1255,9 +1255,9 @@
       },
       {
         "h": 4,
-        "t": -23.2,
-        "wind": 3,
-        "wdir": 162,
+        "t": -23.3,
+        "wind": 4,
+        "wdir": 166,
         "precip": 0,
         "wcode": 3,
         "pressure": 1040.9,
@@ -1265,19 +1265,19 @@
       },
       {
         "h": 5,
-        "t": -23.2,
+        "t": -23.4,
         "wind": 3,
-        "wdir": 162,
+        "wdir": 159,
         "precip": 0,
         "wcode": 3,
         "pressure": 1040.8,
-        "rh": 79
+        "rh": 80
       },
       {
         "h": 6,
-        "t": -23.1,
+        "t": -23.4,
         "wind": 2,
-        "wdir": 156,
+        "wdir": 139,
         "precip": 0,
         "wcode": 3,
         "pressure": 1040.7,
@@ -1285,657 +1285,657 @@
       },
       {
         "h": 7,
-        "t": -23,
-        "wind": 1,
-        "wdir": 149,
+        "t": -23.3,
+        "wind": 2,
+        "wdir": 111,
         "precip": 0,
         "wcode": 3,
         "pressure": 1040.7,
-        "rh": 79
+        "rh": 78
       },
       {
         "h": 8,
-        "t": -23,
+        "t": -23.3,
         "wind": 1,
-        "wdir": 127,
+        "wdir": 113,
         "precip": 0,
         "wcode": 3,
         "pressure": 1040.8,
-        "rh": 79
+        "rh": 78
       },
       {
         "h": 9,
-        "t": -23.1,
+        "t": -23.3,
         "wind": 1,
-        "wdir": 121,
+        "wdir": 135,
         "precip": 0,
         "wcode": 3,
         "pressure": 1040.9,
-        "rh": 80
+        "rh": 78
       },
       {
         "h": 10,
         "t": -23,
         "wind": 1,
-        "wdir": 112,
+        "wdir": 149,
         "precip": 0,
         "wcode": 3,
         "pressure": 1040.9,
-        "rh": 80
+        "rh": 78
       },
       {
         "h": 11,
-        "t": -22.5,
-        "wind": 1,
-        "wdir": 90,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1040.8,
-        "rh": 80
-      },
-      {
-        "h": 12,
-        "t": -21.8,
-        "wind": 1,
-        "wdir": 34,
+        "t": -22.4,
+        "wind": 0,
+        "wdir": 153,
         "precip": 0,
         "wcode": 3,
         "pressure": 1040.6,
         "rh": 78
       },
       {
-        "h": 13,
-        "t": -21.1,
+        "h": 12,
+        "t": -21.6,
         "wind": 1,
-        "wdir": 360,
+        "wdir": 342,
         "precip": 0,
         "wcode": 3,
         "pressure": 1040.3,
-        "rh": 77
+        "rh": 79
+      },
+      {
+        "h": 13,
+        "t": -20.9,
+        "wind": 1,
+        "wdir": 337,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1039.9,
+        "rh": 79
       },
       {
         "h": 14,
-        "t": -20.3,
-        "wind": 1,
-        "wdir": 352,
+        "t": -20.1,
+        "wind": 2,
+        "wdir": 338,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1040,
-        "rh": 78
+        "pressure": 1039.6,
+        "rh": 79
       },
       {
         "h": 15,
-        "t": -19.4,
+        "t": -19.3,
         "wind": 2,
-        "wdir": 346,
+        "wdir": 337,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1039.7,
-        "rh": 78
+        "pressure": 1039.3,
+        "rh": 79
       },
       {
         "h": 16,
-        "t": -19,
+        "t": -18.9,
         "wind": 2,
-        "wdir": 339,
+        "wdir": 333,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1039.4,
+        "pressure": 1039.1,
         "rh": 79
       },
       {
         "h": 17,
-        "t": -19.3,
+        "t": -18.9,
         "wind": 2,
-        "wdir": 330,
+        "wdir": 326,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1039.2,
+        "pressure": 1038.9,
         "rh": 80
       },
       {
         "h": 18,
-        "t": -19.9,
+        "t": -19.2,
         "wind": 1,
-        "wdir": 304,
+        "wdir": 301,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1039,
-        "rh": 82
+        "pressure": 1038.8,
+        "rh": 81
       },
       {
         "h": 19,
-        "t": -20.6,
+        "t": -19.6,
         "wind": 1,
-        "wdir": 293,
+        "wdir": 270,
         "precip": 0,
-        "wcode": 2,
-        "pressure": 1038.8,
-        "rh": 84
+        "wcode": 3,
+        "pressure": 1038.6,
+        "rh": 83
       },
       {
         "h": 20,
-        "t": -21,
-        "wind": 2,
-        "wdir": 300,
+        "t": -20,
+        "wind": 1,
+        "wdir": 278,
         "precip": 0,
-        "wcode": 2,
-        "pressure": 1038.6,
-        "rh": 85
+        "wcode": 3,
+        "pressure": 1038.4,
+        "rh": 83
       },
       {
         "h": 21,
-        "t": -21.5,
+        "t": -20.4,
         "wind": 2,
-        "wdir": 306,
+        "wdir": 287,
         "precip": 0,
-        "wcode": 1,
-        "pressure": 1038.3,
-        "rh": 86
+        "wcode": 3,
+        "pressure": 1038.1,
+        "rh": 84
       },
       {
         "h": 22,
-        "t": -21.9,
+        "t": -20.8,
         "wind": 2,
-        "wdir": 315,
+        "wdir": 297,
         "precip": 0,
-        "wcode": 1,
-        "pressure": 1038,
-        "rh": 87
+        "wcode": 3,
+        "pressure": 1037.9,
+        "rh": 84
       },
       {
         "h": 23,
-        "t": -22.4,
+        "t": -21.2,
         "wind": 2,
-        "wdir": 323,
+        "wdir": 306,
         "precip": 0,
-        "wcode": 2,
+        "wcode": 3,
         "pressure": 1037.6,
-        "rh": 86
+        "rh": 84
       }
     ],
     "2027-01-07": [
       {
         "h": 0,
-        "t": -22.8,
+        "t": -21.7,
         "wind": 2,
-        "wdir": 328,
+        "wdir": 324,
         "precip": 0,
-        "wcode": 2,
-        "pressure": 1037.2,
+        "wcode": 3,
+        "pressure": 1037.4,
         "rh": 84
       },
       {
         "h": 1,
-        "t": -23.3,
+        "t": -22.1,
         "wind": 2,
-        "wdir": 336,
+        "wdir": 333,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.2,
+        "rh": 83
+      },
+      {
+        "h": 2,
+        "t": -22.4,
+        "wind": 2,
+        "wdir": 331,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.1,
+        "rh": 84
+      },
+      {
+        "h": 3,
+        "t": -22.6,
+        "wind": 2,
+        "wdir": 326,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037,
+        "rh": 84
+      },
+      {
+        "h": 4,
+        "t": -22.9,
+        "wind": 2,
+        "wdir": 319,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037,
+        "rh": 84
+      },
+      {
+        "h": 5,
+        "t": -23.2,
+        "wind": 2,
+        "wdir": 319,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.9,
+        "rh": 84
+      },
+      {
+        "h": 6,
+        "t": -23.6,
+        "wind": 2,
+        "wdir": 323,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.9,
+        "rh": 84
+      },
+      {
+        "h": 7,
+        "t": -23.9,
+        "wind": 2,
+        "wdir": 322,
         "precip": 0,
         "wcode": 3,
         "pressure": 1036.9,
         "rh": 83
       },
       {
-        "h": 2,
-        "t": -23.7,
-        "wind": 2,
-        "wdir": 342,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1036.6,
-        "rh": 83
-      },
-      {
-        "h": 3,
-        "t": -24.1,
-        "wind": 3,
-        "wdir": 342,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1036.4,
-        "rh": 83
-      },
-      {
-        "h": 4,
-        "t": -24.4,
-        "wind": 3,
-        "wdir": 342,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1036.2,
-        "rh": 83
-      },
-      {
-        "h": 5,
-        "t": -24.5,
-        "wind": 4,
-        "wdir": 342,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1036,
-        "rh": 82
-      },
-      {
-        "h": 6,
-        "t": -24.6,
-        "wind": 4,
-        "wdir": 339,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1035.8,
-        "rh": 82
-      },
-      {
-        "h": 7,
-        "t": -24.5,
-        "wind": 4,
-        "wdir": 339,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1035.6,
-        "rh": 82
-      },
-      {
         "h": 8,
-        "t": -24.5,
-        "wind": 4,
-        "wdir": 342,
+        "t": -24.2,
+        "wind": 2,
+        "wdir": 318,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1035.5,
-        "rh": 81
+        "pressure": 1037.1,
+        "rh": 82
       },
       {
         "h": 9,
-        "t": -24.4,
-        "wind": 3,
-        "wdir": 352,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1035.4,
-        "rh": 81
-      },
-      {
-        "h": 10,
-        "t": -24,
-        "wind": 2,
-        "wdir": 360,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1035.3,
-        "rh": 81
-      },
-      {
-        "h": 11,
-        "t": -23.2,
-        "wind": 1,
-        "wdir": 352,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1035.1,
-        "rh": 80
-      },
-      {
-        "h": 12,
-        "t": -22.1,
-        "wind": 1,
-        "wdir": 333,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1034.9,
-        "rh": 78
-      },
-      {
-        "h": 13,
-        "t": -21.4,
-        "wind": 1,
-        "wdir": 320,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1034.7,
-        "rh": 77
-      },
-      {
-        "h": 14,
-        "t": -18.4,
+        "t": -24.6,
         "wind": 3,
         "wdir": 315,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1034.4,
-        "rh": 78
-      },
-      {
-        "h": 15,
-        "t": -18.2,
-        "wind": 2,
-        "wdir": 308,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1034.3,
-        "rh": 78
-      },
-      {
-        "h": 16,
-        "t": -18,
-        "wind": 2,
-        "wdir": 297,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1034.1,
-        "rh": 78
-      },
-      {
-        "h": 17,
-        "t": -17.9,
-        "wind": 1,
-        "wdir": 278,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1034,
-        "rh": 79
-      },
-      {
-        "h": 18,
-        "t": -17.9,
-        "wind": 1,
-        "wdir": 261,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1033.9,
-        "rh": 79
-      },
-      {
-        "h": 19,
-        "t": -17.9,
-        "wind": 1,
-        "wdir": 261,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1033.8,
-        "rh": 79
-      },
-      {
-        "h": 20,
-        "t": -18.1,
-        "wind": 1,
-        "wdir": 278,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1033.7,
-        "rh": 80
-      },
-      {
-        "h": 21,
-        "t": -18.3,
-        "wind": 2,
-        "wdir": 304,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1033.7,
-        "rh": 80
-      },
-      {
-        "h": 22,
-        "t": -18.7,
-        "wind": 3,
-        "wdir": 313,
-        "precip": 0,
-        "wcode": 2,
-        "pressure": 1033.6,
-        "rh": 81
-      },
-      {
-        "h": 23,
-        "t": -19,
-        "wind": 4,
-        "wdir": 319,
-        "precip": 0,
-        "wcode": 2,
-        "pressure": 1033.6,
+        "pressure": 1037.3,
         "rh": 82
-      }
-    ],
-    "2027-01-08": [
-      {
-        "h": 0,
-        "t": -19.4,
-        "wind": 5,
-        "wdir": 323,
-        "precip": 0,
-        "wcode": 2,
-        "pressure": 1033.6,
-        "rh": 82
-      },
-      {
-        "h": 1,
-        "t": -19.7,
-        "wind": 5,
-        "wdir": 325,
-        "precip": 0,
-        "wcode": 1,
-        "pressure": 1033.7,
-        "rh": 83
-      },
-      {
-        "h": 2,
-        "t": -20.2,
-        "wind": 5,
-        "wdir": 326,
-        "precip": 0,
-        "wcode": 2,
-        "pressure": 1033.8,
-        "rh": 83
-      },
-      {
-        "h": 3,
-        "t": -20.8,
-        "wind": 5,
-        "wdir": 327,
-        "precip": 0,
-        "wcode": 2,
-        "pressure": 1033.9,
-        "rh": 83
-      },
-      {
-        "h": 4,
-        "t": -21.4,
-        "wind": 5,
-        "wdir": 330,
-        "precip": 0,
-        "wcode": 2,
-        "pressure": 1034.1,
-        "rh": 83
-      },
-      {
-        "h": 5,
-        "t": -21.8,
-        "wind": 5,
-        "wdir": 331,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1034.2,
-        "rh": 83
-      },
-      {
-        "h": 6,
-        "t": -22,
-        "wind": 4,
-        "wdir": 336,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1034.5,
-        "rh": 83
-      },
-      {
-        "h": 7,
-        "t": -21.8,
-        "wind": 4,
-        "wdir": 342,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1034.7,
-        "rh": 82
-      },
-      {
-        "h": 8,
-        "t": -20.9,
-        "wind": 4,
-        "wdir": 353,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1035,
-        "rh": 81
-      },
-      {
-        "h": 9,
-        "t": -19.4,
-        "wind": 5,
-        "wdir": 2,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1035.3,
-        "rh": 80
       },
       {
         "h": 10,
-        "t": -17.6,
-        "wind": 5,
-        "wdir": 12,
+        "t": -24.5,
+        "wind": 3,
+        "wdir": 310,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1035.6,
-        "rh": 78
+        "pressure": 1037.4,
+        "rh": 81
       },
       {
         "h": 11,
-        "t": -15.9,
-        "wind": 6,
-        "wdir": 19,
+        "t": -23.8,
+        "wind": 3,
+        "wdir": 306,
         "precip": 0,
         "wcode": 3,
-        "pressure": 1036,
-        "rh": 77
+        "pressure": 1037.4,
+        "rh": 79
       },
       {
         "h": 12,
-        "t": -14.5,
-        "wind": 7,
-        "wdir": 22,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1036.4,
-        "rh": 76
-      },
-      {
-        "h": 13,
-        "t": -13.8,
-        "wind": 7,
-        "wdir": 23,
-        "precip": 0,
-        "wcode": 3,
-        "pressure": 1036.8,
-        "rh": 76
-      },
-      {
-        "h": 14,
-        "t": -13.8,
-        "wind": 7,
-        "wdir": 22,
+        "t": -22.8,
+        "wind": 3,
+        "wdir": 298,
         "precip": 0,
         "wcode": 3,
         "pressure": 1037.2,
         "rh": 77
       },
       {
-        "h": 15,
-        "t": -14.5,
-        "wind": 7,
-        "wdir": 19,
+        "h": 13,
+        "t": -21.9,
+        "wind": 3,
+        "wdir": 297,
         "precip": 0,
-        "wcode": 2,
-        "pressure": 1037.7,
-        "rh": 79
+        "wcode": 3,
+        "pressure": 1037.1,
+        "rh": 76
+      },
+      {
+        "h": 14,
+        "t": -21.2,
+        "wind": 2,
+        "wdir": 294,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037,
+        "rh": 76
+      },
+      {
+        "h": 15,
+        "t": -20.7,
+        "wind": 2,
+        "wdir": 300,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037,
+        "rh": 76
       },
       {
         "h": 16,
-        "t": -15.5,
-        "wind": 7,
-        "wdir": 13,
+        "t": -20.5,
+        "wind": 1,
+        "wdir": 315,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037,
+        "rh": 77
+      },
+      {
+        "h": 17,
+        "t": -21.5,
+        "wind": 2,
+        "wdir": 342,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.7,
+        "rh": 78
+      },
+      {
+        "h": 18,
+        "t": -21.4,
+        "wind": 2,
+        "wdir": 356,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.8,
+        "rh": 79
+      },
+      {
+        "h": 19,
+        "t": -21.3,
+        "wind": 2,
+        "wdir": 4,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.9,
+        "rh": 79
+      },
+      {
+        "h": 20,
+        "t": -21.2,
+        "wind": 2,
+        "wdir": 14,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.9,
+        "rh": 80
+      },
+      {
+        "h": 21,
+        "t": -21.2,
+        "wind": 2,
+        "wdir": 31,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.8,
+        "rh": 81
+      },
+      {
+        "h": 22,
+        "t": -21.1,
+        "wind": 2,
+        "wdir": 45,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.6,
+        "rh": 81
+      },
+      {
+        "h": 23,
+        "t": -21,
+        "wind": 2,
+        "wdir": 59,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.5,
+        "rh": 82
+      }
+    ],
+    "2027-01-08": [
+      {
+        "h": 0,
+        "t": -20.8,
+        "wind": 2,
+        "wdir": 70,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.3,
+        "rh": 82
+      },
+      {
+        "h": 1,
+        "t": -20.6,
+        "wind": 2,
+        "wdir": 80,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.2,
+        "rh": 83
+      },
+      {
+        "h": 2,
+        "t": -20.3,
+        "wind": 2,
+        "wdir": 90,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037.1,
+        "rh": 83
+      },
+      {
+        "h": 3,
+        "t": -19.9,
+        "wind": 1,
+        "wdir": 117,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037,
+        "rh": 83
+      },
+      {
+        "h": 4,
+        "t": -19.5,
+        "wind": 1,
+        "wdir": 162,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1037,
+        "rh": 83
+      },
+      {
+        "h": 5,
+        "t": -19.1,
+        "wind": 2,
+        "wdir": 194,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.9,
+        "rh": 83
+      },
+      {
+        "h": 6,
+        "t": -18.5,
+        "wind": 2,
+        "wdir": 207,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.8,
+        "rh": 82
+      },
+      {
+        "h": 7,
+        "t": -18,
+        "wind": 1,
+        "wdir": 214,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.8,
+        "rh": 82
+      },
+      {
+        "h": 8,
+        "t": -17.2,
+        "wind": 0,
+        "wdir": 225,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.8,
+        "rh": 82
+      },
+      {
+        "h": 9,
+        "t": -16.3,
+        "wind": 2,
+        "wdir": 36,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.7,
+        "rh": 82
+      },
+      {
+        "h": 10,
+        "t": -15.3,
+        "wind": 4,
+        "wdir": 35,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.7,
+        "rh": 81
+      },
+      {
+        "h": 11,
+        "t": -14.4,
+        "wind": 6,
+        "wdir": 35,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.7,
+        "rh": 81
+      },
+      {
+        "h": 12,
+        "t": -13.7,
+        "wind": 8,
+        "wdir": 34,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.7,
+        "rh": 80
+      },
+      {
+        "h": 13,
+        "t": -13.4,
+        "wind": 9,
+        "wdir": 34,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.7,
+        "rh": 80
+      },
+      {
+        "h": 14,
+        "t": -13.5,
+        "wind": 10,
+        "wdir": 33,
+        "precip": 0,
+        "wcode": 3,
+        "pressure": 1036.8,
+        "rh": 80
+      },
+      {
+        "h": 15,
+        "t": -13.9,
+        "wind": 9,
+        "wdir": 31,
         "precip": 0,
         "wcode": 2,
-        "pressure": 1038.2,
+        "pressure": 1036.8,
+        "rh": 81
+      },
+      {
+        "h": 16,
+        "t": -14.5,
+        "wind": 9,
+        "wdir": 30,
+        "precip": 0,
+        "wcode": 2,
+        "pressure": 1036.9,
         "rh": 81
       },
       {
         "h": 17,
-        "t": -16.6,
-        "wind": 7,
-        "wdir": 7,
+        "t": -15.2,
+        "wind": 9,
+        "wdir": 27,
         "precip": 0,
         "wcode": 1,
-        "pressure": 1038.7,
-        "rh": 84
+        "pressure": 1037,
+        "rh": 82
       },
       {
         "h": 18,
-        "t": -17.6,
-        "wind": 7,
-        "wdir": 3,
+        "t": -15.9,
+        "wind": 8,
+        "wdir": 26,
         "precip": 0,
         "wcode": 1,
-        "pressure": 1039.2,
-        "rh": 86
+        "pressure": 1037.1,
+        "rh": 82
       },
       {
         "h": 19,
-        "t": -18.3,
-        "wind": 7,
-        "wdir": 2,
+        "t": -16.5,
+        "wind": 8,
+        "wdir": 25,
         "precip": 0,
-        "wcode": 1,
-        "pressure": 1039.6,
-        "rh": 87
+        "wcode": 0,
+        "pressure": 1037.2,
+        "rh": 82
       },
       {
         "h": 20,
-        "t": -18.7,
-        "wind": 7,
-        "wdir": 3,
+        "t": -16.9,
+        "wind": 8,
+        "wdir": 26,
         "precip": 0,
-        "wcode": 1,
-        "pressure": 1040,
-        "rh": 88
+        "wcode": 0,
+        "pressure": 1037.3,
+        "rh": 82
       },
       {
         "h": 21,
-        "t": -18.9,
-        "wind": 7,
-        "wdir": 7,
+        "t": -17.4,
+        "wind": 8,
+        "wdir": 30,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1040.4,
-        "rh": 88
+        "pressure": 1037.3,
+        "rh": 83
       },
       {
         "h": 22,
-        "t": -18.9,
-        "wind": 7,
-        "wdir": 13,
+        "t": -17.8,
+        "wind": 8,
+        "wdir": 33,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1040.8,
-        "rh": 87
+        "pressure": 1037.4,
+        "rh": 83
       },
       {
         "h": 23,
-        "t": -19,
-        "wind": 7,
-        "wdir": 19,
+        "t": -18.2,
+        "wind": 8,
+        "wdir": 37,
         "precip": 0,
         "wcode": 0,
-        "pressure": 1041.2,
-        "rh": 86
+        "pressure": 1037.4,
+        "rh": 82
       }
     ]
   }
