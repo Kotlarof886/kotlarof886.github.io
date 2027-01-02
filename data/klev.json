@@ -1,7 +1,7 @@
 {
   "schemaVersion": 10,
   "scriptVersion": "10.7",
-  "ts": 1798866090832,
+  "ts": 1798871508762,
   "date": "2027-01-02",
   "ice": true,
   "iceStage": "settled",
@@ -25,7 +25,7 @@
   "source": "open-meteo.com",
   "kp": {
     "ok": true,
-    "current": 3.33,
+    "current": 2,
     "max": 4,
     "storm": false
   },
@@ -61,7 +61,7 @@
       "prevPdelta": null,
       "kp": {
         "ok": true,
-        "current": 3.33,
+        "current": 2,
         "max": 4,
         "storm": false
       },
@@ -387,7 +387,7 @@
       "prevPdelta": -5.7,
       "kp": {
         "ok": true,
-        "current": 3.33,
+        "current": 2,
         "max": 4,
         "storm": false
       },
